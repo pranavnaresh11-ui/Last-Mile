@@ -1,104 +1,145 @@
-# Last Mile — Agent Rules (`AGENTS.md` / `CLAUDE.md`)
+# AGENTS.md: Rules for every AI agent working in this repo
 
-> **Status**: Final rules for the Blind Spot Hackathon (**Last Mile**, Build Spec v3).
-> **Deadline**: Sunday Dec 13, 2026, 1:00 PM ET (feature freeze: 10:00 AM ET; target submit: 12:30 PM ET).
-> Where anything conflicts, `docs/BUILD_SPEC.md` and `AGENTS.md` win. `CLAUDE.md` is kept identical to `AGENTS.md`.
+This repo is built by **two AI coding agents working at the same time** (Lane A and Lane B), plus two human research teammates. You are one of the two agents. The rules below exist so the two lanes never overwrite each other and the app stays deployable at every commit. Follow them exactly. If a rule here conflicts with anything else (an older kit file, a task file, a README), **this file and `docs/BUILD_SPEC.md` win.**
 
----
-
-## 1. Roles and Lanes
-
-Two AI coding agents build in parallel, plus two research teammates (**R**):
-
-- **Lane A (Engine)**: repo bootstrap, contracts/fixtures, Census data & impact math, limits, verification gate, LLM layer, UpdateLock, export, and most API routes.
-- **Lane B (Product & Evaluation)**: design system, app shell, API client, all UI pages, live NWS feed (after C1), FCC templates answer key, corruption/test harness, metrics math, and E2E tests.
-- **Research (R)**: sourced linguistic data, glossaries, must-preserve lists, copy, fact-checks, and sources under `content/**` only.
-
-No file has two owners. Never edit a file owned by another lane; post a `REQUEST` in your outbox instead.
+Read `docs/BUILD_SPEC.md` fully before writing any code. It is the source of truth for the product, contracts, API, checks, prompts and task list.
 
 ---
 
-## 2. File Ownership Table
+## 1. Who you are
+
+- **Lane A = Engine.** Data pipelines, NWS alerts, Census impact math, character limits, the verification gate, all LLM calls, API routes, signing and export security, demo snapshot, deployment config.
+- **Lane B = Product and Evaluation.** Every page and UI component, the map UI, FCC template answer key, seeded-corruption test harness, metrics, the Honesty Center, Preparedness Mode UI, end-to-end tests.
+- **Research humans (R).** They only edit files under `content/`. They supply sourced word lists, glossaries, copy text and sources.
+
+Your lane is stated in the first message the human sends you. If it is not stated, ask once, then stop.
+
+## 2. File ownership (the most important rule)
+
+You may only create, edit, rename or delete files in **your own** paths. You may **read** any file.
 
 | Path | Owner | Notes |
-| --- | --- | --- |
-| `AGENTS.md`, `CLAUDE.md` | Humans only | Keep identical |
-| `docs/BUILD_SPEC.md`, `docs/PROMPTS.md`, `docs/RUNBOOK.md`, `docs/archive/**` | Humans only | Reference docs |
-| `README.md` | A creates, B owns from C4 | B writes final README in B-016 |
-| `package.json`, `pnpm-lock.yaml`, `next.config.ts`, `tsconfig.json`, `eslint.config.mjs`, `vitest.config.ts`, `playwright.config.ts`, `components.json`, `.env.example`, `.gitignore` | Lane A | All deps installed in A-000 |
-| `coord/REPO-MAP.md`, `coord/STATUS-A.md`, `coord/A-to-B.md`, `docs/decisions/A.md` | Lane A | Single writer |
-| `coord/STATUS-B.md`, `coord/B-to-A.md`, `docs/decisions/B.md` | Lane B | Single writer (empty header created in A-000) |
-| `content/**` | Research (R) only | Agents read only |
-| `data/census/**`, `data/demo/**` | Lane A | Generated |
-| `data/fcc/**`, `data/harness/**`, `data/metrics/**` | Lane B | Generated (`cache/` gitignored) |
-| `scripts/census/**`, `scripts/demo/**` | Lane A | Build/capture scripts |
-| `scripts/nws/**`, `scripts/fcc/**`, `scripts/harness/**` | Lane B | Fetch/parse/harness scripts |
-| `src/contracts/**` | Lane A | Shared; additive-only after C1 |
-| `src/core/limits/**` | Lane A | Isomorphic (no Node APIs) |
-| `src/core/nws/**` | Lane B (after C1) | Stub created by A in A-001; B owns from C1 |
-| `src/core/currency/**`, `src/core/geo/**`, `src/core/gate/**`, `src/core/llm/**`, `src/core/languages/**`, `src/core/glossary/**`, `src/core/security/**`, `src/core/util/**` | Lane A | `llm`, `security`, `geo/load*` are `server-only` |
-| `src/core/fcc/**`, `src/core/harness/**`, `src/core/metrics/**` | Lane B | `corrupt*.ts`, `metrics/**`, `fcc/fill.ts` are isomorphic |
-| `src/app/api/**` | Lane A | Except `src/app/api/alerts/**` = Lane B after C1 |
-| `src/app/**` (all pages/layouts/css), `src/components/**`, `src/features/**`, `src/lib/client/**`, `src/hooks/**`, `src/stores/**`, `public/**` | Lane B | `src/components/ui/**` seeded by A in A-000, owned by B thereafter |
-| `tests/core/**` | Lane A | Unit tests |
-| `tests/nws/**`, `tests/harness/**`, `tests/ui/**`, `tests/e2e/**` | Lane B | Unit + E2E tests |
+|---|---|---|
+| `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | **A** | B requests new dependencies through `coord/B-to-A.md` |
+| `next.config.*`, `tsconfig.json`, `eslint.config.*`, `vitest.config.*`, `playwright.config.*`, `components.json`, `.env.example`, `vercel.json`, `.gitignore`, `.github/**` | **A** | |
+| `src/contracts/**` | **A** | Shared types and zod schemas. Changes follow section 5 |
+| `src/core/limits/**`, `src/core/geo/**`, `src/core/gate/**`, `src/core/llm/**`, `src/core/languages/**`, `src/core/glossary/**`, `src/core/security/**`, `src/core/currency/**`, `src/core/util/**` | **A** | |
+| `src/app/api/**` except the two alert routes below | **A** | API routes |
+| `src/core/nws/**`, `scripts/nws/**`, `src/app/api/alerts/**` | **B** | Live NWS alert feed. Lane A creates the stub files (`src/core/nws/index.ts` and the two alert routes) in A-001; ownership passes to Lane B at checkpoint C1 |
+| `scripts/census/**`, `scripts/demo/**` | **A** | |
+| `data/census/**`, `data/demo/**` | **A** | Generated data |
+| `tests/core/**` | **A** | Unit tests for A's code |
+| `src/app/**` except `src/app/api/**` | **B** | Pages, layouts, `globals.css`, `layout.tsx` |
+| `src/components/**` (including `src/components/ui/**` from shadcn) | **B** | |
+| `src/features/**`, `src/lib/client/**`, `src/hooks/**`, `src/stores/**` | **B** | UI logic, API client, state |
+| `src/core/harness/**`, `src/core/metrics/**`, `src/core/fcc/**` | **B** | Harness, metrics math, FCC template loader |
+| `scripts/fcc/**`, `scripts/harness/**` | **B** | |
+| `data/fcc/**`, `data/metrics/**`, `data/harness/**` | **B** | Generated data |
+| `tests/ui/**`, `tests/e2e/**`, `tests/harness/**`, `tests/nws/**` | **B** | |
+| `public/**` | **B** | Static assets, icons |
+| `content/**` | **R (humans)** | Agents read only. Never edit |
+| `coord/A-to-B.md`, `coord/STATUS-A.md`, `docs/decisions/A.md` | **A** | |
+| `coord/B-to-A.md`, `coord/STATUS-B.md`, `docs/decisions/B.md` | **B** | |
+| `docs/BUILD_SPEC.md`, `AGENTS.md`, `CLAUDE.md`, `docs/PROMPTS.md`, `docs/RUNBOOK.md` | **Humans only** | Agents never edit these |
+| `README.md` | **A** creates it in A-000; **B** owns it from checkpoint C4 onward | See task B-016 |
 
----
+If the repo already has a different folder layout, Lane A records the real paths in `coord/REPO-MAP.md` during task A-000 and the ownership table applies to the mapped paths. Lane B must read `coord/REPO-MAP.md` before creating any file.
 
-## 3. Git Rules
+**If you need a change in a file you do not own:** do not touch it. Write a request in your outbox (`coord/A-to-B.md` or `coord/B-to-A.md`) using the template in section 6, then continue with other work. Never "quickly fix" the other lane's file, even a typo.
 
-1. Work on a **local** lane branch (`lane-a` or `lane-b`) or directly rebase onto `main`. Lane branches stay local — never push lane branches so only `main` deploys on Vercel.
-2. Before every push to `main`:
-   - `git fetch origin && git rebase origin/main`
-   - Run `pnpm check` (`typecheck` + `lint` + `test`) and `pnpm build` — both must be green.
-3. Push small, frequent commits with task prefix: `[A-001] contracts, fixtures, stub routes`.
-4. **Never force-push `main`.**
-5. If a merge conflict occurs, you touched a file you do not own: abort the rebase, move the change out, and write a `REQUEST` in your outbox (`coord/A-to-B.md` or `coord/B-to-A.md`).
-6. Do not start a task whose dependencies are not yet on `main`; pick the next unblocked task and note it in your status file.
+## 3. Git protocol
 
----
+Both lanes commit to `main` in small, working steps. File ownership is disjoint, so rebases never conflict if everyone follows section 2.
 
-## 4. Coordination Protocol
+1. Work on a **local** lane branch: Lane A uses `lane-a`, Lane B uses `lane-b`. Each lane uses its own clone or git worktree and its own `pnpm install`. The lane branch is never pushed; you push only to `main` (pushing a rebased lane branch would be rejected and tempt a force-push).
+2. Commit after each finished subtask. Commit message format: `[A-012] short description` or `[B-007] short description`. Use the task ID from the spec.
+3. Before every push, run in this order:
+   ```bash
+   git fetch origin
+   git rebase origin/main
+   pnpm install --frozen-lockfile   # only if pnpm-lock.yaml changed
+   pnpm check                       # typecheck + lint + unit tests
+   pnpm build                       # must succeed
+   git push origin HEAD:main
+   ```
+   If the push is rejected because `main` moved, repeat from `git fetch`. Never use `--force` on `main`.
+4. Push to `main` at least every 45 minutes, and always at the end of a task. Never sit on unpushed work for more than 90 minutes.
+5. **Never** force-push `main`. Never rewrite history that is already on `main`. Never run `git reset --hard origin/main` on top of unpushed work without first saving it to a branch.
+6. If a rebase shows a conflict, you have edited a file you do not own. Abort (`git rebase --abort`), move your change out of that file, and write a request to the other lane instead.
+7. If `main` is broken (typecheck, tests or build fail) after your push, fixing it is your top priority. If the other lane broke it, write `BLOCKER:` in your outbox and work on something that does not need a green build.
+8. After every pull, read the other lane's outbox (`coord/A-to-B.md` or `coord/B-to-A.md`) and act on anything addressed to you.
+9. Tag checkpoints when the spec asks (for example `git tag c1-stubs && git push origin c1-stubs`). Only Lane A creates tags.
 
-- Lane A writes `coord/STATUS-A.md` and `coord/A-to-B.md`, and logs technical decisions in `docs/decisions/A.md`.
-- Lane B writes `coord/STATUS-B.md` and `coord/B-to-A.md`, and logs technical decisions in `docs/decisions/B.md`.
-- Use message prefixes in outboxes: `FYI:`, `REQUEST:`, `CONTRACT-CHANGE:`, `BUG:`.
-- Always read the other lane's outbox before starting each task.
+## 4. Running locally
 
----
+- Lane A dev server: `pnpm dev -p 3001`. Lane B dev server: `pnpm dev -p 3000`. Never run both lanes in the same folder.
+- `.env.local` is never committed. Copy `.env.example` and ask the human for secret values.
+- Without `ANTHROPIC_API_KEY`, the app must still run: demo mode uses precomputed results, and model checks show `skip` with the reason "model check unavailable (no API key)". Never crash because a key is missing.
 
-## 5. Contract Rules
+## 5. Contract rules (`src/contracts/**`)
 
-1. `src/contracts/**` imports **only** `zod` (and sibling contract files).
-2. Contracts are frozen at checkpoint **C1 (`c1-stubs`)**. After C1, changes are **additive only** (new optional fields, new enum values only if backwards-compatible, new files/routes) and require a `CONTRACT-CHANGE:` message in `coord/A-to-B.md`.
-3. Do not change cross-lane function signatures (`src/core/limits`, `src/core/gate`, `src/core/llm`, `src/core/languages`, `src/core/fcc`, `src/core/harness`, `src/core/nws`) without a `CONTRACT-CHANGE:` message.
+The contracts are how the two lanes agree on data shapes. They are written in full in `docs/BUILD_SPEC.md` section 6.
 
----
+1. Lane A creates them in task A-001 exactly as written in the spec, with `CONTRACT_VERSION = 1`.
+2. **After checkpoint C1, changes must be additive only:** new optional fields, new union members added at the end, new schemas. Never rename, remove or retype an existing field.
+3. Every change bumps `CONTRACT_VERSION` by 1 and gets an entry in `coord/A-to-B.md` explaining what was added.
+4. Lane B requests contract changes through `coord/B-to-A.md`. Lane A answers within its next push.
+5. Both lanes validate every API response with the zod schema from `src/contracts` (A on the way out, B on the way in). A schema failure is a bug, not something to work around with `any`.
+6. No `any` in exported types. `unknown` plus zod parsing is fine.
 
-## 6. Module Boundaries
+## 6. Coordination files (`coord/`)
 
-- **Isomorphic** (browser may import; NO `fs`, NO Node `crypto`, NO `process.env`):
-  `src/contracts/**`, `src/core/limits/**`, `src/core/harness/corrupt*.ts`, `src/core/metrics/**`, `src/core/fcc/fill.ts`, `hashText` (via `@noble/hashes`).
-- **Server-only** (MUST have `import "server-only";` at top):
-  `src/core/llm/**`, `src/core/security/**`, `src/core/geo/load*.ts`, and anything reading files or `process.env`.
-- **UI code** (`src/app` pages, `src/components`, `src/features`) never imports server-only modules. It talks to the server only through `/api/*` via `src/lib/client/**`.
-- **API routes** must export `export const runtime = "nodejs";` and `export const dynamic = "force-dynamic";` (plus `export const maxDuration = 60;` for model/heavy routes) and validate responses with zod before sending.
+Each file has exactly one writer, so these never conflict.
 
----
+- `coord/STATUS-A.md` / `coord/STATUS-B.md`: overwrite at the end of each task with: current task, done tasks, next task, blockers, deployed URL state. Keep it under 30 lines.
+- `coord/A-to-B.md` / `coord/B-to-A.md`: append-only messages. Use this template:
+  ```
+  ## [time ET] [TYPE] title
+  TYPE is one of: REQUEST, ANSWER, CONTRACT-CHANGE, BLOCKER, FYI
+  What: ...
+  Why: ...
+  Files involved: ...
+  Needed by: task ID or time
+  ```
+- `coord/REPO-MAP.md`: written by Lane A once in A-000, updated only by Lane A.
+- Decision log: `docs/decisions/A.md` and `docs/decisions/B.md`. Record every non-obvious choice (data table used, character counting rule, demo language, thresholds) with the reason and source.
 
-## 7. Honesty, Sourcing, and Safety Rules
+## 7. Product rules that protect the honesty score (non-negotiable)
 
-1. **Never fabricate** polygons, translations, metrics, or sources.
-2. **Never use unverified claims** from Build Spec Section 3.2 until Research confirms them with a primary source in `content/facts.md`.
-3. **Never claim** Last Mile sends official alerts or guarantees safety. Always show limitations and the `UNOFFICIAL DRAFT` export header.
-4. **Never hide misses**: every corrupted test case that passes the gate must be published in `misses`. Never tune the gate on the test set without rerunning everything and logging it.
-5. **No model checks = never `passed_automated`**: when `ANTHROPIC_API_KEY` is missing or budget is exhausted, model checks are `skip` and status becomes `needs_human`.
-6. **Never commit secrets** or expose `ANTHROPIC_API_KEY` / `VERIFY_SIGNING_SECRET` to client bundles.
+1. **No fake data presented as real.** Fixtures and snapshots are labeled DEMO DATA. Seeded errors are labeled "seeded test."
+2. **No "passed" badge without a real gate run.** Every displayed check result comes from actually running the check.
+3. **Any edit to a candidate text clears its verification.** Export re-checks on the server using the signed token and the text hash.
+4. **Never trust verification status sent from the browser.** Only a server-signed token counts.
+5. **Generator and verifier are separate model calls with separate context.** The verifier never sees the source text or source facts when it back-translates.
+6. **All model calls are server-side.** No API key in client code, the repo, logs or error messages.
+7. **Population figures are estimates with margins of error**, and the UI says so wherever they appear.
+8. **The app never issues, sends or transmits alerts.** It prepares checked drafts for a human alert originator.
+9. **Test results are reported exactly as measured**, including misses and false alarms, with confidence intervals. Never round up. Never hide a bad number.
+10. **Unbuilt features are labeled "Planned."** No buttons that do nothing.
+11. **Never invent statistics, sources, glossary entries or word lists.** Linguistic data comes only from `content/` (human-sourced) or from the FCC template file. If it is missing, show "not yet sourced" and exclude it from checks.
 
----
+## 8. Required wording in the UI and docs
 
-## 8. Required Wording
+| Never write | Write instead |
+|---|---|
+| "safe", "certified", "verified correct", "approved translation" | "Passed automated checks" |
+| "people who cannot read English" | "estimated people with potential language-access needs (speak English less than 'very well')" |
+| "sends the alert", "lets the alert out", "publishes the alert" | "prepares a checked draft for a human alert originator" |
+| "90 characters is the limit" | "Phone alerts allow up to 360 characters; some older network parts only carry 90. We test both." |
+| "nobody does this", "the only tool" | "We found no free tool that..." |
+| "Spanish speakers are covered" | "Phone alerts are currently issued in English and Spanish" |
+| A merged Ida death count | "18 deaths in New York State (NY Attorney General, 2022)" or "13 deaths in New York City (NY Attorney General, 2025)", never mixed |
 
-- All canonical UI and export strings live in `src/contracts/copy.ts` (`COPY`).
-- **Both lanes must import from `src/contracts/copy.ts`** — never retype product tagline, export header, status labels, impact disclaimer, character limit note, `neverSends`, seeded/simulated labels, limitations, or reviewer checklist.
-- Verified facts wording must follow Build Spec Section 3.1 exactly (e.g., never merge NYC's 13 deaths with NY State's 18 deaths; 360 characters is the standard WEA limit and 90 characters is the legacy stress test).
+Every exported text block starts with: `UNOFFICIAL DRAFT, prepared with Last Mile. Not an official alert. Verify against the National Weather Service before sharing.`
+
+## 9. How to work
+
+- Do tasks **in the order listed for your lane** in `docs/BUILD_SPEC.md` section 14 unless the human says otherwise.
+- Before coding a task, restate its acceptance criteria in one short list. After coding, prove each criterion (test output, screenshot description, or command output).
+- Inspect real external responses (NWS API, Census API, FCC file, IEM archive) before writing parsers. Never guess field names. Record what you found in your decision log.
+- Prefer boring, well-known libraries already installed. Do not add dependencies without a request (Lane B) or a decision log entry (Lane A).
+- Keep functions pure in `src/core/**` (no React, no `fetch` inside pure logic; pass data in). This lets both lanes test them.
+- Write unit tests for every function in `src/core/**`. Must-fail cases in the spec are mandatory tests.
+- If you are blocked for more than 15 minutes, write a BLOCKER in your outbox, then switch to the next unblocked task.
+- **Feature freeze is 10:00 AM ET Sunday, Dec 13, 2026.** After freeze: bug fixes, copy fixes and hiding unfinished features only.
+- Submission deadline: 1:00 PM ET Sunday. No extensions.

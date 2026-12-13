@@ -1,27 +1,20 @@
-# Research Content Directory (`content/`)
+# content/ (research teammates only)
 
-> **Owner**: Research teammates (**R**) only. Coding agents read from `content/` and never edit it.
-> You may edit files directly via the GitHub web editor.
+Only the two research teammates edit this folder. The AI agents only read it.
 
-## Sourcing Rules
+| File | Task | Schema (docs/BUILD_SPEC.md) |
+|---|---|---|
+| `facts.md` | R-001, R-002 | free text: confirmed facts with exact quotes, URLs, dates; demo language decision |
+| `languages/bn.json`, `languages/vi.json` | R-003 | section 6.12 `LanguageConfigSchema`; example in section 14.3 |
+| `glossary/bn.json`, `glossary/vi.json` | R-004 | section 6.12 `GlossarySchema` |
+| `must-preserve.json` | R-005 | section 6.12 `MustPreserveSchema` |
+| `copy/method.md`, `copy/competitors.md`, `copy/operations.md` | R-006 | free text; competitor table in section 20.5 |
+| `SOURCES.md` | R-007 | list with access dates; start from section 22 |
+| `human-review/bn.json` | R-011 (optional) | section 6.12 `HumanReviewSchema`; no names or personal data |
+| `submission.md` | R-009 | final form text |
 
-Every linguistic item (negation markers, direction pairs, AM/PM words, glossary entries) **must** include a `source` matching `src/contracts/content.ts`:
-- A valid URL (`https://...`) to an official or reputable reference (e.g., NYC Emergency Management, US agency publications, reputable dictionaries), OR
-- `"FCC template: <Alert Type> (<lang>)"`, OR
-- `"Native speaker review ..."` recorded in `content/human-review/<code>.json`.
-
-Mark any unconfirmed glossary entry with `"status": "needsReview"` (it will be excluded from automated gate checks until confirmed).
-
-## Files to Create
-
-| Task | Output File(s) | Due (ET) | Summary |
-| --- | --- | --- | --- |
-| R-001 | `content/facts.md` | 2:00 AM | Fact-check Section 3.2 unverified claims against primary sources with exact quotes & URLs |
-| R-003 | `content/languages/bn.json`, `content/languages/vi.json` | 2:30 AM (critical) | Language configs matching `LanguageConfigSchema` (`src/contracts/content.ts`) |
-| R-004 | `content/glossary/bn.json`, `content/glossary/vi.json` | 3:30 AM | 15–30 sourced emergency terms per language matching `GlossarySchema` |
-| R-005 | `content/must-preserve.json` | 3:30 AM | Must-preserve checklist per `alertTypeKey` matching `MustPreserveSchema` |
-| R-002 | `content/facts.md` | 3:30 AM | Confirm main demo language from A-006 top-10 list (default candidate: `bn`) |
-| R-006 | `content/copy/method.md`, `content/copy/competitors.md`, `content/copy/operations.md` | 6:00 AM | Honesty & method copy, competitor table, operational split |
-| R-007 | `content/SOURCES.md` | 6:00 AM | Complete sources list with access dates |
-| R-011 | `content/human-review/bn.json` (optional) | 8:00 AM | Native reader checks 10 Bengali outputs (no personal names) |
-| R-009 | `content/submission.md` | 11:30 AM | Final submission text (< 2,000 chars), phrase connection, sources, AI declaration |
+Rules:
+- Every word list item, glossary term and fact needs a source: a URL you opened yourself, the FCC template file ("FCC template: <alert type> (<language>)"), or "Native speaker review (R-011)".
+- Not sure? Use `"status": "needsReview"` (glossary) or leave it out. Unconfirmed items are excluded from the checks, which is fine.
+- Validate JSON before committing (paste into any JSON validator). The app's `/api/health` lists files that fail to load.
+- Commit message format: `[R-003] bn language data`.
