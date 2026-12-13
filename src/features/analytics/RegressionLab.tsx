@@ -173,6 +173,7 @@ export function RegressionLab({ data }: { data: LabData }) {
             <p className="text-xs leading-5 text-steel">
               A planted error that passes is the failure that matters most. This is measured on errors we planted on purpose, not on mistakes real translators make.
             </p>
+            <p className="text-xs leading-5 text-steel">Passing automated checks is not a guarantee of safety.</p>
           </div>
           <div className="grid grid-cols-2 gap-px bg-hairline sm:grid-cols-3">
             <MetricTile label="Clean translations" value={totals.clean} detail="Unmodified reference texts" />
@@ -535,6 +536,7 @@ export function LabNotMeasured({ data }: { data: LabData }) {
             <p className="text-[0.8125rem] leading-5 text-steel">
               Until a live run writes its results there are no catch rates to show, and we do not show sample numbers. Every tile on this screen reads the run&apos;s own output file and nothing else.
             </p>
+            <p className="text-xs leading-5 text-steel">Passing automated checks is not a guarantee of safety.</p>
             {data.metricsProblem ? <LimitationNote className="text-xs">{data.metricsProblem}</LimitationNote> : null}
           </div>
           <div className="grid grid-cols-2 gap-px bg-hairline sm:grid-cols-3">

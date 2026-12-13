@@ -4,7 +4,8 @@ import { measuredCatches } from "./metrics";
 
 test("Honesty Center shows only the metrics file's numbers, or Not measured yet without it", async ({ page }) => {
   await page.goto("/honesty");
-  await expect(page.getByRole("heading", { level: 1, name: "Honesty Center" })).toBeVisible();
+  await expect(page).toHaveURL(/\/analytics/);
+  await expect(page.getByRole("heading", { level: 1, name: "Analytics and testing" })).toBeVisible();
   const measured = measuredCatches();
   if (measured.length === 0) {
     await expect(page.getByText("Not measured yet.", { exact: true })).toBeVisible();
@@ -13,11 +14,11 @@ test("Honesty Center shows only the metrics file's numbers, or Not measured yet 
   } else {
     // A live harness run wrote the metrics file: the page shows exactly its counts, including the misses.
     await expect(page.getByText("Not measured yet.", { exact: true })).toHaveCount(0);
-    await expect(page.getByText(/^Caught \d+ of \d+ seeded errors/)).toHaveCount(measured.length);
-    for (const m of measured) {
-      await expect(page.getByText(new RegExp(`^Caught ${m.k} of ${m.n} seeded errors \\(`)).first()).toBeVisible();
-      await expect(page.getByText(`Missed ${m.n - m.k}.`, { exact: true }).first()).toBeVisible();
-    }
+    const K = measured.reduce((a, m) => a + m.k, 0);
+    const N = measured.reduce((a, m) => a + m.n, 0);
+    const M = N - K;
+    await expect(page.getByText(new RegExp("^" + M + " of " + N + " planted errors passed")).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Errors missed (" + M + ")" })).toBeVisible();
   }
   await expect(page.getByText(/Passing automated checks is not a guarantee of safety/).first()).toBeVisible();
   await expect(page.getByText(/\d+(\.\d+)?% caught/)).toHaveCount(0);
@@ -25,7 +26,8 @@ test("Honesty Center shows only the metrics file's numbers, or Not measured yet 
 
 test("Break it: plant buttons wait for text, check shows only the server's answer", async ({ page }) => {
   await page.goto("/analytics/check");
-  await expect(page.getByRole("heading", { level: 1, name: "Break it" })).toBeVisible();
+  await expect(page).toHaveURL(/\/translate\/check/);
+  await expect(page.getByRole("heading", { level: 1, name: "Check any translation" })).toBeVisible();
   const box = page.getByRole("textbox", { name: "Translated alert text" });
   // The planted error uses the selected language's sourced negation words, so pick the language of the text.
   // Choosing it prefills that language's demo draft (if any); wait for that before typing over it.
@@ -48,11 +50,13 @@ test("Break it: plant buttons wait for text, check shows only the server's answe
 
 test("Preparedness: sample area gives a simulated estimate and no export", async ({ page }) => {
   await page.goto("/prepare");
-  await expect(page.getByRole("heading", { level: 1, name: "Preparedness Mode" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^SIMULATION/ }).first()).toBeVisible();
-  await page.getByRole("button", { name: /Use a sample area/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Preparedness" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^SIMULATION\..*Simulation drafts cannot be exported\./ }).first()).toBeVisible();
+  await page.getByRole("button", { name: /Use a sample area/ }).first().click();
+  await page.getByRole("button", { name: "Estimate impact" }).click();
   await expect(page.getByText(/≈ [\d,]+/).first()).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("Simulation drafts cannot be exported.")).toBeVisible();
+  await page.getByRole("button", { name: /5 Outcome/ }).click();
+  await expect(page.getByText(/^Simulation drafts cannot be exported\./)).toBeVisible();
   await expect(page.getByRole("button", { name: /^Export/ })).toHaveCount(0);
 });
 
