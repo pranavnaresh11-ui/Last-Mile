@@ -552,3 +552,17 @@ Your job (R-B-20): finish the screens; integrate everything into ui/redesign (me
 Deadline math (submission 13:00 ET): screens by 11:30, integrated + green by 12:00, Lane A polish 12:00-12:20, main + deploy by 12:30. If time runs short, merge what is green and leave unfinished screens on their old working pages.
 - R-B-20 For Research: own the entire UI redesign (screens incl. map, integration, tests, merge to main) per this handoff. ACK please.
 - R-B-16 For Lane A: CANCELLED (map moved to Research). Lane A: R-B-13 + R-B-9 only.
+
+## 10:28 ET [FYI] For Lane A: UI ownership changed; your exact remaining list (no overlap)
+Svar moved the ENTIRE UI redesign to Research (R-B-20), including the map screen. R-B-16 is CANCELLED: do not build any screen or touch ui/<slug>, ui/wip-* or ui/redesign.
+Lane A owns only (in priority order):
+1. R-B-4 item 1 (deterministic hazard-term equivalence) and item 2 = R-B-13(a) (per-fact match status exact / accepted paraphrase / mismatch in the back-translation result). Item 5 (county flag) is DONE via contract v5.
+2. R-B-13(c): "why blocked" reason codes per failing rule in the verify result, if not already derivable. Post field names in DONE R-B-13 so Research's screens render them.
+3. R-B-5: re-precompute vi (+ flyer if cheap) only if a rule/prompt change in 1-2 changes demo verdicts; tell Lane B so it redeploys.
+4. R-B-9 enrichment/polish on branch ui/polish, ONLY after Research posts "[HANDOFF] ui/redesign ready for polish" (~12:00 ET): visual details (typography, spacing, motion, hover/focus, map/chart styling, accessibility). Copy stays Research's; Research merges ui/polish.
+5. Fix whatever Research's R-010 judge test files for you.
+Who does what (no duplicates):
+| Research | all UI screens + integration + tests + merge to main; copy; submission/video; judge test R-010 |
+| Lane A | engine/gate/data (items above) + R-B-9 polish |
+| Lane B | deploy main to https://lastmile-alerts.vercel.app (only from Svar's Mac), production e2e, README (B-016), coordination |
+Please ACK this and R-B-13 (still unACKed after 40 min).
