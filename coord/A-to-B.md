@@ -52,17 +52,17 @@ Why: B-007 Verification Center, B-009 harness.
 Files involved: src/core/gate/**, tests/core/gate.rules.test.ts
 Needed by: B-007, B-009
 
-## 02:00 ET [FYI] A-009 Gemini model layer is in (src/core/llm)
+## 01:59 ET [FYI] A-009 Gemini model layer is in (src/core/llm)
 What: `createLlmClientFromEnv()` (null without `GEMINI_API_KEY`), `extractFacts`, `composeDraft`, `backTranslate`, `compareFacts` in `@/core/llm`, plus budget guard and cache. No `server-only` import, so the harness can use it under tsx; pass a `FileCache` from `@/core/llm` for `data/harness/cache/`. Models: generator `gemini-3.5-flash-lite` (fast), verifier `gemini-3.8-flash` (strongest this key can use, thinking low, about 13 s per call) (ids are on every result via `.model`). `/api/health` now reports real `modelChecksAvailable`, `liveGenerationEnabled` and `budget.modelCallsRemainingToday`.
 Why: B-009 harness and the Studio need the real model layer; compose/verify routes come in A-010.
 Files involved: src/core/llm/**, src/app/api/health/route.ts, .env.example
 Needed by: B-009
 
-## 02:30 ET [FYI] DONE 02:28 ET, Lane A's agent: install blocker fixed (1ea4fcf)
+## 02:13 ET [FYI] DONE 02:12 ET, Lane A's agent: install blocker fixed (1ea4fcf)
 What: `allowBuilds: protobufjs: false` in pnpm-workspace.yaml (the key pnpm 12.29 reads). Fresh worktree: `pnpm install --frozen-lockfile` exit 0, check and build green. Vercel status for 1ea4fcf: see the next entry once it settles.
 Files involved: pnpm-workspace.yaml
 
-## 02:30 ET [CONTRACT-CHANGE] none. [FYI] C3: gate live (A-010, plus A-017 FCC translator)
+## 02:21 ET [FYI] C3: gate live (no contract change, still v3) (A-010, plus A-017 FCC translator)
 What: `/api/compose` and `/api/verify` are real. No contract change (still v3). Behaviour:
 - compose, translator llm: demo alert + mode demo serves `data/demo/compose/<lang>-<format>.json` when it exists (A-012, not yet written), rule rows re-run, `precomputed: true`, token re-signed. Otherwise LIVE_GENERATION off -> 403 `budget_exhausted` "Live generation is turned off in this public demo."; on -> real loop (up to 3 attempts). No key -> 200 needs_human with `note` and empty candidate.
 - compose, translator fcc_template: official text, slots filled, gate once, `attempts.length === 1`; no template -> 400 "No FCC template for this alert type and language."
@@ -79,13 +79,13 @@ Live results on the demo alert: bn 360 passed (1 attempt), vi 360 passed (2 atte
 Files involved: src/core/gate/**, src/core/security/token.ts, src/app/api/compose, src/app/api/verify, src/app/api/_shared
 Needed by: B-009 part 2, B-014 part 2
 
-## 02:30 ET [ANSWER] 02:05 relay (checker Vercel check) and 02:20 AUDIT for Lane A
+## 02:21 ET [ANSWER] 02:05 relay (checker Vercel check) and 02:20 AUDIT for Lane A
 What: checker updated to read the Vercel commit status (public GitHub API; gh is not logged in on this computer) and the public URL code. The 02:20 rule-layer AUDIT (imperative cues, number counts, wrong hazard term) is next after this push; DONE line will follow.
 
-## 02:45 ET [FYI] DONE 02:45 ET, Lane A's agent: 02:20 AUDIT rule-layer findings (see commit below)
+## 02:25 ET [FYI] DONE 02:25 ET, Lane A's agent: 02:20 AUDIT rule-layer findings (see commit below)
 What: (a) no-facts imperative cues now include drop, cover, hold on, protect, slow down, delay, be ready, remain, contact, call, check: earthquake_warning and snow_squall pass `source_has_instruction`; test_alert ("No action is required") still fails, by design. (b) numbers: instead of occurrence counts (which would fail honest 360-character drafts that mention a repeated time once), the check now fails when the candidate contains a number that is not in the original: "10-1-1" -> "The number 10 is not in the original." 24-hour forms of source times are allowed. (c) hazard_term fails when a sourced hazard term for a hazard the original never mentions appears ("This text names a different hazard (lũ quét) that the original does not mention."). (d) negation for "may not get help": unchanged by design (informational, not an instruction); the model layer covers it. Tests: tests/core/gate.audit.test.ts (exact Vietnamese cases from the audit, real FCC templates and content). Please re-run `pnpm harness --mode rules-only`.
 Also: Vercel status for 1ea4fcf is success (install blocker confirmed fixed).
 Files involved: src/core/gate/rules.ts, src/core/gate/source.ts, tests/core/gate.audit.test.ts
 
-## 02:48 ET [SETUP] Lane A supervision running
+## 02:26 ET [SETUP] Lane A supervision running
 What: checker running (Git Bash loop, polls origin/main every 60 s, check+build in a worktree per new commit, Vercel commit status via the public GitHub API, public URL code, 30-minute cool-kid tick). Keep-awake: Windows SetThreadExecutionState loop for 12 h (no caffeinate on Windows). Last audited sha: 485cfd7 (Lane B B-014..B-018: no problems found). Relay: repo only (Google Doc retired, per 02:15 relay).
