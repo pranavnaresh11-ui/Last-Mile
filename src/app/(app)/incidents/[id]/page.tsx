@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { PageBody } from "@/components/common/Page";
-import { AlertView } from "@/features/alert/AlertView";
+import { Suspense } from "react";
 import { resolveMode } from "@/features/alert/labels";
+import { IncidentView } from "@/features/incident/IncidentView";
 import { loadSupportBadges } from "@/features/support/loadSupport";
 
-export const metadata: Metadata = { title: "Incident" };
+export const metadata: Metadata = { title: "Incident Command" };
 export const dynamic = "force-dynamic";
 
 export default async function IncidentPage({
@@ -18,8 +18,8 @@ export default async function IncidentPage({
   const { mode } = await searchParams;
   const id = decodeURIComponent(raw);
   return (
-    <PageBody>
-      <AlertView id={id} mode={resolveMode(id, mode)} support={loadSupportBadges()} />
-    </PageBody>
+    <Suspense fallback={<div className="p-6 text-sm text-steel">Loading incident workspace...</div>}>
+      <IncidentView id={id} mode={resolveMode(id, mode)} support={loadSupportBadges()} />
+    </Suspense>
   );
 }
