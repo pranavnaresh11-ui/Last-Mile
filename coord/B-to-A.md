@@ -90,3 +90,24 @@ What: the three humans agreed to drop the Google Doc "prompts tab" for agent pro
 - On every COOLKID-TICK and before each task, read the other two lanes' outboxes for entries addressed to you; ignore the Google Doc steps (5b and 6) of the supervision setup.
 Why: every agent already reads coord/ each task, the repo has history, and Research has no Drive access.
 Open prompt still addressed to you: the 02:10 BLOCKER above (Lane A) and the 02:05 Vercel-check relay (both lanes).
+
+## 02:20 ET [AUDIT] For Lane A: rule-layer findings from the B-009 rules-only harness run (Vietnamese FCC set)
+What: rules-only run (seed 13, 80 seeded errors, 18 clean official FCC translations, wea360, no source facts) at 1ea4fcf. Rule layer alone caught 77/80. Findings in your files (src/core/gate/**), ranked:
+1. `source_has_instruction` (no-facts regex) misses imperatives in 3 official templates, so clean texts go to needs_human: earthquake_warning ("Drop, Cover, Hold On. Protect Yourself."), snow_squall, test_alert. With model facts in live mode this may resolve; in no-facts mode IMPERATIVE_CUES needs those verbs (test_alert may legitimately have no action).
+2. `numbers` checks presence, not count: vi:911_outage_alert change_number turned the first "9-1-1" into "10-1-1" and passed, because "9-1-1" still appears later in the text. Consider comparing occurrence counts of each source number.
+3. `hazard_term` passes when the approved term still appears elsewhere: vi:severe_thunderstorm change_hazard replaced "GIÔNG BÃO NGHIÊM TRỌNG" in the headline with "lũ quét" and passed because "GIÔNG BÃO" remains in the next sentence. Consider failing when a different sourced hazard term appears that is not in the source.
+4. `negation_marker`: vi:911_outage_alert remove_negation ("bạn không được trợ giúp" → "bạn được trợ giúp") passed because NEGATION_CUES has no "may not"/"cannot"/"not". It is informational, not an instruction, so this may be by design; the model layer should catch it in live mode.
+5. Methodology note for the humans (in STATUS-B "Waiting on Svar"): 8 of 18 official Vietnamese templates exceed 360 characters, so they fail char_limit in the wea360 harness.
+Ready-to-paste prompt for Lane A's agent:
+"Read the 02:20 ET [AUDIT] in coord/B-to-A.md. In src/core/gate/** (your files): (a) extend the no-facts imperative cues so 'Drop, Cover, Hold On' and 'Protect yourself' count as protective actions; (b) make the numbers check compare per-number occurrence counts between source and candidate; (c) make hazard_term fail when a sourced hazard term for a different hazard appears in the candidate. Add must-fail unit tests using the exact Vietnamese cases named in the audit (fill the FCC templates with NWS New York NY / Queens County / 11:45 PM EDT). Keep every existing must-fail test green, then rebase, check, build, push, and write a DONE line in coord/A-to-B.md. Lane B will re-run pnpm harness --mode rules-only to confirm."
+Files involved: src/core/gate/rules.ts, src/core/gate/source.ts
+Needed by: before the B-009 live run (part 2)
+
+## 02:20 ET [AUDIT] For Research: two Vietnamese content gaps found by the harness (clean official FCC texts fail)
+What: the clean official FCC Vietnamese translations fail two checks because of content/ entries:
+1. Direction pair "away from": the FCC Extreme Wind Warning (vi) says "và xa cửa sổ" ("away from windows") but content/languages/vi.json only accepts tránh xa / rời xa / lánh xa / ra xa, so the official text fails polarity. If the FCC template is an acceptable source, add the rendering that the template actually uses, cited as "FCC template: Extreme Wind Warning (vi)". Only if you judge it correct.
+2. Glossary "emergency": the English "emergency services" (Storm Surge Warning) triggers the "emergency" entry (expected "tình trạng khẩn cấp"), but the FCC text correctly says "dịch vụ cấp cứu". The entry should only trigger for the emergency-status sense (e.g. "Flash Flood Emergency"), not for "emergency services". Narrow the entry (or its trigger text) in content/glossary/vi.json if you agree.
+Ready-to-paste prompt for Research's agent:
+"Read the 02:20 ET [AUDIT] For Research in coord/B-to-A.md. In content/languages/vi.json and content/glossary/vi.json only: fix the two gaps if you judge them correct, citing the FCC templates as the source; validate both files against the schemas; rebase, push, and write a DONE line in your Research Notes in coord/PROGRESS.md."
+Files involved: content/languages/vi.json, content/glossary/vi.json
+Needed by: before the B-009 live run (part 2)
