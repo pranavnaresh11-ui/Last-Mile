@@ -8,6 +8,7 @@ test.describe("Overlapping alerts", () => {
     const n = api.confirmed.length as number;
     const errors = watchErrors(page);
     await page.goto(IDA);
+    await page.getByText(/^More details/).click();
     const panel = page.getByRole("region", { name: n === 0 ? "No other alerts overlap this area" : `Overlaps with ${n} other alert${n === 1 ? "" : "s"}` });
     await expect(panel).toBeVisible();
     await expect(panel.getByTestId("overlap-summary")).toContainText(`Compared with ${api.candidatesScanned} archived`);

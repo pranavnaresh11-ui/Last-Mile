@@ -10,6 +10,7 @@ test("Ida alert page: age and disability measures match the server, with ranges 
   const depth = await res.json();
   await page.goto(IDA);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await page.getByText(/^More details/).click();
   const panel = page.getByRole("region", { name: "Age and disability in this area" });
   await expect(panel).toBeVisible();
   if (!depth.ageDisability.available) {

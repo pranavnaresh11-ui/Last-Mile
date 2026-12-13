@@ -121,7 +121,6 @@ export function AlertView({ id, mode, support, sourceGuard }: { id: string; mode
           ) : (
             <ImpactPanel impact={impactQ.data} countLabel={unitsQ.data?.countLabel} />
           )}
-          {impactReq !== null ? <AgeDisabilityPanel depth={depthQ.data} error={depthQ.isError} /> : null}
         </div>
       </div>
 
@@ -129,9 +128,14 @@ export function AlertView({ id, mode, support, sourceGuard }: { id: string; mode
         <LanguageTable languages={impactQ.data.languages} alertId={alert.id} mode={mode} support={support} />
       ) : null}
 
-      <OverlapPanel id={alert.id} mode={mode} />
-
-      <IncidentTimeline alertId={alert.id} />
+      <details className="group rounded-lg border border-border p-3">
+        <summary className="cursor-pointer text-sm font-medium text-muted-foreground">More details (age and disability, overlapping alerts, timeline)</summary>
+        <div className="mt-4 space-y-6">
+          {impactReq !== null ? <AgeDisabilityPanel depth={depthQ.data} error={depthQ.isError} /> : null}
+          <OverlapPanel id={alert.id} mode={mode} />
+          <IncidentTimeline alertId={alert.id} />
+        </div>
+      </details>
     </div>
   );
 }
