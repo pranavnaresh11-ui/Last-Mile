@@ -4,9 +4,16 @@ import { useState } from "react";
 import { Check, Copy, Download, Loader2 } from "lucide-react";
 import { COPY, type Format } from "@/contracts";
 import { ErrorState } from "@/components/common/ErrorState";
-import { LimitationNote } from "@/components/common/LimitationNote";
-import { useExport } from "@/hooks/api";
-import { exportFilename, exportView, NOTE_MAX } from "./logic";
+import { useAlertStatus, useExport } from "@/hooks/api";
+import { currencyBanner, exportFilename, exportView, NOTE_MAX, type CurrencyTone } from "./logic";
+
+const TONE: Record<CurrencyTone, string> = {
+  pass: "border-lm-pass/60 text-lm-pass",
+  neutral: "border-border text-muted-foreground",
+  warning: "border-lm-warning/60 text-lm-warning",
+  severity: "border-lm-severity/60 text-lm-severity",
+  simulation: "border-lm-simulation/60 text-lm-simulation",
+};
 
 function download(name: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -55,6 +62,9 @@ export function ExportPanel({
   };
 
   const view = exp.data ? exportView(exp.data) : null;
+  // UpdateLock preview (13.2). Shown before export; the server re-checks it at export (13.3 step 6) and decides.
+  const status = useAlertStatus(alertId, demo && simulateCancel ? "cancelled" : "none");
+  const banner = exp.data ? currencyBanner(exp.data.currency) : status.data ? currencyBanner(status.data) : null;
 
   return (
     <section aria-labelledby="export-h" className="space-y-4 rounded-lg border border-border bg-card p-4">
@@ -110,6 +120,20 @@ export function ExportPanel({
         </label>
       ) : null}
 
+      <div aria-live="polite" data-testid="alert-currency">
+        {banner ? (
+          <p className={`rounded-md border p-2 text-sm ${TONE[banner.tone]}`}>
+            <span className="font-medium">{banner.title}.</span> {banner.reason}
+          </p>
+        ) : status.isError ? (
+          <p className="rounded-md border border-lm-warning/60 p-2 text-sm text-lm-warning">
+            Alert status could not be checked here. Export will check it again on the server.
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">Checking whether the alert is still current…</p>
+        )}
+      </div>
+
       <button
         type="button"
         onClick={prepare}
@@ -127,9 +151,6 @@ export function ExportPanel({
           <p role="alert" className="rounded-md border border-lm-severity/60 p-3 text-sm text-lm-severity">
             Export blocked: {view.reason}
           </p>
-        ) : null}
-        {view?.kind === "placeholder" ? (
-          <LimitationNote>Placeholder response: the server&apos;s export is not built yet, so there is nothing to copy.</LimitationNote>
         ) : null}
         {view?.kind === "ready" && exp.data ? (
           <div className="space-y-2">

@@ -262,7 +262,7 @@ export function StudioView({
 
           {placeholder ? (
             <LimitationNote>
-              Placeholder response: the server&apos;s checks are not built yet, so this text was not checked. No result is shown.
+              Placeholder response: the server returned sample data, not a real check. No result is shown.
             </LimitationNote>
           ) : null}
           {!placeholder && state.compose?.note ? <LimitationNote>{state.compose.note}</LimitationNote> : null}

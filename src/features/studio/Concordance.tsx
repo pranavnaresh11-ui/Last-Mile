@@ -81,7 +81,7 @@ export function Concordance({
       {tooLong ? <LimitationNote>The official text is longer than the checker accepts (2,000 characters).</LimitationNote> : null}
       {verify.isError ? <ErrorState error={verify.error} title="The check could not run" /> : null}
       {result && placeholder ? (
-        <LimitationNote>Placeholder response: the server&apos;s checks are not built yet, so this text was not checked. No result is shown.</LimitationNote>
+        <LimitationNote>Placeholder response: the server returned sample data, not a real check. No result is shown.</LimitationNote>
       ) : null}
       {result && !placeholder ? (
         <div className="space-y-2" aria-live="polite">

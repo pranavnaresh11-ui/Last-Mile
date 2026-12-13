@@ -192,7 +192,7 @@ export function PrepareView({ templates }: { templates: Record<SampleAlertTypeKe
         </div>
         {compose.isError ? <ErrorState error={compose.error} title="The draft could not be prepared" /> : null}
         {result && placeholder ? (
-          <LimitationNote>Placeholder response: the server&apos;s translation and checks are not built yet, so no draft or result is shown.</LimitationNote>
+          <LimitationNote>Placeholder response: the server returned sample data, not a real check, so no draft or result is shown.</LimitationNote>
         ) : null}
         {result && !placeholder ? (
           <div className="space-y-3" aria-live="polite">

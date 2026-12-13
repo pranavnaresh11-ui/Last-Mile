@@ -84,7 +84,7 @@ export function NaiveVsVerified({
             ) : verify.isError ? (
               <ErrorState error={verify.error} title="The check could not run" />
             ) : seededGate && seededPlaceholder ? (
-              <LimitationNote>Placeholder response: the server&apos;s checks are not built yet, so no result is shown.</LimitationNote>
+              <LimitationNote>Placeholder response: the server returned sample data, not a real check, so no result is shown.</LimitationNote>
             ) : seededGate ? (
               <>
                 <StatusPill status={seededGate.status} />

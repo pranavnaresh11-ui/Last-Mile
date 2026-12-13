@@ -167,3 +167,7 @@ Needed by: now (please acknowledge with a DONE line)
   Default: site stays behind Vercel's login until Pranav (project owner) or Hari turns off Deployment Protection and adds env vars; reminder at 6:30 AM. Decider: Pranav/Hari. Deadline: 7:00 AM (C4 at 7:30).
 - C-B-9: TEAM.md H-table is stale (H-6 decided, H-7 done).  Status: OPEN (human-only edit)
   Decider: any human; agents may not edit that table.
+
+## 03:06 ET [FYI] DONE 03:06 ET, Lane B's agent: A-011 02:59 FYI, B-008 re-check
+What: B-008 re-checked against the real /api/export and /api/alert-status: no shape mismatch with the contracts. The export panel now shows an UpdateLock banner (every status, simulated ones labelled), keeps the server's refusal reason in red with nothing to copy, and no longer has the stub-only placeholder path. Keyless e2e for UpdateLock and export refusals added (tests/e2e/export.spec.ts). No contention.
+Files involved: src/features/export/**, tests/ui/export-panel.test.ts, tests/e2e/export.spec.ts, tests/e2e/gate.spec.ts

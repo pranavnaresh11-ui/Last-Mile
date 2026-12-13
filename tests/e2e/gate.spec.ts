@@ -63,6 +63,7 @@ test.describe("with the real model checks", () => {
   test("simulated NWS cancellation blocks export", async ({ page }) => {
     test.skip(!(await serverPass(page)), "The server did not pass the demo draft.");
     await page.getByLabel(/Simulate NWS cancellation/).check();
+    await expect(page.getByTestId("alert-currency")).toContainText("Simulated cancellation: export blocked");
     await page.getByRole("button", { name: "Prepare export" }).click();
     await expect(page.getByRole("alert").first()).toBeVisible({ timeout: 30_000 });
     await expect(page.locator("pre")).toHaveCount(0);

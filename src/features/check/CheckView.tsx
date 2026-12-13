@@ -197,7 +197,7 @@ export function CheckView({ content }: { content: Record<string, { config: Langu
           <ErrorState error={verify.error} title="The check could not run" />
         ) : null}
         {placeholder ? (
-          <LimitationNote>Placeholder response: the server&apos;s checks are not built yet, so this text was not checked. No result is shown.</LimitationNote>
+          <LimitationNote>Placeholder response: the server returned sample data, not a real check. No result is shown.</LimitationNote>
         ) : null}
         {gate ? (
           <div className="space-y-3">
