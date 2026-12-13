@@ -7,6 +7,7 @@ import { routes } from "@/lib/routes";
 import { cn } from "cn";
 import { SETTINGS_GROUPS, SETTINGS_SECTIONS, type SettingsSection, type SettingsServerData } from "./logic";
 import { AppearanceSection, LanguagesSection, NotificationsSection, ProfileSection, SecuritySection } from "./PersonalSections";
+import { PreferencesEffect } from "./PreferencesEffect";
 import { ApplicationSection, DataSourcesSection, ServicesSection } from "./SystemSections";
 
 const ICON: Record<SettingsSection, LucideIcon> = {
@@ -28,6 +29,7 @@ export function SettingsView({ section, server }: { section: SettingsSection; se
   const current = SETTINGS_SECTIONS.find((s) => s.id === section) ?? SETTINGS_SECTIONS[0];
   return (
     <>
+      <PreferencesEffect />
       <PageHeader title="Settings" description="Your preferences in this browser, and the real status of the models, feeds and data behind the app. Anything not built or not configured says so." />
       <PageBody className="grid items-start gap-x-10 gap-y-5 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
         <nav aria-label="Settings sections" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:sticky lg:top-5 lg:mx-0 lg:block lg:space-y-5 lg:overflow-visible lg:px-0 lg:pb-0">
