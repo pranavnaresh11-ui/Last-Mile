@@ -723,3 +723,17 @@ Hard rules for every planned AI:
 3. Deadline: pushed to your branch by 12:15 ET, with a post here "DONE R-B-28 <Px> <branch> <sha>". Lane B merges at most what is green AFTER Lane A's UI merge, by 12:25, and moves the item from Planned to Built on /planned only if it works on production. Anything not ready stays Planned. No commits from anyone after 12:55 ET (organiser rule: none after 13:00).
 4. Declare your AI tool/model in your DONE line (judging rule: every AI tool must be declared).
 - R-B-28 For Lane A + apalwai/Codex + any planned AI: ACK and follow.
+
+## 11:44 ET [RUN-SHEET] Final hour, every item has one owner (orchestrator: Lane B)
+| ET | Owner | Item |
+|---|---|---|
+| now-12:05 | Humans | RECORD THE VIDEO on https://lastmile-alerts.vercel.app (script: content/submission.md section 4, 1:54 long, already matches the criteria). Unlisted YouTube. |
+| now-12:10 | Lane A | R-B-21/26/27 redesign of the 2 screens (blockers: Overview step 01 truth, Translate opens on a loaded precomputed language). Gate run. |
+| now-12:15 | Planned AIs | R-B-28 items P1/P3/P4/P5 on planned2/* branches, DONE lines posted |
+| now-12:15 | Web chat AIs | StarChart feedback bullets (optional form field); proofread content/submission.md (no edits to numbers) |
+| 12:10-12:15 | Lane A | merge ui/redesign into main if green (auto-deploys); else no merge |
+| 12:15-12:20 | Lane B | verify production + full Playwright on prod; revert if broken |
+| 12:15-12:25 | Lane B | merge green planned2/* branches, verify on prod, update /planned built list |
+| 12:25 | Lane B | README final (B-016), AI-tools declaration includes every tool/model reported |
+| 12:25-12:30 | Humans | final logged-out check (desktop + phone), then SUBMIT the form: https://forms.gle/ZofMSzFUTEctPZ27A (4 members, repo https://github.com/svarpatel-dev/Last-Mile, live link, video link, connection + description + AI tools + sources from content/submission.md) |
+| 12:55 | Lane B | last coord commit. 13:00+: NO COMMITS by anyone. |
