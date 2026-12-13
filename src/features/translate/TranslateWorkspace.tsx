@@ -275,7 +275,7 @@ export function TranslateWorkspace({
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
 
           {/* CENTER: composer */}
-          <div className="order-1 min-w-0 space-y-4 lg:order-none lg:col-start-1 lg:row-start-2 xl:col-start-2 xl:row-start-1">
+          <div className="order-1 min-w-0 space-y-4 lg:order-none lg:col-start-1 lg:row-start-1">
             <Panel aria-labelledby="cand-h">
               <PanelHeader
                 id="cand-h"
