@@ -131,7 +131,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] R-001 Fact-check spec 3.2 → `content/facts.md` (done 00:55 ET; synced B-003/B-004 findings 01:09 ET)
 - [x] R-003 bn and vi language data → `content/languages/{bn,vi}.json` (done 00:55 ET; Bengali source URLs audited HTTP 200 01:09 ET)
 - [x] R-002 Confirm the demo language → `content/facts.md` (done 00:55 ET: bn primary ~73k, vi answer key)
-- [x] R-004 bn and vi glossaries, 15 to 30 entries each → `content/glossary/{bn,vi}.json` (done 00:55 ET; audited 01:09 ET: vi 23 sourced, bn 13 sourced + 6 needsReview)
+- [x] R-004 bn and vi glossaries, 15 to 30 entries each → `content/glossary/{bn,vi}.json` (done 00:55 ET; audited 01:26 ET: vi 23 sourced, bn 14 sourced + 5 needsReview)
 - [x] R-005 Must-preserve checklist → `content/must-preserve.json` (done 01:04 ET; all 18 FCC alert types)
 - [x] R-006 Method, limitations, competitors, operations copy → `content/copy/*.md` (done 00:55 ET; README draft archived in `content/copy/readme-draft.md` 01:09 ET)
 - [x] R-007 Sources list → `content/SOURCES.md` (done 00:55 ET; verified links updated 01:09 ET)

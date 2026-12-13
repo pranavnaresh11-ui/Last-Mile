@@ -49,9 +49,9 @@
 ## Research (Content — Pranav / `pranavnaresh11-ui`)
 
 - **Current task:** R-008 / R-009 drafts (waiting on B-009 metrics and C4/C6)
-- **Done:** R-001, R-002, R-003, R-004, R-005, R-006, R-007 (Bengali sources audited HTTP 200 at 01:09 ET; vi 23 sourced, bn 13 sourced + 6 needsReview)
+- **Done:** R-001, R-002, R-003, R-004, R-005, R-006, R-007 (all URLs audited HTTP 200 at 01:26 ET; vi 23 sourced, bn 14 sourced + 5 needsReview)
 - **Next:** R-011 (optional, after B-009), R-010 (judge test after C4), R-008 recording, R-009 final metrics
 - **Blockers:** none (waits on B-009 harness metrics & C4 Vercel URL for R-008/R-009/R-010)
 - **Notes:** Fixed 404/homepage bn sources; recorded no Spanish Tornado Warning in FCC docx; saved README draft to `content/copy/readme-draft.md` for B-016.
-- **Last updated:** 2026-12-13 01:09 ET
+- **Last updated:** 2026-12-13 01:26 ET
 <!-- RESEARCH-END -->

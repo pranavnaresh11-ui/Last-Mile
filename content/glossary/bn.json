@@ -104,10 +104,10 @@
       "key": "stay_inside",
       "category": "action",
       "en": ["stay inside", "do not go outside", "shelter inside"],
-      "target": "ভিতরে থাকুন",
-      "variants": ["ভেতরে থাকুন", "বাইরে যাবেন না"],
+      "target": "ভিতরে",
+      "variants": ["ভেতরে", "ভিতরে থাকুন", "ভেতরে থাকুন"],
       "source": "https://en.wiktionary.org/wiki/%E0%A6%AD%E0%A6%BF%E0%A6%A4%E0%A6%B0%E0%A7%87",
-      "status": "needsReview"
+      "status": "sourced"
     },
     {
       "key": "interior_room",
