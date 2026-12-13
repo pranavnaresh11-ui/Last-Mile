@@ -1,10 +1,7 @@
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import type { LanguageMetrics } from "@/contracts";
-import { loadCases } from "@/features/honesty/loadMetrics";
+import { isCaseCode, loadCases, parseCases } from "@/features/honesty/loadMetrics";
 import { falseAlarmSplit, LENGTH_EXPLANATION, splitSentence } from "@/features/honesty/metricsView";
 
 // Svar's 02:20 decision: over-360 official translations stay counted as false alarms, and the page also
@@ -40,15 +37,15 @@ describe("falseAlarmSplit", () => {
 });
 
 describe("loadCases", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cases-"));
   it("missing or invalid → null; valid → rows", () => {
-    expect(loadCases("vi", dir)).toBeNull();
-    fs.writeFileSync(path.join(dir, "cases-vi.json"), "{");
-    expect(loadCases("vi", dir)).toBeNull();
-    fs.writeFileSync(path.join(dir, "cases-vi.json"), JSON.stringify([row("a", "failed", ["char_limit"])]));
-    expect(loadCases("vi", dir)).toHaveLength(1);
+    expect(parseCases("missing")).toBeNull();
+    expect(parseCases("unreadable")).toBeNull();
+    expect(parseCases("{")).toBeNull();
+    expect(parseCases(JSON.stringify([row("a", "failed", ["char_limit"])]))).toHaveLength(1);
   });
   it("rejects language codes that could escape the folder", () => {
-    expect(loadCases("../vi", dir)).toBeNull();
+    expect(isCaseCode("../vi")).toBe(false);
+    expect(isCaseCode("vi")).toBe(true);
+    expect(loadCases("../vi")).toBeNull();
   });
 });

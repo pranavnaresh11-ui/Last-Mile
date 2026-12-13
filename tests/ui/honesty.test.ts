@@ -1,29 +1,26 @@
 import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { HarnessMetricsSchema, type LanguageMetrics } from "@/contracts";
 import metricsFixture from "@/contracts/fixtures/metrics.json";
-import { loadMetrics } from "@/features/honesty/loadMetrics";
+import { parseMetrics } from "@/features/honesty/loadMetrics";
 import { parseInline, parseMarkdown } from "@/features/honesty/mdParse";
 import { chartRows } from "@/features/honesty/metricsView";
 
 const r = (k: number, n: number) => ({ k, n, rate: n ? k / n : null, ciLow: n ? 0.5 : null, ciHigh: n ? 0.99 : null });
 
 describe("loadMetrics never invents numbers", () => {
-  const tmp = (body: string) => {
-    const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "lm-")), "m.json");
-    fs.writeFileSync(f, body);
-    return f;
-  };
-  it("missing file → null, no problem", () => expect(loadMetrics("/nonexistent/x.json")).toEqual({ metrics: null, problem: null }));
+  it("missing file → null, no problem", () => expect(parseMetrics("missing")).toEqual({ metrics: null, problem: null }));
+  it("unreadable file → null with a stated problem", () => {
+    expect(parseMetrics("unreadable")).toEqual({ metrics: null, problem: "The metrics file could not be read, so it is not shown." });
+  });
   it("invalid JSON or shape → null with a stated problem", () => {
-    expect(loadMetrics(tmp("{")).metrics).toBeNull();
-    expect(loadMetrics(tmp('{"a":1}')).problem).toMatch(/expected format/);
+    expect(parseMetrics("{").metrics).toBeNull();
+    expect(parseMetrics("{").problem).toMatch(/could not be read/);
+    expect(parseMetrics('{"a":1}').problem).toMatch(/expected format/);
   });
   it("the placeholder fixture parses but is flagged placeholder", () => {
-    const m = loadMetrics(tmp(JSON.stringify(metricsFixture))).metrics;
+    const m = parseMetrics(JSON.stringify(metricsFixture)).metrics;
     expect(m?.placeholder).toBe(true);
   });
 });

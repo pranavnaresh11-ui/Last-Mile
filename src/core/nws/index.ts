@@ -9,12 +9,22 @@ import type { CensusMeta } from "./parse";
  * Live NWS feed (B-003, spec 8.1). Lane B owns src/core/nws/** since c1-stubs.
  * Signatures are fixed by spec 5.4: Lane A's routes call getAlertDetail directly.
  */
-function readJson(rel: string): unknown | null {
+// Each read names its folder literally (path.join(process.cwd(), "data", ...)) so Turbopack traces only
+// that file, not the whole project. Do not turn these back into one helper with a variable path.
+function parseOrNull(read: () => string): unknown | null {
   try {
-    return JSON.parse(fs.readFileSync(path.join(process.cwd(), rel), "utf8"));
+    return JSON.parse(read());
   } catch {
     return null;
   }
+}
+
+function readDemoAlertFile(): unknown | null {
+  return parseOrNull(() => fs.readFileSync(path.join(process.cwd(), "data", "demo", "alert.json"), "utf8"));
+}
+
+function readCensusMetaFile(): CensusMeta | null {
+  return parseOrNull(() => fs.readFileSync(path.join(process.cwd(), "data", "census", "meta.json"), "utf8")) as CensusMeta | null;
 }
 
 const client = createNwsClient({
@@ -22,8 +32,8 @@ const client = createNwsClient({
   now: () => Date.now(),
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
   userAgent: process.env.NWS_USER_AGENT?.trim() || DEFAULT_USER_AGENT,
-  readDemoAlert: () => readJson("data/demo/alert.json"),
-  readCensusMeta: () => readJson("data/census/meta.json") as CensusMeta | null,
+  readDemoAlert: readDemoAlertFile,
+  readCensusMeta: readCensusMetaFile,
 });
 
 export function getAlerts(mode: "live" | "demo"): Promise<AlertsResponse> {
