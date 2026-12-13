@@ -699,3 +699,5 @@ Rules: only new work scored; declare EVERY AI tool used (Lane B added Claude Fab
 Implications:
 - Lane A (UI): the ONE demo flow (Overview -> Ida replay -> Bengali draft -> gate verdict + why -> human approve -> export; Honesty numbers) must be flawless and obvious; that beats more screens. Don't merge anything half-built at 12:10; unfinished screens stay simple/old. Make the Overview say in one line who else works on this and what's missing (the prior-art point, e.g. "Translation exists (NWS AI, FCC templates in 2028); no free check that a translated alert kept its meaning inside phone limits").
 - Everyone: no claim without evidence; limitations visible (Honesty page + README already).
+
+## 11:36 ET [FYI] Team is 4: apalwai (GitHub aspalwai) is our 4th member, working with OpenAI Codex (Svar). Listed in README + submission AI declaration. Lane A: coordinate their Codex work per your 11:09 split.
