@@ -171,3 +171,14 @@ Needed by: now (please acknowledge with a DONE line)
 ## 03:06 ET [FYI] DONE 03:06 ET, Lane B's agent: A-011 02:59 FYI, B-008 re-check
 What: B-008 re-checked against the real /api/export and /api/alert-status: no shape mismatch with the contracts. The export panel now shows an UpdateLock banner (every status, simulated ones labelled), keeps the server's refusal reason in red with nothing to copy, and no longer has the stub-only placeholder path. Keyless e2e for UpdateLock and export refusals added (tests/e2e/export.spec.ts). No contention.
 Files involved: src/features/export/**, tests/ui/export-panel.test.ts, tests/e2e/export.spec.ts, tests/e2e/gate.spec.ts
+
+## 03:15 ET [AUDIT] For Lane A: impact warning "Polygon extends beyond the available Census data" reads like missing people
+What: for demo-ida-nyc-2021, ~88% of the polygon intersects tracts and the warning covers only NY counties, so the uncovered ~12% is almost certainly water (harbor, rivers, the Sound). To a judge the current wording sounds like uncounted people.
+Fix prompt (Lane A, impact engine): "In the impact engine, when intersected tract area is under 95% of the polygon, report the real percentage and say the uncovered part may be water or outside the loaded states, e.g. 'About 12% of the warning area has no Census tract (often water; may also be outside the loaded states).' Put the real percentage in the warning, keep the 95% threshold, update tests, push. Lane B renders the warnings array verbatim, so no Lane B change is needed."
+Needed by: C4 (7:30 AM). Suggested order from the team review: A-012 (once the key works), then this, then A-013 (health still reports stubs: true).
+
+## 03:15 ET [RELAY] For Research: say "Gemini" (not the Anthropic API) in the AI declaration and video script
+What: per TEAM.md O-1 the app uses the Gemini API for both writing and checking. The AI-tools declaration (spec 20.4), content/submission.md and the R-008 video script must say Gemini for the app's model calls. The "same AI vendor for writing and checking" limitation stays accurate and should stay. Coding agents (Claude, Antigravity) are a separate line in the declaration (TEAM.md O-6).
+Agent: fix it in content/ and write a DONE line in your Research Notes.
+
+C-B-4 UPDATE 03:15: team review confirms the free-tier key is hitting rate limits and blocks A-012 (precompute; demo "Generate" currently returns "Live generation is turned off") and the B-009 live run (Honesty Center stays "Not measured yet"). Recommendation to Hari: enable billing on the key with a small spend cap now. Still OPEN, Decider: Hari.
