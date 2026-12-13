@@ -121,7 +121,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] B-013 Overview and Planned pages (done 01:19 ET)
 - [x] B-014 End-to-end tests (9:35 AM) (DONE 11:28 ET: full Playwright vs production 157 passed / 0 failed / 5 skipped)
 - [x] B-015 Preparedness Mode (done 01:42 ET)
-- [ ] B-016 README (10:00 to 10:30 AM)
+- [x] B-016 README (10:00 to 10:30 AM) (DONE 12:08 ET: live URL, measured B-009 results, every miss, who-else section, AI tools incl. Codex/Fable, 4-member team, final-hour features)
 - [x] B-017 Template concordance in the Studio (done 01:48 ET)
 - [x] B-018 Read-aloud for the radio script (done 01:55 ET)
 

@@ -133,6 +133,14 @@ We looked for any free tool that takes a live National Weather Service alert, es
 
 ---
 
+### Added in the final hour (advisory, clearly labeled)
+- **Advisory second reading** (`/check`): a third model family (OpenAI's open-weight gpt-oss-120b on Groq) back-translates the checked text. It is shown beside the result and is **not part of the verdict and not measured** in the test lab.
+- **Advisory source check** (alert page and `/check`): a model reviews the English source alert for missing or contradictory instructions. **Advisory only**, not part of the verdict, not measured.
+- **Bengali practice drill** (`/prepare/library/drills`): practice with the 14 sourced Bengali glossary terms, for a language with no FCC template. Labeled **"Practice drill, not native-reviewed."**
+- Still planned (not built): hosted accounts and a shared database; nationwide age and disability measures.
+
+---
+
 ## Tech Stack
 
 - **Framework:** Next.js `16.5.1` (App Router, `src/` layout, TypeScript strict), React `19.3.1`, pnpm `12.29.0`
