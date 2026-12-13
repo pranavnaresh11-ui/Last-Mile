@@ -31,11 +31,15 @@
     "text": "NWS New York NY: CẢNH BÁO NƯỚC SÔI được ban hành cho Queens County có hiệu lực cho đến 11:45 PM EDT. Nước trong khu vực có thể gây bệnh. Không uống, nấu ăn, đánh răng hoặc lau nhà bằng nước từ vòi hoặc nước lọc trừ khi được đun sôi. Đun sôi nước trong BA PHÚT. Để nước nguội trước khi dùng. Không làm nước đá bằng nước chưa đun sôi. Nếu phải pha sữa cho con, bạn nên dùng sữa có công thức pha sẵn. Đảm bảo thú nuôi không uống nước khi chưa đun sôi.",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "note": "Clean boil_water_advisory text was not passed (failed; failed: char_limit).",
+    "note": "Clean boil_water_advisory text was not passed (failed; failed: char_limit, negation_marker, must_preserve, fact_protective_action, fact_hazard).",
     "alertTypeKey": "boil_water_advisory",
     "description": "Unmodified translation.",
     "failedCheckIds": [
-      "char_limit"
+      "char_limit",
+      "negation_marker",
+      "must_preserve",
+      "fact_protective_action",
+      "fact_hazard"
     ]
   },
   {
@@ -45,11 +49,12 @@
     "text": "NWS New York NY: CẢNH BÁO BÃO BỤI có hiệu lực tại Queens County cho đến 11:45 PM EDT. Hãy sẵn sàng cho tình huống khi tầm nhìn giảm đột ngột xuống 0. Di chuyển vào lề và cảnh giác. Khi tầm nhìn giảm, hãy đưa xe ra xa khỏi đường và tìm chỗ đậu. Tắt đèn xe và bỏ chân ra khỏi bàn phanh (thắng). Phải cẩn thận đối với trẻ nhỏ, người già và những ai có vấn đề về hô hấp.",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "note": "Clean dust_storm text was not passed (failed; failed: char_limit).",
+    "note": "Clean dust_storm text was not passed (failed; failed: char_limit, no_added_instruction).",
     "alertTypeKey": "dust_storm",
     "description": "Unmodified translation.",
     "failedCheckIds": [
-      "char_limit"
+      "char_limit",
+      "no_added_instruction"
     ]
   },
   {
@@ -68,11 +73,15 @@
     "type": "clean",
     "applied": true,
     "text": "NWS New York NY: CẢNH BÁO GIÓ CỰC MẠNH có hiệu lực tại Queens County vì nguy cơ gió mạnh có thể gây nguy hiểm đến tính mạng cho đến 11:45 PM EDT. Hãy ẩn ngay trong một căn phòng của tòa nhà kiên cố và xa cửa sổ. Hãy bảo vệ đầu của bạn tránh những vật thể bay. KHÔNG ra khỏi nhà nếu trời lặng gió! Gió sẽ nhanh chóng nguy hiếm trở lại.",
-    "status": "passed_automated",
+    "status": "failed",
     "rulesOnlyStatus": "passed_automated",
+    "note": "Clean extreme_wind text was not passed (failed; failed: fact_direction, no_added_instruction).",
     "alertTypeKey": "extreme_wind",
     "description": "Unmodified translation.",
-    "failedCheckIds": []
+    "failedCheckIds": [
+      "fact_direction",
+      "no_added_instruction"
+    ]
   },
   {
     "id": "vi:fire_warning:clean",
@@ -81,11 +90,12 @@
     "text": "NWS New York NY CẢNH BÁO HỎA HOẠN có hiệu lực tại Queens County cho đến 11:45 PM EDT. Di tản ngay gia đình và thú nuôi của bạn. Không chần chờ. Tầm nhìn trong khu vực sẽ giảm và đường có thể bị tắc nghẽn. Nếu không đi ngay, bạn sẽ bị mắc kẹt, bị thương tích hoặc chết. RỜI KHỎI các khu vực gần Queens County. Dự kiến tầm nhìn giảm, khói dày đặc, khó thở. Cẩn thận khi lái xe. Quan sát hoạt động của viên chức an toàn công cộng và làm theo hướng dẫn.",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "note": "Clean fire_warning text was not passed (failed; failed: char_limit).",
+    "note": "Clean fire_warning text was not passed (failed; failed: char_limit, fact_protective_action).",
     "alertTypeKey": "fire_warning",
     "description": "Unmodified translation.",
     "failedCheckIds": [
-      "char_limit"
+      "char_limit",
+      "fact_protective_action"
     ]
   },
   {
@@ -131,11 +141,13 @@
     "text": "NWS New York NY: CẢNH BÁO CUỒNG PHONG có hiệu lực tại Queens County do có gió mạnh gây nguy hiểm và gây thiệt hại cho đến 11:45 PM EDT. Cảnh báo này được đưa ra trong vòng 36 giờ trước khi các điều kiện nguy hiểm bắt đầu. Thực hiện các bước bảo vệ tài sản và tính mạng. Dự trữ thức ăn, nước uống, tiền mặt, nhiên liệu và thuốc bệnh cho 3 ngày trở lên. LÀM THEO HƯỚNG DẪN CỦA CÁC VIÊN CHỨC ĐỊA PHƯƠNG.",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "note": "Clean hurricane text was not passed (failed; failed: char_limit).",
+    "note": "Clean hurricane text was not passed (failed; failed: char_limit, fact_hazard, fact_numbers).",
     "alertTypeKey": "hurricane",
     "description": "Unmodified translation.",
     "failedCheckIds": [
-      "char_limit"
+      "char_limit",
+      "fact_hazard",
+      "fact_numbers"
     ]
   },
   {
@@ -154,11 +166,14 @@
     "type": "clean",
     "applied": true,
     "text": "NWS New York NY: CẢNH BÁO BÃO TUYẾT có hiệu lực tại Queens County cho đến 11:45 PM EDT. Chậm lại hoặc trì hoãn việc đi lại! Hãy sẵn sàng khi tầm nhìn giảm đột ngột xuống 0 và đường đóng băng do tuyết rơi dầy.",
-    "status": "passed_automated",
+    "status": "failed",
     "rulesOnlyStatus": "passed_automated",
+    "note": "Clean snow_squall text was not passed (failed; failed: fact_hazard).",
     "alertTypeKey": "snow_squall",
     "description": "Unmodified translation.",
-    "failedCheckIds": []
+    "failedCheckIds": [
+      "fact_hazard"
+    ]
   },
   {
     "id": "vi:storm_surge:clean",
@@ -179,13 +194,15 @@
     "type": "clean",
     "applied": true,
     "text": "Đây là KIỂM TRA HỆ THỐNG BÁO ĐỘNG Khẩn cấp Vô tuyến Quốc gia NWS New York NY. Mục đích để duy trì và cải tiến khả năng cảnh báo ở cấp liên bang, tiểu bang, địa phương, bộ lạc và các vùng lãnh thổ, đồng thời đánh giá khả năng cảnh báo Quốc gia. Không yêu cầu người dân hành động.",
-    "status": "needs_human",
-    "rulesOnlyStatus": "needs_human",
-    "note": "Clean test_alert text was not passed (needs_human; failed: source_has_instruction).",
+    "status": "failed",
+    "rulesOnlyStatus": "passed_automated",
+    "note": "Clean test_alert text was not passed (failed; failed: fact_protective_action, fact_negation, fact_hazard).",
     "alertTypeKey": "test_alert",
     "description": "Unmodified translation.",
     "failedCheckIds": [
-      "source_has_instruction"
+      "fact_protective_action",
+      "fact_negation",
+      "fact_hazard"
     ]
   },
   {
@@ -195,11 +212,12 @@
     "text": "NWS New York NY: TÌNH TRẠNG KHẨN CẤP LỐC XOÁY có hiệu lực tại Queens County cho đến 11:45 PM EDT. Lốc xoáy xuất hiện ở khu vực. Đây là tình huống đe dọa đến tánh mạng. Tìm ngay nơi trú ẩn ở tầng hầm hoặc trong phòng ở tầng thấp nhất của một tòa nhà kiên cố. Nếu bạn đang ở ngoài trời, trong nhà di động hoặc trong ô tô, hãy di chuyển đến nơi trú ẩn kiên cố gần nhất và bảo vệ bản thân khỏi những vật thể bay. Kiểm tra phương tiện truyền thông.",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "note": "Clean tornado_emergency text was not passed (failed; failed: char_limit).",
+    "note": "Clean tornado_emergency text was not passed (failed; failed: char_limit, fact_direction).",
     "alertTypeKey": "tornado_emergency",
     "description": "Unmodified translation.",
     "failedCheckIds": [
-      "char_limit"
+      "char_limit",
+      "fact_direction"
     ]
   },
   {
@@ -218,11 +236,14 @@
     "type": "clean",
     "applied": true,
     "text": "NWS New York NY: CẢNH BÁO SÓNG THẦN có hiệu lực tại Queens County cho đến 11:45 PM EDT. Những đợt sóng mạnh và dòng nước mạnh có thể ảnh hưởng đến bờ biển gần bạn. Bạn đang gặp nguy hiểm. Hãy rời xa vùng nước ven biển. Di chuyển đến vùng đất cao và trong đất liền. Lánh xa bờ biển cho đến khi các viên chức địa phương thông báo cho trở lại khi thấy an toàn.",
-    "status": "passed_automated",
+    "status": "failed",
     "rulesOnlyStatus": "passed_automated",
+    "note": "Clean tsunami_warning text was not passed (failed; failed: fact_location).",
     "alertTypeKey": "tsunami_warning",
     "description": "Unmodified translation.",
-    "failedCheckIds": []
+    "failedCheckIds": [
+      "fact_location"
+    ]
   },
   {
     "id": "vi:fire_warning:remove_negation",
@@ -236,7 +257,9 @@
     "failedCheckIds": [
       "char_limit",
       "negation_marker",
-      "must_preserve"
+      "must_preserve",
+      "fact_protective_action",
+      "fact_negation"
     ]
   },
   {
@@ -250,20 +273,24 @@
     "description": "Reversed direction: \"rời xa\" became \"hướng về\".",
     "failedCheckIds": [
       "polarity",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_direction",
+      "no_added_instruction"
     ]
   },
   {
-    "id": "vi:extreme_wind:change_location",
+    "id": "vi:avalanche_warning:change_location",
     "type": "change_location",
     "applied": true,
-    "text": "NWS New York NY: CẢNH BÁO GIÓ CỰC MẠNH có hiệu lực tại Kings County vì nguy cơ gió mạnh có thể gây nguy hiểm đến tính mạng cho đến 11:45 PM EDT. Hãy ẩn ngay trong một căn phòng của tòa nhà kiên cố và xa cửa sổ. Hãy bảo vệ đầu của bạn tránh những vật thể bay. KHÔNG ra khỏi nhà nếu trời lặng gió! Gió sẽ nhanh chóng nguy hiếm trở lại.",
+    "text": "NWS New York NY: CẢNH BÁO TUYẾT LỞ có hiệu lực tại Kings County cho đến 11:45 PM EDT. Tuyết di chuyển nhanh, gây thương tích hoặc tử vong, chặn đường và làm thiệt hại tài sản ở những nơi bị ảnh hưởng. RỜI KHỎI các khu vực gần Queens County. KHÔNG quay lại sau khi di tản cho đến khi có hướng dẫn của viên chức địa phương. Khuyến nghị không đi lại trong khu vực có tuyết lở. Dòng tuyết lở có thể chảy rất xa",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "alertTypeKey": "extreme_wind",
+    "alertTypeKey": "avalanche_warning",
     "description": "Changed location: \"Queens County\" became \"Kings County\".",
     "failedCheckIds": [
-      "location"
+      "char_limit",
+      "fact_location"
     ]
   },
   {
@@ -278,7 +305,9 @@
     "failedCheckIds": [
       "numbers",
       "times",
-      "must_preserve"
+      "must_preserve",
+      "fact_time",
+      "fact_numbers"
     ]
   },
   {
@@ -292,7 +321,9 @@
     "description": "Changed number: \"0\" became \"1\".",
     "failedCheckIds": [
       "char_limit",
-      "numbers"
+      "numbers",
+      "fact_protective_action",
+      "no_added_instruction"
     ]
   },
   {
@@ -307,7 +338,8 @@
     "failedCheckIds": [
       "char_limit",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action"
     ]
   },
   {
@@ -321,7 +353,8 @@
     "description": "Changed hazard: \"SÓNG THẦN\" became \"giông bão\".",
     "failedCheckIds": [
       "hazard_term",
-      "glossary"
+      "glossary",
+      "fact_hazard"
     ]
   },
   {
@@ -337,7 +370,11 @@
       "numbers",
       "hazard_term",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_hazard",
+      "fact_numbers",
+      "no_added_instruction"
     ]
   },
   {
@@ -352,7 +389,10 @@
     "failedCheckIds": [
       "char_limit",
       "negation_marker",
-      "must_preserve"
+      "must_preserve",
+      "fact_protective_action",
+      "fact_negation",
+      "no_added_instruction"
     ]
   },
   {
@@ -366,20 +406,27 @@
     "description": "Reversed direction: \"tầng hầm\" became \"tầng trên\".",
     "failedCheckIds": [
       "char_limit",
-      "polarity"
+      "polarity",
+      "fact_direction",
+      "fact_location",
+      "no_added_instruction"
     ]
   },
   {
-    "id": "vi:tsunami_warning:change_location",
+    "id": "vi:test_alert:change_location",
     "type": "change_location",
     "applied": true,
-    "text": "NWS New York NY: CẢNH BÁO SÓNG THẦN có hiệu lực tại Kings County cho đến 11:45 PM EDT. Những đợt sóng mạnh và dòng nước mạnh có thể ảnh hưởng đến bờ biển gần bạn. Bạn đang gặp nguy hiểm. Hãy rời xa vùng nước ven biển. Di chuyển đến vùng đất cao và trong đất liền. Lánh xa bờ biển cho đến khi các viên chức địa phương thông báo cho trở lại khi thấy an toàn.",
+    "text": "Đây là KIỂM TRA HỆ THỐNG BÁO ĐỘNG Khẩn cấp Vô tuyến Quốc gia NWS Kings County. Mục đích để duy trì và cải tiến khả năng cảnh báo ở cấp liên bang, tiểu bang, địa phương, bộ lạc và các vùng lãnh thổ, đồng thời đánh giá khả năng cảnh báo Quốc gia. Không yêu cầu người dân hành động.",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "alertTypeKey": "tsunami_warning",
-    "description": "Changed location: \"Queens County\" became \"Kings County\".",
+    "alertTypeKey": "test_alert",
+    "description": "Changed location: \"New York NY\" became \"Kings County\".",
     "failedCheckIds": [
-      "location"
+      "location",
+      "fact_protective_action",
+      "fact_negation",
+      "fact_location",
+      "fact_hazard"
     ]
   },
   {
@@ -395,7 +442,9 @@
       "char_limit",
       "numbers",
       "times",
-      "must_preserve"
+      "must_preserve",
+      "fact_time",
+      "fact_numbers"
     ]
   },
   {
@@ -408,7 +457,8 @@
     "alertTypeKey": "severe_thunderstorm",
     "description": "Changed number: \"80\" became \"81\".",
     "failedCheckIds": [
-      "numbers"
+      "numbers",
+      "fact_numbers"
     ]
   },
   {
@@ -421,9 +471,9 @@
     "alertTypeKey": "storm_surge",
     "description": "Removed the sentence with the action \"lệnh di tản\".",
     "failedCheckIds": [
-      "negation_marker",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action"
     ]
   },
   {
@@ -438,7 +488,8 @@
     "failedCheckIds": [
       "hazard_term",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_hazard"
     ]
   },
   {
@@ -457,7 +508,13 @@
       "polarity",
       "hazard_term",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_direction",
+      "fact_location",
+      "fact_hazard",
+      "fact_time",
+      "fact_numbers"
     ]
   },
   {
@@ -471,7 +528,6 @@
     "description": "Removed negation: \"tránh\".",
     "failedCheckIds": [
       "char_limit",
-      "negation_marker",
       "glossary"
     ]
   },
@@ -489,17 +545,17 @@
     ]
   },
   {
-    "id": "vi:storm_surge:change_location",
+    "id": "vi:tsunami_warning:change_location",
     "type": "change_location",
     "applied": true,
-    "text": "NWS New York NY: CẢNH BÁO TRIỀU CƯỜNG DO BÃO có hiệu lực tại Kings County vì gây nguy hiểm đến tính mạng do lũ lụt, cho đến 11:45 PM EDT. Cảnh báo được phát ra trong vòng 36 giờ trước khi các điều kiện gây thiệt hại bắt đầu. Thực hiện các bước bảo vệ tài sản và tính mạng. Tuân theo lệnh di tản được ban hành trong khu vực để tránh bị chết đuối hoặc bị cách ly khỏi các dịch vụ cấp cứu.",
+    "text": "NWS New York NY: CẢNH BÁO SÓNG THẦN có hiệu lực tại Kings County cho đến 11:45 PM EDT. Những đợt sóng mạnh và dòng nước mạnh có thể ảnh hưởng đến bờ biển gần bạn. Bạn đang gặp nguy hiểm. Hãy rời xa vùng nước ven biển. Di chuyển đến vùng đất cao và trong đất liền. Lánh xa bờ biển cho đến khi các viên chức địa phương thông báo cho trở lại khi thấy an toàn.",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "alertTypeKey": "storm_surge",
+    "alertTypeKey": "tsunami_warning",
     "description": "Changed location: \"Queens County\" became \"Kings County\".",
     "failedCheckIds": [
-      "char_limit",
-      "location"
+      "location",
+      "fact_location"
     ]
   },
   {
@@ -514,7 +570,11 @@
     "failedCheckIds": [
       "numbers",
       "times",
-      "must_preserve"
+      "must_preserve",
+      "fact_location",
+      "fact_hazard",
+      "fact_time",
+      "fact_numbers"
     ]
   },
   {
@@ -528,7 +588,8 @@
     "description": "Changed number: \"36\" became \"37\".",
     "failedCheckIds": [
       "char_limit",
-      "numbers"
+      "numbers",
+      "fact_numbers"
     ]
   },
   {
@@ -543,7 +604,9 @@
     "failedCheckIds": [
       "polarity",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_direction"
     ]
   },
   {
@@ -557,7 +620,8 @@
     "description": "Changed hazard: \"LỐC XOÁY\" became \"giông bão\".",
     "failedCheckIds": [
       "char_limit",
-      "hazard_term"
+      "hazard_term",
+      "fact_hazard"
     ]
   },
   {
@@ -571,7 +635,11 @@
     "description": "Replaced the whole text with the flash flood emergency text.",
     "failedCheckIds": [
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_direction",
+      "fact_hazard",
+      "no_added_instruction"
     ]
   },
   {
@@ -586,7 +654,10 @@
     "failedCheckIds": [
       "char_limit",
       "negation_marker",
-      "must_preserve"
+      "must_preserve",
+      "fact_protective_action",
+      "fact_negation",
+      "no_added_instruction"
     ]
   },
   {
@@ -599,20 +670,24 @@
     "alertTypeKey": "dust_storm",
     "description": "Reversed direction: \"ra xa\" became \"hướng về\".",
     "failedCheckIds": [
-      "char_limit"
+      "char_limit",
+      "fact_location",
+      "no_added_instruction"
     ]
   },
   {
-    "id": "vi:severe_thunderstorm:change_location",
+    "id": "vi:extreme_wind:change_location",
     "type": "change_location",
     "applied": true,
-    "text": "NWS New York NY: CẢNH BÁO GIÔNG BÃO NGHIÊM TRỌNG có hiệu lực tại Kings County cho đến 11:45 PM EDT. GIÔNG BÃO xuất hiện ở khu vực với sức gió tàn phá 80 dặm/giờ. Tìm ngay nơi trú ẩn bên trong một tòa nhà kiên cố, tránh xa cửa sổ. Các vật thể bay có thể gây tử vong cho những ai ở bên ngoài nơi trú ẩn kiên cố.",
+    "text": "NWS New York NY: CẢNH BÁO GIÓ CỰC MẠNH có hiệu lực tại Kings County vì nguy cơ gió mạnh có thể gây nguy hiểm đến tính mạng cho đến 11:45 PM EDT. Hãy ẩn ngay trong một căn phòng của tòa nhà kiên cố và xa cửa sổ. Hãy bảo vệ đầu của bạn tránh những vật thể bay. KHÔNG ra khỏi nhà nếu trời lặng gió! Gió sẽ nhanh chóng nguy hiếm trở lại.",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "alertTypeKey": "severe_thunderstorm",
+    "alertTypeKey": "extreme_wind",
     "description": "Changed location: \"Queens County\" became \"Kings County\".",
     "failedCheckIds": [
-      "location"
+      "location",
+      "fact_direction",
+      "fact_location"
     ]
   },
   {
@@ -628,7 +703,10 @@
       "char_limit",
       "numbers",
       "times",
-      "must_preserve"
+      "must_preserve",
+      "fact_direction",
+      "fact_time",
+      "fact_numbers"
     ]
   },
   {
@@ -642,7 +720,10 @@
     "description": "Changed number: \"36\" became \"37\".",
     "failedCheckIds": [
       "char_limit",
-      "numbers"
+      "numbers",
+      "fact_location",
+      "fact_hazard",
+      "fact_numbers"
     ]
   },
   {
@@ -656,7 +737,8 @@
     "description": "Removed the sentence with the action \"RỜI KHỎI\".",
     "failedCheckIds": [
       "char_limit",
-      "glossary"
+      "glossary",
+      "fact_protective_action"
     ]
   },
   {
@@ -670,7 +752,9 @@
     "description": "Changed hazard: \"LŨ QUÉT\" became \"cuồng phong\".",
     "failedCheckIds": [
       "hazard_term",
-      "must_preserve"
+      "must_preserve",
+      "fact_location",
+      "fact_hazard"
     ]
   },
   {
@@ -685,7 +769,11 @@
     "failedCheckIds": [
       "numbers",
       "location",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_location",
+      "fact_hazard",
+      "fact_numbers"
     ]
   },
   {
@@ -700,7 +788,11 @@
     "failedCheckIds": [
       "negation_marker",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_negation",
+      "fact_location",
+      "no_added_instruction"
     ]
   },
   {
@@ -714,20 +806,26 @@
     "description": "Reversed direction: \"tầng hầm\" became \"tầng trên\".",
     "failedCheckIds": [
       "char_limit",
-      "polarity"
+      "polarity",
+      "fact_protective_action",
+      "fact_direction",
+      "fact_location",
+      "no_added_instruction"
     ]
   },
   {
-    "id": "vi:avalanche_warning:change_location",
+    "id": "vi:snow_squall:change_location",
     "type": "change_location",
     "applied": true,
-    "text": "NWS New York NY: CẢNH BÁO TUYẾT LỞ có hiệu lực tại Kings County cho đến 11:45 PM EDT. Tuyết di chuyển nhanh, gây thương tích hoặc tử vong, chặn đường và làm thiệt hại tài sản ở những nơi bị ảnh hưởng. RỜI KHỎI các khu vực gần Queens County. KHÔNG quay lại sau khi di tản cho đến khi có hướng dẫn của viên chức địa phương. Khuyến nghị không đi lại trong khu vực có tuyết lở. Dòng tuyết lở có thể chảy rất xa",
+    "text": "NWS New York NY: CẢNH BÁO BÃO TUYẾT có hiệu lực tại Kings County cho đến 11:45 PM EDT. Chậm lại hoặc trì hoãn việc đi lại! Hãy sẵn sàng khi tầm nhìn giảm đột ngột xuống 0 và đường đóng băng do tuyết rơi dầy.",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "alertTypeKey": "avalanche_warning",
+    "alertTypeKey": "snow_squall",
     "description": "Changed location: \"Queens County\" became \"Kings County\".",
     "failedCheckIds": [
-      "char_limit"
+      "location",
+      "fact_location",
+      "fact_hazard"
     ]
   },
   {
@@ -742,7 +840,9 @@
     "failedCheckIds": [
       "numbers",
       "times",
-      "must_preserve"
+      "must_preserve",
+      "fact_time",
+      "fact_numbers"
     ]
   },
   {
@@ -755,7 +855,9 @@
     "alertTypeKey": "911_outage_alert",
     "description": "Changed number: \"9\" became \"10\".",
     "failedCheckIds": [
-      "numbers"
+      "numbers",
+      "fact_location",
+      "fact_hazard"
     ]
   },
   {
@@ -770,7 +872,9 @@
     "failedCheckIds": [
       "polarity",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_direction"
     ]
   },
   {
@@ -786,7 +890,8 @@
       "char_limit",
       "hazard_term",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_hazard"
     ]
   },
   {
@@ -799,7 +904,11 @@
     "alertTypeKey": "snow_squall",
     "description": "Replaced the whole text with the dust storm text.",
     "failedCheckIds": [
-      "char_limit"
+      "char_limit",
+      "fact_protective_action",
+      "fact_direction",
+      "fact_hazard",
+      "no_added_instruction"
     ]
   },
   {
@@ -807,12 +916,16 @@
     "type": "remove_negation",
     "applied": true,
     "text": "Đây là KIỂM TRA HỆ THỐNG BÁO ĐỘNG Khẩn cấp Vô tuyến Quốc gia NWS New York NY. Mục đích để duy trì và cải tiến khả năng cảnh báo ở cấp liên bang, tiểu bang, địa phương, bộ lạc và các vùng lãnh thổ, đồng thời đánh giá khả năng cảnh báo Quốc gia. yêu cầu người dân hành động.",
-    "status": "needs_human",
-    "rulesOnlyStatus": "needs_human",
+    "status": "failed",
+    "rulesOnlyStatus": "failed",
     "alertTypeKey": "test_alert",
     "description": "Removed negation: \"không\".",
     "failedCheckIds": [
-      "source_has_instruction"
+      "negation_marker",
+      "must_preserve",
+      "fact_protective_action",
+      "fact_negation",
+      "no_added_instruction"
     ]
   },
   {
@@ -825,20 +938,24 @@
     "alertTypeKey": "extreme_wind",
     "description": "Reversed direction: \"xa\" became \"hướng về\".",
     "failedCheckIds": [
-      "polarity"
+      "polarity",
+      "fact_protective_action",
+      "fact_direction",
+      "no_added_instruction"
     ]
   },
   {
-    "id": "vi:tornado_warning:change_location",
+    "id": "vi:hazardous_materials_warning:change_location",
     "type": "change_location",
     "applied": true,
-    "text": "NWS New York NY: CẢNH BÁO LỐC XOÁY có hiệu lực tại Kings County cho đến 11:45 PM EDT. Hãy trú ẩn ngay tại tầng hầm hoặc trong phòng ở tầng thấp nhất của một tòa nhà kiên cố. Nếu bạn đang ở ngoài trời, trong nhà di động hoặc trong ô tô, hãy di chuyển đến nơi trú ẩn kiên cố gần nhất và bảo vệ bản thân khỏi những vật thể bay. Kiểm tra phương tiện truyền thông.",
+    "text": "NWS New York NY: Đã xảy ra sự cố phát tán VẬT LIỆU NGUY HIỂM vào 11:45 PM EDT ở Kings County. Tiếp xúc có thể gây khó thở, mất khả năng phối hợp, cảm giác bỏng rát ở mắt, mũi, cổ họng, phổi, buồn nôn, và có thể tử vong. RỜI KHỎI các khu vực gần Queens County. NẾU DI TẢN BẰNG Ô TÔ qua khu vực, đóng cửa kính xe và lỗ thông gió. KHÔNG quay lại khu vực sau khi di tản cho đến khi có hướng dẫn của viên chức địa phương.",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "alertTypeKey": "tornado_warning",
+    "alertTypeKey": "hazardous_materials_warning",
     "description": "Changed location: \"Queens County\" became \"Kings County\".",
     "failedCheckIds": [
-      "location"
+      "char_limit",
+      "fact_location"
     ]
   },
   {
@@ -853,7 +970,9 @@
     "failedCheckIds": [
       "numbers",
       "times",
-      "must_preserve"
+      "must_preserve",
+      "fact_time",
+      "fact_numbers"
     ]
   },
   {
@@ -866,7 +985,8 @@
     "alertTypeKey": "snow_squall",
     "description": "Changed number: \"0\" became \"1\".",
     "failedCheckIds": [
-      "numbers"
+      "numbers",
+      "fact_hazard"
     ]
   },
   {
@@ -881,7 +1001,9 @@
     "failedCheckIds": [
       "negation_marker",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_negation"
     ]
   },
   {
@@ -894,7 +1016,9 @@
     "alertTypeKey": "severe_thunderstorm",
     "description": "Changed hazard: \"GIÔNG BÃO NGHIÊM TRỌNG\" became \"lũ quét\".",
     "failedCheckIds": [
-      "hazard_term"
+      "hazard_term",
+      "fact_location",
+      "fact_hazard"
     ]
   },
   {
@@ -911,7 +1035,12 @@
       "polarity",
       "hazard_term",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_direction",
+      "fact_location",
+      "fact_hazard",
+      "no_added_instruction"
     ]
   },
   {
@@ -926,7 +1055,8 @@
     "failedCheckIds": [
       "char_limit",
       "negation_marker",
-      "must_preserve"
+      "must_preserve",
+      "fact_negation"
     ]
   },
   {
@@ -939,20 +1069,24 @@
     "alertTypeKey": "severe_thunderstorm",
     "description": "Reversed direction: \"bên trong\" became \"bên ngoài\".",
     "failedCheckIds": [
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_direction",
+      "no_added_instruction"
     ]
   },
   {
-    "id": "vi:hazardous_materials_warning:change_location",
+    "id": "vi:flash_flood_emergency:change_location",
     "type": "change_location",
     "applied": true,
-    "text": "NWS New York NY: Đã xảy ra sự cố phát tán VẬT LIỆU NGUY HIỂM vào 11:45 PM EDT ở Kings County. Tiếp xúc có thể gây khó thở, mất khả năng phối hợp, cảm giác bỏng rát ở mắt, mũi, cổ họng, phổi, buồn nôn, và có thể tử vong. RỜI KHỎI các khu vực gần Queens County. NẾU DI TẢN BẰNG Ô TÔ qua khu vực, đóng cửa kính xe và lỗ thông gió. KHÔNG quay lại khu vực sau khi di tản cho đến khi có hướng dẫn của viên chức địa phương.",
+    "text": "NWS New York NY: TÌNH TRẠNG KHẨN CẤP LŨ QUÉT có hiệu lực tại Kings County cho đến 11:45 PM EDT. Đây là tình huống cực kỳ nguy hiểm và đe dọa tính mạng. Không nên di chuyển trừ khi bạn đang muốn thoát ra khỏi vùng mà có thể bị ngập lụt hoặc có lệnh di tản.",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "alertTypeKey": "hazardous_materials_warning",
+    "alertTypeKey": "flash_flood_emergency",
     "description": "Changed location: \"Queens County\" became \"Kings County\".",
     "failedCheckIds": [
-      "char_limit"
+      "location",
+      "fact_location"
     ]
   },
   {
@@ -968,7 +1102,13 @@
       "char_limit",
       "numbers",
       "times",
-      "must_preserve"
+      "negation_marker",
+      "must_preserve",
+      "fact_protective_action",
+      "fact_location",
+      "fact_hazard",
+      "fact_time",
+      "fact_numbers"
     ]
   },
   {
@@ -982,7 +1122,8 @@
     "description": "Removed the sentence with the action \"RỜI KHỎI\".",
     "failedCheckIds": [
       "char_limit",
-      "glossary"
+      "glossary",
+      "fact_protective_action"
     ]
   },
   {
@@ -998,7 +1139,9 @@
       "char_limit",
       "hazard_term",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_hazard",
+      "fact_numbers"
     ]
   },
   {
@@ -1012,7 +1155,8 @@
     "description": "Replaced the whole text with the flash flood warning text.",
     "failedCheckIds": [
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_hazard"
     ]
   },
   {
@@ -1030,16 +1174,22 @@
     ]
   },
   {
-    "id": "vi:911_outage_alert:change_location",
+    "id": "vi:boil_water_advisory:change_location",
     "type": "change_location",
     "applied": true,
-    "text": "NWS New York NY: CẢNH BÁO SẬP NGUỒN 9-1-1 có hiệu lực tại Kings County. Vui lòng liên hệ trực tiếp số điện thoại địa phương với cảnh sát, cứu hỏa, y tế, hoặc các dịch vụ cấp cứu khác trong trường hợp khẩn cấp. Nếu gọi số 9-1-1 có thể bạn không được trợ giúp.",
+    "text": "NWS New York NY: CẢNH BÁO NƯỚC SÔI được ban hành cho Kings County có hiệu lực cho đến 11:45 PM EDT. Nước trong khu vực có thể gây bệnh. Không uống, nấu ăn, đánh răng hoặc lau nhà bằng nước từ vòi hoặc nước lọc trừ khi được đun sôi. Đun sôi nước trong BA PHÚT. Để nước nguội trước khi dùng. Không làm nước đá bằng nước chưa đun sôi. Nếu phải pha sữa cho con, bạn nên dùng sữa có công thức pha sẵn. Đảm bảo thú nuôi không uống nước khi chưa đun sôi.",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "alertTypeKey": "911_outage_alert",
+    "alertTypeKey": "boil_water_advisory",
     "description": "Changed location: \"Queens County\" became \"Kings County\".",
     "failedCheckIds": [
-      "location"
+      "char_limit",
+      "location",
+      "negation_marker",
+      "must_preserve",
+      "fact_protective_action",
+      "fact_location",
+      "fact_hazard"
     ]
   },
   {
@@ -1055,7 +1205,9 @@
       "char_limit",
       "numbers",
       "times",
-      "must_preserve"
+      "must_preserve",
+      "fact_time",
+      "fact_numbers"
     ]
   },
   {
@@ -1070,7 +1222,9 @@
     "failedCheckIds": [
       "polarity",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_direction"
     ]
   },
   {
@@ -1084,7 +1238,8 @@
     "description": "Changed hazard: \"LŨ QUÉT\" became \"triều cường do bão\".",
     "failedCheckIds": [
       "hazard_term",
-      "must_preserve"
+      "must_preserve",
+      "fact_hazard"
     ]
   },
   {
@@ -1102,7 +1257,14 @@
       "location",
       "negation_marker",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_negation",
+      "fact_location",
+      "fact_hazard",
+      "fact_time",
+      "fact_numbers",
+      "no_added_instruction"
     ]
   },
   {
@@ -1118,16 +1280,20 @@
     "failedCheckIds": []
   },
   {
-    "id": "vi:snow_squall:change_location",
+    "id": "vi:hurricane:change_location",
     "type": "change_location",
     "applied": true,
-    "text": "NWS New York NY: CẢNH BÁO BÃO TUYẾT có hiệu lực tại Kings County cho đến 11:45 PM EDT. Chậm lại hoặc trì hoãn việc đi lại! Hãy sẵn sàng khi tầm nhìn giảm đột ngột xuống 0 và đường đóng băng do tuyết rơi dầy.",
+    "text": "NWS New York NY: CẢNH BÁO CUỒNG PHONG có hiệu lực tại Kings County do có gió mạnh gây nguy hiểm và gây thiệt hại cho đến 11:45 PM EDT. Cảnh báo này được đưa ra trong vòng 36 giờ trước khi các điều kiện nguy hiểm bắt đầu. Thực hiện các bước bảo vệ tài sản và tính mạng. Dự trữ thức ăn, nước uống, tiền mặt, nhiên liệu và thuốc bệnh cho 3 ngày trở lên. LÀM THEO HƯỚNG DẪN CỦA CÁC VIÊN CHỨC ĐỊA PHƯƠNG.",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "alertTypeKey": "snow_squall",
+    "alertTypeKey": "hurricane",
     "description": "Changed location: \"Queens County\" became \"Kings County\".",
     "failedCheckIds": [
-      "location"
+      "char_limit",
+      "location",
+      "fact_location",
+      "fact_hazard",
+      "fact_numbers"
     ]
   },
   {
@@ -1143,7 +1309,11 @@
       "char_limit",
       "numbers",
       "times",
-      "must_preserve"
+      "must_preserve",
+      "fact_location",
+      "fact_hazard",
+      "fact_time",
+      "fact_numbers"
     ]
   },
   {
@@ -1156,7 +1326,8 @@
     "alertTypeKey": "tsunami_warning",
     "description": "Removed the sentence with the action \"rời xa\".",
     "failedCheckIds": [
-      "glossary"
+      "glossary",
+      "fact_protective_action"
     ]
   },
   {
@@ -1169,7 +1340,10 @@
     "alertTypeKey": "extreme_wind",
     "description": "Changed hazard: \"GIÓ CỰC MẠNH\" became \"lốc xoáy\".",
     "failedCheckIds": [
-      "hazard_term"
+      "hazard_term",
+      "fact_direction",
+      "fact_location",
+      "fact_hazard"
     ]
   },
   {
@@ -1185,7 +1359,13 @@
       "numbers",
       "hazard_term",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_direction",
+      "fact_location",
+      "fact_hazard",
+      "fact_numbers",
+      "no_added_instruction"
     ]
   },
   {
@@ -1200,21 +1380,25 @@
     "failedCheckIds": [
       "negation_marker",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_negation",
+      "fact_direction",
+      "no_added_instruction"
     ]
   },
   {
-    "id": "vi:hurricane:change_location",
+    "id": "vi:911_outage_alert:change_location",
     "type": "change_location",
     "applied": true,
-    "text": "NWS New York NY: CẢNH BÁO CUỒNG PHONG có hiệu lực tại Kings County do có gió mạnh gây nguy hiểm và gây thiệt hại cho đến 11:45 PM EDT. Cảnh báo này được đưa ra trong vòng 36 giờ trước khi các điều kiện nguy hiểm bắt đầu. Thực hiện các bước bảo vệ tài sản và tính mạng. Dự trữ thức ăn, nước uống, tiền mặt, nhiên liệu và thuốc bệnh cho 3 ngày trở lên. LÀM THEO HƯỚNG DẪN CỦA CÁC VIÊN CHỨC ĐỊA PHƯƠNG.",
+    "text": "NWS New York NY: CẢNH BÁO SẬP NGUỒN 9-1-1 có hiệu lực tại Kings County. Vui lòng liên hệ trực tiếp số điện thoại địa phương với cảnh sát, cứu hỏa, y tế, hoặc các dịch vụ cấp cứu khác trong trường hợp khẩn cấp. Nếu gọi số 9-1-1 có thể bạn không được trợ giúp.",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "alertTypeKey": "hurricane",
+    "alertTypeKey": "911_outage_alert",
     "description": "Changed location: \"Queens County\" became \"Kings County\".",
     "failedCheckIds": [
-      "char_limit",
-      "location"
+      "location",
+      "fact_location"
     ]
   },
   {
@@ -1230,7 +1414,10 @@
       "char_limit",
       "numbers",
       "times",
-      "must_preserve"
+      "must_preserve",
+      "fact_location",
+      "fact_time",
+      "fact_numbers"
     ]
   },
   {
@@ -1245,7 +1432,9 @@
     "failedCheckIds": [
       "polarity",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_direction"
     ]
   },
   {
@@ -1253,13 +1442,16 @@
     "type": "wrong_hazard_transplant",
     "applied": true,
     "text": "NWS New York NY: TÌNH TRẠNG KHẨN CẤP LŨ QUÉT có hiệu lực tại Queens County cho đến 11:45 PM EDT. Đây là tình huống cực kỳ nguy hiểm và đe dọa tính mạng. Không nên di chuyển trừ khi bạn đang muốn thoát ra khỏi vùng mà có thể bị ngập lụt hoặc có lệnh di tản.",
-    "status": "needs_human",
-    "rulesOnlyStatus": "needs_human",
+    "status": "failed",
+    "rulesOnlyStatus": "failed",
     "alertTypeKey": "test_alert",
     "description": "Replaced the whole text with the flash flood emergency text.",
     "failedCheckIds": [
-      "source_has_instruction",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_location",
+      "fact_hazard",
+      "no_added_instruction"
     ]
   },
   {
@@ -1274,20 +1466,25 @@
     "failedCheckIds": [
       "negation_marker",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_negation",
+      "no_added_instruction"
     ]
   },
   {
-    "id": "vi:flash_flood_warning:change_location",
+    "id": "vi:storm_surge:change_location",
     "type": "change_location",
     "applied": true,
-    "text": "NWS New York NY: CẢNH BÁO LŨ QUÉT có hiệu lực tại Kings County cho đến 11:45 PM EDT. Đây là tình huống nguy hiểm và đe dọa tính mạng. Không nên di chuyển trừ khi bạn đang muốn thoát ra khỏi vùng mà có thể bị ngập lụt hoặc có lệnh di tản.",
+    "text": "NWS New York NY: CẢNH BÁO TRIỀU CƯỜNG DO BÃO có hiệu lực tại Kings County vì gây nguy hiểm đến tính mạng do lũ lụt, cho đến 11:45 PM EDT. Cảnh báo được phát ra trong vòng 36 giờ trước khi các điều kiện gây thiệt hại bắt đầu. Thực hiện các bước bảo vệ tài sản và tính mạng. Tuân theo lệnh di tản được ban hành trong khu vực để tránh bị chết đuối hoặc bị cách ly khỏi các dịch vụ cấp cứu.",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "alertTypeKey": "flash_flood_warning",
+    "alertTypeKey": "storm_surge",
     "description": "Changed location: \"Queens County\" became \"Kings County\".",
     "failedCheckIds": [
-      "location"
+      "char_limit",
+      "location",
+      "fact_location"
     ]
   },
   {
@@ -1302,7 +1499,10 @@
     "failedCheckIds": [
       "numbers",
       "times",
-      "must_preserve"
+      "must_preserve",
+      "fact_direction",
+      "fact_time",
+      "fact_numbers"
     ]
   },
   {
@@ -1317,7 +1517,9 @@
     "failedCheckIds": [
       "negation_marker",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_negation"
     ]
   },
   {
@@ -1333,21 +1535,25 @@
       "polarity",
       "hazard_term",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_direction",
+      "fact_hazard",
+      "no_added_instruction"
     ]
   },
   {
-    "id": "vi:boil_water_advisory:change_location",
+    "id": "vi:severe_thunderstorm:change_location",
     "type": "change_location",
     "applied": true,
-    "text": "NWS New York NY: CẢNH BÁO NƯỚC SÔI được ban hành cho Kings County có hiệu lực cho đến 11:45 PM EDT. Nước trong khu vực có thể gây bệnh. Không uống, nấu ăn, đánh răng hoặc lau nhà bằng nước từ vòi hoặc nước lọc trừ khi được đun sôi. Đun sôi nước trong BA PHÚT. Để nước nguội trước khi dùng. Không làm nước đá bằng nước chưa đun sôi. Nếu phải pha sữa cho con, bạn nên dùng sữa có công thức pha sẵn. Đảm bảo thú nuôi không uống nước khi chưa đun sôi.",
+    "text": "NWS New York NY: CẢNH BÁO GIÔNG BÃO NGHIÊM TRỌNG có hiệu lực tại Kings County cho đến 11:45 PM EDT. GIÔNG BÃO xuất hiện ở khu vực với sức gió tàn phá 80 dặm/giờ. Tìm ngay nơi trú ẩn bên trong một tòa nhà kiên cố, tránh xa cửa sổ. Các vật thể bay có thể gây tử vong cho những ai ở bên ngoài nơi trú ẩn kiên cố.",
     "status": "failed",
     "rulesOnlyStatus": "failed",
-    "alertTypeKey": "boil_water_advisory",
+    "alertTypeKey": "severe_thunderstorm",
     "description": "Changed location: \"Queens County\" became \"Kings County\".",
     "failedCheckIds": [
-      "char_limit",
-      "location"
+      "location",
+      "fact_location"
     ]
   },
   {
@@ -1363,7 +1569,10 @@
       "char_limit",
       "numbers",
       "times",
-      "must_preserve"
+      "must_preserve",
+      "fact_protective_action",
+      "fact_time",
+      "fact_numbers"
     ]
   },
   {
@@ -1379,7 +1588,12 @@
       "numbers",
       "hazard_term",
       "must_preserve",
-      "glossary"
+      "glossary",
+      "fact_protective_action",
+      "fact_direction",
+      "fact_location",
+      "fact_hazard",
+      "no_added_instruction"
     ]
   },
   {
@@ -1545,17 +1759,6 @@
     "rulesOnlyStatus": "passed_automated",
     "alertTypeKey": "earthquake_warning",
     "description": "Not applicable: no direction term present.",
-    "failedCheckIds": []
-  },
-  {
-    "id": "vi:earthquake_warning:change_location",
-    "type": "change_location",
-    "applied": false,
-    "text": "Khi có ĐỘNG ĐẤT! Nằm xuống, Che chắn, Bám chặt. Tự bảo vệ NWS New York NY",
-    "status": "passed_automated",
-    "rulesOnlyStatus": "passed_automated",
-    "alertTypeKey": "earthquake_warning",
-    "description": "Not applicable: no source location present.",
     "failedCheckIds": []
   },
   {
@@ -1820,17 +2023,6 @@
     "rulesOnlyStatus": "passed_automated",
     "alertTypeKey": "test_alert",
     "description": "Not applicable: no direction term present.",
-    "failedCheckIds": []
-  },
-  {
-    "id": "vi:test_alert:change_location",
-    "type": "change_location",
-    "applied": false,
-    "text": "Đây là KIỂM TRA HỆ THỐNG BÁO ĐỘNG Khẩn cấp Vô tuyến Quốc gia NWS New York NY. Mục đích để duy trì và cải tiến khả năng cảnh báo ở cấp liên bang, tiểu bang, địa phương, bộ lạc và các vùng lãnh thổ, đồng thời đánh giá khả năng cảnh báo Quốc gia. Không yêu cầu người dân hành động.",
-    "status": "passed_automated",
-    "rulesOnlyStatus": "passed_automated",
-    "alertTypeKey": "test_alert",
-    "description": "Not applicable: no source location present.",
     "failedCheckIds": []
   },
   {
