@@ -74,7 +74,7 @@ export function NotificationCenter({ side = "bottom" }: { side?: "bottom" | "rig
       >
         <Bell aria-hidden className="size-4" />
         {unread > 0 ? (
-          <span aria-hidden className="mono absolute top-0.5 right-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-signal px-0.5 text-[0.5625rem] leading-none font-semibold text-primary-foreground">
+          <span aria-hidden className="mono absolute top-0.5 right-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-signal px-0.5 text-[0.6875rem] leading-none font-semibold text-primary-foreground">
             {unread}
           </span>
         ) : null}

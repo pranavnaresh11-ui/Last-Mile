@@ -93,7 +93,7 @@ export function TopBar() {
       <button
         type="button"
         onClick={() => setCommandOpen(true)}
-        aria-label="Search"
+        aria-label="Search incidents, languages…"
         aria-keyshortcuts="Meta+K Control+K"
         className="flex h-8 shrink-0 items-center gap-2 rounded-md border border-hairline bg-well px-2 text-[0.8125rem] text-steel hover:text-ink max-lg:size-8 max-lg:justify-center max-lg:border-transparent max-lg:bg-transparent max-lg:px-0 max-lg:hover:bg-well lg:w-60"
       >

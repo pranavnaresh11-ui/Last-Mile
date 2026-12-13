@@ -116,7 +116,7 @@ export function ReviewsTab() {
                           Hurricane Ida replay
                         </Link>
                         <span>Requested by {requester?.name ?? "someone no longer on the team"}</span>
-                        {a.local ? <span className="rounded border border-hairline bg-well px-1 text-[0.625rem] leading-4">Added here</span> : null}
+                        {a.local ? <span className="rounded border border-hairline bg-well px-1 text-[0.6875rem] leading-4">Added here</span> : null}
                       </p>
                       {a.note ? <p className="text-xs leading-[1.125rem] text-steel">“{a.note}”</p> : null}
                     </div>
@@ -308,7 +308,7 @@ function DecisionDialog({ assignment, gate, languageName, onClose }: { assignmen
 
           <div className="rounded-lg border border-hairline bg-well">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-3 py-2">
-              <span className="text-[0.625rem] font-semibold tracking-[0.06em] text-hazard uppercase">Unofficial draft</span>
+              <span className="text-[0.6875rem] font-semibold tracking-[0.06em] text-hazard uppercase">Unofficial draft</span>
               <StatusBadge status={GATE_STATUS[gate.status]}>{GATE_WORD[gate.status]}</StatusBadge>
             </div>
             <p lang={assignment.languageCode} className="px-3 py-2.5 text-sm leading-6 break-words whitespace-pre-wrap text-ink">

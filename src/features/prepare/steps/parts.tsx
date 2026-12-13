@@ -24,7 +24,7 @@ export function StepSection({ title, description, actions, children, className }
 /** The SIMULATED tag: Hazard Amber, like UNOFFICIAL DRAFT, with the word always visible. */
 export function SimulatedTag({ className, children = "SIMULATED" }: { className?: string; children?: React.ReactNode }) {
   return (
-    <span className={cn("inline-flex h-[1.125rem] shrink-0 items-center gap-1 rounded-[4px] border border-dashed border-steel/70 bg-well px-1.5 text-[0.625rem] font-semibold tracking-[0.06em] whitespace-nowrap text-ink uppercase", className)}>
+    <span className={cn("inline-flex h-[1.125rem] shrink-0 items-center gap-1 rounded-[4px] border border-dashed border-steel/70 bg-well px-1.5 text-[0.6875rem] font-semibold tracking-[0.06em] whitespace-nowrap text-ink uppercase", className)}>
       <FlaskConical aria-hidden className="size-2.5 text-steel" />
       {children}
     </span>

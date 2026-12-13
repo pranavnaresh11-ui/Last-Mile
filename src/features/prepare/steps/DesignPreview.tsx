@@ -67,7 +67,7 @@ export function DesignPreview({
           <Watermark />
           <figcaption className="flex flex-wrap items-center justify-between gap-2">
             <span className="eyebrow">Radio script · {languageName}</span>
-            <span className="rounded-[4px] border border-hazard/45 bg-hazard/10 px-1 text-[0.5625rem] leading-4 font-semibold tracking-[0.06em] text-hazard">SIMULATED</span>
+            <span className="rounded-[4px] border border-hazard/45 bg-hazard/10 px-1 text-[0.6875rem] leading-4 font-semibold tracking-[0.06em] text-hazard">SIMULATED</span>
           </figcaption>
           {text.trim() ? (
             <p lang={lang} className="relative mt-3 text-base leading-7 whitespace-pre-wrap text-ink">
@@ -88,11 +88,11 @@ export function DesignPreview({
           <div className="relative flex aspect-[8.5/11] flex-col overflow-hidden rounded-lg border border-dashed border-steel/60 bg-canvas">
             <Watermark />
             <div className="relative flex items-center justify-between gap-2 border-b border-hairline bg-well px-3 py-2">
-              <span className="text-[0.625rem] font-semibold tracking-[0.08em] text-ink uppercase">{hazardLabel(hazard)}</span>
-              <span className="rounded-[4px] border border-hazard/45 bg-hazard/10 px-1 text-[0.5625rem] leading-4 font-semibold tracking-[0.06em] text-hazard">SIMULATED</span>
+              <span className="text-[0.6875rem] font-semibold tracking-[0.08em] text-ink uppercase">{hazardLabel(hazard)}</span>
+              <span className="rounded-[4px] border border-hazard/45 bg-hazard/10 px-1 text-[0.6875rem] leading-4 font-semibold tracking-[0.06em] text-hazard">SIMULATED</span>
             </div>
             <div className="relative min-h-0 flex-1 overflow-hidden px-3 py-3">
-              <p className="mono text-[0.625rem] text-steel">{areaName || "Area not named"}</p>
+              <p className="mono text-[0.6875rem] text-steel">{areaName || "Area not named"}</p>
               {text.trim() ? (
                 <p lang={lang} className="mt-2 text-[0.9375rem] leading-[1.45] font-medium break-words whitespace-pre-wrap text-ink">
                   {text}
@@ -101,7 +101,7 @@ export function DesignPreview({
                 <p className="mt-2 text-[0.8125rem] text-steel">No text yet.</p>
               )}
             </div>
-            <div className="relative border-t border-hairline px-3 py-2 text-[0.625rem] leading-4 text-steel">
+            <div className="relative border-t border-hairline px-3 py-2 text-[0.6875rem] leading-4 text-steel">
               <p>Practice design. Not a real warning. {DRAFT_STATUS_LABEL[status]}.</p>
             </div>
           </div>

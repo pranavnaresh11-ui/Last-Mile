@@ -239,7 +239,7 @@ export function IncidentView({ id, mode, support }: { id: string; mode: "live" |
                 )}
               >
                 {t.label}
-                {count !== undefined ? <span className={cn("mono rounded-[4px] px-1 text-[0.625rem] leading-4", active ? "bg-well text-ink" : "bg-well/60 text-steel")}>{count}</span> : null}
+                {count !== undefined ? <span className={cn("mono rounded-[4px] px-1 text-[0.6875rem] leading-4", active ? "bg-well text-ink" : "bg-well/60 text-steel")}>{count}</span> : null}
                 <span aria-hidden className={cn("absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-signal transition-opacity", active ? "opacity-100" : "opacity-0")} />
               </button>
             );

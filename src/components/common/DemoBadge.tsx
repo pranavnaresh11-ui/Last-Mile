@@ -11,7 +11,7 @@ export function DemoBadge({ className, children = "DEMO DATA", size = "sm" }: { 
       data-slot="demo-badge"
       className={cn(
         "inline-flex shrink-0 items-center rounded-[4px] border border-signal/45 bg-signal/10 font-semibold tracking-[0.06em] whitespace-nowrap text-signal uppercase",
-        size === "xs" ? "h-4 px-1 text-[0.5625rem]" : "h-[1.125rem] px-1.5 text-[0.625rem]",
+        size === "xs" ? "h-4 px-1 text-[0.6875rem]" : "h-[1.125rem] px-1.5 text-[0.6875rem]",
         className,
       )}
     >

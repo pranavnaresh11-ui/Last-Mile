@@ -51,7 +51,7 @@ export function TabStrip<T extends string>({ tabs, value, onChange, label }: { t
             )}
           >
             {t.label}
-            {t.count ? <span className="mono text-[0.625rem] text-steel">{t.count}</span> : null}
+            {t.count ? <span className="mono text-[0.6875rem] text-steel">{t.count}</span> : null}
           </button>
         );
       })}
@@ -91,7 +91,7 @@ export function RateCell({ rate, kind, tone }: { rate: Rate; kind: "good" | "bad
         <span className="mono text-[0.6875rem] text-steel">{countOf(rate)}</span>
       </div>
       <IntervalBar rate={rate} tone={tone} />
-      <p className="mono text-[0.625rem] leading-3 text-steel">{ciText(rate)}</p>
+      <p className="mono text-[0.6875rem] leading-3 text-steel">{ciText(rate)}</p>
     </div>
   );
 }
@@ -150,7 +150,7 @@ export function Chip({ children, tone = "neutral" }: { children: React.ReactNode
   return (
     <span
       className={cn(
-        "inline-flex h-[1.125rem] shrink-0 items-center rounded-[4px] border px-1.5 text-[0.625rem] font-medium whitespace-nowrap",
+        "inline-flex h-[1.125rem] shrink-0 items-center rounded-[4px] border px-1.5 text-[0.6875rem] font-medium whitespace-nowrap",
         tone === "neutral" && "border-hairline bg-well text-steel",
         tone === "hazard" && "border-hazard/40 bg-hazard/10 text-hazard",
         tone === "crimson" && "border-crimson/45 bg-glow text-crimson",

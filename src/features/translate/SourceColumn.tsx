@@ -145,7 +145,7 @@ export function SourceColumn({
                 <li key={i} className="flex items-start gap-2 text-[0.8125rem] leading-5">
                   <span
                     className={cn(
-                      "mt-px inline-flex h-[1.125rem] w-[3.375rem] shrink-0 items-center justify-center rounded-[4px] border text-[0.625rem] font-semibold tracking-[0.04em] uppercase",
+                      "mt-px inline-flex h-[1.125rem] w-[3.375rem] shrink-0 items-center justify-center rounded-[4px] border text-[0.6875rem] font-semibold tracking-[0.04em] uppercase",
                       a.negated ? "border-crimson/50 bg-glow text-crimson" : "border-hairline bg-well text-ink",
                     )}
                   >

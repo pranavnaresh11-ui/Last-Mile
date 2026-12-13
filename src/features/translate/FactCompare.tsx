@@ -52,7 +52,7 @@ export function FactCompare({ gate, languageName, onReveal }: { gate: GateResult
             <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.6875rem] text-steel">
               {has("paraphrase") ? (
                 <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden className={cn(MARK_CLASS.paraphrase, "text-[0.625rem]")}>
+                  <span aria-hidden className={cn(MARK_CLASS.paraphrase, "text-[0.6875rem]")}>
                     Aa
                   </span>
                   Dotted amber: reworded, accepted by the checker
@@ -60,7 +60,7 @@ export function FactCompare({ gate, languageName, onReveal }: { gate: GateResult
               ) : null}
               {has("mismatch") ? (
                 <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden className={cn(MARK_CLASS.mismatch, "text-[0.625rem]")}>
+                  <span aria-hidden className={cn(MARK_CLASS.mismatch, "text-[0.6875rem]")}>
                     Aa
                   </span>
                   Wavy red: does not match the original
@@ -95,17 +95,17 @@ export function FactCompare({ gate, languageName, onReveal }: { gate: GateResult
                 return (
                   <tr key={r.id} data-fact-match={r.match}>
                     <td className="py-1.5 pr-1 leading-[1.125rem]">
-                      <span className="block text-[0.625rem] tracking-wide text-steel uppercase">{FACT_CATEGORY_LABEL[r.category]}</span>
+                      <span className="block text-[0.6875rem] tracking-wide text-steel uppercase">{FACT_CATEGORY_LABEL[r.category]}</span>
                       {r.source ? <span className="break-words text-ink">{r.source}</span> : <span className="text-steel">Not in the original</span>}
                     </td>
                     <td className="py-1.5 pl-2 leading-[1.125rem] break-words text-ink">
-                      <span aria-hidden className="block text-[0.625rem] leading-[1.125rem]">
+                      <span aria-hidden className="block text-[0.6875rem] leading-[1.125rem]">
                         &nbsp;
                       </span>
                       {r.back.length > 0 ? r.back.join("; ") : <span className="text-steel">Nothing</span>}
                     </td>
                     <td className="py-1.5 pl-2 leading-[1.125rem]">
-                      <span aria-hidden className="block text-[0.625rem] leading-[1.125rem]">
+                      <span aria-hidden className="block text-[0.6875rem] leading-[1.125rem]">
                         &nbsp;
                       </span>
                       {onReveal && r.match !== "exact" ? (

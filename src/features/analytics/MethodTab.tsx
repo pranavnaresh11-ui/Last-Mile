@@ -55,7 +55,7 @@ function SourceItem({ s }: { s: SourceEntry }) {
           ))}
         </ul>
       ) : null}
-      {s.accessed ? <p className="mono text-[0.625rem] text-steel/80">Accessed {s.accessed}</p> : null}
+      {s.accessed ? <p className="mono text-[0.6875rem] text-steel/80">Accessed {s.accessed}</p> : null}
     </li>
   );
 }

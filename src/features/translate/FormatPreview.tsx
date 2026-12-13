@@ -36,10 +36,10 @@ export function FormatPreview({
       <figure aria-label="Radio script" className={cn("mx-auto w-full max-w-md", className)}>
         <div className="rounded-xl border border-hairline bg-well">
           <div className="flex items-center justify-between gap-2 border-b border-hairline px-3.5 py-2">
-            <p className="flex items-center gap-1.5 text-[0.625rem] font-semibold tracking-[0.08em] text-steel uppercase">
+            <p className="flex items-center gap-1.5 text-[0.6875rem] font-semibold tracking-[0.08em] text-steel uppercase">
               <RadioIcon aria-hidden className="size-3.5" /> Read-aloud script
             </p>
-            <span className="rounded-[4px] border border-hazard/45 bg-hazard/10 px-1 text-[0.5625rem] leading-4 font-semibold tracking-[0.06em] whitespace-nowrap text-hazard">UNOFFICIAL DRAFT</span>
+            <span className="rounded-[4px] border border-hazard/45 bg-hazard/10 px-1 text-[0.6875rem] leading-4 font-semibold tracking-[0.06em] whitespace-nowrap text-hazard">UNOFFICIAL DRAFT</span>
           </div>
           <div className="px-3.5 py-3">
             {kept ? (
@@ -80,8 +80,8 @@ export function FormatPreview({
         <div className="rounded-lg border border-hairline bg-well p-2.5">
           <div className="min-h-64 rounded-[6px] border border-hairline bg-canvas px-5 py-5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[0.625rem] font-semibold tracking-[0.08em] text-steel uppercase">Flyer text</p>
-              <span className="rounded-[4px] border border-hazard/45 bg-hazard/10 px-1 text-[0.5625rem] leading-4 font-semibold tracking-[0.06em] whitespace-nowrap text-hazard">UNOFFICIAL DRAFT</span>
+              <p className="text-[0.6875rem] font-semibold tracking-[0.08em] text-steel uppercase">Flyer text</p>
+              <span className="rounded-[4px] border border-hazard/45 bg-hazard/10 px-1 text-[0.6875rem] leading-4 font-semibold tracking-[0.06em] whitespace-nowrap text-hazard">UNOFFICIAL DRAFT</span>
             </div>
             {kept ? (
               <p lang={lang} className="mt-3 text-lg leading-[1.5] font-medium break-words whitespace-pre-wrap text-ink">

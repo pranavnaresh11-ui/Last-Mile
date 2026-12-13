@@ -69,7 +69,7 @@ export function SegmentedControl<T extends string>({
             )}
           >
             {o.label}
-            {o.count !== undefined ? <span className="mono text-[0.625rem] text-steel">{o.count}</span> : null}
+            {o.count !== undefined ? <span className="mono text-[0.6875rem] text-steel">{o.count}</span> : null}
           </button>
         );
       })}

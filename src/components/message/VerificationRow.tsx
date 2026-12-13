@@ -56,7 +56,7 @@ export function VerificationRow({
           <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="font-medium text-ink">{label}</span>
             <span className={cn("text-xs font-semibold", WORD_TONE[status])}>{word ?? STATUS_META[status].label}</span>
-            {layer ? <span className="ml-auto rounded-[4px] border border-hairline px-1 text-[0.625rem] leading-4 tracking-wide text-steel uppercase">{layer}</span> : null}
+            {layer ? <span className="ml-auto rounded-[4px] border border-hairline px-1 text-[0.6875rem] leading-4 tracking-wide text-steel uppercase">{layer}</span> : null}
           </p>
           {reason ? <p className="mt-0.5 leading-5 text-steel">{reason}</p> : null}
           {children ? (

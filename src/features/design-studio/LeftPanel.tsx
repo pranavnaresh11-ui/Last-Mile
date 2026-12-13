@@ -199,7 +199,7 @@ export function LeftPanel({
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`flex flex-col items-center gap-1 py-2.5 text-[0.625rem] font-medium transition-colors ${
+              className={`flex flex-col items-center gap-1 py-2.5 text-[0.6875rem] font-medium transition-colors ${
                 active ? "border-b-2 border-signal bg-well/60 text-ink" : "text-steel hover:text-ink"
               }`}
             >
@@ -224,7 +224,7 @@ export function LeftPanel({
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-xs font-medium text-ink">{t.name}</span>
-                  <span className="mono text-[0.625rem] text-steel">
+                  <span className="mono text-[0.6875rem] text-steel">
                     {t.width}×{t.height}
                   </span>
                 </div>
@@ -303,7 +303,7 @@ export function LeftPanel({
                     key={p.key}
                     type="button"
                     onClick={() => insert([iconElement({ icon: p.key, name: p.label, x: 80, y: 80, width: 56, color: "offwhite" })])}
-                    className="flex flex-col items-center gap-1 rounded-md border border-hairline bg-well/50 p-2 text-[0.625rem] text-steel hover:border-signal/60 hover:text-ink"
+                    className="flex flex-col items-center gap-1 rounded-md border border-hairline bg-well/50 p-2 text-[0.6875rem] text-steel hover:border-signal/60 hover:text-ink"
                   >
                     <svg viewBox="0 0 24 24" className="size-4 fill-none stroke-current" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                       <path d={p.d} />
@@ -379,7 +379,7 @@ export function LeftPanel({
                       }`}
                     >
                       <span className="truncate">{p.name || `Page ${idx + 1}`}</span>
-                      <span className="mono text-[0.625rem] text-steel">{p.elements.length}</span>
+                      <span className="mono text-[0.6875rem] text-steel">{p.elements.length}</span>
                     </button>
                   </li>
                 ))}

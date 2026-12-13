@@ -163,7 +163,7 @@ export function RegressionLab({ data }: { data: LabData }) {
             </p>
             <div className="space-y-1">
               <IntervalBar rate={totals.falsePass} tone={totals.missed > 0 ? "crimson" : "steel"} />
-              <div aria-hidden className="mono flex justify-between text-[0.625rem] text-steel">
+              <div aria-hidden className="mono flex justify-between text-[0.6875rem] text-steel">
                 <span>0%</span>
                 <span>50%</span>
                 <span>100%</span>
@@ -280,7 +280,7 @@ export function RegressionLab({ data }: { data: LabData }) {
             </div>
           }
         />
-        <PanelBody flush className="overflow-x-auto">
+        <PanelBody flush role="region" tabIndex={0} aria-label="Scrollable table" className="overflow-x-auto">
           <table aria-label="Detection rate by planted error type" className="w-full min-w-[44rem] border-collapse text-left text-[0.8125rem]">
             <thead>
               <tr className="border-b border-hairline text-xs text-steel">
@@ -571,7 +571,7 @@ export function LabNotMeasured({ data }: { data: LabData }) {
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel aria-labelledby="plan-h">
           <PanelHeader id="plan-h" title="Test corpus" description="Read from the files the test lab uses. Word counts are sourced entries out of all entries on file; none of this is a result." />
-          <PanelBody flush className="overflow-x-auto">
+          <PanelBody flush role="region" tabIndex={0} aria-label="Scrollable table" className="overflow-x-auto">
             {data.plan.length === 0 ? (
               <p className="px-4 py-3 text-[0.8125rem] text-steel">No language is configured yet.</p>
             ) : (

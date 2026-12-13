@@ -139,7 +139,7 @@ export function ScenarioStep({
         {source ? (
           <figure aria-label="Sample warning text" className="rounded-lg border border-dashed border-steel/50 bg-well/60 p-3">
             <p className="mb-1.5 flex items-center gap-2">
-              <span className="rounded-[4px] border border-hazard/45 bg-hazard/10 px-1 text-[0.5625rem] leading-4 font-semibold tracking-[0.06em] text-hazard">SIMULATED</span>
+              <span className="rounded-[4px] border border-hazard/45 bg-hazard/10 px-1 text-[0.6875rem] leading-4 font-semibold tracking-[0.06em] text-hazard">SIMULATED</span>
               <span className="text-[0.6875rem] text-steel">Not a National Weather Service message</span>
             </p>
             <p className="text-[0.8125rem] leading-5 whitespace-pre-wrap text-ink">{source}</p>

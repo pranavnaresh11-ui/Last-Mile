@@ -64,7 +64,7 @@ export function PageHeader({ title, description, eyebrow, badges, meta, actions,
             {badges}
           </div>
           {description ? <p className="max-w-reading text-[0.8125rem] leading-5 text-steel">{description}</p> : null}
-          {meta ? <dl className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-0.5 text-xs text-steel">{meta}</dl> : null}
+          {meta ? <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-0.5 text-xs text-steel">{meta}</div> : null}
         </div>
         {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
@@ -76,9 +76,9 @@ export function PageHeader({ title, description, eyebrow, badges, meta, actions,
 /** One label/value pair in a PageHeader meta row. Set mono for ids and timestamps. */
 export function PageMeta({ label, children, mono = false }: { label: string; children: React.ReactNode; mono?: boolean }) {
   return (
-    <div className="flex items-baseline gap-1.5">
+    <dl className="flex items-baseline gap-1.5">
       <dt className="text-steel/80">{label}</dt>
       <dd className={cn("text-ink", mono && "mono text-[0.6875rem]")}>{children}</dd>
-    </div>
+    </dl>
   );
 }

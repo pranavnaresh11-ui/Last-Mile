@@ -224,7 +224,7 @@ export function MapLegend({ title, swatches, ramp, note, className }: { title: s
               <span key={c} className="flex-1" style={{ background: c }} />
             ))}
           </div>
-          <ul className="mono mt-1 flex justify-between text-[0.625rem]">
+          <ul className="mono mt-1 flex justify-between text-[0.6875rem]">
             {ramp.labels.map((l) => (
               <li key={l}>{l}</li>
             ))}

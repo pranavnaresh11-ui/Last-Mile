@@ -48,7 +48,7 @@ function Swatches({
             title="None"
             aria-label={`${label}: none`}
             onClick={() => onChange(null)}
-            className={`size-5 rounded border text-[0.625rem] ${!value ? "border-signal ring-2 ring-signal/40" : "border-hairline"} bg-canvas text-steel`}
+            className={`size-5 rounded border text-[0.6875rem] ${!value ? "border-signal ring-2 ring-signal/40" : "border-hairline"} bg-canvas text-steel`}
           >
             /
           </button>
@@ -107,7 +107,7 @@ export function RightPanel() {
                     }`}
                   >
                     <span>{s.label}</span>
-                    <span className="mono text-[0.625rem]">{s.note}</span>
+                    <span className="mono text-[0.6875rem]">{s.note}</span>
                   </button>
                 );
               })}

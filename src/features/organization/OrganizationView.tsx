@@ -74,7 +74,7 @@ export function OrganizationView({ tab }: { tab: OrgTab }) {
                 )}
               >
                 {t.label}
-                {count !== undefined ? <span className="mono rounded bg-well px-1 text-[0.625rem] leading-4 text-steel">{count}</span> : null}
+                {count !== undefined ? <span className="mono rounded bg-well px-1 text-[0.6875rem] leading-4 text-steel">{count}</span> : null}
               </Link>
             );
           })}

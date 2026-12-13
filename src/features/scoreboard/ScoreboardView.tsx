@@ -163,7 +163,7 @@ export function ScoreboardView({
                   Each row is one English FCC template. {board.shared.sharedTypes.length} of {board.shared.allTypes.length} alert types have a clean
                   text in every column; the shared pass rate counts only those.
                 </p>
-                <div className="overflow-x-auto rounded-lg border border-border" role="region" tabIndex={0} aria-labelledby="shared-h">
+                <div className="overflow-x-auto rounded-lg border border-border" role="region" tabIndex={0} aria-label="Same English sources, scrollable table">
                   <table className="w-full border-collapse text-sm">
                     <thead>
                       <tr className="border-b border-border text-left">

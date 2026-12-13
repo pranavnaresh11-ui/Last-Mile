@@ -38,13 +38,13 @@ function Legend({ hasCounties }: { hasCounties: boolean }) {
     <div className="space-y-1.5 text-[0.6875rem] leading-4 text-steel">
       <p className="text-ink">Share of residents with potential language-access needs</p>
       <div className="flex items-center gap-2">
-        <span className="mono text-[0.625rem]">{items[0]?.label}</span>
+        <span className="mono text-[0.6875rem]">{items[0]?.label}</span>
         <span className="flex h-2 w-28 overflow-hidden rounded-sm" aria-hidden>
           {LEP_SHARE_COLORS.map((c) => (
             <span key={c} className="flex-1" style={{ background: c }} />
           ))}
         </span>
-        <span className="mono text-[0.625rem]">{items[items.length - 1]?.label}</span>
+        <span className="mono text-[0.6875rem]">{items[items.length - 1]?.label}</span>
       </div>
       <ul className="flex flex-wrap gap-x-4 gap-y-1">
         <li className="flex items-center gap-1.5">

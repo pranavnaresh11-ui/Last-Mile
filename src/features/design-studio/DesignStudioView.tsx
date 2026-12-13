@@ -362,9 +362,9 @@ export function DesignStudioView() {
           onSyncMessage={onSyncMessage}
         />
 
-        <main className="relative min-w-0 flex-1">
+        <div className="relative min-w-0 flex-1">
           {page ? <StudioCanvas ref={canvasRef} page={page} status={status} link={meta?.link ?? null} /> : null}
-        </main>
+        </div>
 
         <RightPanel />
       </div>

@@ -109,6 +109,11 @@ export function BaseMap({
       attributionControl: false,
     });
     map.addControl(new AttributionControl({ compact: true }), "bottom-right");
+    // The drawn map is decorative for assistive tech (every number is repeated in a panel), so hide only the
+    // canvas layer and keep the attribution and map buttons reachable. The canvas and container take no focus.
+    map.getCanvasContainer().setAttribute("aria-hidden", "true");
+    map.getCanvas().tabIndex = -1;
+    map.getContainer().tabIndex = -1;
     mapRef.current = map;
     const ro = new ResizeObserver(() => map.resize());
     ro.observe(container.current);
@@ -166,7 +171,7 @@ export function BaseMap({
   return (
     <div data-slot="base-map" className={cn("relative isolate overflow-hidden bg-canvas", className)}>
       {/* Inline position: MapLibre's stylesheet sets .maplibregl-map to position: relative, which would collapse an absolutely sized container. */}
-      <div ref={container} style={{ position: "absolute", inset: 0 }} aria-hidden="true" />
+      <div ref={container} style={{ position: "absolute", inset: 0 }} />
       {ctx ? <MapContext.Provider value={ctx}>{children}</MapContext.Provider> : null}
     </div>
   );

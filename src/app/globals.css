@@ -162,6 +162,17 @@
     font-size: 0.875rem;
     line-height: 1.5;
   }
+  /* No one-word last lines in body copy; keep headings evenly wrapped. */
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
   :focus-visible {
     outline: 2px solid var(--lm-signal);
     outline-offset: 2px;

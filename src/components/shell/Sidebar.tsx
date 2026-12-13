@@ -38,7 +38,7 @@ function OrgSwitcher({ collapsed }: { collapsed: boolean }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={`Organization: ${org.shortName} (DEMO DATA, sample organization). Switch organization`}
+        aria-label={collapsed ? `${org.shortName} · DEMO DATA, switch organization` : undefined}
         title={collapsed ? `${org.shortName} · DEMO DATA` : undefined}
         className={cn(
           "flex min-w-0 items-center gap-2 rounded-md text-left outline-offset-0 hover:bg-well/70 aria-expanded:bg-well",
@@ -52,7 +52,7 @@ function OrgSwitcher({ collapsed }: { collapsed: boolean }) {
               <span className="block truncate text-[0.8125rem] leading-4 font-medium text-ink">{org.shortName}</span>
               <span className="mt-0.5 flex items-center gap-1.5">
                 <DemoBadge size="xs" />
-                <span className="truncate text-[0.625rem] leading-4 text-steel">sample</span>
+                <span className="truncate text-[0.6875rem] leading-4 text-steel">sample</span>
               </span>
             </span>
             <ChevronsUpDown aria-hidden className="size-3.5 shrink-0 text-steel" />
@@ -196,7 +196,7 @@ function CurrentIncident({ collapsed, onNavigate }: { collapsed: boolean; onNavi
       <Link href={href} onClick={onNavigate} className="block rounded-t-lg px-2.5 pt-2 pb-2 outline-offset-0 hover:bg-well/40">
         <span className="flex items-center justify-between gap-2">
           <span className="eyebrow">Current incident</span>
-          <StatusBadge status={status} size="sm" className="h-4 px-1 text-[0.5625rem] tracking-[0.04em] [&_svg]:hidden" />
+          <StatusBadge status={status} size="sm" className="h-4 px-1 text-[0.6875rem] tracking-[0.04em] [&_svg]:hidden" />
         </span>
         <span className="mt-1.5 flex items-start gap-2">
           <span aria-hidden className="mt-1.5 size-1.5 shrink-0 rounded-full bg-crimson" />
@@ -242,7 +242,7 @@ export function SidebarContent({ collapsed = false, onNavigate }: { collapsed?: 
             onNavigate?.();
             setCommandOpen(true);
           }}
-          aria-label="Search"
+          aria-label={collapsed ? "Search" : undefined}
           aria-keyshortcuts="Meta+K Control+K"
           title={collapsed ? "Search (⌘K)" : undefined}
           className={cn(

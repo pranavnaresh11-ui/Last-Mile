@@ -1,8 +1,8 @@
 import { cn } from "cn";
 
 const SIZE = {
-  xs: "size-5 text-[0.5625rem]",
-  sm: "size-6 text-[0.625rem]",
+  xs: "size-5 text-[0.6875rem]",
+  sm: "size-6 text-[0.6875rem]",
   md: "size-8 text-xs",
 } as const;
 

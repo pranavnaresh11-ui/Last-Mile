@@ -39,8 +39,8 @@ export function MessagePreview({
         <div aria-hidden className="mx-auto mb-2.5 h-1 w-12 rounded-full bg-hairline" />
         <div className="min-h-44 rounded-[1.125rem] border border-hairline bg-canvas p-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[0.625rem] font-semibold tracking-[0.08em] text-steel uppercase">{heading}</p>
-            <span className="rounded-[4px] border border-hazard/45 bg-hazard/10 px-1 text-[0.5625rem] leading-4 font-semibold tracking-[0.06em] whitespace-nowrap text-hazard">
+            <p className="text-[0.6875rem] font-semibold tracking-[0.08em] text-steel uppercase">{heading}</p>
+            <span className="rounded-[4px] border border-hazard/45 bg-hazard/10 px-1 text-[0.6875rem] leading-4 font-semibold tracking-[0.06em] whitespace-nowrap text-hazard">
               {simulated ? "SIMULATED" : draftLabel}
             </span>
           </div>

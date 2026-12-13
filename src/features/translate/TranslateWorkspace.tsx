@@ -333,7 +333,7 @@ export function TranslateWorkspace({
                         >
                           {v?.status ? <StatusIcon status={GATE_STATUS_KIND[v.status]} className="size-3.5" /> : null}
                           {t.label}
-                          <span className="text-[0.625rem] font-normal text-steel">{t.hint}</span>
+                          <span className="text-[0.6875rem] font-normal text-steel">{t.hint}</span>
                           {v?.status ? <span className="sr-only"> (stored result: {COPY.statusLabels[v.status]})</span> : null}
                         </button>
                       );

@@ -347,7 +347,7 @@ export function IntelligenceMapView({ incident, mode }: { incident: string | nul
                           <span className="block truncate text-xs font-medium text-ink">{h.title}</span>
                           <span className="block truncate text-[0.6875rem] text-steel">{h.detail}</span>
                         </span>
-                        <span className="eyebrow shrink-0 text-[0.5625rem]">{h.kind === "unit" ? "Census" : h.kind}</span>
+                        <span className="eyebrow shrink-0 text-[0.6875rem]">{h.kind === "unit" ? "Census" : h.kind}</span>
                       </button>
                     </li>
                   ))
@@ -377,7 +377,7 @@ export function IntelligenceMapView({ incident, mode }: { incident: string | nul
                         <span className="block truncate text-xs font-medium text-ink">{c.event}</span>
                         <span className="block truncate text-[0.6875rem] text-steel">{c.areaDesc}</span>
                       </span>
-                      <span className="mono shrink-0 pt-0.5 text-[0.625rem] text-steel">{c.severity}</span>
+                      <span className="mono shrink-0 pt-0.5 text-[0.6875rem] text-steel">{c.severity}</span>
                     </button>
                   </li>
                 ))}

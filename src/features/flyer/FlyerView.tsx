@@ -161,7 +161,7 @@ function Sheet({
         {sourceUrl ? (
           <div className="shrink-0 space-y-1">
             <QrCode value={sourceUrl} label={`QR code linking to the source alert: ${sourceUrl}`} className="size-32 print:size-[32mm]" />
-            <p className="max-w-40 text-[10px] break-all">Scan for the source alert</p>
+            <p className="max-w-40 text-[0.6875rem] break-all">Scan for the source alert</p>
           </div>
         ) : null}
         <div className="min-w-0 space-y-1 text-xs print:text-[9pt]">

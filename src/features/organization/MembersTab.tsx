@@ -63,8 +63,8 @@ export function MembersTab() {
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-ink">
                   <span className="truncate">{m.name}</span>
-                  {m.id === DEMO_CURRENT_USER_ID ? <span className="rounded border border-hairline bg-well px-1 text-[0.625rem] leading-4 text-steel">You</span> : null}
-                  {m.local ? <span className="rounded border border-hairline bg-well px-1 text-[0.625rem] leading-4 text-steel">Added here</span> : null}
+                  {m.id === DEMO_CURRENT_USER_ID ? <span className="rounded border border-hairline bg-well px-1 text-[0.6875rem] leading-4 text-steel">You</span> : null}
+                  {m.local ? <span className="rounded border border-hairline bg-well px-1 text-[0.6875rem] leading-4 text-steel">Added here</span> : null}
                 </span>
                 <span className="block truncate text-xs text-steel">{m.title}</span>
               </span>
