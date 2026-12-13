@@ -11,7 +11,6 @@ import { CheckRows } from "./CheckRows";
 import { couldNotRunSummary, highlight, mismatchedBackFacts } from "./logic";
 import { NaiveVsVerified } from "./NaiveVsVerified";
 import { ModelName } from "@/components/common/ModelName";
-import { SecondBackTranslatorPanel } from "@/features/backtranslator/SecondBackTranslatorPanel";
 
 export function VerificationCenter({
   state,
@@ -106,7 +105,6 @@ export function VerificationCenter({
               {mismatched.length > 0 ? <p className="text-xs text-lm-severity">Highlighted: facts that do not match the original.</p> : null}
             </figure>
           </div>
-          <SecondBackTranslatorPanel key={gate.textHash} gate={gate} idPrefix="vc-bt2" />
 
           {attempts.length > 1 ? (
             <section aria-labelledby="att-h" className="space-y-2">

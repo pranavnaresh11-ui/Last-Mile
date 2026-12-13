@@ -15,7 +15,6 @@ import { DEMO_PRECOMPUTED_LANGUAGES, isPlaceholderGate, shortHash } from "@/feat
 import { DEMO_ALERT_ID } from "@/features/overview/OverviewView";
 import { BREAKERS, breakIt, modelChecksSkipped, NOT_STORED, RATE_LIMIT_MESSAGE } from "./logic";
 import { ModelName } from "@/components/common/ModelName";
-import { SecondBackTranslatorPanel } from "@/features/backtranslator/SecondBackTranslatorPanel";
 import { SecondReadingPanel } from "@/features/second-reading/SecondReadingPanel";
 import { AlertSourceGuard } from "@/features/sourceguard/AlertSourceGuard";
 import type { SourceGuardData } from "@/features/sourceguard/loadSourceGuard";
@@ -240,7 +239,6 @@ export function CheckView({ content, sourceGuard }: { content: Record<string, { 
                 <p className="text-sm">{gate.backTranslation}</p>
               </figure>
             ) : null}
-            <SecondBackTranslatorPanel key={gate.textHash} gate={gate} />
             <SecondReadingPanel key={`sr-${gate.textHash}`} text={gate.candidateText} languageCode={gate.languageCode} />
           </div>
         ) : !verify.data && !verify.isError ? (

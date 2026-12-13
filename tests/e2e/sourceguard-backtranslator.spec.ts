@@ -35,18 +35,8 @@ test("check page: SourceGuard on the demo, a paste mode, and an honest second ba
   await expect(page.locator("h1")).toHaveCount(1);
 });
 
-test("second back-translator is shown as not configured (never as a pass) when a check result exists", async ({ page }) => {
+test("the old 'not configured' second back-translator placeholder is gone from /check", async ({ page }) => {
   await page.goto("/check");
-  const box = page.getByRole("textbox", { name: "Translated alert text" });
-  await expect(box).toBeVisible();
-  await box.fill("Lũ quét khẩn cấp cho Queens County. Di chuyển lên vùng đất cao hơn ngay.");
-  await page.getByRole("button", { name: "Check it" }).click();
-  const panel = page.getByTestId("second-back-translator");
-  const outcome = await Promise.race([
-    panel.waitFor({ timeout: 30_000 }).then(() => "panel" as const),
-    page.getByText(/could not run|Placeholder response|rate/i).first().waitFor({ timeout: 30_000 }).then(() => "no-result" as const),
-  ]).catch(() => "none" as const);
-  test.skip(outcome !== "panel", "The server returned no check result here, so the panel has nothing to attach to.");
-  await expect(panel.getByTestId("second-bt-status")).toHaveText(/Second back-translator: not configured/);
-  await expect(panel.getByText("Planned")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Translated alert text" })).toBeVisible();
+  await expect(page.getByTestId("second-back-translator")).toHaveCount(0);
 });
