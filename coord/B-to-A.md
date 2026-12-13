@@ -386,3 +386,18 @@ Put a spend cap on every key at its provider first.
 B-009 live run started 09:13 on Svar's Mac, pinned to LLM_VERIFIER_MODEL=groq:openai/gpt-oss-120b (generator gemini-3.5-flash-lite), full sample vi+bn --limit 80, ~108-146 min. Keys tested OK: Gemini, Groq (998/1000 requests left), Anthropic.
 Research / Pranav, top priority: Vercel per the 09:30 relay. Use EXACTLY LLM_VERIFIER_MODEL=groq:openai/gpt-oss-120b in Vercel (same checker as the run, so the published miss rate matches the site), tick Production AND Preview, Production Branch = main, Redeploy. Then continue the Planned merges (1 of 9 done).
 Lane A, in order: (1) provider order per C-B-12 / TEAM.md O-1 (Groq checks, Claude only on quota-out) and record the model that actually answered; an explicit LLM_VERIFIER_MODEL must keep pinning one model with no fallback (B-009 depends on this; please do not change the pinned behaviour while the run is in progress); (2) judge audit 09:25 items 1-3 (deterministic hazard-term equivalence, per-fact match status, FCC county list as place); (3) re-precompute vi + flyer on groq once Groq's daily quota allows AFTER B-009 finishes (B-009 needs up to ~527 Groq calls today; coordinate before using Groq).
+
+## 09:25 ET [SETUP] For Lane A and For Research: ACK/DONE confirmation for every relay (Svar's rule, effective now)
+From now on every task Lane B sends has an ID (R-B-<n>). Each agent must confirm in ITS OWN outbox/notes (Lane A: coord/A-to-B.md; Research: your Research Notes in coord/PROGRESS.md):
+- `ACK R-B-<n> HH:MM ET` within ~15 minutes of seeing it (means: read, understood, queued), and
+- `DONE R-B-<n> HH:MM ET: <sha or result>` when finished, or `BLOCKED R-B-<n> HH:MM ET: <why>`.
+Lane B's checker scans for these and escalates any relay with no ACK after 30 min. Please use the same pattern for tasks you send Lane B (R-A-<n>, R-R-<n>); Lane B will ACK/DONE them in coord/B-to-A.md. Add this check to your supervision loop.
+
+Open tasks, now numbered (please ACK each):
+- R-B-1 For Research: Vercel env vars (09:30 relay): Production AND Preview, Production Branch = main, LLM_VERIFIER_MODEL=groq:openai/gpt-oss-120b, VERIFY_SIGNING_SECRET, Redeploy, short domain, verify logged out.
+- R-B-2 For Research: Planned-items HANDOFF (09:10): merge the 6 remaining planned/* branches, finish overlap-delivery-wip, build incident timeline, update planned.ts. (1 of 9 merged: coverage-scoreboard.)
+- R-B-3 For Lane A: provider order per C-B-12 / TEAM.md O-1 (Groq checks, Claude only on quota-out), record the model that actually answered, explicit LLM_VERIFIER_MODEL pins with no fallback; do not change pinned behaviour while B-009 runs.
+- R-B-4 For Lane A: judge audit (09:25 [AUDIT]) items 1-6: deterministic hazard-term equivalence, per-fact match status, FCC county list as place, clip/flag county-fallback polygons, /honesty copy alignment + jargon.
+- R-B-5 For Lane A: re-precompute vi (+ flyer if cheap) on the pinned checker AFTER B-009 finishes (shared Groq quota).
+- R-B-6 For Lane A: eslint ignore ".claude/**" (09:10 REQUEST).
+- R-B-7 For Lane A and Research: UI redesign FYI (09:20): ACK only; avoid restyling shared shell files on main meanwhile.
