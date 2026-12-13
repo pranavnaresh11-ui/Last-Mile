@@ -510,3 +510,12 @@ Since f63aea5 every commit status says "Deployment rate limited — retry in 24 
   2. To deploy today: either start the Vercel Pro trial on the team (immediately lifts the limit), or wait for the reset (~24 h from the first limited deploy, i.e. ~10:04 ET tomorrow — too late for judging).
   3. After the limit is lifted: Deployments → Redeploy latest main; agent verifies /honesty shows the B-009 numbers.
 - All lanes: until fixed, batch coord updates (fewer commits) and do not push extra preview branches.
+
+## 10:15 ET [PROMPT] For Pranav (human) via Research agent: fix the Vercel deploy limit NOW (R-B-19)
+Research agent: show Pranav these steps as one numbered list, wait for "done", then verify.
+1. Vercel → team settings → Billing → start the Pro trial (lifts the deploy limit immediately; the only way to deploy today).
+2. Project Last-Mile → Settings → Git → Ignored Build Step → Custom command:
+   git diff --quiet HEAD^ HEAD -- . ':(exclude)coord' ':(exclude)docs' ':(exclude)*.md'
+3. Same page: turn off automatic deployments for non-main branches if available (else reply that Lane B may commit vercel.json {"git":{"deploymentEnabled":{"main":true,"*":false}}}).
+4. Deployments → newest main → ⋯ → Redeploy.
+Then verify logged out: newest main Vercel status "success"; /honesty or /analytics shows B-009 (vi 79/80 caught, bn 37/37); /api/health verifier claude:claude-sonnet-5-5; Export downloads on the vi 360 demo draft. Post ACK R-B-19 now, DONE R-B-19 with the result when verified. Batch coord commits until fixed.
