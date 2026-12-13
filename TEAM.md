@@ -133,9 +133,9 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] R-005 Must-preserve checklist → `content/must-preserve.json` (done 01:04 ET; all 18 FCC alert types)
 - [x] R-006 Method, limitations, competitors, operations copy → `content/copy/*.md` (done 00:55 ET; synced 08:54 ET for Claude/Groq checker & final 36.7% Ida numbers)
 - [x] R-007 Sources list → `content/SOURCES.md` (done 00:55 ET; verified links updated 01:09 ET)
-- [ ] R-008 Video script (8:00 AM), recorded and uploaded unlisted (11:15 AM) (IN PROGRESS since 00:55 ET: script synced 08:54 ET in `content/submission.md`; recording waits on C6)
+- [ ] R-008 Video script (8:00 AM), recorded and uploaded unlisted (11:15 AM) (script final 10:58 ET in `content/submission.md`; recording + upload is a human step)
 - [ ] R-011 Optional Bengali reader check → `content/human-review/bn.json` (8:00 AM; waits on B-009)
-- [ ] R-010 Judge test on two devices, logged out (IN PROGRESS: desktop pass done 10:52 ET on production; 2 Studio bugs + stale copy fixed on main, rest filed for Lane A in coord/PROGRESS.md; phone pass not done)
+- [ ] R-010 Judge test on two devices, logged out (desktop 10:52 ET + phone-size emulation 16:25 ET on production done; bugs fixed on main, rest filed for Lane A in coord/PROGRESS.md; a real-phone pass is still recommended)
 - [x] R-009 Submission text → `content/submission.md` (done 10:58 ET: real B-009 numbers, 1,971 chars < 2,000, prod URL, run-2 video story)
 
 ### Task moves between lanes (append only)

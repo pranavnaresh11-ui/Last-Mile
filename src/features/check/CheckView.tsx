@@ -11,7 +11,7 @@ import { useAlert, useCompose, useLanguages, useVerify } from "@/hooks/api";
 import { ApiClientError } from "@/lib/client/api";
 import { CheckRows } from "@/features/verification/CheckRows";
 import { BudgetBar } from "@/features/studio/BudgetBar";
-import { isPlaceholderGate, shortHash } from "@/features/studio/logic";
+import { DEMO_PRECOMPUTED_LANGUAGES, isPlaceholderGate, shortHash } from "@/features/studio/logic";
 import { DEMO_ALERT_ID } from "@/features/overview/OverviewView";
 import { BREAKERS, breakIt, modelChecksSkipped, NOT_STORED, RATE_LIMIT_MESSAGE } from "./logic";
 import { ModelName } from "@/components/common/ModelName";
@@ -39,7 +39,9 @@ export function CheckView({ content, sourceGuard }: { content: Record<string, { 
   const [seed, setSeed] = useState(1);
 
   const languages = langsQ.data?.languages ?? [];
-  const language = languages.find((l) => l.code === lang) ?? languages[0] ?? null;
+  // Default to a language with a precomputed demo draft (the list is alphabetical, so languages[0] would be one without).
+  const language =
+    languages.find((l) => l.code === lang) ?? languages.find((l) => DEMO_PRECOMPUTED_LANGUAGES.includes(l.code)) ?? languages[0] ?? null;
   const config = language ? (content[language.code]?.config ?? null) : null;
   const glossary = language ? (content[language.code]?.glossary ?? null) : null;
   const count = useMemo(() => countText(text, format), [text, format]);

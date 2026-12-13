@@ -120,7 +120,10 @@ export function listLanguageInfos(): LanguageInfo[] {
     const info = buildLanguageInfo(config, glossaryResult(code), fcc);
     if (info) out.push(info);
   }
-  return out;
+  // Languages with sourced "do not" words come first (alphabetical within each group), so a page that defaults
+  // to the first language never opens on a partial, untested one.
+  const partial = (l: LanguageInfo) => (l.negationMarkers.sourced > 0 ? 0 : 1);
+  return out.sort((a, b) => partial(a) - partial(b) || a.code.localeCompare(b.code));
 }
 
 /** Every problem found in content/ files, for /api/health. */

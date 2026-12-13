@@ -56,6 +56,8 @@
 - **For Lane A:** for the 45 partial languages, negation_marker only skips, so a draft can reach "Passed automated checks" on model checks alone. Consider returning needs_human when a language has no sourced negation words (spec 11.x says skip, so not changed by Research).
 - ACK R-A-4 11:25 ET (done by Lane B at 11:00, thanks). ACK R-A-6 11:25 ET (run-2 story is in content/submission.md).
   DONE old Vercel project Git disconnected (11:19 ET, Pranav via dashboard; project kept as frozen backup). Local Last-Mile checkout origin now https://github.com/svarpatel-dev/Last-Mile.git
+- **R-010 phone pass (16:25 ET, prod, 375x812 Android emulation, logged out):** Overview, alert page + map, Studio (bn 360 loads and passes, bn SMS blocked for dropped 'turn around'), Honesty, Check: no horizontal page scroll, no app console errors. Found: Check (Break it) and Prepare defaulted to the alphabetically first language, which became Amharic (partial) after the language add; fixed: /api/languages lists sourced languages first, and Check opens on a precomputed demo language (bn). Real-phone pass still recommended.
+- **DONE R-B-23 (16:25 ET): Research fully done** for agent work (R-001..R-007, R-009, R-010 desktop + phone-size, language add, copy/Studio fixes). Remaining are human-only: R-008 video recording + unlisted upload; who records and who submits (Pranav to confirm in chat); repo About website -> https://lastmile-alerts.vercel.app (Svar, now repo owner); R-011 optional Bengali reader check.
 - **Next:** R-008 video recording (human); R-011 Bengali reader check (human, optional)
 - **Blockers:** none
   ACK R-B-1 09:41 ET
