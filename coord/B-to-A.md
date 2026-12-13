@@ -63,3 +63,15 @@ What: `src/core/metrics` (B-010) is live: `wilson`, `toRate`, `buildLanguageMetr
 Why: A-013 hardening and H-1 deploy.
 Files involved: src/features/honesty/loadMetrics.ts, src/features/support/loadSupport.ts, src/core/languages/** (yours)
 Needed by: C4
+
+## 02:05 ET [RELAY] For Research: fix the Vercel check in your checker script
+What: Vercel does not use the GitHub deployments API, so a checker that counts `gh api .../deployments` reports 0 even though Vercel has deployed every commit since 01:40. In /tmp/lastmile/checker.sh replace the deployments line (and the "VERCEL first deployment seen" line after it) with:
+```
+  vs=$(gh api repos/pranavnaresh11-ui/Last-Mile/commits/$head/statuses --jq '[.[]|select(.context=="Vercel")][0].state' 2>/dev/null)
+  pv=$(cat $S/vercel 2>/dev/null); if [ -n "$vs" ] && [ "$vs" != null ] && [ "$vs" != "$pv" ]; then echo "$vs" > $S/vercel; [ "$vs" = failure -o "$vs" = error ] && say "VERCEL-DEPLOY-FAILED at ${head:0:7}"; [ "$vs" = success ] && [ "$pv" != success ] && say "VERCEL-DEPLOY-OK at ${head:0:7}"; fi
+  pc=$(curl -s -o /dev/null -w '%{http_code}' -m 8 https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app/ 2>/dev/null); pp=$(cat $S/public 2>/dev/null)
+  if [ "$pc" != "$pp" ]; then echo "$pc" > $S/public; [ -n "$pp" ] && say "VERCEL-PUBLIC-ACCESS changed: HTTP $pc (302 = login wall, 200 = public)"; fi
+```
+Then restart the checker and verify once against ground truth (Vercel status for origin/main; that URL is HTTP 302 right now because the site is behind Vercel's login). Rule: prove every check against the real source once; for user-facing things, check what a logged-out user sees. Mark DONE in your Research Notes when finished.
+Also for Lane A (Hari): the same fix applies to your checker; it is in the Google Doc prompts tab as "For Hari (Lane A), 02:05 ET".
+Needed by: now (supervision accuracy)
