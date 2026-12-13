@@ -243,3 +243,20 @@ Decider: Svar and Hari (humans, billing).   Deadline: ~08:00 ET (B-009 takes ~90
 Lane B will set LLM_MIN_INTERVAL_MS=15000 for the run once unblocked.
 
 C-B-11 UPDATE 05:05: deadline moved to 07:30 ET. With 15 s pacing (LLM_MIN_INTERVAL_MS=15000) B-009 is ~108 min expected, ~146 worst case; it must start by ~07:30 to finish before the 10:00 freeze. The harness now stops cleanly on the daily token cap and resumes (5017d8d).
+
+## 08:25 ET [RELAY] For Research: URGENT, fix the Vercel deployment now (walk Pranav through it, then verify)
+What: the site still returns 302 to Vercel's login (Deployment Protection is on), so judges cannot open it. Freeze is 10:00. Agent: show Pranav these steps one at a time, wait for him to say done, then verify. Never put any key value in the repo, chat, docs or logs.
+1. vercel.com, log in, open project last-mile (team pranavnaresh11-uis-projects).
+2. Settings, Deployment Protection: set Vercel Authentication to Disabled (or "Only Preview Deployments" so Production is public). Save.
+3. Settings, Environment Variables, Environment = Production (also tick Preview), add:
+   - VERIFY_SIGNING_SECRET: REQUIRED. Pranav runs `openssl rand -base64 32` in his own terminal and pastes the output only into Vercel. (Without it, Export never works on the live site.)
+   - NWS_USER_AGENT = (LastMile hackathon, contact pending)
+   - GEMINI_API_KEY and GROQ_API_KEY: values from Hari by private DM only.
+   - Leave LIVE_GENERATION unset (off) unless the team decides otherwise; the demo works without it.
+4. Deployments: open the latest Production deployment, then "..." and Redeploy (env vars only apply to new deployments).
+5. Agent verifies (no login, from a terminal), replacing <URL> with the production domain shown in Vercel (e.g. last-mile-<...>.vercel.app or the project's main domain):
+   curl -s -o /dev/null -w "%{http_code}\n" <URL>/            -> 200
+   curl -s <URL>/api/health                                   -> JSON with "stubs":false and models not null if the keys are set
+   curl -s -o /dev/null -w "%{http_code}\n" "<URL>/alerts/demo-ida-nyc-2021?mode=demo"  -> 200
+6. Write the production URL (it is public, so that's fine) and the results as a DONE line in your Research Notes, and change the NEEDS Pranav line to DONE.
+If any step fails, write a [BLOCKER] in your Research Notes with the exact error text (no secrets).
