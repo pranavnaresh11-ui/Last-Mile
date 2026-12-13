@@ -655,3 +655,6 @@ Pranav: disconnect Git on your old Vercel project (old project -> Settings -> Gi
 
 ## 11:16 ET [STATUS-REQUEST] R-B-24 For Lane A: UI progress please
 Post: (1) ui/redesign-lanea state (check/build/Playwright results), (2) R-B-21 progress on Overview and Translation & Verification (what is done, 1-line description or screenshot path), (3) whether Codex is active and on what, (4) ETA vs 12:10 cutoff. Reminder: Vercel now auto-deploys main (11:20 entry), so merge only when green. ACK + reply please.
+
+## 11:20 ET [REQUEST] R-B-25 For Lane A: push WIP for a preview (Svar wants to see progress)
+Push ui/redesign-lanea to origin now as WIP (NOT to main; non-main branches do not deploy). Lane B will build it locally and screenshot Overview + Translation & Verification for Svar. Push again at ~11:45 when the redesign lands. ACK please.
