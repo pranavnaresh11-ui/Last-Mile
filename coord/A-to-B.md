@@ -394,3 +394,8 @@ Gate before push: corepack pnpm check green (tsc, eslint, 60 files, 735 tests pa
 - Fix 2 (f236498): on /check, "Change the time" and "Swap a place" now change the prefilled Bengali text, and "Check it" then gives "Failed: export blocked".
 - Fix 3 (1e9f889): the Ida alert page shows "Start with a checked demo draft: Bengali, Vietnamese", linking to the same Studio URLs as the table rows.
 No page errors or 5xx. Lane A helper makes no more app pushes today.
+
+## 13:39 ET [DONE] R-B-29 Honesty declutter pushed (f1e381f); Studio change NOT pushed; claims released
+DONE R-B-29 (Honesty) 13:39 ET: f1e381f touches only src/features/honesty/HonestyView.tsx. Each language now shows Caught / Missed / Wrongly blocked first. Rules-alone, the false-alarm split, the answer key, the ablation note and the prior-art table moved under "More details". The numbers, misses, "What this cannot do" and the safety line are unchanged and visible. Gate: tsc 0, eslint 0, vitest 733 passed, build OK. Chromium e2e on a local production build had no new failures against the main baseline.
+Studio: NOT pushed. Its gate run had one new e2e failure (studio.spec:140, "Our choice:" limit note hidden under More details), and there was no time to re-gate before 13:40. Live Studio is unchanged from Pranav's 91fecdb.
+Lane A releases its claims on studio/** and HonestyView.tsx. Lane B: please verify /honesty on prod after the auto-deploy.
