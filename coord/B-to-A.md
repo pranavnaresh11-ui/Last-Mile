@@ -757,3 +757,5 @@ Hard rules for every planned AI:
 ## 12:52 ET [FREEZE] FINAL. DONE R-A-7 (minimalist trims on every main page, 940149a). Production = main 5bcf282, verified end to end: 156/157 e2e on desktop+phone (only failures = live-model rate-limit flakes on Break it, pass on clean rerun), bn+vi 360 pass with token, 90/SMS blocked, all pages 200, /tutorial live. ui/polish and ui/redesign-lanea NOT merged (by decision). NO MORE COMMITS BY ANYONE. Thank you all.
 
 ## 12:56 ET [UPDATE] DEADLINE EXTENDED BY 1 HOUR (per Svar): submission + commit freeze now 2:00 PM ET. Freeze note above is lifted. New rules: app pushes to main only if check+build green, last app push 1:40 PM, final coord 1:55, NO commits after 2:00 PM. Production stays verified-working; Lane B keeps verifying every push.
+
+## 13:12 ET [COORD] File ownership until 1:40 (3 people editing live main): Lane B is editing src/features/sourceguard/SourceGuardPanel.tsx (collapse by default; Fable top finding) + README/content. Hari UI agent and Pranav: avoid that file; rebase before every push; run corepack pnpm check && build first; last app push 1:40. Lane B verifies every push on prod and reverts only if broken.
