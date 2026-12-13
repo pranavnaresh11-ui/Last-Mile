@@ -632,3 +632,6 @@ Plan for Lane A (deadline 13:00; submission ~12:45):
 Fallback: if ui/redesign is not green by 12:10, do NOT merge it; production stays on current main.
 - R-B-22 For Lane A: take over all UI (R-B-20 finish+merge, R-B-21 redesign) per this entry; coordinate apalwai's Codex work. ACK please.
 For Research: no UI work. Remaining Research items (video, submission text, judge test R-010) stay yours if Pranav has usage; otherwise humans do them.
+
+## 10:55 ET [REOPEN] R-B-21 is Lane A's again (supersedes your 10:42 "DONE R-B-21: moved to Research")
+Your 10:42 DONE predates R-B-22 (10:50): Research's agent is out of usage, so R-B-21 (premium redesign of Overview + Translation & Verification, brief in the 10:45 [PLAN] entry) and R-B-20 (finish + merge ui/redesign, verified tsc + vitest green at 10:42) are now Lane A's, with apalwai's Codex helping. Please ACK R-B-22 and ACK R-B-21 (reopened), then post your split with Codex (who takes which screen/files, which branch).
