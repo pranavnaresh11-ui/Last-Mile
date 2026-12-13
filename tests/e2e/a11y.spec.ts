@@ -7,6 +7,7 @@ const PAGES = [
   `${IDA}?mode=demo`,
   `${STUDIO_BN}&mode=demo`,
   "/analytics/check",
+  "/translate/check",
   "/analytics",
   "/prepare",
   "/planned",

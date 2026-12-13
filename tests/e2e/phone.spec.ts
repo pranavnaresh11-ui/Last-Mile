@@ -20,8 +20,8 @@ test("Ida alert page at 375 px: numbers readable without the map", async ({ page
 
 test("Studio at 375 px stacks and keeps the budget visible", async ({ page }) => {
   await page.goto(STUDIO_BN);
-  await page.getByRole("textbox").first().fill("এখনই উঁচু স্থানে যান।");
-  await expect(page.getByText(/of 360 characters/)).toBeVisible();
-  await expect(page.getByRole("complementary", { name: "Phone preview" })).toBeVisible();
+  await page.getByRole("textbox", { name: /^Draft in / }).fill("এখনই উঁচু স্থানে যান।");
+  await expect(page.getByText(/\/ 360 characters/)).toBeVisible();
+  await expect(page.getByRole("figure", { name: "Phone preview" })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });

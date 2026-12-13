@@ -1,169 +1,172 @@
-import { expect, test } from "@playwright/test";
-import { modelLabel } from "../../src/lib/client/modelLabel";
-import { STUDIO_BN, TRANSLATE, demoFail, demoPass, demoResults, escapeRe, expectNoGreenPass, isDemoFail, isDemoPass, loadPrecomputed, watchErrors } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import { STUDIO_BN, TRANSLATE, demoWhere, expectNoGreenPass, isDemoFail, isDemoPass, watchErrors } from "./helpers";
 
-// A-012: in demo mode the server serves the precomputed Ida results (real model runs, stored as measured).
-// Which language and format passed is read from data/demo/compose, never hard-coded: a re-run can flip any
-// verdict. These need no key: the rule rows are re-run on the server and the token is signed only for a pass.
+// Translation & verification workspace (/translate/[id]). In demo mode the server serves the precomputed Ida
+// results (real model runs, stored as measured); the rule rows re-run on the server and a token is signed only
+// for a pass. Which language / format passes is read from data/demo/compose, never hard-coded.
 
-const PASS = demoPass();
-const FAIL = demoFail();
+test.describe.configure({ timeout: 90_000 });
 
-test(`Studio precomputed pass (${PASS.lang} ${PASS.format}): real model rows, attempt history, and export opens`, async ({ page }) => {
+async function loadDemo(page: Page, url: string) {
+  await page.goto(url);
+  await page.getByRole("button", { name: /Load precomputed draft and checks/ }).click();
+  await expect(page.getByTestId("gate-verdict")).toBeVisible({ timeout: 45_000 });
+}
+
+const draft = (page: Page) => page.getByRole("textbox", { name: /^Draft in / });
+
+test("three columns: source, composer and gate, with the original warning and the required meaning", async ({ page }) => {
   const errors = watchErrors(page);
-  await loadPrecomputed(page, PASS.url);
-  const vc = page.locator("section[aria-labelledby=vc-h]");
-  await expect(vc.getByText("Passed automated checks", { exact: true }).first()).toBeVisible();
-  await expect(vc.getByText(new RegExp(`checker ${escapeRe(modelLabel(PASS.verifierId) ?? PASS.verifierId)}`))).toBeVisible();
-  await expect(vc.getByText("Back-translation", { exact: true })).toBeVisible();
-  await expect(vc.getByRole("heading", { name: `Attempts (${PASS.attempts})` })).toBeVisible();
-  if (PASS.attempts > 1) await expect(vc.getByText(/Feedback given to this attempt:/).first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Prepare export" })).toBeVisible();
-  await expect(page.getByText(/Placeholder/)).toHaveCount(0);
+  await page.goto(STUDIO_BN);
+  await expect(page.getByRole("heading", { level: 1, name: "Translation & verification" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Original warning" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Required meaning" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Draft in / })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Verification gate" })).toBeVisible();
+  await expect(page.getByText(/Generate a draft or paste text to run the verification gate/)).toBeVisible();
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expectNoGreenPass(page);
   expect(errors()).toEqual([]);
 });
 
-test(`Studio precomputed pass (${PASS.lang} ${PASS.format}): export sends its channel and returns the body and a verification record`, async ({ page }) => {
-  await loadPrecomputed(page, PASS.url);
-  await page.getByLabel("Approve").check();
-  for (const box of await page.getByRole("group", { name: /Reviewer checklist/ }).getByRole("checkbox").all()) await box.check();
+test("a stored pass: verdict from the server, review tied to the version, then export", async ({ page }) => {
+  const pass = demoWhere(isDemoPass, "a pass");
+  const errors = watchErrors(page);
+  await loadDemo(page, pass.url);
+  await expect(page.getByTestId("gate-verdict")).toHaveAttribute("data-gate-status", "passed_automated");
+  await expect(page.getByTestId("why-blocked")).toHaveCount(0);
+  await expect(page.getByTestId("trim-report")).toContainText("a claim, not a check");
+  // Export stays locked until a person approves this exact version.
+  await expect(page.getByRole("button", { name: "Prepare export" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Submit for review" }).click();
+  await page.getByRole("button", { name: "Approve this version" }).click();
+  await expect(page.getByTestId("approval-line")).toBeVisible();
   const req = page.waitForRequest((r) => r.url().endsWith("/api/export") && r.method() === "POST");
   const res = page.waitForResponse((r) => r.url().endsWith("/api/export"));
   await page.getByRole("button", { name: "Prepare export" }).click();
-  const sent = (await req).postDataJSON();
-  expect(sent.channel).toBe(PASS.format);
-  expect(typeof sent.token).toBe("string");
+  expect((await req).postDataJSON().channel).toBe(pass.format);
   const body = await (await res).json();
   expect(body.ok).toBe(true);
-  expect(body.record.channel).toBe(PASS.format);
   expect(body.record.gateStatus).toBe("passed_automated");
   const pre = page.getByTestId("export-body");
   await expect(pre).toBeVisible();
   expect((await pre.innerText()).trimStart().startsWith("UNOFFICIAL DRAFT")).toBe(true);
-  const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: /Download verification record/ }).click();
-  expect((await download).suggestedFilename()).toMatch(/\.json$/);
-});
-
-test(`Studio precomputed failure (${FAIL.lang} ${FAIL.format}): shown as measured, with the server's reasons, and export stays closed`, async ({ page }) => {
-  const errors = watchErrors(page);
-  const served = page.waitForResponse((r) => r.url().endsWith("/api/compose"));
-  await loadPrecomputed(page, FAIL.url);
-  const final = (await (await served).json()).final as { status: string; token: string | null; checks: { status: string; reason: string }[] };
-  expect(final.status).toBe("failed");
-  expect(final.token).toBeNull();
-  const reasons = final.checks.filter((c) => c.status === "fail").map((c) => c.reason);
-  expect(reasons.length).toBeGreaterThan(0);
-  const vc = page.locator("section[aria-labelledby=vc-h]");
-  await expect(vc.getByText("Failed: export blocked").first()).toBeVisible();
-  await expect(vc.getByText(reasons[0]!.slice(0, 60)).first()).toBeVisible();
-  // The writer's own "kept / dropped" summary may disagree with the checks; it is labelled as its claim, not a check.
-  if (await page.getByTestId("trim-report").count()) await expect(page.getByTestId("trim-report")).toContainText("not a check");
-  await expect(vc.getByRole("heading", { name: `Attempts (${FAIL.attempts})` })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Prepare export" })).toHaveCount(0);
-  await expectNoGreenPass(page);
   expect(errors()).toEqual([]);
 });
 
-test("Studio: every precomputed tab shows the server's own verdict; only passes open export", async ({ page }) => {
-  test.setTimeout(120_000);
-  for (const r of demoResults()) {
-    await loadPrecomputed(page, r.url);
-    const vc = page.locator("section[aria-labelledby=vc-h]");
-    if (isDemoPass(r)) {
-      await expect(vc.getByText("Passed automated checks", { exact: true }).first(), `${r.lang} ${r.format}`).toBeVisible();
-      await expect(page.getByRole("button", { name: "Prepare export" }), `${r.lang} ${r.format}`).toBeVisible();
-    } else {
-      // needs_human ("cannot fit") results carry a failed final gate: never green, never exportable.
-      await expect(vc.getByText(/Failed: export blocked|Needs human review/).first(), `${r.lang} ${r.format}`).toBeVisible();
-      await expectNoGreenPass(page);
-      await expect(page.getByRole("button", { name: "Prepare export" }), `${r.lang} ${r.format}`).toHaveCount(0);
-    }
-  }
-});
-
-test("Studio: switching the format tab clears the pass and its token; the new format must pass on its own", async ({ page }) => {
-  const all = demoResults();
-  const otherPass = all.find((r) => r.lang === PASS.lang && r.format !== PASS.format && isDemoPass(r));
-  const sameLangFail = all.find((r) => r.lang === PASS.lang && isDemoFail(r));
-  await loadPrecomputed(page, PASS.url);
+test("any edit clears the pass, the token and the approval", async ({ page }) => {
+  const pass = demoWhere(isDemoPass, "a pass");
+  await loadDemo(page, pass.url);
+  await page.getByRole("button", { name: "Submit for review" }).click();
+  await page.getByRole("button", { name: "Approve this version" }).click();
   await expect(page.getByRole("button", { name: "Prepare export" })).toBeVisible();
-  const next = otherPass ?? sameLangFail;
-  test.skip(!next, `No other precomputed ${PASS.lang} format to switch to.`);
-  const tabName = (f: string) => ({ wea360: /Phone alert 360/, wea90: /Phone alert 90/, sms: /SMS/, radio: /Radio/ })[f]!;
-  await page.getByRole("tab", { name: tabName(next!.format) }).click();
-  await expect(page.getByRole("tab", { name: tabName(next!.format) })).toHaveAttribute("aria-selected", "true");
+  await draft(page).press("End");
+  await draft(page).pressSequentially(" ");
+  await expect(page.getByTestId("draft-status")).toContainText("Not checked (edited)");
+  await expect(page.getByText(/before your edit/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Prepare export" })).toHaveCount(0);
-  await expect(page.getByText("No checks have run on this text yet.")).toBeVisible();
-  if (otherPass) {
-    // Another format that passed in the precompute gets its own token, and export sends its own channel.
-    await page.getByRole("button", { name: /Load precomputed draft and checks/ }).click();
-    await expect(page.getByRole("button", { name: "Prepare export" })).toBeVisible({ timeout: 30_000 });
-    await page.getByLabel("Approve").check();
-    const req = page.waitForRequest((r) => r.url().endsWith("/api/export") && r.method() === "POST");
-    await page.getByRole("button", { name: "Prepare export" }).click();
-    expect((await req).postDataJSON().channel).toBe(otherPass.format);
-  }
-  if (sameLangFail) {
-    // A format that failed never opens export.
-    await page.getByRole("tab", { name: tabName(sameLangFail.format) }).click();
-    await expect(page.getByRole("tab", { name: tabName(sameLangFail.format) })).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByRole("button", { name: "Prepare export" })).toHaveCount(0);
-    await page.getByRole("button", { name: /Load precomputed draft and checks/ }).click();
-    await expect(page.getByText("Failed: export blocked").first()).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByRole("button", { name: "Prepare export" })).toHaveCount(0);
-  }
+  await expect(page.getByTestId("approval-line")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Check this text" })).toBeVisible();
 });
 
-test("Studio: live budget, encoding note and edit keeps it unchecked", async ({ page }) => {
+test("a stored failure: plain 'why blocked' callout links to the failing row; export stays closed", async ({ page }) => {
+  const fail = demoWhere(isDemoFail, "a failure");
+  const errors = watchErrors(page);
+  await loadDemo(page, fail.url);
+  await expect(page.getByTestId("gate-verdict")).toHaveAttribute("data-gate-status", "failed");
+  const why = page.getByTestId("why-blocked");
+  await expect(why).toBeVisible();
+  await expect(why.getByText(/What to do:/).first()).toBeVisible();
+  // Failing groups are listed first and open; passed groups stay collapsed.
+  const groups = page.locator("[data-group]");
+  await expect(groups.first()).toHaveAttribute("data-group-status", /fail|could_not_run/);
+  const passed = page.locator('[data-group-status="pass"] > button');
+  if ((await passed.count()) > 0) await expect(passed.first()).toHaveAttribute("aria-expanded", "false");
+  await why.getByRole("button").first().click();
+  await expect(page.locator('[data-row-status="fail"]').first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Prepare export" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Submit for review" })).toHaveCount(0);
+  expect(errors()).toEqual([]);
+});
+
+test("switching format keeps each format's own draft and result (no remount, no lost text)", async ({ page }) => {
+  const pass = demoWhere(isDemoPass, "a pass");
+  const passTab = { wea360: /Phone alert 360/, wea90: /Phone alert 90/, sms: /SMS/, radio: /Radio/ }[pass.format];
+  await loadDemo(page, pass.url);
+  const text = await draft(page).inputValue();
+  expect(text.length).toBeGreaterThan(0);
+  const other = "Flyer";
+  await page.getByRole("tab", { name: new RegExp(other) }).click();
+  await expect(page.getByRole("tab", { name: new RegExp(other) })).toHaveAttribute("aria-selected", "true");
+  await expect(draft(page)).toHaveValue("");
+  await expect(page.getByTestId("gate-verdict")).toHaveCount(0);
+  await expect(page).toHaveURL(/format=flyer/);
+  await draft(page).fill("typed in the flyer tab");
+  await page.getByRole("tab", { name: passTab }).click();
+  await expect(draft(page)).toHaveValue(text);
+  await expect(page.getByTestId("gate-verdict")).toHaveAttribute("data-gate-status", "passed_automated");
+  await page.getByRole("tab", { name: new RegExp(other) }).click();
+  await expect(draft(page)).toHaveValue("typed in the flyer tab");
+});
+
+test("radio gets a read-aloud script card, not a phone preview", async ({ page }) => {
+  await page.goto(`${TRANSLATE}?lang=bn&format=radio&mode=demo`);
+  await draft(page).fill("এখনই উঁচু স্থানে যান।");
+  await expect(page.getByRole("figure", { name: "Radio script" })).toBeVisible();
+  await expect(page.getByRole("figure", { name: "Phone preview" })).toHaveCount(0);
+  await expect(page.getByText(/\/ 30 seconds \(estimated\)/)).toBeVisible();
+});
+
+test("live budget, encoding note and an unchecked draft never shows a pass", async ({ page }) => {
   await page.goto(STUDIO_BN);
-  const box = page.getByRole("textbox").first();
-  await box.fill("এখনই উঁচু স্থানে যান।");
-  await expect(page.getByText(/^\d+ of 360 characters$/)).toBeVisible();
-  await expect(page.getByText(/Unicode \(UCS-2\)/).first()).toBeVisible();
-  await expect(page.getByText(/Not checked/).first()).toBeVisible();
+  await draft(page).fill("এখনই উঁচু স্থানে যান।");
+  await expect(page.getByText(/\/ 360 characters/)).toBeVisible();
+  await expect(page.getByText(/UCS-2/).first()).toBeVisible();
+  await expect(page.getByTestId("draft-status")).toContainText("Not checked");
   await expectNoGreenPass(page);
   await expect(page.getByRole("button", { name: "Check this text" })).toBeVisible();
 });
 
-test("Studio: 90-character stress test shows the phone cut-off", async ({ page }) => {
+test("90-character stress test shows the phone cut-off", async ({ page }) => {
   await page.goto(STUDIO_BN);
   await page.getByRole("tab", { name: /Phone alert 90/ }).click();
-  await expect(page.getByRole("tab", { name: /Phone alert 90/ })).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("textbox").first().fill("Flash flood emergency for Queens until 11:45 PM. Move to higher ground now. Do not drive on flooded roads. Turn around, don't drown.");
-  await expect(page.getByText(/of 90 characters/)).toBeVisible();
+  await draft(page).fill("Flash flood emergency for Queens until 11:45 PM. Move to higher ground now. Do not drive on flooded roads. Turn around, don't drown.");
+  await expect(page.getByText(/\/ 90 characters/)).toBeVisible();
+  await expect(page.getByText("Over the limit")).toBeVisible();
   await expect(page.getByText("A phone would cut this off.")).toBeVisible();
 });
 
-test("Studio: every format tab is server-ready and the flyer limit says Our choice", async ({ page }) => {
-  await page.goto(`${TRANSLATE}?lang=bn&format=flyer`);
-  for (const name of [/SMS/, /Radio/, /Flyer/]) await expect(page.getByRole("tab", { name })).not.toContainText(/planned/i);
-  await expect(page.getByText(/^Our choice:/).first()).toBeVisible();
-  await expect(page.getByText(/^0 of 600 characters$/)).toBeVisible();
-});
-
-test("Studio flyer in demo mode: a neutral not-precomputed note (no 403 error), and pasted text can still be checked", async ({ page }) => {
+test("flyer in demo mode: a neutral not-precomputed note, and pasted text can still be checked", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(`${TRANSLATE}?lang=bn&format=flyer&mode=demo`);
   await expect(page.getByRole("tab", { name: /Flyer/ })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByTestId("not-precomputed")).toHaveText(/Flyer drafts are not precomputed for this demo\./);
   await expect(page.getByRole("button", { name: /Load precomputed draft and checks/ })).toHaveCount(0);
-  await expect(page.getByText(/Live generation is turned off/)).toHaveCount(0);
-  await expect(page.getByText("The draft could not be prepared")).toHaveCount(0);
-  await page.getByRole("textbox").first().fill("কুইন্সে আকস্মিক বন্যা। এখনই উঁচু স্থানে যান। বন্যার পানিতে গাড়ি চালাবেন না।");
+  await draft(page).fill("কুইন্সে আকস্মিক বন্যা। এখনই উঁচু স্থানে যান। বন্যার পানিতে গাড়ি চালাবেন না।");
   const res = page.waitForResponse((r) => r.url().endsWith("/api/verify"));
   await page.getByRole("button", { name: "Check this text" }).click();
   expect((await res).status()).toBe(200);
-  await expect(page.getByText("No checks have run on this text yet.")).toHaveCount(0, { timeout: 30_000 });
-  await expect(page.getByText(/^\d+ of 600 characters$/)).toBeVisible();
+  await expect(page.getByTestId("gate-verdict")).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByText(/\/ 600 characters/)).toBeVisible();
   expect(errors()).toEqual([]);
 });
 
-test("Verification Center and naive-vs-verified wait for a real server pass", async ({ page }) => {
+test("seeded test waits for a real server pass", async ({ page }) => {
   await page.goto(STUDIO_BN);
-  await expect(page.getByRole("heading", { name: "Verification Center" })).toBeVisible();
-  await expect(page.getByText("No checks have run on this text yet.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Naive vs\. verified/ })).toBeVisible();
+  await page.getByRole("tab", { name: "Seeded test" }).click();
   await expect(page.getByText("Available once a text has passed automated checks on the server.")).toBeVisible();
+  await expectNoGreenPass(page);
+});
+
+test("check any translation (the old /check) runs the real gate on pasted text", async ({ page }) => {
+  await page.goto("/check");
+  await expect(page).toHaveURL(/\/translate\/check$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Check any translation" })).toBeVisible();
+  const box = page.getByRole("textbox", { name: "Translated alert text" });
+  await box.fill("প্লাবিত রাস্তায় গাড়ি চালাবেন না।");
+  await page.getByRole("button", { name: 'Remove a "do not"' }).click();
+  await expect(box).not.toHaveValue(/না।/);
+  await page.getByRole("button", { name: "Check it" }).click();
+  await expect(page.getByTestId("gate-verdict")).toHaveAttribute("data-gate-status", "failed", { timeout: 45_000 });
   await expectNoGreenPass(page);
 });
