@@ -103,10 +103,14 @@ export function OverviewView({ metrics, operations }: { metrics: MetricsHeadline
           )}
         </Card>
         <Card title="What we check">
-          <p className="text-xs font-medium text-muted-foreground uppercase">Rules (no AI)</p>
-          <ul className="list-disc space-y-0.5 pl-5 text-sm">{RULE_CHECKS.map((c) => <li key={c}>{c}</li>)}</ul>
-          <p className="text-xs font-medium text-muted-foreground uppercase">AI check</p>
-          <ul className="list-disc space-y-0.5 pl-5 text-sm">{MODEL_CHECKS.map((c) => <li key={c}>{c}</li>)}</ul>
+          <p className="text-sm">Rule checks with no AI, then a separate AI reads the translation back to English and compares every fact.</p>
+          <details className="text-sm">
+            <summary className="cursor-pointer text-xs text-muted-foreground">See every check</summary>
+            <p className="mt-2 text-xs font-medium text-muted-foreground uppercase">Rules (no AI)</p>
+            <ul className="list-disc space-y-0.5 pl-5">{RULE_CHECKS.map((c) => <li key={c}>{c}</li>)}</ul>
+            <p className="mt-2 text-xs font-medium text-muted-foreground uppercase">AI check</p>
+            <ul className="list-disc space-y-0.5 pl-5">{MODEL_CHECKS.map((c) => <li key={c}>{c}</li>)}</ul>
+          </details>
           {models ? (
             <p className="text-xs text-muted-foreground">
               Models in use:{" "}
