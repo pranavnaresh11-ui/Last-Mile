@@ -13,10 +13,10 @@ const RUN = {
 };
 
 const STATS = [
-  { value: "929,533", label: "people with limited English speak a language other than Spanish (estimate)", accent: true },
-  { value: "36.7%", label: "of them have no FCC template, even after 2028", accent: true },
-  { value: "19 / 21", label: "checks passed on the exported draft", accent: false },
-  { value: "2", label: "exports the server refused", accent: false },
+  { value: "27.1M", label: "U.S. residents speak English less than \"very well\" (Census ACS 2020–2024)", accent: true },
+  { value: "58", label: "languages Last Mile drafts in; 13 with fully sourced checks", accent: true },
+  { value: "929,533", label: "of them in one warning area alone (Hurricane Ida, NYC, 2021), not counting Spanish", accent: false },
+  { value: "19 / 21", label: "checks passed on this walkthrough's exported draft", accent: false },
 ];
 
 const PASS_CHECKS: [string, "pass" | "warn"][] = [
@@ -42,18 +42,24 @@ const REFUSED = [
 
 const STEPS = [
   {
-    title: "Open the Hurricane Ida replay",
+    title: "Pick a warning",
     img: "/tutorial/1-overview.jpg",
     alt: "Overview page with who is left out, what we check and how often we miss",
     body: (
       <>
         <p>
-          The Overview shows who the 2021 warning missed and how often our checks miss. Click <Kbd>Open the Hurricane Ida replay</Kbd>: the real
-          archived National Weather Service warning, labeled DEMO DATA.
+          Start from any National Weather Service warning: <Kbd>Alerts</Kbd> lists the live ones. Phone alerts today go out only in English and
+          Spanish, so the question is the same for every warning: who inside the area will not understand it?
         </p>
         <p>
+          This walkthrough uses a labeled replay as its example: the 2021 Hurricane Ida flash flood emergency in New York, where most of the 18 people
+          who died had limited English or Spanish.{" "}
+          <Link className="font-medium text-primary underline-offset-4 hover:underline" href="/alerts">
+            See live alerts
+          </Link>{" "}
+          ·{" "}
           <Link className="font-medium text-primary underline-offset-4 hover:underline" href="/alerts/demo-ida-nyc-2021?mode=demo">
-            Open it now
+            Open the example
           </Link>
         </p>
       </>
@@ -65,19 +71,21 @@ const STEPS = [
     alt: "Map of the warning area over New York City next to the impact panel",
     body: (
       <p>
-        Census tracts inside the warning area are shaded by the share of people with potential language-access needs, with 90% ranges in the panel.
-        In the language table, click <Kbd>Write alert in Bengali</Kbd>.
+        For any warning, Last Mile overlays Census data on the warning area and estimates who has potential language-access needs, by language, with
+        90% ranges, and which languages have no official FCC template. In the example, that is about 929,533 people, led by Chinese, Russian and
+        Bengali speakers. In the language table, click <Kbd>Write alert in …</Kbd> for the language you need (here, Bengali).
       </p>
     ),
   },
   {
-    title: "Write the alert in the Translation Studio",
+    title: "Write the alert in their language",
     img: "/tutorial/3-draft.jpg",
     alt: "Translation Studio with the Bengali draft, the character budget bar and a phone preview",
     body: (
       <p>
-        Pick <Kbd>Phone alert 360</Kbd> and click <Kbd>Load precomputed draft and checks</Kbd>. Gemini wrote this draft; the phone preview shows what
-        the recipient sees, and the budget bar counts characters the way phones do (145 of 360).
+        In the Translation Studio, pick a format: <Kbd>Phone alert 360</Kbd>, the legacy 90-character limit, SMS, a 30-second radio script or a flyer.
+        Then generate a draft (on the public demo, <Kbd>Load precomputed draft and checks</Kbd>). The phone preview shows what the recipient sees, and
+        the budget bar counts characters the way phones do: the example draft uses 145 of 360.
       </p>
     ),
   },
@@ -88,8 +96,8 @@ const STEPS = [
     body: (
       <p>
         Rule checks run first, with no AI. Then a different model (Claude Sonnet 5.5) translates the draft back without ever seeing the English
-        original and compares the facts. 19 of 21 checks passed; the 2 warnings are expected (Bengali needs Unicode SMS encoding, and the
-        back-translator noted 2 words it read literally).
+        original and compares the facts. The same checks run on every language that has sourced word lists. On the example draft, 19 of 21 checks
+        passed; the 2 warnings are expected (Bengali needs Unicode SMS encoding, and the back-translator noted 2 words it read literally).
       </p>
     ),
   },
@@ -123,12 +131,16 @@ export default function TutorialPage() {
     <div className="mx-auto max-w-6xl space-y-2 px-4 py-8">
       <header className="grid items-center gap-8 rounded-xl bg-[#7a0a1c] p-6 text-white sm:p-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="space-y-4">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Tutorial: one warning, checked and exported</h1>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">How Last Mile works: any warning, in the languages people speak</h1>
           <p className="max-w-2xl text-red-50">
-            A real run on this site. It takes the Hurricane Ida flash flood emergency, writes it in Bengali inside a 360-character phone alert,
-            confirms every &quot;do not&quot; survived, blocks a version that lost one, and exports a draft for a human alert originator.
+            Last Mile takes a weather warning, finds who in the area may not understand English or Spanish, drafts the alert in their language inside
+            phone-alert limits, confirms every &quot;do not&quot; survived, blocks drafts that lost one, and exports a checked draft for a human alert
+            originator.
           </p>
-          <p className="text-sm text-red-100">No account or key needed. Last Mile never sends alerts.</p>
+          <p className="max-w-2xl text-sm text-red-100">
+            The example below is one real run on this site: the 2021 Hurricane Ida flash flood emergency, written in Bengali. No account or key needed.
+            Last Mile never sends alerts.
+          </p>
         </div>
         <div className="mx-auto w-full max-w-sm rounded-[2rem] bg-black p-3 shadow-xl" aria-label="The exported Bengali phone alert">
           <div className="rounded-[1.4rem] bg-neutral-100 p-4 text-neutral-900">

@@ -41,7 +41,15 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
   );
 }
 
-export function OverviewView({ metrics, operations }: { metrics: MetricsHeadline[]; operations: string | null }) {
+export function OverviewView({
+  metrics,
+  notMeasured = { sourced: [], partial: [] },
+  operations,
+}: {
+  metrics: MetricsHeadline[];
+  notMeasured?: { sourced: string[]; partial: string[] };
+  operations: string | null;
+}) {
   const impactQ = useImpact({ alertId: DEMO_ALERT_ID, mode: "demo" });
   const gapQ = useGapSummary();
   const models = activeModelRows(useHealth().data);
@@ -136,6 +144,23 @@ export function OverviewView({ metrics, operations }: { metrics: MetricsHeadline
               ))}
             </ul>
           )}
+          {notMeasured.sourced.length > 0 ? (
+            <p className="text-sm">
+              <span className="font-medium">Not measured yet ({notMeasured.sourced.length}):</span>{" "}
+              <span className="text-muted-foreground">
+                {notMeasured.sourced.join(", ")}. Every rule check runs with sourced words, but no test-lab run has measured the miss rate yet.
+              </span>
+            </p>
+          ) : null}
+          {notMeasured.partial.length > 0 ? (
+            <details className="text-sm">
+              <summary className="cursor-pointer font-medium">Untested ({notMeasured.partial.length} languages)</summary>
+              <p className="mt-1 text-muted-foreground">
+                {notMeasured.partial.join(", ")}. Name and writing system only: the &quot;do not&quot; and glossary checks are skipped, so every draft
+                needs a native reader.
+              </p>
+            </details>
+          ) : null}
           <Link href="/honesty" className="mt-auto text-sm text-lm-accent hover:underline">
             See every miss in the Honesty Center
           </Link>
