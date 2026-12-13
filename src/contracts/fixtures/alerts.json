@@ -1,5 +1,5 @@
 {
-  "contractVersion": 1,
+  "contractVersion": 2,
   "dataMode": "demo",
   "fetchedAt": "2026-12-13T00:00:00Z",
   "stale": false,

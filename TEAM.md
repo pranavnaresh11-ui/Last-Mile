@@ -92,7 +92,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] A-002 Character limits and encoding (done 00:45 ET)
 - [x] A-004 Demo snapshot: Hurricane Ida NYC replay (done by Pranav/Antigravity 00:23; Lane A re-verifies against spec 8.2)
 - [x] A-005 Census build (done by Pranav/Antigravity 00:23, uses PUMA-level B16001 shares; Lane A re-verifies against spec 8.3 and 3.2)
-- [ ] A-006 Impact engine and impact routes → C2 (3:10 AM)
+- [x] A-006 Impact engine and impact routes (done 00:58 ET; C2 tag waits on B-003)
 - [ ] A-007 Language content loader and `/api/languages` (3:25 AM)
 - [ ] A-008 Source and rule checks (4:25 AM)
 - [ ] A-009 Model layer, **Gemini** per O-1 (5:10 AM)

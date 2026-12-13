@@ -371,7 +371,7 @@ async function main() {
         censusLabel: m.censusLabel,
         isGroup: m.isGroup,
         fccTemplateLanguage: m.fccTemplateLanguage,
-        splitMethod: m.directInC16001 ? "direct" : "county_share_split",
+        splitMethod: m.directInC16001 ? "direct" : "puma_share_split",
       },
     ]),
   );
@@ -379,7 +379,7 @@ async function main() {
   const meta = {
     dataVintage: DATA_VINTAGE,
     acsYear: ACS_YEAR,
-    tableUsed: "C16001+B16001_county_split",
+    tableUsed: "C16001+B16001_puma_split",
     disaggregationNote:
       "ACS 2020-2024 5-year B16001 is published at PUMA level (795P200US) and above, not tract or county level. Tract C16001 broad groups are split using exact 2020 Tract-to-PUMA B16001 shares (finer than county level in NYC).",
     sources: {

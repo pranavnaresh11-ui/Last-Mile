@@ -10,7 +10,7 @@ export const LanguageEstimateSchema = z.object({
   coveredByCurrentPhoneAlerts: z.boolean(), // true only for Spanish
   fccTemplateLanguage: z.boolean(),
   supportedByLastMile: z.boolean(), // a language config exists in content/languages
-  splitMethod: z.enum(["direct", "county_share_split"]),
+  splitMethod: z.enum(["direct", "county_share_split", "puma_share_split"]), // puma_share_split added in v2
 });
 export type LanguageEstimate = z.infer<typeof LanguageEstimateSchema>;
 
@@ -49,7 +49,7 @@ export const ImpactResultSchema = z.object({
     })
     .nullable(),
   languages: z.array(LanguageEstimateSchema), // sorted by estimate desc; English excluded
-  tableUsed: z.enum(["B16001", "C16001", "C16001+B16001_county_split"]),
+  tableUsed: z.enum(["B16001", "C16001", "C16001+B16001_county_split", "C16001+B16001_puma_split"]), // puma split added in v2
   dataVintage: z.string(), // e.g. "ACS 2020-2024 5-year"
   disclaimer: z.string(),
   warnings: z.array(z.string()),

@@ -45,3 +45,22 @@
 3. **Radio estimate**: when more than half of the letters are Han, Hiragana, Katakana, Thai, Khmer, Lao or Myanmar, seconds = graphemes / 4; otherwise seconds = words / 2.5 (words split on whitespace). `measured` is rounded to 0.1 s. Radio truncation keeps whole words (75 words, or 120 graphemes for no-space scripts).
 4. **SMS truncation**: the maximum for N segments is the single-segment size when N = 1, otherwise N x split size (GSM-7 306 septets, UCS-2 134 code units for N = 2), cut at a grapheme boundary.
 5. **`smsSegments` in `CharCount`** is filled for every format (not only `sms`), so the Studio can always show it.
+
+## A-004 / A-005 re-verification by Hari's Lane A session (2026-12-13, 00:50 ET)
+
+1. **A-004**: `data/demo/alert.json` parses with `AlertDetailSchema`; the geometry is the real IEM storm-based polygon (MultiPolygon from the product's LAT...LON line); `composeSource` sentences are verbatim from the product text; `demoNote` is filled; NY only. Accepted.
+2. **A-005 table availability**: re-downloaded `acsdt5y2024-b16001.dat` and counted geography prefixes: `010` nation (1), `040` state (52), `314` metro division (37), `330` CSA (184), `500` congressional district (440), `795` PUMA (2,486). No county or tract rows, so the spec's county split is impossible and the PUMA split is the finest available. Accepted.
+3. **A-005 spot check**: re-downloaded `acsdt5y2024-c16001.dat`. Tracts `36081004300`, `36081005400`, `36081005900`: `pop5` (C16001 E001/M001) and Spanish LEP (E005/M005) match `tracts-36.geojson` exactly: `[1855,354]/[293,142]`, `[5242,744]/[524,296]`, `[3747,622]/[269,100]`.
+4. **Census API note**: `api.census.gov` now redirects keyless requests to `missing_key.html`, so the build uses the official table-based summary files instead.
+5. **Labeling fix (contract v2)**: the data was labeled `county_share_split` / `C16001+B16001_county_split`, which was inaccurate. Added `puma_share_split` and `C16001+B16001_puma_split` to the enums (additive), bumped `CONTRACT_VERSION` to 2, and relabeled `data/census/meta.json` and `scripts/census/build.ts`.
+
+## A-006: Impact engine and impact routes (2026-12-13)
+
+1. **Area ratio**: `turf.intersect` + `turf.area` (spherical) per tract, fraction clamped to [0, 1]. Accurate enough for an area ratio; replaces the earlier EPSG:5070 plan and avoids a projection dependency.
+2. **MOE**: per unit `(fraction x moe)^2` summed, then square root. `lepOtherThanSpanish` MOE = sqrt(moeAll^2 + moeEs^2), an approximation. `lepNoFccTemplate` MOE = root-sum-square over non-FCC languages. Rounded to whole people at output only.
+3. **Coverage warning**: the cartographic-boundary tract shapes exclude water, so the Ida polygon is only about 88% covered (harbor, rivers, sound) and gets "Polygon extends beyond the available Census data." This is literally true and kept as the spec says.
+4. **Demo alert source**: `/api/impact` reads `data/demo/alert.json` directly for `demo-ida-nyc-2021` (Lane A's own file) and uses Lane B's `getAlertDetail` for every other id.
+5. **Caching**: tracts are parsed once per server instance; impact and units results are cached in memory by geometry.
+6. **Timing (local, warm)**: uncached impact for the Ida polygon 1.40 s; units 1.55 s uncached, 0.03 s cached. Units payload is about 770 KB (2,383 tracts).
+7. **Ida result**: 2,383 tracts, 1,167.65 km2; lepAll 1,819,122 (MOE 17,865), Spanish 889,757, other than Spanish 929,365, no FCC template 341,762 (template gap share 0.368). Matches the A-005 preliminary numbers from an independent implementation.
+8. **Tests**: vitest aliases `server-only` to `tests/stubs/server-only.ts` so route tests can import server modules.

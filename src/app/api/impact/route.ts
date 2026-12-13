@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { ImpactRequestSchema, ImpactResultSchema } from "@/contracts";
-import impactFixture from "@/contracts/fixtures/impact.json";
+import { impactFor } from "@/core/geo/resolve";
 import { apiError, validatedJson } from "@/core/util/apiResponse";
 
 export const runtime = "nodejs";
@@ -20,5 +20,9 @@ export async function POST(request: NextRequest) {
     return apiError("bad_request", parsed.error.message, 400);
   }
 
-  return validatedJson(ImpactResultSchema, impactFixture);
+  const result = await impactFor(parsed.data);
+  if ("error" in result) {
+    return apiError("not_found", "Alert not found.", 404);
+  }
+  return validatedJson(ImpactResultSchema, result);
 }

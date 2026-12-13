@@ -1,0 +1,201 @@
+// Impact engine (BUILD_SPEC section 9, task A-006). Pure: data is passed in, nothing is fetched.
+import { area, bbox, feature, featureCollection, intersect } from "@turf/turf";
+import type { Feature, MultiPolygon, Polygon } from "geojson";
+import {
+  CONTRACT_VERSION,
+  COPY,
+  type DataMode,
+  type Estimate,
+  type FeatureCollection,
+  type Geometry,
+  type ImpactResult,
+  type LanguageEstimate,
+} from "@/contracts";
+import type { LanguageInfo, TractFeature } from "./types";
+
+export const SMALL_COUNT_WARNING = "Small counts under 100 are shown as ranges.";
+export const OUTSIDE_DATA_WARNING = "Polygon extends beyond the available Census data.";
+const COVERAGE_THRESHOLD = 0.95;
+
+export interface ImpactOptions {
+  /** Language codes that have a config file in content/languages. */
+  languageConfigs: Set<string>;
+  level: "tract" | "county";
+  dataVintage: string;
+  tableUsed: ImpactResult["tableUsed"];
+  mode: DataMode;
+  /** Language metadata keyed by code (data/census/meta.json `languageCodes`). */
+  languageInfo: Record<string, LanguageInfo>;
+  /** Extra warnings, e.g. the split-method approximation note. */
+  extraWarnings?: string[];
+}
+
+type PolyFeature = Feature<Polygon | MultiPolygon>;
+type Acc = { est: number; moeSq: number };
+
+interface Intersected {
+  unit: TractFeature;
+  fraction: number;
+  interAreaM2: number;
+}
+
+function toFeature(geometry: Geometry): PolyFeature {
+  return feature(geometry as unknown as Polygon | MultiPolygon);
+}
+
+function bboxesOverlap(a: number[], b: number[]): boolean {
+  const [ax0 = 0, ay0 = 0, ax1 = 0, ay1 = 0] = a;
+  const [bx0 = 0, by0 = 0, bx1 = 0, by1 = 0] = b;
+  return ax0 <= bx1 && bx0 <= ax1 && ay0 <= by1 && by0 <= ay1;
+}
+
+const bboxCache = new WeakMap<TractFeature, number[]>();
+function unitBbox(unit: TractFeature): number[] {
+  let b = bboxCache.get(unit);
+  if (!b) {
+    b = bbox(toFeature(unit.geometry));
+    bboxCache.set(unit, b);
+  }
+  return b;
+}
+
+/** Steps 1 and 2: bbox prefilter, then exact intersection and area fraction per unit. */
+export function intersectUnits(polygon: Geometry, units: TractFeature[]): { polygonAreaM2: number; hits: Intersected[] } {
+  const poly = toFeature(polygon);
+  const polyBbox = bbox(poly);
+  const hits: Intersected[] = [];
+  for (const unit of units) {
+    if (!bboxesOverlap(polyBbox, unitBbox(unit))) continue;
+    const inter = intersect(featureCollection([poly, toFeature(unit.geometry)]));
+    if (!inter) continue;
+    const interAreaM2 = area(inter);
+    if (interAreaM2 <= 0 || unit.properties.areaM2 <= 0) continue;
+    const fraction = Math.min(1, Math.max(0, interAreaM2 / unit.properties.areaM2));
+    hits.push({ unit, fraction, interAreaM2 });
+  }
+  return { polygonAreaM2: area(poly), hits };
+}
+
+function add(acc: Acc, fraction: number, [est, moe]: [number, number]): void {
+  acc.est += fraction * est;
+  acc.moeSq += (fraction * moe) ** 2;
+}
+
+/** Step 5: final Estimate. Rounded to whole people at output time only. */
+export function toEstimate(est: number, moe: number): Estimate {
+  const e = Math.max(0, est);
+  const m = Math.max(0, moe);
+  return {
+    estimate: Math.round(e),
+    moe: Math.round(m),
+    low: Math.round(Math.max(0, e - m)),
+    high: Math.round(e + m),
+  };
+}
+
+function fromAcc(acc: Acc): Estimate {
+  return toEstimate(acc.est, Math.sqrt(acc.moeSq));
+}
+
+export function computeImpact(polygon: Geometry, units: TractFeature[], opts: ImpactOptions): ImpactResult {
+  const { polygonAreaM2, hits } = intersectUnits(polygon, units);
+
+  const pop5: Acc = { est: 0, moeSq: 0 };
+  const lepAll: Acc = { est: 0, moeSq: 0 };
+  const perLang = new Map<string, Acc>();
+  let coveredAreaM2 = 0;
+
+  for (const { unit, fraction, interAreaM2 } of hits) {
+    coveredAreaM2 += interAreaM2;
+    add(pop5, fraction, unit.properties.pop5);
+    add(lepAll, fraction, unit.properties.lepAll);
+    for (const [code, value] of Object.entries(unit.properties.lep)) {
+      let acc = perLang.get(code);
+      if (!acc) {
+        acc = { est: 0, moeSq: 0 };
+        perLang.set(code, acc);
+      }
+      add(acc, fraction, value);
+    }
+  }
+
+  const es = perLang.get("es") ?? { est: 0, moeSq: 0 };
+  // lepOtherThanSpanish = lepAll - es; MOE sqrt(moeAll^2 + moeEs^2) (approximation, logged in decisions).
+  const otherThanSpanish = toEstimate(lepAll.est - es.est, Math.sqrt(lepAll.moeSq + es.moeSq));
+
+  const noFcc: Acc = { est: 0, moeSq: 0 };
+  const languages: LanguageEstimate[] = [];
+  for (const [code, acc] of perLang) {
+    if (code === "en") continue;
+    const info = opts.languageInfo[code];
+    const fcc = info?.fccTemplateLanguage ?? false;
+    if (!fcc) {
+      noFcc.est += acc.est;
+      noFcc.moeSq += acc.moeSq;
+    }
+    if (acc.est <= 0) continue;
+    languages.push({
+      code,
+      name: info?.name ?? code,
+      censusLabel: info?.censusLabel ?? code,
+      isGroup: info?.isGroup ?? code.startsWith("grp_"),
+      estimate: fromAcc(acc),
+      coveredByCurrentPhoneAlerts: code === "es",
+      fccTemplateLanguage: fcc,
+      supportedByLastMile: opts.languageConfigs.has(code),
+      splitMethod: info?.splitMethod ?? "direct",
+    });
+  }
+  languages.sort((a, b) => b.estimate.estimate - a.estimate.estimate || a.code.localeCompare(b.code));
+  const lepNoFccTemplate = fromAcc(noFcc);
+
+  const warnings: string[] = [];
+  if (languages.some((l) => l.estimate.estimate < 100)) warnings.push(SMALL_COUNT_WARNING);
+  warnings.push(...(opts.extraWarnings ?? []));
+  if (polygonAreaM2 > 0 && coveredAreaM2 / polygonAreaM2 < COVERAGE_THRESHOLD) warnings.push(OUTSIDE_DATA_WARNING);
+
+  return {
+    contractVersion: CONTRACT_VERSION,
+    mode: opts.mode,
+    level: opts.level,
+    unitsIntersected: hits.length,
+    polygonAreaKm2: Math.round((polygonAreaM2 / 1e6) * 100) / 100,
+    totals: {
+      population5plus: fromAcc(pop5),
+      lepAll: fromAcc(lepAll),
+      lepSpanish: fromAcc(es),
+      lepOtherThanSpanish: otherThanSpanish,
+      lepNoFccTemplate,
+    },
+    templateGapShare: otherThanSpanish.estimate > 0 ? Math.min(1, noFcc.est / Math.max(0, lepAll.est - es.est)) : null,
+    households: null,
+    languages,
+    tableUsed: opts.tableUsed,
+    dataVintage: opts.dataVintage,
+    disclaimer: COPY.impactDisclaimer,
+    warnings,
+  };
+}
+
+/** Units endpoint: each intersected unit's geometry with geoid, name, fraction, lepShare and allocated lepOtherThanSpanish. */
+export function computeImpactUnits(polygon: Geometry, units: TractFeature[]): FeatureCollection {
+  const { hits } = intersectUnits(polygon, units);
+  return {
+    type: "FeatureCollection",
+    features: hits.map(({ unit, fraction }) => {
+      const p = unit.properties;
+      const es = p.lep.es?.[0] ?? 0;
+      return {
+        type: "Feature" as const,
+        geometry: unit.geometry,
+        properties: {
+          geoid: p.geoid,
+          name: p.name,
+          fraction: Math.round(fraction * 10000) / 10000,
+          lepShare: p.pop5[0] > 0 ? Math.round((p.lepAll[0] / p.pop5[0]) * 10000) / 10000 : 0,
+          lepOtherThanSpanish: Math.round(fraction * Math.max(0, p.lepAll[0] - es)),
+        },
+      };
+    }),
+  };
+}

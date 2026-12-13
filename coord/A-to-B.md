@@ -14,3 +14,15 @@ What: `src/core/limits` is on main: `countText`, `getFormatLimit`, `detectEncodi
 Why: B-006 Studio uses it.
 Files involved: src/core/limits/index.ts, src/core/limits/gsm.ts, tests/core/limits.test.ts, docs/decisions/A.md (A-002)
 Needed by: B-006
+
+## 00:58 ET [CONTRACT-CHANGE] v2: PUMA split labels
+What: `CONTRACT_VERSION` is now 2. Added at the end of two enums in `src/contracts/impact.ts`: `LanguageEstimate.splitMethod` gains `"puma_share_split"`, and `ImpactResult.tableUsed` gains `"C16001+B16001_puma_split"`. Nothing renamed or removed. Fixtures now say `contractVersion: 2`.
+Why: B16001 is not published for tracts or counties (verified in the 2024 summary file), so the tract groups are split by PUMA shares, and the old "county" label was wrong.
+Files involved: src/contracts/impact.ts, src/contracts/version.ts, src/contracts/fixtures/*.json, data/census/meta.json
+Needed by: B-005 (show "split by PUMA shares" wherever you show the split method)
+
+## 00:58 ET [FYI] A-006 impact engine live (C2 waits on B-003)
+What: `/api/impact` and `/api/impact/units` return real numbers. Demo alert `demo-ida-nyc-2021`: 2,383 tracts; lepAll ~1,819,122; Spanish ~889,757; other than Spanish ~929,365; no FCC template ~341,762 (gap share 0.368). Top 10 languages (for R-002): 1 es Spanish 889,757 (FCC), 2 zh Chinese 306,584 (FCC), 3 ru Russian 101,368 (FCC), 4 **bn Bengali 73,098 (no FCC, top non-FCC single language)**, 5 grp_yiddish_west_germanic 56,245 (no FCC), 6 ht Haitian Creole 40,267 (FCC), 7 ko Korean 31,746 (FCC), 8 ar Arabic 30,138 (FCC), 9 grp_west_african 24,082 (no FCC), 10 fr French 23,406 (FCC). Units: about 770 KB, 1.5 s first call, cached after.
+Why: B-005 map and impact panel; R-002 demo language.
+Files involved: src/core/geo/**, src/app/api/impact/**, tests/core/impact.test.ts
+Needed by: B-005, R-002. Note: your `getAlertDetail` stub still answers any id with the fixture, so unknown ids return impact until B-003 lands. I tag `c2-data` once B-003 is on main.

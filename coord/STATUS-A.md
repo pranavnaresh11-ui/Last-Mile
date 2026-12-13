@@ -12,3 +12,6 @@
 - **A-005 (Census build)**: Complete. Built `data/census/tracts-36.geojson` (5,394 NY tracts, 3.62 MB, ACS 2020-2024 5-year) and `data/census/meta.json`.
 - **A-002 (Character limits and encoding)**: Complete (00:45 ET). `src/core/limits/**`, 22 tests in `tests/core/limits.test.ts`.
   - Next: re-verify A-004/A-005 (now owned by Hari's Lane A session), A-006 (Impact engine & routes), and Vercel production connection by humans.
+- **A-004 / A-005 re-verified** (00:50 ET) by Hari's session; labels fixed to PUMA split (contract v2).
+- **A-006 (Impact engine)**: Complete (00:58 ET). Real `/api/impact` and `/api/impact/units`; 10 tests; Ida 1.4 s uncached. `c2-data` waits on B-003.
+- **Next:** A-007, A-008, A-009.

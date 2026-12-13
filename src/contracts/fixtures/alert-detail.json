@@ -1,5 +1,5 @@
 {
-  "contractVersion": 1,
+  "contractVersion": 2,
   "alert": {
     "id": "demo-ida-nyc-2021",
     "version": "2021-09-02T01:28:00Z",

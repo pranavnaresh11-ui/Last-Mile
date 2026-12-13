@@ -1,5 +1,5 @@
 {
-  "contractVersion": 1,
+  "contractVersion": 2,
   "translator": "llm",
   "status": "passed_automated",
   "attempts": [
@@ -7,7 +7,7 @@
       "attempt": 1,
       "candidateText": "STUB: Queens County-এ 11:45 PM EDT পর্যন্ত আকস্মিক বন্যা সতর্কতা। এখনই উঁচু স্থানে যান। প্লাবিত রাস্তায় গাড়ি চালাবেন না।",
       "gate": {
-        "contractVersion": 1,
+        "contractVersion": 2,
         "status": "passed_automated",
         "rulesOnlyStatus": "passed_automated",
         "checks": [
@@ -150,7 +150,7 @@
     }
   ],
   "final": {
-    "contractVersion": 1,
+    "contractVersion": 2,
     "status": "passed_automated",
     "rulesOnlyStatus": "passed_automated",
     "checks": [

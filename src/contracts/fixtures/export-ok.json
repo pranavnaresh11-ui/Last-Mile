@@ -1,5 +1,5 @@
 {
-  "contractVersion": 1,
+  "contractVersion": 2,
   "ok": true,
   "blockedReason": null,
   "currency": {
@@ -14,7 +14,7 @@
   "record": {
     "recordVersion": 1,
     "tool": "Last Mile",
-    "contractVersion": 1,
+    "contractVersion": 2,
     "alertId": "demo-ida-nyc-2021",
     "alertVersion": "2021-09-02T01:28:00Z",
     "languageCode": "bn",

@@ -20,13 +20,13 @@
 <!-- LANE-A-START: Only Lane A (Hari) edits between LANE-A-START and LANE-A-END. -->
 ## Lane A (Engine — Hari)
 
-- **Checkpoints (Lane A only):** `c0-scaffold` done | `c1-stubs` done (deploy waits on H-1) | `c2-data` pending | `c3-gate` pending | `c4-core` pending | `c6-freeze` pending
-- **Current task:** re-verify A-004 and A-005 against spec 8.2/8.3, then A-006
-- **Done:** A-000, A-001, A-004, A-005 (Pranav/Antigravity pre-split), A-002 (00:45, 22 tests)
-- **Next:** A-006, A-007, A-008
+- **Checkpoints (Lane A only):** `c0-scaffold` done | `c1-stubs` done (deploy waits on H-1) | `c2-data` waiting on B-003 (A side done) | `c3-gate` pending | `c4-core` pending | `c6-freeze` pending
+- **Current task:** A-007 language content loader
+- **Done:** A-000, A-001 (Pranav pre-split), A-002, A-004 + A-005 (Pranav, re-verified 00:50), A-006 (00:58)
+- **Next:** A-007, A-008, A-009 (Gemini)
 - **Blockers:** H-1 (Vercel link needed before deploy / A-013)
-- **Notes:** A-002 FYI posted for B-006. Gemini SDK/model swap happens in A-009 (`TEAM.md` O-1).
-- **Last updated:** 2026-12-13 00:45 ET
+- **Notes:** Contract v2 (PUMA split labels). Ida top 10 posted in `coord/A-to-B.md` for R-002: Bengali is the top non-FCC language.
+- **Last updated:** 2026-12-13 00:58 ET
 <!-- LANE-A-END -->
 
 ---
