@@ -3,22 +3,26 @@
  *   pnpm harness --lang vi,bn --limit 80 --seed 13 --mode rules-only|mock-ai|live [--write-metrics]
  *
  * rules-only and mock-ai never call a model and never write data/metrics (their output goes to the
- * gitignored data/harness/cache/dev-*.json). live (contract v4: Gemini writes, Groq checks) needs
- * GEMINI_API_KEY and GROQ_API_KEY (environment or .env.local) and calls Lane A's runGate/composeLoop
+ * gitignored data/harness/cache/dev-*.json). live (Gemini writes; the checker is Claude when
+ * ANTHROPIC_API_KEY is set, else Groq when GROQ_API_KEY is set, chosen exactly like Lane A's
+ * createLlmClientFromEnv; LLM_VERIFIER_MODEL overrides) needs GEMINI_API_KEY plus the checker's key
+ * (environment or .env.local) and calls Lane A's runGate/composeLoop
  * in-process; it writes data/harness/cases-<lang>.json and, with --write-metrics,
  * data/metrics/verification-metrics.json. Model calls are cached in data/harness/cache.
  *
  * Live options:
  *   --generator-pace-ms N   minimum gap between real generator (Gemini) calls; default 4000
- *   --verifier-pace-ms N    minimum gap between real verifier (Groq) calls; default 15000 (4/min, under
- *                           Groq's 8,000 tokens/min); cache hits are never paced
- * Recommended B-009 command (LLM_MIN_INTERVAL_MS also spaces calls inside Lane A's client):
- *   LLM_MIN_INTERVAL_MS=15000 DAILY_MODEL_CALL_CAP=650 pnpm harness --lang vi,bn --limit 80 --seed 13 --mode live --write-metrics
- *   --allow-gemini-verifier run without GROQ_API_KEY (the verifier falls back to Gemini: slower, rate-limited)
- *   --estimate-only         print the upfront estimate and exit (no key needed, no model calls)
- * Before starting it prints the expected and worst-case Gemini calls, Groq calls and minutes, and refuses
- * to start if the worst case is over DAILY_MODEL_CALL_CAP (default 300; set it for the run) or over
- * 900 Groq requests. A 429 that survives Lane A's retry is waited out (retry-after, else 30-60 s) and
+ *   --verifier-pace-ms N    minimum gap between real verifier calls; default 2000 on Claude (or
+ *                           LLM_MIN_INTERVAL_MS when set), 15000 on Groq (4/min, under its 8,000
+ *                           tokens/min); cache hits are never paced
+ * Recommended B-009 command (GEMINI_API_KEY + ANTHROPIC_API_KEY in .env.local):
+ *   DAILY_MODEL_CALL_CAP=1600 pnpm harness --lang vi,bn --limit 80 --seed 13 --mode live --write-metrics
+ *   --allow-gemini-verifier run with no checker key (the verifier falls back to Gemini: slower, rate-limited)
+ *   --estimate-only         print the upfront estimate and exit (no key needed, no model calls; with no
+ *                           checker key it estimates for the Claude default)
+ * Before starting it prints the resolved model ids, the expected and worst-case calls per provider,
+ * minutes and (Claude) an approximate cost, and refuses to start if the worst case is over
+ * DAILY_MODEL_CALL_CAP (default 300; set it for the run) or over 900 Groq requests. A 429 that survives Lane A's retry is waited out (retry-after, else 30-60 s) and
  * resumed, except a Groq 429 of type "tokens" with retry-after over 90 s (the daily token cap): the run
  * stops cleanly with that message instead of looping. Finished cases are saved to data/harness/cache/live-progress.json, so re-running the same
  * command after a stop skips them.
@@ -32,7 +36,23 @@ import { loadFccTemplates } from "@/core/fcc";
 import * as gate from "@/core/gate";
 import type { ContentBundle } from "@/core/gate/types";
 import { buildCases, fallbackFacts, fccCleanItems, type CleanItem } from "@/core/harness/cases";
-import { DEFAULT_PACE_MS, estimateLiveRun, formatEstimate, Pacer, pacedLlmClient, realClock, RetryAfterTap, type LanguagePlan, type PacedClient } from "@/core/harness/pacing";
+import {
+  DEFAULT_PACE_MS,
+  defaultPaceMs,
+  estimateLiveRun,
+  formatEstimate,
+  keyNameFor,
+  Pacer,
+  pacedLlmClient,
+  realClock,
+  resolveModels,
+  RetryAfterTap,
+  vendorOf,
+  VENDOR_NAME,
+  type LanguagePlan,
+  type PacedClient,
+  type ResolvedModels,
+} from "@/core/harness/pacing";
 import {
   composeCleanItems,
   HarnessStoppedError,
@@ -44,7 +64,7 @@ import {
   type HarnessMode,
   type RanCase,
 } from "@/core/harness/runner";
-import { cacheKey, createLlmClientFromEnv, dailyCap, DEFAULT_GENERATOR_MODEL, DEFAULT_GROQ_VERIFIER_MODEL, DEFAULT_VERIFIER_MODEL, FileCache } from "@/core/llm";
+import { cacheKey, createLlmClientFromEnv, dailyCap, FileCache } from "@/core/llm";
 import { getGlossary, getLanguageConfig, getMustPreserve, fccAnswerKeyLanguages } from "@/core/languages";
 import { buildLanguageMetrics, isCaught } from "@/core/metrics";
 
@@ -57,7 +77,12 @@ const limit = Number(arg("limit", "80"));
 const seed = Number(arg("seed", "13"));
 const mode = arg("mode", "rules-only") as HarnessMode;
 const writeMetrics = process.argv.includes("--write-metrics");
-const paceMs = { generator: Number(arg("generator-pace-ms", String(DEFAULT_PACE_MS.generator))), verifier: Number(arg("verifier-pace-ms", String(DEFAULT_PACE_MS.verifier))) };
+/** Per-role pace: the CLI flags, else the defaults for the resolved verifier (set in main after .env.local loads). */
+let paceMs = { ...DEFAULT_PACE_MS };
+function resolvePace(verifierModel: string): void {
+  const d = defaultPaceMs(verifierModel, clientMinIntervalMs());
+  paceMs = { generator: Number(arg("generator-pace-ms", String(d.generator))), verifier: Number(arg("verifier-pace-ms", String(d.verifier))) };
+}
 const allowGeminiVerifier = process.argv.includes("--allow-gemini-verifier");
 const estimateOnly = process.argv.includes("--estimate-only");
 if (!["rules-only", "mock-ai", "live"].includes(mode)) throw new Error(`Unknown --mode ${mode}`);
@@ -86,34 +111,38 @@ function clientMinIntervalMs(): number {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
-/** Model ids the live run would use, resolved like Lane A's createLlmClientFromEnv (works without keys, for --estimate-only). */
-function plannedModels(): { generator: string; verifier: string } {
-  const env = process.env;
-  const generator = env.LLM_GENERATOR_MODEL?.trim() || env.GEMINI_MODEL?.trim() || DEFAULT_GENERATOR_MODEL;
-  const groq = Boolean(env.GROQ_API_KEY?.trim()) || !allowGeminiVerifier;
-  const verifier = env.LLM_VERIFIER_MODEL?.trim() || (groq ? DEFAULT_GROQ_VERIFIER_MODEL : env.GEMINI_VERIFIER_MODEL?.trim() || DEFAULT_VERIFIER_MODEL);
-  return { generator, verifier };
+/** Throws (nothing run) unless the keys for the resolved models are present. Never prints a key. */
+function checkKeys(models: ResolvedModels): void {
+  if (models.assumed) {
+    throw new Error(
+      "Live mode needs a checker key: add ANTHROPIC_API_KEY (Claude checker) or GROQ_API_KEY to .env.local, or pass --allow-gemini-verifier to run with the Gemini verifier anyway. Nothing was run.",
+    );
+  }
+  for (const [role, model] of [["generator", models.generator], ["verifier", models.verifier]] as const) {
+    const key = keyNameFor(model);
+    if (!process.env[key]?.trim()) throw new Error(`Live mode needs ${key} for the ${role} model ${model} in .env.local or the environment. Nothing was run. Use --mode rules-only meanwhile.`);
+  }
+  if (vendorOf(models.verifier) === "gemini") console.warn(`WARNING: the verifier is Gemini (${models.verifier}): 19-61 s per call and rate-limited.`);
 }
 
-/** Throws (nothing run) unless the keys for a live run are present. Never prints a key. */
-function checkKeys(): void {
-  if (!process.env.GEMINI_API_KEY?.trim()) {
-    throw new Error("Live mode needs GEMINI_API_KEY (the generator) in .env.local or the environment. Nothing was run. Use --mode rules-only meanwhile.");
-  }
-  if (!process.env.GROQ_API_KEY?.trim()) {
-    console.warn("WARNING: GROQ_API_KEY is not set, so the verifier falls back to Gemini (gemini-3.8-flash: 19-61 s per call and rate-limited).");
-    if (!allowGeminiVerifier) {
-      throw new Error("Add GROQ_API_KEY to .env.local, or pass --allow-gemini-verifier to run with the Gemini verifier anyway. Nothing was run.");
-    }
-  }
+/** "Gemini 3, Claude 12" (providers with no calls left out, Gemini always shown). */
+function callsLine(stats: PacedClient["stats"]): string {
+  return (["gemini", "groq", "claude"] as const)
+    .filter((v) => v === "gemini" || stats.calls[v] > 0)
+    .map((v) => `${VENDOR_NAME[v]} ${stats.calls[v]}`)
+    .join(", ");
 }
 
 const harnessCache = new FileCache(path.join(ROOT, "data/harness/cache"));
 
-function liveClient(): PacedClient {
+function liveClient(models: ResolvedModels): PacedClient {
   const tap = new RetryAfterTap();
   const llm = createLlmClientFromEnv(process.env, { cache: harnessCache, fetch: tap.fetch });
   if (!llm) throw new Error("Live mode could not build the model client (a key for the chosen models is missing). Nothing was run.");
+  // Progress, the estimate and the metrics are keyed on the resolved ids: they must be the ones Lane A's client uses.
+  if (llm.generatorModel !== models.generator || llm.verifierModel !== models.verifier) {
+    throw new Error(`Model ids differ: the harness resolved ${models.generator} / ${models.verifier}, Lane A's client chose ${llm.generatorModel} / ${llm.verifierModel}. Nothing was run.`);
+  }
   const pacer = new Pacer(paceMs, realClock);
   return pacedLlmClient(llm, { pacer, clock: realClock, cache: harnessCache, retryAfter: () => tap.take(), limitType: () => tap.takeType(), log: (l) => console.log(l) });
 }
@@ -164,7 +193,7 @@ function demoLanguageSources(templates: ReturnType<typeof loadFccTemplates>): { 
   return en;
 }
 
-/** Upfront estimate (spec 15.4 live run under Groq's limits). Returns false when the run must not start. */
+/** Upfront estimate (spec 15.4 live run under the providers' limits). Returns false when the run must not start. */
 function planAndEstimate(
   templates: ReturnType<typeof loadFccTemplates>,
   fccLangs: Set<string>,
@@ -211,13 +240,15 @@ async function main() {
   let progress: Progress | null = null;
   if (mode === "live") {
     loadEnvLocal();
-    if (!estimateOnly) checkKeys();
-    const models = plannedModels();
-    progress = loadProgress(models);
+    const models = resolveModels(process.env, { allowGeminiVerifier });
+    if (!estimateOnly) checkKeys(models);
+    resolvePace(models.verifier);
+    console.log(`Models: generator ${models.generator}, verifier ${models.verifier}${models.assumed ? " (no checker key found; estimating for the Claude default)" : ""}`);
+    progress = loadProgress({ generator: models.generator, verifier: models.verifier });
     const ok = planAndEstimate(templates, fccLangs, content, progress, models);
     if (!ok) process.exit(1);
     if (estimateOnly) return;
-    llm = liveClient();
+    llm = liveClient(models);
   }
   const stopReason = () => llm?.stats.exhausted ?? null;
   const factsCache = new Map<string, AlertFacts | null>();
@@ -288,7 +319,7 @@ async function main() {
         if (!saved || !progress) return;
         saved[caseKey(c)] = r;
         saveProgress(progress);
-        if (++sinceLog % 10 === 0) console.log(`  ${code}: ${Object.keys(saved).length} cases done (Gemini ${llm?.stats.calls.gemini}, Groq ${llm?.stats.calls.groq} calls so far)`);
+        if (++sinceLog % 10 === 0) console.log(`  ${code}: ${Object.keys(saved).length} cases done (${llm ? callsLine(llm.stats) : "no"} calls so far)`);
       },
       stopReason,
     });
@@ -324,7 +355,7 @@ async function main() {
     console.log(`cases written to ${path.relative(ROOT, out)}`);
   }
 
-  if (llm) console.log(`\nmodel calls this run: Gemini ${llm.stats.calls.gemini}, Groq ${llm.stats.calls.groq}, cache hits ${llm.stats.cached}, rate-limit waits ${llm.stats.rateLimitWaits}`);
+  if (llm) console.log(`\nmodel calls this run: ${callsLine(llm.stats)}, cache hits ${llm.stats.cached}, rate-limit waits ${llm.stats.rateLimitWaits}`);
 
   if (mode === "live" && writeMetrics) {
     const metrics: HarnessMetrics = HarnessMetricsSchema.parse({

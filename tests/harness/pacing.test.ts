@@ -2,8 +2,13 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
   backoffMs,
+  claudeCostPerCall,
   DEFAULT_PACE_MS,
+  defaultPaceMs,
   estimateLiveRun,
+  formatEstimate,
+  keyNameFor,
+  resolveModels,
   looksLikeDailyCap,
   Pacer,
   pacedLlmClient,
@@ -37,11 +42,11 @@ function args(model: string, user: string): CallJsonArgs<{ ok: boolean }> {
 }
 
 /** Fake Lane A client: answers from `script` (an error or "ok"), records call times. */
-function fakeLlm(clock: Clock, script: ("ok" | LlmError)[] = [], cache?: LruCache) {
+function fakeLlm(clock: Clock, script: ("ok" | LlmError)[] = [], cache?: LruCache, verifierModel = VER) {
   const calls: { model: string; at: number }[] = [];
   const llm: LlmClient = {
     generatorModel: GEN,
-    verifierModel: VER,
+    verifierModel,
     async callJsonDetailed<T>(a: CallJsonArgs<T>): Promise<CallJsonResult<T>> {
       const key = cacheKey([a.model, PROMPT_VERSION, a.toolName, a.temperature, a.system, a.user]);
       if (cache?.get(key) !== undefined) return { value: cache.get(key) as T, cached: true, model: a.model };
@@ -95,7 +100,7 @@ describe("pacedLlmClient", () => {
     await paced.callJsonDetailed(args(VER, "a")); // cached: no wait
     await paced.callJsonDetailed(args(GEN, "c"));
     expect(calls.map((c) => c.at)).toEqual([0, 13000, 13000]);
-    expect(paced.stats.calls).toEqual({ gemini: 1, groq: 2 });
+    expect(paced.stats.calls).toEqual({ gemini: 1, groq: 2, claude: 0 });
     expect(paced.stats.cached).toBe(1);
   });
 
@@ -283,5 +288,82 @@ describe("runCases resume hooks", () => {
     const r: GateRunner = { ...runner([]), run: async () => ((stop = "still rate-limited."), { status: "needs_human", rulesOnlyStatus: "passed_automated", failedCheckIds: [] }) };
     await expect(runCases([mk("a")], r, "vi", () => null, { saved: (c, x) => store.set(c.id, x), stopReason: () => stop })).rejects.toBeInstanceOf(HarnessStoppedError);
     expect(store.size).toBe(0);
+  });
+});
+
+const CLAUDE = "claude:claude-opus-5-5";
+
+describe("Claude checker (resolveModels, pace, estimate, cost)", () => {
+  it("resolves models like Lane A's createLlmClientFromEnv", () => {
+    expect(resolveModels({ GEMINI_API_KEY: "g", ANTHROPIC_API_KEY: "a", GROQ_API_KEY: "q" })).toEqual({ generator: GEN, verifier: CLAUDE, assumed: false });
+    expect(resolveModels({ GEMINI_API_KEY: "g", GROQ_API_KEY: "q" })).toEqual({ generator: GEN, verifier: VER, assumed: false });
+    expect(resolveModels({ ANTHROPIC_API_KEY: "a", LLM_VERIFIER_MODEL: "claude:claude-sonnet-5-5" }).verifier).toBe("claude:claude-sonnet-5-5");
+    expect(resolveModels({ GEMINI_API_KEY: "g" }, { allowGeminiVerifier: true }).verifier).toBe("gemini-3.8-flash");
+    // No checker key at all (estimate-only on a machine without keys): plan the Claude default, flagged as assumed.
+    expect(resolveModels({})).toEqual({ generator: GEN, verifier: CLAUDE, assumed: true });
+    expect(keyNameFor(CLAUDE)).toBe("ANTHROPIC_API_KEY");
+    expect(keyNameFor(VER)).toBe("GROQ_API_KEY");
+    expect(keyNameFor(GEN)).toBe("GEMINI_API_KEY");
+  });
+
+  it("paces the Claude checker at 2 s by default, or at LLM_MIN_INTERVAL_MS when set; Groq keeps 15 s", () => {
+    expect(defaultPaceMs(CLAUDE)).toEqual({ generator: 4_000, verifier: 2_000 });
+    expect(defaultPaceMs(CLAUDE, 5_000)).toEqual({ generator: 4_000, verifier: 5_000 });
+    expect(defaultPaceMs(VER, 5_000)).toEqual(DEFAULT_PACE_MS);
+  });
+
+  it("counts verifier calls as Claude calls, with no Groq cap and an approximate cost", () => {
+    const input: EstimateInput = {
+      languages: [
+        { code: "vi", kind: "fcc", items: 18, corrupted: 80, completedCases: 0, composeDone: false },
+        { code: "bn", kind: "composed", items: 19, corrupted: 80, completedCases: 0, composeDone: false },
+      ],
+      sourcesToExtract: 19,
+      generatorModel: GEN,
+      verifierModel: CLAUDE,
+      paceMs: defaultPaceMs(CLAUDE),
+      dailyCap: 1600,
+    };
+    const e = estimateLiveRun(input);
+    expect(e.groq).toEqual({ expected: 0, worst: 0 });
+    expect(e.claude).toEqual({ expected: 413, worst: 527 });
+    expect(e.gemini).toEqual({ expected: 19, worst: 57 });
+    expect(e.refusals).toEqual([]);
+    // $4/$20 per M at ~2,000 in + ~1,600 out per call = $0.04 per call; Sonnet half.
+    expect(claudeCostPerCall(CLAUDE)).toBeCloseTo(0.04, 6);
+    expect(claudeCostPerCall("claude:claude-sonnet-5-5")).toBeCloseTo(0.02, 6);
+    expect(claudeCostPerCall("claude:claude-unknown")).toBeNull();
+    expect(e.claudeCostUsd!.expected).toBeCloseTo(413 * 0.04, 6);
+    expect(e.claudeCostUsd!.worst).toBeCloseTo(527 * 0.04, 6);
+    const text = formatEstimate(e, input);
+    expect(text).toMatch(/Claude calls: +413 expected, 527 worst case/);
+    expect(text).toMatch(/Claude cost: +about \$16\.52 expected, \$21\.08 worst case \(ESTIMATE/);
+    expect(text).not.toMatch(/Groq calls/);
+    // DAILY_MODEL_CALL_CAP still applies to Claude runs.
+    expect(estimateLiveRun({ ...input, dailyCap: 300 }).refusals[0]).toMatch(/DAILY_MODEL_CALL_CAP is 300/);
+    // A model with no price figure: counted, but no made-up cost.
+    const unknown = estimateLiveRun({ ...input, verifierModel: "claude:claude-unknown" });
+    expect(unknown.claudeCostUsd).toBeNull();
+    expect(formatEstimate(unknown, { ...input, verifierModel: "claude:claude-unknown" })).toMatch(/no price figure/);
+  });
+
+  it("waits out a Claude 429 even with a long retry-after and type tokens (daily-cap stop is Groq-only)", async () => {
+    const clock = fakeClock();
+    const { llm, calls } = fakeLlm(clock, [new LlmError("api", "t: rate limited", 429), "ok"], undefined, CLAUDE);
+    const paced = pacedLlmClient(llm, { pacer: new Pacer(defaultPaceMs(CLAUDE), clock), clock, retryAfter: () => 105_000, limitType: () => "tokens" });
+    await expect(paced.callJsonDetailed(args(CLAUDE, "x"))).resolves.toMatchObject({ value: { ok: true } });
+    expect(paced.stats.exhausted).toBeNull();
+    expect(clock.sleeps).toEqual([105_000]);
+    expect(calls).toHaveLength(2);
+    expect(paced.stats.calls).toEqual({ gemini: 0, groq: 0, claude: 2 });
+  });
+
+  it("paces Claude verifier calls 2 s apart (fake clock)", async () => {
+    const clock = fakeClock();
+    const { llm, calls } = fakeLlm(clock, [], undefined, CLAUDE);
+    const paced = pacedLlmClient(llm, { pacer: new Pacer(defaultPaceMs(CLAUDE), clock), clock });
+    await paced.callJsonDetailed(args(CLAUDE, "a"));
+    await paced.callJsonDetailed(args(CLAUDE, "b"));
+    expect(calls.map((c) => c.at)).toEqual([0, 2_000]);
   });
 });
