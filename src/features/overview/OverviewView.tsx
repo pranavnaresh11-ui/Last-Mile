@@ -74,6 +74,9 @@ export function OverviewView({
           >
             Open the Hurricane Ida replay <ArrowRight aria-hidden className="size-4" />
           </Link>
+          <Link href="/tutorial" className="inline-flex h-10 items-center rounded-md border border-border px-4 text-sm font-medium hover:bg-muted">
+            3-minute tutorial
+          </Link>
           <Link href="/alerts" className="inline-flex h-10 items-center rounded-md border border-border px-4 text-sm font-medium hover:bg-muted">
             See live alerts
           </Link>

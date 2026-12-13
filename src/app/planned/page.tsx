@@ -2,6 +2,8 @@ import Link from "next/link";
 import { PlannedTag } from "@/components/common/PlannedTag";
 import { LIVE_BUILT, PLANNED } from "@/features/overview/planned";
 
+export const metadata = { title: "Planned · Last Mile" };
+
 export default function PlannedPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6 py-6">

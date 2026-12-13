@@ -13,11 +13,9 @@ export const NAV = [
   { href: "/prepare", label: "Prepare" },
   { href: "/check", label: "Check" },
   { href: "/honesty", label: "Honesty" },
-  { href: "/coverage", label: "Coverage" },
-  { href: "/scoreboard", label: "Scoreboard" },
-  { href: "/report", label: "Report" },
   { href: "/planned", label: "Planned" },
 ] as const;
+// Coverage, Scoreboard, Report and other secondary pages are linked from the footer (SiteFooter) to keep this bar short.
 
 function isActive(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);

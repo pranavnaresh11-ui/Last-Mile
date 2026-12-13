@@ -385,15 +385,6 @@ export function StudioView({
         <p className="text-sm whitespace-pre-wrap">{alert.sourceText.composeSource}</p>
       </section>
 
-      <MemoryPanel
-        state={state}
-        sourceText={alert.sourceText.composeSource}
-        languageCode={language.code}
-        languageName={language.name}
-        format={format}
-        onUse={(text) => handleEdit(text)}
-      />
-
       <Concordance
         templates={fccTemplates}
         alert={alert}
@@ -442,6 +433,18 @@ export function StudioView({
           ) : null}
         </section>
       )}
+
+      {/* Secondary tools sit after the main path (draft, checks, export) so a first-time visitor reads top to bottom. */}
+      <h2 className="border-t border-border pt-6 text-sm font-semibold tracking-wide text-muted-foreground">More tools</h2>
+
+      <MemoryPanel
+        state={state}
+        sourceText={alert.sourceText.composeSource}
+        languageCode={language.code}
+        languageName={language.name}
+        format={format}
+        onUse={(text) => handleEdit(text)}
+      />
 
       <ReviewPanel state={state} alertId={alert.id} languageCode={language.code} format={format} exportRecord={exportRecord} />
     </div>
