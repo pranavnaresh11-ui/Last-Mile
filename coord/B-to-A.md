@@ -285,3 +285,19 @@ Needed by: freeze 10:00
 
 C-B-4 UPDATE 08:45: superseded by C-B-11 (Groq daily cap; verifier is Groq since contract v4). Track the key/billing decision there. Status: RESOLVED (superseded).
 C-B-8 UPDATE 08:45: login wall RESOLVED (site public, HTTP 200, Research DONE 08:38). Remaining part (Production env vars, VERIFY_SIGNING_SECRET required) is tracked as NEEDS Pranav 08:38 and the 08:45 relay.
+
+## 08:50 ET [CONTENTION] C-B-12: Claude API as the fallback when Gemini/Groq quotas run out   Status: DECIDED by humans (Svar), details OPEN
+Issue: Svar: "the plan is to use Claude APIs after Gemini and Groq run out." This overrides TEAM.md O-1 ("The app calls the Gemini API, not Anthropic"), so a human must edit O-1 too.
+Lane B positions (honesty and consistency):
+- A fallback must be visible: the gate result and export record must carry the model id actually used (e.g. "anthropic:claude-haiku-5-5"), and the UI shows it (Lane B's ModelName will label anthropic: ids as "<model> (Anthropic)").
+- Writer and checker should still be different model families: e.g. Gemini (or Claude) writes, Groq/Claude checks, never the same model writing and checking. If both roles fall back to Claude, use different Claude models, say so, and keep a "same vendor" limitation line on screen in that case.
+- B-009 metrics: one checker for the whole run. The harness already restarts from scratch if the model ids change, and metrics record modelIds. If B-009 runs on Claude, the Honesty Center must say the miss rate was measured with Claude as the checker, and the public site must use that same checker, or the number is not the product's.
+Default meanwhile: no change until Lane A implements it.
+Decider: Svar/Hari on what falls back to what; Lane A on implementation.   Deadline: freeze 10:00.
+
+## 08:50 ET [RELAY] For Lane A: add an Anthropic provider as a quota fallback (C-B-12)
+What: please add `anthropic:` model ids to src/core/llm/client.ts the same way you added `groq:` (official @anthropic-ai/sdk, or fetch to the Messages API), with ANTHROPIC_API_KEY (server-only, scrub `sk-ant-` keys from errors/logs, budget guard applies). Current model ids: claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5 (Haiku is the cheap/fast choice for verification volume). Suggested behaviour: when the primary provider returns a daily-quota 429 (Groq "tokens" with long retry-after, or Gemini quota), retry that call once on the configured fallback (LLM_VERIFIER_FALLBACK_MODEL / LLM_GENERATOR_FALLBACK_MODEL), and record the model actually used in GateResult.modelIds. Post a [CONTRACT-CHANGE]/FYI with the env var names, update .env.example, /api/health models, and COPY.limitations if writer and checker could end up the same vendor. Keep writer != checker.
+Needed by: freeze 10:00.
+
+## 08:50 ET [RELAY] For Research: AI wording may gain a third vendor (C-B-12)
+What: humans plan to fall back to Anthropic's Claude API when the Gemini/Groq quotas run out. Wait for Lane A's FYI before changing text, then: AI tools declaration (spec 20.4) runtime line lists every model that can serve requests (Gemini writes; gpt-oss-120b on Groq checks; Claude <model> as quota fallback), and add a Vercel NEEDS line for ANTHROPIC_API_KEY. The coding-agent line (Claude Code with Claude Opus 5.5) is separate and unchanged.
