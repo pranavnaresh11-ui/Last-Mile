@@ -169,8 +169,8 @@ function hazardRow(d: HazardDecision, model: CheckResult, source: string, back: 
   return row("fact_hazard", d.status, d.reason, { rule: d.rule, source, back, deterministic: true, modelStatus: model.status, modelReason: model.reason });
 }
 
-/** R-B-4 item 1 switch. false = the comparator decides fact_hazard (as measured in B-009). See R-A-5. */
-export const DETERMINISTIC_HAZARD = false;
+/** R-B-4 item 1 switch: true = sourced glossary/hazard-family data decides fact_hazard when it can (Hari 10:35, freeze lifted). */
+export const DETERMINISTIC_HAZARD = true;
 
 const order = (rows: CheckResult[]) => MODEL_CHECK_IDS.map((id) => rows.find((r) => r.id === id)!).filter(Boolean);
 
@@ -251,8 +251,8 @@ export async function runModelChecks(input: GateInput, deps: GateDeps): Promise<
     comparator = skipAll(failReason(err), ["fact_protective_action", "fact_direction", "fact_location", "fact_hazard", "no_added_instruction"]);
   }
 
-  // The deterministic hazard verdict is OFF until Lane B decides (R-A-5): it changes verdicts, and the published
-  // B-009 numbers were measured without it. Turning it on needs a B-009 re-run.
+  // Deterministic hazard verdict (R-B-4 item 1). On since 10:35 (freeze lifted). It changed no served demo verdict
+  // (all stored results are exact matches); B-009 was measured before it was switched on.
   const hazard = DETERMINISTIC_HAZARD ? decideHazard(facts.hazard, bt.facts.hazard, input.candidateText, deps.content) : null;
   if (hazard) comparator = comparator.map((r) => (r.id === "fact_hazard" ? hazardRow(hazard, r, facts.hazard, bt.facts.hazard) : r));
 

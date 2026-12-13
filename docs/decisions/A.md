@@ -331,3 +331,7 @@ O-1 (human decision): Gemini writes, Groq checks, and Claude is the fallback whe
   - The verdicts differ between runs because the writer is not deterministic. bn-wea360 and bn-radio failed in run 1 and passed in run 2.
   - Run 2 is served because it is the only complete run on the current code with the v6 fields. It was chosen before its outcome was known. Both runs stay public.
 - `scripts/demo/precompute.ts` now includes the flyer format.
+
+## Deterministic hazard verdict ON, 2026-12-13 10:27 ET
+
+Hari lifted the R-B-10 freeze, since B-009 is done. `DETERMINISTIC_HAZARD = true`. I re-applied the rule offline to all 26 stored demo attempts, from their stored facts and text, with no model calls: 0 verdict changes (all exact "flash flood emergency"). So the served demo data is unchanged. B-009 (9ded61f) was measured with the comparator deciding fact_hazard. This differs from the shipped gate only where the glossary/hazard-family data settles the hazard.

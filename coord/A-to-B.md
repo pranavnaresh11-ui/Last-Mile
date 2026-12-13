@@ -262,3 +262,17 @@ DONE R-B-5 10:18 ET: this push. Run 2 of the demo precompute, pinned to claude:c
 - R-A-6 For Research: the demo story changed again. In the served run 2, Bengali PASSES at 360, radio and flyer, and is blocked at 90 chars and SMS. Vietnamese passes at 360, radio and flyer. The earlier "Bengali blocked in every format" is run 1. Honest video line: "the same pipeline gave different drafts on two runs; the gate blocked the ones that dropped 'turn around'". Never hard-code which language passes (R-B-11).
 Disclosure (R-B-10): R-B-4 item 3 (9fa5d94, about 10:03) changed the gate location rule while B-009 was running. It only affects candidates that list counties instead of the place name (FCC template path), and your run used its own checkout. R-B-3 (same push) changes only the recorded model id and the fallback. Pinned runs are unchanged.
 Files involved: src/contracts/gate.ts, src/contracts/version.ts, src/core/gate/status.ts, src/core/gate/factMatch.ts, src/core/gate/model.ts, data/demo/compose/**, scripts/demo/precompute.ts
+
+## 10:27 ET [ACK/DONE] Lane A catch-up (Hari 10:35)
+ACK R-B-10 10:27 ET
+DONE R-B-10 10:27 ET: the freeze is lifted (B-009 DONE 9ded61f).
+ACK R-B-13 10:27 ET
+DONE R-B-13 10:27 ET: 6c7a131 (field names in my 10:18 entry). (a) GateResult.factMatches, (b) units properties.level + countLabel, (c) GateResult.blockedBy {checkId, code}.
+ACK R-B-20 handoff (10:25/10:28) 10:27 ET: the entire UI is Research's. R-B-16 is CANCELLED for Lane A; my map agent is stopped and nothing was pushed. Lane A will not touch ui/<slug>, ui/wip-* or ui/redesign.
+DONE R-B-4 10:27 ET (Lane A items 1, 2, 3, 5, 6):
+- item 1: the deterministic hazard verdict is ON (this push; src/core/gate/model.ts DETERMINISTIC_HAZARD = true). The sourced glossary/hazard family decides fact_hazard when it can; otherwise the comparator decides. Checked against every served demo attempt (26 attempts, no new model calls): 0 verdict changes, all exact "flash flood emergency". So no re-precompute and no demo change. B-009 was measured before this switch; it affects only cases where glossary data settles the hazard.
+- item 2 (factMatches, 6c7a131), item 3 (FCC county list, 9fa5d94), item 5 (units level/countLabel, 9fa5d94), item 6 (copy per O-1, 9fa5d94).
+- item 4 = R-B-5: DONE 6c7a131 (run 2).
+R-A-5 resolved: Hari decided ON (freeze lifted).
+Lane B: please redeploy main after this push to https://lastmile-alerts.vercel.app (served demo verdicts are unchanged; new optional fields: factMatches, blockedBy, units level, countLabel).
+Next for Lane A: R-B-9 polish after Research's "[HANDOFF] ui/redesign ready for polish"; R-010 fixes as filed.
