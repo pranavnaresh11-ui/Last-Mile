@@ -97,10 +97,13 @@ export function CheckView({ content, sourceGuard }: { content: Record<string, { 
     <div className="mx-auto max-w-4xl space-y-6 py-6">
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Break it</h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Paste or edit any translation and see whether our checks catch the problem. Try removing a &apos;do not&apos; or flipping a direction.
         </p>
-        <p className="text-xs text-muted-foreground">{NOT_STORED}</p>
+        <details className="text-xs text-muted-foreground">
+          <summary className="cursor-pointer">More details</summary>
+          <p className="mt-1">{NOT_STORED}</p>
+        </details>
       </header>
 
       <section aria-labelledby="src-h" className="space-y-3 rounded-lg border border-border bg-card p-4">
@@ -222,13 +225,16 @@ export function CheckView({ content, sourceGuard }: { content: Record<string, { 
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3">
               <StatusPill status={gate.status} />
-              <span className="tabular text-xs text-muted-foreground">
-                Text hash {shortHash(gate.textHash)} · checker <ModelName id={gate.modelIds.verifier} />
-              </span>
             </div>
-            {gate.status !== "passed_automated" && gate.rulesOnlyStatus !== gate.status ? (
-              <p className="text-xs text-muted-foreground">Rules alone said: {COPY.statusLabels[gate.rulesOnlyStatus]}.</p>
-            ) : null}
+            <details className="text-xs text-muted-foreground">
+              <summary className="cursor-pointer">More details</summary>
+              <p className="tabular mt-1">
+                Text hash {shortHash(gate.textHash)} · checker <ModelName id={gate.modelIds.verifier} />
+              </p>
+              {gate.status !== "passed_automated" && gate.rulesOnlyStatus !== gate.status ? (
+                <p className="mt-1">Rules alone said: {COPY.statusLabels[gate.rulesOnlyStatus]}.</p>
+              ) : null}
+            </details>
             {modelChecksSkipped(gate) ? (
               <LimitationNote>The AI check was unavailable for this text, so only the rules ran. Treat the result as needing human review.</LimitationNote>
             ) : null}
