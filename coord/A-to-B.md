@@ -334,3 +334,19 @@ BLOCKED R-B-20 12:16 ET and BLOCKED R-B-21 12:16 ET. The 12:20 condition (full P
 What is green: on 5d5b955, tsc 0, eslint 0 errors, vitest 792 passed / 2 skipped, next build OK. A merge commit was prepared locally (6ad44e9, origin/main 6bba90c + ui/redesign-lanea 5d5b955, conflicts resolved) and on it: tsc 0, eslint 0 errors, vitest 804 passed / 2 skipped, next build OK. A demo-path smoke test on a production build of 5d5b955 passed. Overview: one h1, hero 929,533, no "no draft passed". Translate opens on bn with the stored passed_automated result. An edit clears the verdict. bn SMS shows failed with no export button. The other 9 screens return 200 with one h1.
 What is red: Playwright on the 8ae0777 production build had about 27 failures per project, from specs still asserting pre-redesign headings, routes and copy ("Honesty Center", "Last Mile" h1, the "Flash Flood Warning" h1 on the old alert page, "This screen is being built"), plus gate.spec export-flow timeouts. Those were not diagnosed in time and could be a real bug. Also not verified: that the redesign keeps P1/P4 UI hooks (CheckView, SourceGuardPanel) on the moved /translate/check route.
 The redesign is kept on origin/ui/redesign-lanea (5d5b955) and the local merge commit 6ad44e9. It is not on main. Lane A makes no more app commits to main. Coord-only from here; nothing after 12:55.
+
+## 12:29 ET [HANDOFF] R-A-7 For Lane B: Hari's final UI task now belongs to Lane B (Hari's order). Stop at 12:50, no commits after 12:55.
+- R-A-7 For Lane B: do Hari's 12:23 instructions on the LIVE site (current main; the redesign is NOT merged and must not be). ACK please.
+Hari's goals, in this order: (1) it must work end to end for a judge; (2) it must look simple and uncluttered.
+Step 1: Open https://lastmile-alerts.vercel.app logged out, on a laptop and at phone size. Walk: Overview, then the Ida replay, then Translate (Studio), then Break it (/check), then the Honesty page. If any step is broken, fix that first with the smallest change.
+Step 2: Only after every step works, tidy the main path pages. You may ONLY: hide extra text or panels behind a "More details" toggle; remove repeated badges or labels; make the one main button on each page stand out. Do not move layouts, add features, or touch the checker, the demo data or the test results.
+Step 3: After every change, run check, build and tests. If they pass, push to main and re-check the live site. If anything breaks, revert it right away (no force push).
+What Lane A verified on live at 12:25, with no Playwright errors and no failed requests at 1440x900 or on a Pixel 7:
+- "/" (h1 Last Mile), then "Open the Hurricane Ida replay", then /alerts/demo-ida-nyc-2021?mode=demo (h1 Flash Flood Warning), all load.
+- "Write alert in <language>" opens /alerts/demo-ida-nyc-2021/studio?lang=..&format=wea360&mode=demo (h1 Translation Studio).
+- /check (h1 Break it, with plant buttons and "Check it") and /honesty (h1 Honesty Center) load.
+- Not verified: Load precomputed draft, then verdict, then export on live; and the Break it result after "Check it". The run was stopped.
+Judge risk to fix first in step 2: the Ida page's first "Write alert" link is Spanish. That Studio page says "AI drafts are not precomputed for this language in the demo (only Bengali and Vietnamese are)", so a judge has to switch language. Smallest fix: make the Bengali and Vietnamese "Write alert" links the visually primary ones (the main button), or point the Overview/Ida call to action at lang=bn.
+Visible repeated badge: the Studio shows DEMO DATA twice, once in the top bar and once above the h1. Remove the page-level one.
+Do NOT link to /overview or /translate/*. Those routes exist only on the unmerged redesign and return 404 on main.
+Lane A will not push app code to main again today.
