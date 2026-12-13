@@ -7,14 +7,20 @@ import type { FeatureCollection, Geometry } from "@/contracts";
 import { formatCount } from "@/components/common/EstimateText";
 import { geometryBounds, legendItems, stepExpression } from "./shading";
 
-const VECTOR_STYLE = "https://tiles.openfreemap.org/styles/liberty";
-const STYLE_TIMEOUT_MS = 5000;
+export const VECTOR_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+export const STYLE_TIMEOUT_MS = 5000;
 /** Bundlers cannot resolve MapLibre's worker next to the module, so it is served from public/ (copied from the same package version). */
 export const WORKER_PATH = "/maplibre/maplibre-gl-worker.mjs";
 let workerSet = false;
+/** MapLibre needs its worker URL set once per page (shared by every map component). */
+export function ensureWorker() {
+  if (workerSet) return;
+  setWorkerUrl(new URL(WORKER_PATH, window.location.origin).href);
+  workerSet = true;
+}
 
 /** OpenStreetMap raster fallback (spec 16.6), attribution kept visible. */
-const RASTER_STYLE: StyleSpecification = {
+export const RASTER_STYLE: StyleSpecification = {
   version: 8,
   sources: {
     osm: {
@@ -52,10 +58,7 @@ export default function AlertMap({ polygon, units }: AlertMapProps) {
 
   useEffect(() => {
     if (!container.current) return;
-    if (!workerSet) {
-      setWorkerUrl(new URL(WORKER_PATH, window.location.origin).href);
-      workerSet = true;
-    }
+    ensureWorker();
     const bounds = polygon ? geometryBounds(polygon) : null;
     const map = new MlMap({
       container: container.current,

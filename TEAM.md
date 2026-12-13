@@ -122,7 +122,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] B-012 Break-it page (done 01:25 ET)
 - [x] B-013 Overview and Planned pages (done 01:19 ET)
 - [ ] B-014 End-to-end tests (9:35 AM)
-- [ ] B-015 Preparedness Mode (10:00 AM, not cut, see O-4)
+- [x] B-015 Preparedness Mode (done 01:42 ET)
 - [ ] B-016 README (10:00 to 10:30 AM)
 - [ ] B-017 Template concordance in the Studio (not cut, see O-4)
 - [ ] B-018 Read-aloud for the radio script (not cut, see O-4)
