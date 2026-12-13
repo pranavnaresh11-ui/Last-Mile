@@ -16,6 +16,7 @@ import { useDataModeStore } from "@/stores/dataMode";
 import { provisionalSupport } from "@/features/alert/labels";
 import { cn } from "cn";
 import { VerificationCenter } from "@/features/verification/VerificationCenter";
+import { ExportPanel } from "@/features/export/ExportPanel";
 import { BudgetBar } from "./BudgetBar";
 import { PhonePreview } from "./PhonePreview";
 import { canExport, EMPTY_STUDIO, FORMAT_TABS, isEdited, isPlaceholderGate, pillStatus, shortHash, studioReducer } from "./logic";
@@ -292,6 +293,24 @@ export function StudioView({
         alertId={alert.id}
         format={format}
       />
+
+      {canExport(state) && state.gate?.token ? (
+        <ExportPanel
+          alertId={alert.id}
+          languageCode={language.code}
+          format={format}
+          candidateText={state.text}
+          token={state.gate.token}
+          demo={mode === "demo"}
+        />
+      ) : (
+        <section aria-labelledby="export-h" className="rounded-lg border border-border bg-card p-4">
+          <h2 id="export-h" className="text-base font-semibold">Review and export</h2>
+          <p className="text-sm text-muted-foreground">
+            Export opens only for text that passed the server&apos;s automated checks and has not been edited since.
+          </p>
+        </section>
+      )}
     </div>
   );
 }

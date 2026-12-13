@@ -19,7 +19,7 @@ import {
 const fixture = ComposeResultSchema.parse(composePass);
 
 function realGate(over: Partial<GateResult> = {}): GateResult {
-  return { ...fixture.final, textHash: "ab".repeat(32), candidateText: "Real text", token: "signed.token", status: "passed_automated", ...over };
+  return { ...fixture.final, textHash: "ab".repeat(32), candidateText: "Real text", token: "signed.token", status: "passed_automated", modelIds: { generator: "gen-model", verifier: "check-model", extractor: "check-model" }, ...over };
 }
 
 // Real strings: the Vietnamese FCC Flash Flood Warning (official human translation) and the Bengali demo fixture sentence.

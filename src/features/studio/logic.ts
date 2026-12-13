@@ -62,8 +62,11 @@ export const UCS2_NOTE = "Needs Unicode (UCS-2): SMS holds 70 characters per seg
  * The API stubs (A-001) answer with fixtures whose textHash is all zeros and whose text starts "STUB:".
  * Those are not real gate runs, so the UI must never show their status as a result (AGENTS.md 7.2).
  */
-export function isPlaceholderGate(g: Pick<GateResult, "textHash" | "candidateText">): boolean {
-  return /^0+$/.test(g.textHash) || g.candidateText.startsWith("STUB:");
+export function isPlaceholderGate(g: Pick<GateResult, "textHash" | "candidateText"> & Partial<Pick<GateResult, "modelIds">>): boolean {
+  if (/^0+$/.test(g.textHash) || g.candidateText.startsWith("STUB:")) return true;
+  // Fixture model ids ("stub-generator", ...) mean no real model ran, whatever the status says.
+  const ids = g.modelIds ? Object.values(g.modelIds) : [];
+  return ids.some((m) => typeof m === "string" && /^stub[-_]/i.test(m));
 }
 
 /* ---------- studio state ---------- */

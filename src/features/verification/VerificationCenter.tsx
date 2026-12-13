@@ -46,7 +46,11 @@ export function VerificationCenter({
       </div>
 
       {!real ? (
-        <p className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">No checks have run on this text yet.</p>
+        <p className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
+          {gate !== null
+            ? "Placeholder (fixture): the server returned sample data, not a real check. No result or model is shown."
+            : "No checks have run on this text yet."}
+        </p>
       ) : (
         <div className={cn("space-y-4", edited && "opacity-60")}>
           {edited ? (
