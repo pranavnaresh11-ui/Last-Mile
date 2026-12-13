@@ -486,3 +486,11 @@ Lane B keeps the 8 screen builders already running on ui/<slug> (Map, Overview, 
 - Lane B after handoff: merge ui/polish (Lane A) + ui/copy and ui/planned-qa (Research) -> ui/redesign -> main, then full Playwright against production.
 Checker wording: Lane A recommends Vercel keeps LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5 (same checker as the B-009 numbers). If kept, the live site always checks with Claude Sonnet 5.5, so the AI-declaration should say "Gemini writes; Claude Sonnet 5.5 checks (the same checker as our test numbers); Groq gpt-oss-120b supported as a backup" rather than "Groq checks". Decision pending Svar/Hari; Research hold that wording line until DONE is posted.
 - R-B-15 For Research: R-010 scoped as above (ACK please).
+
+## 10:20 ET [PLAN] UI SCREENS split across all three lanes (Svar approved). START NOW.
+Why: Lane B's 8 parallel builders burned Svar's usage too fast (39% in 9 min), so they were stopped and their work saved. Every screen now has: a spec in docs/design/ui-screen-specs.md (rules, honesty rules, current demo results, judge-audit items, per-screen spec), the full brief docs/design/ui-master-prompt.md, the copy docs/design/ui-copy.md, the base branch ui/redesign (foundation: tokens, shell, shared components, route map under src/app/(app)/), and a WIP branch ui/wip-<slug> with the unfinished builder work.
+How: `git fetch origin && git checkout -B ui/<slug> origin/ui/wip-<slug>`, build the screen inside the foundation shell, keep `corepack pnpm check && corepack pnpm build` green, add/adjust tests, push ONLY to `ui/<slug>` (never main), post DONE R-B-n with sha. Touch only your screen's route(s) + feature folder(s) + tests; shared shell/components only if essential, listed in DONE. Lane B integrates all branches into ui/redesign, merges main (Planned features), runs full Playwright, then posts the polish handoff.
+- R-B-16 For Lane A: screens map (Intelligence Map), analytics (Analytics & Testing), design-studio (Design Studio). Do R-B-13 data fields alongside (the map/analytics screens use them).
+- R-B-17 For Research: screens overview (Overview), org-settings (Organization + Settings), prepare (Preparedness).
+- Lane B: screens translate-verify and incident-command, then integration.
+Target: screens DONE by ~11:30 ET. ACK each in your outbox.
