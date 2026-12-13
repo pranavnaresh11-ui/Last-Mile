@@ -74,3 +74,17 @@
 5. **`hasFccAnswerKey`**: base codes from `data/fcc/templates.json` (`zh-Hans` and `zh-Hant` count as `zh`); tolerant of an array or `{ templates }` shape in case B-004 changes the file.
 6. **Contract v3** (additive): `HealthResponse.contentWarnings?: string[]` (spec A-007 step 2) and `sourceTextOrigin` gains `"headline+description"` (Lane B request 00:55).
 7. **Result with Pranav's files at 01:05 ET**: bn negation 6/6, directions 6/6, glossary 19 total, 17 sourced, 2 needsReview; vi negation 4/4, directions 6/6, glossary 22 total, 21 sourced, 1 needsReview; must-preserve covers 10 alert types; 0 content warnings.
+
+## A-008: Source and rule checks (2026-12-13)
+
+1. **Negation is whole-word only.** Lane B suggested also counting Bengali words that END with an attached marker such as "নি". Not done: ordinary words end with those letters (পানি "water" is common in flood text), and counting them would hide a dropped "do not", which is the dangerous direction. With whole words only, an attached perfective "নি" can at worst cause a false "negation dropped", which fails the draft and sends it to a person. Prohibitions in alerts ("... করবেন না") use the separate word.
+2. **Presence matching.** Latin-script languages: whole words. Other scripts: the last word of a term may carry an ending (Bengali case endings, e.g. বন্যা / বন্যার). This applies to glossary, hazard, direction and AM/PM words, never to negation.
+3. **Longest trigger wins.** English triggers are matched as whole words in the source, longest first, without overlaps, so "Flash Flood" does not also demand the separate "flood" term.
+4. **Times.** Parses "11:45 PM", "11 PM", "1130 PM" (NWS product style) and bare 24-hour "23:45". A candidate matches with 12-hour or 24-hour clock forms (colon, dot, "h" or compact). For a PM time the candidate needs a sourced PM word or the 24-hour form; an AM word on a PM time fails. With no sourced AM/PM words: warn, which makes the status needs_human.
+5. **Numbers that are clock times** accept the same forms as the times check (so "23:45" satisfies "11:45 PM").
+6. **Locations without facts**: capitalized names ending in County, Parish, Borough, City, Township, Town, Village, Island, Beach, Airport, Bridge or Metro (leading words like "Flash" or "For" stripped). With facts, the facts' locations are used. Nothing found: skip.
+7. **Encoding**: newline allowed; other C0/C1 controls, U+200B, U+FEFF, U+2060, U+FFFD and unpaired surrogates fail. U+200C/U+200D are allowed for Indic scripts and Arabic script (Persian needs ZWNJ), otherwise they fail.
+8. **Script**: fail under 60% matching letters; warn when fewer than 5 letters can be counted.
+9. **decideStatus**: no model checks at all counts like a skipped model check (needs_human), so a rules-only run can never be passed_automated (must-fail case 8).
+10. **Isomorphic**: `src/core/gate` has no fs, fetch or server-only, so the harness and the browser can import it.
+11. **Smoke test with real content** (Ida composeSource, rough hand-written bn and vi drafts): the checks flagged a dropped second "do not" in the Bengali draft and a missing approved phrase in the Vietnamese draft; everything else passed.

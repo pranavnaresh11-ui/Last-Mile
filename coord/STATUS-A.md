@@ -15,4 +15,5 @@
 - **A-004 / A-005 re-verified** (00:50 ET) by Hari's session; labels fixed to PUMA split (contract v2).
 - **A-006 (Impact engine)**: Complete (00:58 ET). Real `/api/impact` and `/api/impact/units`; 10 tests; Ida 1.4 s uncached. `c2-data` waits on B-003.
 - **A-007 (Language loader)**: Complete (01:08 ET). Real `/api/languages`, health `contentWarnings`, contract v3. `c2-data` tagged.
-- **Next:** A-008, A-009, A-010.
+- **A-008 (Source and rule checks)**: Complete (01:50 ET). `src/core/gate` rule layer, 25 tests including must-fail cases 1-8.
+- **Next:** A-009 (Gemini), A-010, A-011.

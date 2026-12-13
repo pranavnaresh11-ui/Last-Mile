@@ -94,7 +94,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] A-005 Census build (done by Pranav/Antigravity 00:23, uses PUMA-level B16001 shares; Lane A re-verifies against spec 8.3 and 3.2)
 - [x] A-006 Impact engine and impact routes (done 00:58 ET; C2 tag waits on B-003)
 - [x] A-007 Language content loader and `/api/languages` (done 01:08 ET)
-- [ ] A-008 Source and rule checks (4:25 AM)
+- [x] A-008 Source and rule checks (done 01:50 ET)
 - [ ] A-009 Model layer, **Gemini** per O-1 (5:10 AM)
 - [ ] A-010 Gate orchestration, compose, verify, tokens → C3 (5:50 AM)
 - [ ] A-011 UpdateLock and export (6:30 AM)

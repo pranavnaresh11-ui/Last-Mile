@@ -45,3 +45,9 @@ Why: your 01:10 REQUEST and 00:55/01:04 FYIs.
 Files involved: eslint.config.mjs, src/app/api/impact/**, tests/core/impact-route.test.ts
 Needed by: n/a
 
+## 01:50 ET [FYI] A-008 rule checks on main
+What: `@/core/gate` exports `runSourceChecks(input)`, `runRuleChecks(input, content)`, `decideStatus(checks)`, `rulesOnlyStatus(checks)`, `hashText(text)`, `CHECK_LABELS`, `FORMAT_LABELS`, and the types `GateInput`, `ContentBundle` (spec 11.1). Pure and isomorphic (no fs, no server-only). Build `content` with `getLanguageConfig`, `getGlossary`, `getMustPreserve` from `@/core/languages`. Every check returns a reason, also on pass. A rules-only run is never `passed_automated` (needs_human). `runGate`, `extractSourceFacts` and `runModelChecks` come in A-009/A-010.
+Negation: whole-word matching only, deliberately NOT counting words that end in "নি" (পানি "water" would hide a dropped "do not"); reasoning in docs/decisions/A.md A-008.
+Why: B-007 Verification Center, B-009 harness.
+Files involved: src/core/gate/**, tests/core/gate.rules.test.ts
+Needed by: B-007, B-009

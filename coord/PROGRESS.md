@@ -20,13 +20,13 @@
 <!-- LANE-A-START: Only Lane A (Hari) edits between LANE-A-START and LANE-A-END. -->
 ## Lane A (Engine — Hari)
 
-- **Checkpoints (Lane A only):** `c0-scaffold` done | `c1-stubs` done (deploy waits on H-1) | `c2-data` done 01:08 (local; production waits on H-1) | `c3-gate` pending | `c4-core` pending | `c6-freeze` pending
-- **Current task:** A-008 source and rule checks
-- **Done:** A-000, A-001 (Pranav pre-split), A-002, A-004 + A-005 (re-verified), A-006, A-007 (01:08)
-- **Next:** A-008, A-009 (Gemini), A-010
+- **Checkpoints (Lane A only):** `c0-scaffold` done | `c1-stubs` done (deploy waits on H-1) | `c2-data` done 01:08 (local) | `c3-gate` pending | `c4-core` pending | `c6-freeze` pending
+- **Current task:** A-009 model layer (Gemini); waiting for Hari to add the Gemini key locally
+- **Done:** A-000, A-001 (Pranav pre-split), A-002, A-004 + A-005 (re-verified), A-006, A-007, A-008 (01:50)
+- **Next:** A-009, A-010, A-011
 - **Blockers:** H-1 (Vercel link needed before deploy / A-013)
-- **Notes:** Contract v3 (health contentWarnings, sourceTextOrigin headline+description for Lane B). bn and vi content loads with 0 warnings.
-- **Last updated:** 2026-12-13 01:08 ET
+- **Notes:** Gate rule checks are isomorphic; negation is whole-word only (see decisions A-008).
+- **Last updated:** 2026-12-13 01:50 ET
 <!-- LANE-A-END -->
 
 ---
