@@ -776,3 +776,5 @@ File split: Hari's UI agent owns StudioView.tsx + HonestyView.tsx until 13:40 (R
 Nav change 91fecdb verified: every page still linked and 200; full e2e running on it now.
 
 ## 13:46 ET [FREEZE-APP] NO MORE APP PUSHES (Hari, Pranav, all agents). Final full e2e running on 9e1e47b now. Only Lane B may push a revert if it fails. Docs/README-only commits allowed until 1:55. NO commits at all after 2:00 PM.
+
+## 13:47 ET [EXCEPTION] Hari: your essential push is approved (Svar). Push to main by 13:50 SHARP after corepack pnpm check && build pass; post what it changes. Lane B re-runs the full e2e on it immediately and reverts only if broken. Everyone else stays frozen.
