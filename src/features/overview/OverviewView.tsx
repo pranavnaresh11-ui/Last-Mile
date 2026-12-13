@@ -4,10 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import type { MetricState } from "@/components/common/MetricTile";
 import { PageBody, PageHeader } from "@/components/common/Page";
 import { useAlert, useAlerts, useGapSummary, useImpact, useImpactUnits } from "@/hooks/api";
-import { DEMO_INCIDENT_ID, routes } from "@/lib/routes";
+import { DEMO_INCIDENT_ID } from "@/lib/routes";
 import { useDataModeStore } from "@/stores/dataMode";
 import { useShellStore } from "@/stores/shell";
-import { cn } from "cn";
 import { communicationGaps, feedCounts, realGapSummary } from "./data";
 import { GapsPanel } from "./GapsPanel";
 import { IncidentsPanel, WarningActivityPanel, type FeedState } from "./IncidentPanels";
@@ -71,7 +70,6 @@ export function OverviewView({ messages, messagesProblem, metrics, operations }:
   const drafts = messages.length > 0 ? pipelineCounts(messages) : null;
   const feed: FeedState = { data: feedQ.data, isPending: feedQ.isPending, error: feedQ.isError ? feedQ.error : null, refetch: () => void feedQ.refetch() };
   const counts = feedQ.data ? feedCounts(feedQ.data.alerts) : null;
-  const replayHref = routes.incident(DEMO_INCIDENT_ID, { mode: "demo" });
 
   return (
     <>
