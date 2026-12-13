@@ -197,3 +197,26 @@ So each channel variant is a separate gate run with its own token. To export bot
 **Engine:** `ImpactResult.households` (existing contract, unchanged: `limitedEnglishHouseholds`, `totalHouseholds`, `table: "B16002"`, `note`) is now filled with the exact note "Households where no one 14 or older speaks English 'very well' (Census term: limited English speaking household). Language groups are broad in this table." County-level results are filled too (county rows exist). The demo polygon (`demo-ida-nyc-2021`, 2,385 units, mixed tract and county) gives 473,330 limited-English households (MOE 6,959) out of 3,399,651 (MOE 11,675).
 
 **File size:** `tracts-36.geojson` 3,792,692 to 4,042,823 bytes (+250,131, +6.6%); `counties-us.geojson` 2,854,587 to 3,010,507 bytes (+155,920, +5.5%). **Check:** after rebuilding, each file with `hh` stripped and re-serialized is byte-identical to the previous committed file. `meta.json` only gains the B16002 source URLs and new sizes. `countyFallback` stays `false` (the build script sets it to true; Lane B pins it, see the note in `loadTracts.ts`).
+
+## A-012: Demo precompute (2026-12-13)
+
+**How:** `scripts/demo/precompute.ts` calls the real `/api/compose` and `/api/impact` route handlers for `demo-ida-nyc-2021` in live mode, so composeLoop and the model calls run exactly as in production. It strips tokens (the route re-signs when serving), records the date and model ids in `note`, and never edits model output. Run it with `tsx --conditions=react-server --env-file=<local env> scripts/demo/precompute.ts`. Each combo gets its own client key so the per-address limit (20 per 10 minutes) does not block an offline batch. Groq's 8,000 tokens/minute limit still returned 429s (shown as "Model check could not run" skips, so needs_human). Those combos were re-run 60-70 s apart; skips are not results. Languages: bn (demo) and vi; formats: wea360, wea90, sms, radio. Generator `gemini-3.5-flash-lite`, verifier and extractor `groq:openai/gpt-oss-120b`.
+
+**Final served results (data/demo/compose/):**
+
+| | wea360 | wea90 | sms | radio |
+|---|---|---|---|---|
+| bn | passed_automated (attempt 2) | failed | failed | passed_automated (attempt 3) |
+| vi | failed | failed | failed | failed |
+
+Per spec, every failed combo got one fresh run in a separate process (no cache replay), stored in `data/demo/compose/retry/`. All fresh runs also failed, with different text, so both are kept. **Findings that changed code during this task:**
+1. **Groq reasoning level.** At reasoning `low`, Groq gpt-oss-120b ignored the 12.2 rule that "Turn around, don't drown" becomes {turn, around} + {drive, into flood water, negated}. It emitted {drown, negated} instead, and every draft then "missed" an action and "added" the flooded-road instruction. A probe of 2 runs each found `low` wrong 2/2 and `medium` right 2/2 (gpt-oss-20b medium also right 2/2), at about 2.0 s versus 1.5 s per call. The default Groq verifier reasoning is now `medium`.
+2. **Hazard family.** The demo source says "FLASH FLOOD EMERGENCY" and also "an area subject to flooding". The rules required the general flood term even when the approved flash-flood term was present. A missing general hazard is now covered by a present hazard of the same family (head noun match, reusing `sameFamily`). A test shows a text with no hazard still fails.
+
+**Honest observation:**
+- The Groq comparator is strict on wording. It treats "move to high ground" as different from "seek higher ground", and Vietnamese "Quay lại" (turn around) back-translates to an added direction "back".
+- Several vi failures are model rows like these. Earlier in the night the Gemini 3.8 verifier passed a vi wea360 draft on attempt 2.
+- The 90-character and 2-segment SMS formats fail mostly on real rule checks: drafts drop "do not attempt to travel" or the location to fit.
+- The B-009 harness is the measurement of false alarms; these 8 runs are not a rate.
+
+The impact snapshot is in `data/demo/impact.json` (level county, A-014 mixed warning, A-015 households).

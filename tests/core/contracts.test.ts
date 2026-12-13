@@ -191,14 +191,14 @@ describe("Stub API routes (Lane A routes)", () => {
       method: "POST",
       body: JSON.stringify({
         alertId: "demo-ida-nyc-2021",
-        mode: "demo",
+        mode: "live",
         languageCode: "bn",
         format: "wea360",
         translator: "llm",
       }),
       headers: { "content-type": "application/json" },
     });
-    // No precomputed file and LIVE_GENERATION off -> 403 budget_exhausted (spec 13.4).
+    // Live mode (no precomputed serving) and LIVE_GENERATION off -> 403 budget_exhausted (spec 13.4).
     vi.stubEnv("LIVE_GENERATION", "off");
     const res = await postCompose(new NextRequest(req.url, { method: "POST", body: await req.clone().text(), headers: req.headers }));
     expect(res.status).toBe(403);
@@ -206,12 +206,39 @@ describe("Stub API routes (Lane A routes)", () => {
     // Live generation on but no model key -> honest needs_human, schema-valid, no draft.
     vi.stubEnv("LIVE_GENERATION", "on");
     vi.stubEnv("GEMINI_API_KEY", "");
+    vi.stubEnv("GROQ_API_KEY", "");
     const res2 = await postCompose(req);
     expect(res2.status).toBe(200);
     const body = ComposeResultSchema.parse(await res2.json());
     expect(body.status).toBe("needs_human");
     expect(body.final.token).toBeNull();
     vi.unstubAllEnvs();
+  });
+
+  it("POST /api/compose in demo mode serves the precomputed demo result with no key and live generation off (A-012)", async () => {
+    vi.stubEnv("LIVE_GENERATION", "off");
+    vi.stubEnv("GEMINI_API_KEY", "");
+    vi.stubEnv("GROQ_API_KEY", "");
+    try {
+      const res = await postCompose(
+        new NextRequest("http://localhost:3000/api/compose", {
+          method: "POST",
+          body: JSON.stringify({ alertId: "demo-ida-nyc-2021", mode: "demo", languageCode: "bn", format: "wea360", translator: "llm" }),
+          headers: { "content-type": "application/json" },
+        }),
+      );
+      expect(res.status).toBe(200);
+      const body = ComposeResultSchema.parse(await res.json());
+      expect(body.final.precomputed).toBe(true);
+      expect(body.note).toMatch(/^Precomputed on 2026-12-13/);
+      // Rule rows were re-run on the stored text; a passed result gets a freshly signed token, anything else none.
+      expect(body.final.checks.some((c) => c.layer === "rule")).toBe(true);
+      if (body.final.status === "passed_automated") expect(body.final.token).not.toBeNull();
+      else expect(body.final.token).toBeNull();
+      expect(body.attempts.every((a) => a.gate.token === null)).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("POST /api/verify returns schema-valid JSON", async () => {

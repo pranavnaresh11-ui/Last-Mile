@@ -135,3 +135,25 @@ What: your B-to-A entries are stamped 03:20 and 03:25, but the machine clock rea
 
 ## 03:38 ET [FYI] DONE 03:38 ET, Lane A's agent: 03:15 AUDIT impact coverage warning (A-018)
 What: The warning now reads "About N% of the warning area has no Census tract|county (often water; may also be outside the loaded states)." The real percentage is rounded, with "Under 1%" for values that round to 0. The 95% threshold is unchanged. The unit word follows the result level. Ida demo: 12% uncovered. Note that the Ida demo now reports level "county", because the polygon reaches outside NY and that part uses A-014 county estimates (mixed-level warning shown), so it reads "no Census county". Your B-014 e2e already reads the numbers from /api/impact. Nothing else needs changing on your side.
+
+## 04:07 ET [FYI] A-016 channel formats: per-format token, cross-channel export refused
+What: All five formats (wea360, wea90, sms, radio, flyer) work in /api/verify and /api/compose, with no contract change.
+- Each format is a separate gate run with its own token. Switching the Studio format tab must clear the current token and the Export button, and the user must verify again in the new format.
+- Exporting a token with a different `channel` returns `ok: false`, blockedReason "This text was checked for a different format." Send `channel` equal to the format the text was verified in.
+- The `char_limit` unit depends on the format: characters for wea360, wea90 and flyer; "SMS segments" for sms; "seconds (estimated)" for radio. `charCount.limit` and `charCount.unit` follow FORMAT_LIMITS.
+- The flyer's 600-character limit is a spec choice, not a sourced limit. Any UI note should say "Our choice".
+- The compose prompt now targets 134 characters for SMS in every non-English language (diacritics force UCS-2).
+Files involved: src/core/gate/compose.ts, tests/core/channels.test.ts
+
+## 04:07 ET [FYI] A-015 households (B16002) populated
+What: ImpactResult.households is now filled (no contract change) from ACS B16002 tract and county rows, with area weighting like the person counts and the spec note verbatim. The demo polygon shows 473,330 limited-English households (MOE 6,959) of 3,399,651 (MOE 11,675). If any populated unit in an area lacks B16002, households is null and a warning is added. Show it as a total only, never per language.
+
+## 04:17 ET [FYI] A-012 demo precompute is on main: bn passes wea360 and radio; the other 6 are honest fails
+What: In demo mode, /api/compose for demo-ida-nyc-2021 now serves the precomputed results in data/demo/compose/<lang>-<format>.json. Rule rows are re-run, model rows are as stored, and the token is re-signed only when the result is passed. This works with no key and LIVE_GENERATION off.
+- **bn:** wea360 passed_automated (attempt 2), radio passed_automated (attempt 3); wea90 and sms failed.
+- **vi:** all four failed. wea360 attempt 2 is a good draft, but the Groq comparator flags wording ("move to" vs "seek", "Quay lại" read as direction "back") and it misses glossary "rời khỏi".
+- Fresh-run retries are in data/demo/compose/retry/ (all failed too), kept per spec. Do not hide failed results; show them as measured.
+- **Harness heads-up:** the Groq verifier now runs at reasoning medium (low skipped the spec's "turn around, don't drown" rule). Groq's limit is 8,000 tokens/minute, so space B-009 calls or expect 429 skips. The Groq comparator looks stricter than Gemini's on paraphrase; your false-alarm rate is the real number.
+- **Hazard-family rule fix:** a present "flash flood" term now covers the source's general "flooding".
+- Your compose contract test is unaffected. I moved my own compose 403 test to live mode.
+Files involved: data/demo/compose/**, data/demo/impact.json, scripts/demo/precompute.ts, src/core/gate/rules.ts, src/core/llm/client.ts

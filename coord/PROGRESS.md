@@ -21,12 +21,12 @@
 ## Lane A (Engine — Hari)
 
 - **Checkpoints (Lane A only):** `c0-scaffold` done | `c1-stubs` done (deploy waits on H-1) | `c2-data` done 01:08 (local) | `c3-gate` done 02:21 | `c4-core` pending | `c6-freeze` pending
-- **Current task:** A-012 demo precompute
-- **Done:** A-000, A-001 (Pranav pre-split), A-002, A-004 + A-005 (re-verified), A-006, A-007, A-008 (01:50), A-009 (01:59), install fix (02:12), A-010 (02:21 gate live), A-017 (02:21 FCC translator), A-011 (02:59 export + UpdateLock), A-014 (03:05 county fallback + gap summary; flag flip waits on Lane B test pin), Groq verifier (03:21, C-B-10, contract v4), A-018 coverage warning wording (03:38)
-- **Next:** A-012 (needs model quota), A-016, A-015, A-013
+- **Current task:** A-013 hardening + production deploy (needs H-1 Vercel)
+- **Done:** A-000, A-001 (Pranav pre-split), A-002, A-004 + A-005 (re-verified), A-006, A-007, A-008 (01:50), A-009 (01:59), install fix (02:12), A-010 (02:21 gate live), A-017 (02:21 FCC translator), A-011 (02:59 export + UpdateLock), A-014 (03:05 county fallback + gap summary; flag flip waits on Lane B test pin), Groq verifier (03:21, C-B-10, contract v4), A-018 coverage warning wording (03:38), A-016 (04:17 channel formats), A-015 (04:17 households), A-012 (04:17 precompute: bn 360+radio pass, 6 honest fails)
+- **Next:** A-013 -> c4-core, flip countyFallback after Lane B pins its test, A-018 fixes
 - **Blockers:** Gemini free-tier quota (verifier 429s after bursts, 7-66 s latency): Hari to enable a paid tier. H-1 Vercel login wall (Pranav/Hari).
 - **Notes:** Generator gemini-3.5-flash-lite (Gemini), verifier groq:openai/gpt-oss-120b (Groq, reasoning low) when GROQ_API_KEY is set; decisions A-009 follow-up.
-- **Last updated:** 2026-12-13 03:38 ET
+- **Last updated:** 2026-12-13 04:17 ET
 <!-- LANE-A-END -->
 
 ---

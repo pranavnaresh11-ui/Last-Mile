@@ -23,6 +23,7 @@
 - **A-014**: Complete (03:05 ET). countyFallback flag stays false until Lane B pins tests/nws/nws.test.ts.
 - **Groq verifier**: live (03:21 ET), contract v4 HealthResponse.models.
 - **A-018 coverage wording**: done (03:38 ET).
-- **Next:** A-012, A-016, A-015, A-013.
+- **A-016, A-015, A-012**: done (04:17 ET). Precompute: bn wea360 + radio passed, other 6 failed (kept as measured, retries in retry/).
+- **Next:** A-013 (needs Vercel H-1).
 - **Supervisor last full check:** 02:26 ET (yellow: Vercel login wall, Gemini free-tier quota)
 - **Waiting on Hari:** (1) enable a paid tier on the Gemini key (free tier 429s and is slow); (2) set a spend cap on the Gemini key; (3) H-1 Vercel link (Pranav).

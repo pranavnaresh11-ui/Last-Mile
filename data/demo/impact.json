@@ -1,0 +1,740 @@
+{
+  "contractVersion": 4,
+  "mode": "demo",
+  "level": "county",
+  "unitsIntersected": 2385,
+  "polygonAreaKm2": 1167.65,
+  "totals": {
+    "population5plus": {
+      "estimate": 8134942,
+      "moe": 32425,
+      "low": 8102517,
+      "high": 8167367
+    },
+    "lepAll": {
+      "estimate": 1819484,
+      "moe": 17865,
+      "low": 1801619,
+      "high": 1837349
+    },
+    "lepSpanish": {
+      "estimate": 889951,
+      "moe": 12854,
+      "low": 877097,
+      "high": 902804
+    },
+    "lepOtherThanSpanish": {
+      "estimate": 929533,
+      "moe": 22008,
+      "low": 907524,
+      "high": 951541
+    },
+    "lepNoFccTemplate": {
+      "estimate": 341820,
+      "moe": 5934,
+      "low": 335887,
+      "high": 347754
+    }
+  },
+  "templateGapShare": 0.3677332392287512,
+  "households": {
+    "limitedEnglishHouseholds": {
+      "estimate": 473330,
+      "moe": 6959,
+      "low": 466371,
+      "high": 480289
+    },
+    "totalHouseholds": {
+      "estimate": 3399651,
+      "moe": 11675,
+      "low": 3387976,
+      "high": 3411326
+    },
+    "table": "B16002",
+    "note": "Households where no one 14 or older speaks English 'very well' (Census term: limited English speaking household). Language groups are broad in this table."
+  },
+  "languages": [
+    {
+      "code": "es",
+      "name": "Spanish",
+      "censusLabel": "Spanish: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 889951,
+        "moe": 12854,
+        "low": 877097,
+        "high": 902804
+      },
+      "coveredByCurrentPhoneAlerts": true,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": false,
+      "splitMethod": "direct"
+    },
+    {
+      "code": "zh",
+      "name": "Chinese (incl. Mandarin, Cantonese)",
+      "censusLabel": "Chinese (incl. Mandarin, Cantonese): Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 306602,
+        "moe": 6824,
+        "low": 299778,
+        "high": 313425
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": false,
+      "splitMethod": "direct"
+    },
+    {
+      "code": "ru",
+      "name": "Russian",
+      "censusLabel": "Russian: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 101375,
+        "moe": 3331,
+        "low": 98044,
+        "high": 104706
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "bn",
+      "name": "Bengali",
+      "censusLabel": "Bengali: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 73101,
+        "moe": 2802,
+        "low": 70298,
+        "high": 75903
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": true,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "grp_yiddish_west_germanic",
+      "name": "Yiddish, Pennsylvania Dutch or other West Germanic",
+      "censusLabel": "Yiddish, Pennsylvania Dutch or other West Germanic languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "estimate": {
+        "estimate": 56245,
+        "moe": 3784,
+        "low": 52461,
+        "high": 60029
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "ht",
+      "name": "Haitian Creole",
+      "censusLabel": "Haitian: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 40273,
+        "moe": 2260,
+        "low": 38014,
+        "high": 42533
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "ko",
+      "name": "Korean",
+      "censusLabel": "Korean: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 31777,
+        "moe": 2165,
+        "low": 29612,
+        "high": 33942
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": false,
+      "splitMethod": "direct"
+    },
+    {
+      "code": "ar",
+      "name": "Arabic",
+      "censusLabel": "Arabic: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 30144,
+        "moe": 2677,
+        "low": 27468,
+        "high": 32821
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": false,
+      "splitMethod": "direct"
+    },
+    {
+      "code": "grp_west_african",
+      "name": "Yoruba, Twi, Igbo, or other languages of Western Africa",
+      "censusLabel": "Yoruba, Twi, Igbo, or other languages of Western Africa: Speak English less than \"very well\"",
+      "isGroup": true,
+      "estimate": {
+        "estimate": 24083,
+        "moe": 1976,
+        "low": 22106,
+        "high": 26059
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "fr",
+      "name": "French (incl. Cajun)",
+      "censusLabel": "French (incl. Cajun): Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 23410,
+        "moe": 1731,
+        "low": 21679,
+        "high": 25142
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "grp_other_indo_european",
+      "name": "Other Indo-European languages",
+      "censusLabel": "Other Indo-European languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "estimate": {
+        "estimate": 21041,
+        "moe": 855,
+        "low": 20186,
+        "high": 21896
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "grp_other_asian",
+      "name": "Other languages of Asia",
+      "censusLabel": "Other languages of Asia: Speak English less than \"very well\"",
+      "isGroup": true,
+      "estimate": {
+        "estimate": 20729,
+        "moe": 1535,
+        "low": 19194,
+        "high": 22265
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "pl",
+      "name": "Polish",
+      "censusLabel": "Polish: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 19496,
+        "moe": 1038,
+        "low": 18458,
+        "high": 20535
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "it",
+      "name": "Italian",
+      "censusLabel": "Italian: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 18435,
+        "moe": 772,
+        "low": 17663,
+        "high": 19207
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "ur",
+      "name": "Urdu",
+      "censusLabel": "Urdu: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 17093,
+        "moe": 717,
+        "low": 16375,
+        "high": 17810
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "grp_ukrainian_other_slavic",
+      "name": "Ukrainian or other Slavic languages",
+      "censusLabel": "Ukrainian or other Slavic languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "estimate": {
+        "estimate": 14816,
+        "moe": 540,
+        "low": 14277,
+        "high": 15356
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "tl",
+      "name": "Tagalog (incl. Filipino)",
+      "censusLabel": "Tagalog (incl. Filipino): Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 13700,
+        "moe": 1604,
+        "low": 12096,
+        "high": 15303
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": false,
+      "splitMethod": "direct"
+    },
+    {
+      "code": "grp_other_unspecified",
+      "name": "Other and unspecified languages",
+      "censusLabel": "Other and unspecified languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "estimate": {
+        "estimate": 11742,
+        "moe": 893,
+        "low": 10849,
+        "high": 12635
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "pa",
+      "name": "Punjabi",
+      "censusLabel": "Punjabi: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 11642,
+        "moe": 614,
+        "low": 11028,
+        "high": 12255
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "ja",
+      "name": "Japanese",
+      "censusLabel": "Japanese: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 11533,
+        "moe": 871,
+        "low": 10662,
+        "high": 12404
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "el",
+      "name": "Greek",
+      "censusLabel": "Greek: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 11115,
+        "moe": 569,
+        "low": 10547,
+        "high": 11684
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "grp_nepali_marathi_other_indic",
+      "name": "Nepali, Marathi, or other Indic languages",
+      "censusLabel": "Nepali, Marathi, or other Indic languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "estimate": {
+        "estimate": 9381,
+        "moe": 527,
+        "low": 8855,
+        "high": 9908
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "pt",
+      "name": "Portuguese",
+      "censusLabel": "Portuguese: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 8842,
+        "moe": 483,
+        "low": 8359,
+        "high": 9325
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "he",
+      "name": "Hebrew",
+      "censusLabel": "Hebrew: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 7936,
+        "moe": 827,
+        "low": 7109,
+        "high": 8763
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "hi",
+      "name": "Hindi",
+      "censusLabel": "Hindi: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 7005,
+        "moe": 341,
+        "low": 6664,
+        "high": 7346
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "fa",
+      "name": "Persian (incl. Farsi, Dari)",
+      "censusLabel": "Persian (incl. Farsi, Dari): Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 6154,
+        "moe": 351,
+        "low": 5803,
+        "high": 6505
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "vi",
+      "name": "Vietnamese",
+      "censusLabel": "Vietnamese: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 5033,
+        "moe": 1039,
+        "low": 3994,
+        "high": 6072
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": true,
+      "splitMethod": "direct"
+    },
+    {
+      "code": "hbs",
+      "name": "Serbo-Croatian",
+      "censusLabel": "Serbo-Croatian: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 4862,
+        "moe": 414,
+        "low": 4448,
+        "high": 5276
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "grp_thai_lao_tai_kadai",
+      "name": "Thai, Lao, or other Tai-Kadai languages",
+      "censusLabel": "Thai, Lao, or other Tai-Kadai languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "estimate": {
+        "estimate": 3580,
+        "moe": 343,
+        "low": 3236,
+        "high": 3923
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "grp_austronesian",
+      "name": "Ilocano, Samoan, Hawaiian, or other Austronesian",
+      "censusLabel": "Ilocano, Samoan, Hawaiian, or other Austronesian languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "estimate": {
+        "estimate": 3423,
+        "moe": 292,
+        "low": 3131,
+        "high": 3716
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "gu",
+      "name": "Gujarati",
+      "censusLabel": "Gujarati: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 3145,
+        "moe": 184,
+        "low": 2961,
+        "high": 3329
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "grp_malayalam_kannada_dravidian",
+      "name": "Malayalam, Kannada, or other Dravidian languages",
+      "censusLabel": "Malayalam, Kannada, or other Dravidian languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "estimate": {
+        "estimate": 3064,
+        "moe": 451,
+        "low": 2614,
+        "high": 3515
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "grp_amharic_somali_other_afroasiatic",
+      "name": "Amharic, Somali, or other Afro-Asiatic languages",
+      "censusLabel": "Amharic, Somali, or other Afro-Asiatic languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "estimate": {
+        "estimate": 2666,
+        "moe": 312,
+        "low": 2354,
+        "high": 2978
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "grp_swahili_other_african",
+      "name": "Swahili or other languages of Central, Eastern, and Southern Africa",
+      "censusLabel": "Swahili or other languages of Central, Eastern, and Southern Africa: Speak English less than \"very well\"",
+      "isGroup": true,
+      "estimate": {
+        "estimate": 1569,
+        "moe": 218,
+        "low": 1351,
+        "high": 1787
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "de",
+      "name": "German",
+      "censusLabel": "German: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 1117,
+        "moe": 245,
+        "low": 872,
+        "high": 1362
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "ta",
+      "name": "Tamil",
+      "censusLabel": "Tamil: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 1017,
+        "moe": 128,
+        "low": 889,
+        "high": 1145
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "hy",
+      "name": "Armenian",
+      "censusLabel": "Armenian: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 988,
+        "moe": 83,
+        "low": 905,
+        "high": 1071
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "km",
+      "name": "Khmer",
+      "censusLabel": "Khmer: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 887,
+        "moe": 182,
+        "low": 705,
+        "high": 1069
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "te",
+      "name": "Telugu",
+      "censusLabel": "Telugu: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 291,
+        "moe": 57,
+        "low": 234,
+        "high": 347
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "grp_other_native_north_america",
+      "name": "Other Native languages of North America",
+      "censusLabel": "Other Native languages of North America: Speak English less than \"very well\"",
+      "isGroup": true,
+      "estimate": {
+        "estimate": 150,
+        "moe": 38,
+        "low": 111,
+        "high": 188
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "nv",
+      "name": "Navajo",
+      "censusLabel": "Navajo: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 56,
+        "moe": 21,
+        "low": 35,
+        "high": 77
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    },
+    {
+      "code": "hmn",
+      "name": "Hmong",
+      "censusLabel": "Hmong: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": {
+        "estimate": 16,
+        "moe": 6,
+        "low": 10,
+        "high": 22
+      },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "puma_share_split"
+    }
+  ],
+  "tableUsed": "C16001+B16001_puma_split",
+  "dataVintage": "ACS 2020-2024 5-year",
+  "disclaimer": "Estimated population with potential language-access needs (speak English less than \"very well\"), from American Community Survey data. Estimates use area-weighted interpolation and assume people are spread evenly within each Census area. Ranges are 90% margins of error.",
+  "warnings": [
+    "Small counts under 100 are shown as ranges.",
+    "Lower precision: part of this area uses county-level estimates because tract data is not loaded for every state it touches.",
+    "Detailed languages (B16001) are published only for larger areas (PUMAs). Tract-level language groups (C16001) were split using each PUMA's detailed language shares; split margins of error are approximations.",
+    "County language groups (C16001) were split into detailed languages using PUMA-level shares (B16001) weighted by tract counts; split margins of error are approximations.",
+    "About 12% of the warning area has no Census county (often water; may also be outside the loaded states)."
+  ]
+}
