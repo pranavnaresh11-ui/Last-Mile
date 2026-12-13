@@ -5,8 +5,9 @@ import { CircleCheck, CircleX } from "lucide-react";
 import { LimitationNote } from "@/components/common/LimitationNote";
 import { cn } from "cn";
 import { NON_FCC_DRILL_LABEL, type NonFccQuestion } from "./nonFccDrill";
+import { BUTTON } from "@/components/common/buttonStyles";
 
-const btn = "inline-flex h-8 items-center rounded-md border border-border px-3 text-sm hover:bg-accent disabled:opacity-50";
+const btn = BUTTON.secondary;
 
 export interface NonFccDrillSet {
   code: string;

@@ -61,11 +61,7 @@ export function OverviewView({
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8 py-6">
       <header className="space-y-4">
-        <div className="flex items-center gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="" width={40} height={40} aria-hidden className="size-10 rounded-lg" />
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{COPY.productName}</h1>
-        </div>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{COPY.productName}</h1>
         <p className="max-w-2xl text-base text-muted-foreground">{COPY.tagline}</p>
         <div className="flex flex-wrap gap-3">
           <Link
@@ -103,7 +99,7 @@ export function OverviewView({
               </p>
               {percent(impact.templateGapShare) ? (
                 <p className="text-sm">
-                  <span className="font-semibold text-lm-warning">{percent(impact.templateGapShare)}</span> of them speak a language with no FCC
+                  <span className="font-semibold text-lm-accent">{percent(impact.templateGapShare)}</span> of them speak a language with no FCC
                   template, even after 2028.
                 </p>
               ) : null}

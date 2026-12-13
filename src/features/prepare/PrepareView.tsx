@@ -17,13 +17,14 @@ import { useDataModeStore } from "@/stores/dataMode";
 import { PREPARE_GAP_THRESHOLD, SAMPLE_ALERT_TYPES, SAMPLE_AREA, type SampleAlertTypeKey } from "./config";
 import type { PrepareFill } from "@/features/library/logic";
 import { addVertex, closePolygon, gapFlag, hasPlaceholders, sampleWarningText, type Vertex } from "./logic";
+import { BUTTON } from "@/components/common/buttonStyles";
 
 const DrawMap = dynamic(() => import("./DrawMap"), {
   ssr: false,
   loading: () => <div className="h-[340px] animate-pulse rounded-lg border border-border bg-card sm:h-[440px]" />,
 });
 
-const btn = "inline-flex h-8 items-center rounded-md border border-border px-3 text-sm hover:bg-accent disabled:opacity-50";
+const btn = BUTTON.secondary;
 
 export function PrepareView({ templates, prefill = null }: { templates: Record<SampleAlertTypeKey, string | null>; prefill?: PrepareFill | null }) {
   const setMode = useDataModeStore((s) => s.setMode);

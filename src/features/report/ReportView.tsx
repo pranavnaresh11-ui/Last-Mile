@@ -10,6 +10,7 @@ import { ModelName } from "@/components/common/ModelName";
 import { StatusPill } from "@/components/common/StatusPill";
 import { CheckRows } from "@/features/verification/CheckRows";
 import { cn } from "cn";
+import { BUTTON } from "@/components/common/buttonStyles";
 import {
   buildMarkdown,
   HASH_WORD,
@@ -27,7 +28,7 @@ import {
   type LoadError,
 } from "./logic";
 
-const btn = "inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-sm hover:bg-accent disabled:opacity-50";
+const btn = BUTTON.secondaryLarge;
 
 function download(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "text/markdown;charset=utf-8" }));

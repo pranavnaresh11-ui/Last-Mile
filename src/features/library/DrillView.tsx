@@ -7,6 +7,7 @@ import { COPY } from "@/contracts";
 import { LimitationNote } from "@/components/common/LimitationNote";
 import { cn } from "cn";
 import { scoreDrills, scoreLine, type DrillQuestion } from "./drillScore";
+import { BUTTON } from "@/components/common/buttonStyles";
 
 export interface DrillSet {
   code: string;
@@ -16,7 +17,7 @@ export interface DrillSet {
   unavailableReason: string | null;
 }
 
-const btn = "inline-flex h-8 items-center rounded-md border border-border px-3 text-sm hover:bg-accent disabled:opacity-50";
+const btn = BUTTON.secondary;
 
 export function DrillView({ sets }: { sets: DrillSet[] }) {
   const firstWith = sets.find((s) => s.questions.length > 0) ?? sets[0];
