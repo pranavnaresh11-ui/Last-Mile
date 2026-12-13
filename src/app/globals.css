@@ -60,7 +60,7 @@
   --lm-severity: #e5484d;
   --lm-warning: #f5a524;
   --lm-pass: #30a46c; /* only for checks that actually passed */
-  --lm-neutral: #6b7a99;
+  --lm-neutral: #7d8bab; /* 5.1:1 on --lm-panel (WCAG AA) */
   --lm-demo: #f5a524;
   --lm-stale: #f97316;
   --lm-simulation: #a78bfa;

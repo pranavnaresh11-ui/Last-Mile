@@ -3,7 +3,7 @@ import { LimitationNote } from "@/components/common/LimitationNote";
 import { SourceLink } from "@/components/common/SourceLink";
 import { StatusChip } from "./CoverageCell";
 import type { CoverageData } from "./loadCoverage";
-import { CELL_LABEL, type Cell, type CellStatus, type LanguageColumn } from "./matrix";
+import { CELL_LABEL, type Cell, type CellStatus } from "./matrix";
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
@@ -21,10 +21,6 @@ function cellDetail(cell: Cell): string[] {
   if (cell.glossaryMatches) out.push(`${cell.glossaryMatches.length} glossary ${cell.glossaryMatches.length === 1 ? "term" : "terms"}`);
   if (cell.harnessCases !== null) out.push(`${cell.harnessCases} harness ${cell.harnessCases === 1 ? "case" : "cases"}`);
   return out;
-}
-
-function cellLabel(alertTitle: string, l: LanguageColumn, cell: Cell): string {
-  return [`${alertTitle}, ${l.name}: ${CELL_LABEL[cell.status]}`, ...cellDetail(cell)].join(", ");
 }
 
 const LEGEND: { status: CellStatus; text: string }[] = [
@@ -127,9 +123,9 @@ export function CoverageView({ data, uncovered }: { data: CoverageData; uncovere
                       <td key={l.id} className="p-1.5 align-top">
                         <Link
                           href={`/coverage/${a.alertTypeKey}#lang-${l.id}`}
-                          aria-label={cellLabel(a.fccTitle, l, cell)}
                           className="block rounded p-1 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
                         >
+                          <span className="sr-only">{a.fccTitle}, {l.name}: </span>
                           <StatusChip status={cell.status} />
                           {detail.length ? <span className="mt-1 block text-xs text-muted-foreground">{detail.join(" · ")}</span> : null}
                         </Link>
