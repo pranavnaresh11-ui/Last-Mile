@@ -70,6 +70,8 @@ export interface LlmClientOptions {
   budget?: BudgetGuard;
   cache?: JsonCache;
   timeoutMs?: number;
+  /** Wait before the single retry after a 429/5xx/network error (ms). Default 4000. */
+  retryDelayMs?: number;
   /** Gemini thinking level per model id ("low", "medium", "high"); unset = model default. */
   thinking?: Record<string, string | undefined>;
 }
@@ -104,6 +106,7 @@ export function createLlmClient(opts: LlmClientOptions): LlmClient {
   const budget = opts.budget ?? sharedBudget();
   const cache = opts.cache ?? sharedLlmCache;
   const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const retryDelayMs = opts.retryDelayMs ?? 4000;
 
   async function once<T>(args: CallJsonArgs<T>, user: string): Promise<{ raw: string }> {
     budget.consume(args.clientKey ?? null);
@@ -166,7 +169,11 @@ export function createLlmClient(opts: LlmClientOptions): LlmClient {
         raw = (await once(args, user)).raw;
       } catch (err) {
         if (err instanceof BudgetExceededError) throw err;
-        if (attempt === 1 && isTransient(err)) continue;
+        if (attempt === 1 && isTransient(err)) {
+          // Rate limits (429) and overload (503) clear after a few seconds; an instant retry fails again.
+          if (retryDelayMs > 0) await new Promise((r) => setTimeout(r, retryDelayMs));
+          continue;
+        }
         throw err;
       }
       const p = parse(args.schema, raw);

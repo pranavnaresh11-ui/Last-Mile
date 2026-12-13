@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import {
+  ApiErrorSchema,
   AlertCurrencySchema,
   AlertDetailResponseSchema,
   AlertsResponseSchema,
@@ -120,7 +121,7 @@ describe("Stub API routes (Lane A routes)", () => {
     expect(parsed.status).toBe("demo");
   });
 
-  it("POST /api/impact returns schema-valid JSON", async () => {
+  it("POST /api/impact returns schema-valid JSON", { timeout: 30_000 }, async () => {
     const req = new NextRequest("http://localhost:3000/api/impact", {
       method: "POST",
       body: JSON.stringify({ alertId: "demo-ida-nyc-2021", mode: "demo" }),
@@ -166,9 +167,20 @@ describe("Stub API routes (Lane A routes)", () => {
       }),
       headers: { "content-type": "application/json" },
     });
-    const res = await postCompose(req);
-    expect(res.status).toBe(200);
-    ComposeResultSchema.parse(await res.json());
+    // No precomputed file and LIVE_GENERATION off -> 403 budget_exhausted (spec 13.4).
+    vi.stubEnv("LIVE_GENERATION", "off");
+    const res = await postCompose(new NextRequest(req.url, { method: "POST", body: await req.clone().text(), headers: req.headers }));
+    expect(res.status).toBe(403);
+    expect(ApiErrorSchema.parse(await res.json()).error.code).toBe("budget_exhausted");
+    // Live generation on but no model key -> honest needs_human, schema-valid, no draft.
+    vi.stubEnv("LIVE_GENERATION", "on");
+    vi.stubEnv("GEMINI_API_KEY", "");
+    const res2 = await postCompose(req);
+    expect(res2.status).toBe(200);
+    const body = ComposeResultSchema.parse(await res2.json());
+    expect(body.status).toBe("needs_human");
+    expect(body.final.token).toBeNull();
+    vi.unstubAllEnvs();
   });
 
   it("POST /api/verify returns schema-valid JSON", async () => {

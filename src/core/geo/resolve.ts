@@ -21,7 +21,7 @@ export const DEMO_ALERT_ID = "demo-ida-nyc-2021";
 let demoAlert: AlertDetail | null = null;
 
 /** The demo snapshot is Lane A's own file (A-004), so read it directly; everything else goes through Lane B's NWS module. */
-async function loadAlert(id: string, mode: DataMode): Promise<AlertDetail | null> {
+export async function loadAlert(id: string, mode: DataMode): Promise<AlertDetail | null> {
   if (id === DEMO_ALERT_ID) {
     if (!demoAlert) {
       const file = path.join(process.cwd(), "data", "demo", "alert.json");

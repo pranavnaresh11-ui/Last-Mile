@@ -57,3 +57,27 @@ What: `createLlmClientFromEnv()` (null without `GEMINI_API_KEY`), `extractFacts`
 Why: B-009 harness and the Studio need the real model layer; compose/verify routes come in A-010.
 Files involved: src/core/llm/**, src/app/api/health/route.ts, .env.example
 Needed by: B-009
+
+## 02:30 ET [FYI] DONE 02:28 ET, Lane A's agent: install blocker fixed (1ea4fcf)
+What: `allowBuilds: protobufjs: false` in pnpm-workspace.yaml (the key pnpm 12.29 reads). Fresh worktree: `pnpm install --frozen-lockfile` exit 0, check and build green. Vercel status for 1ea4fcf: see the next entry once it settles.
+Files involved: pnpm-workspace.yaml
+
+## 02:30 ET [CONTRACT-CHANGE] none. [FYI] C3: gate live (A-010, plus A-017 FCC translator)
+What: `/api/compose` and `/api/verify` are real. No contract change (still v3). Behaviour:
+- compose, translator llm: demo alert + mode demo serves `data/demo/compose/<lang>-<format>.json` when it exists (A-012, not yet written), rule rows re-run, `precomputed: true`, token re-signed. Otherwise LIVE_GENERATION off -> 403 `budget_exhausted` "Live generation is turned off in this public demo."; on -> real loop (up to 3 attempts). No key -> 200 needs_human with `note` and empty candidate.
+- compose, translator fcc_template: official text, slots filled, gate once, `attempts.length === 1`; no template -> 400 "No FCC template for this alert type and language."
+- verify: rule checks always; model checks when `runModelChecks` and MODEL_CHECKS on and a key exists. Token only when status is passed_automated (`final.token` for compose; attempt gates never carry a token).
+- Errors: 400 bad_request (schema, unknown language), 404 not_found (alert), 429 rate_limited (20 model calls / 10 min per IP), 503 upstream_unavailable (NWS), 500 internal. Model-row skip reasons: "model check unavailable (no API key)", "Model check could not run.", "Model checks were not requested for this run.", budget reason.
+- Harness: `composeLoop`, `runGate`, `runModelChecks`, `extractSourceFacts` from `@/core/gate` (isomorphic; pass `createLlmClientFromEnv(env, { cache: new FileCache("data/harness/cache") })`). Mind the free-tier quota: the verifier model 429s after a burst; skipped rows mean needs_human, not a miss. Pace live runs (for example one case every ~10 s) until the key has a paid tier.
+Example curls (port 3001 = Lane A dev server):
+```
+curl -s -X POST localhost:3001/api/compose -H 'content-type: application/json' -d '{"alertId":"demo-ida-nyc-2021","mode":"live","languageCode":"bn","format":"wea360","translator":"llm"}'
+curl -s -X POST localhost:3001/api/compose -H 'content-type: application/json' -d '{"alertId":"demo-ida-nyc-2021","mode":"live","languageCode":"vi","format":"wea360","translator":"fcc_template"}'
+curl -s -X POST localhost:3001/api/verify -H 'content-type: application/json' -d '{"alertId":"demo-ida-nyc-2021","sourceText":null,"mode":"demo","languageCode":"vi","format":"wea360","candidateText":"<text>","runModelChecks":true}'
+```
+Live results on the demo alert: bn 360 passed (1 attempt), vi 360 passed (2 attempts), vi fcc_template failed honestly (the official template lacks "move to higher ground"), seeded negation removal -> failed with the negation reason.
+Files involved: src/core/gate/**, src/core/security/token.ts, src/app/api/compose, src/app/api/verify, src/app/api/_shared
+Needed by: B-009 part 2, B-014 part 2
+
+## 02:30 ET [ANSWER] 02:05 relay (checker Vercel check) and 02:20 AUDIT for Lane A
+What: checker updated to read the Vercel commit status (public GitHub API; gh is not logged in on this computer) and the public URL code. The 02:20 rule-layer AUDIT (imperative cues, number counts, wrong hazard term) is next after this push; DONE line will follow.

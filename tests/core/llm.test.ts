@@ -51,6 +51,7 @@ function client(responses: Array<string | Error>, extra: { budget?: BudgetGuard;
     cache: new LruCache(10),
     budget: extra.budget ?? new BudgetGuard({ cap: 100 }),
     timeoutMs: extra.timeoutMs,
+    retryDelayMs: 0,
   });
   return { llm, generate };
 }
@@ -115,7 +116,7 @@ describe("callJson", () => {
   it("times out", async () => {
     const generate: GenerateContentFn = (p) =>
       new Promise((_, reject) => (p.config.abortSignal as AbortSignal).addEventListener("abort", () => reject(new Error("aborted"))));
-    const llm = createLlmClient({ apiKey: FAKE_KEY, generatorModel: "g", verifierModel: "v", generate, cache: new LruCache(), budget: new BudgetGuard({ cap: 10 }), timeoutMs: 20 });
+    const llm = createLlmClient({ apiKey: FAKE_KEY, generatorModel: "g", verifierModel: "v", generate, cache: new LruCache(), budget: new BudgetGuard({ cap: 10 }), timeoutMs: 20, retryDelayMs: 0 });
     await expect(llm.callJson({ ...args, model: "g" })).rejects.toMatchObject({ kind: "timeout" });
   });
 

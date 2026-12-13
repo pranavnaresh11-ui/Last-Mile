@@ -20,13 +20,13 @@
 <!-- LANE-A-START: Only Lane A (Hari) edits between LANE-A-START and LANE-A-END. -->
 ## Lane A (Engine — Hari)
 
-- **Checkpoints (Lane A only):** `c0-scaffold` done | `c1-stubs` done (deploy waits on H-1) | `c2-data` done 01:08 (local) | `c3-gate` pending | `c4-core` pending | `c6-freeze` pending
-- **Current task:** A-010 gate orchestration, compose + verify routes
-- **Done:** A-000, A-001 (Pranav pre-split), A-002, A-004 + A-005 (re-verified), A-006, A-007, A-008 (01:50), A-009 (02:05 Gemini layer, live smoke passed)
-- **Next:** A-010 (then tag c3-gate), A-011, A-012
-- **Blockers:** H-1 (Vercel link needed before deploy / A-013)
+- **Checkpoints (Lane A only):** `c0-scaffold` done | `c1-stubs` done (deploy waits on H-1) | `c2-data` done 01:08 (local) | `c3-gate` done 02:30 | `c4-core` pending | `c6-freeze` pending
+- **Current task:** 02:20 AUDIT rule fixes, then A-011 UpdateLock + export
+- **Done:** A-000, A-001 (Pranav pre-split), A-002, A-004 + A-005 (re-verified), A-006, A-007, A-008 (01:50), A-009 (02:05), install fix (02:28), A-010 (02:30 gate live), A-017 (02:30 FCC translator)
+- **Next:** A-011, A-012, A-016, A-014, A-015, A-013
+- **Blockers:** Gemini free-tier quota (verifier 429s after bursts, 7-66 s latency): Hari to enable a paid tier. H-1 Vercel login wall (Pranav/Hari).
 - **Notes:** Generator gemini-3.5-flash-lite, verifier gemini-3.8-flash (thinking low); decisions A-009.
-- **Last updated:** 2026-12-13 02:05 ET
+- **Last updated:** 2026-12-13 02:30 ET
 <!-- LANE-A-END -->
 
 ---

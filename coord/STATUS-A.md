@@ -17,5 +17,7 @@
 - **A-007 (Language loader)**: Complete (01:08 ET). Real `/api/languages`, health `contentWarnings`, contract v3. `c2-data` tagged.
 - **A-008 (Source and rule checks)**: Complete (01:50 ET). `src/core/gate` rule layer, 25 tests including must-fail cases 1-8.
 - **A-009 (Gemini model layer)**: Complete (02:00 ET). `src/core/llm/**`, 20 mocked tests + live smoke (LLM_SMOKE=1). Health reports real model status.
-- **Next:** A-010, A-011, A-012.
-- **Waiting on Hari:** (1) paste fix prompts into the Google Doc "prompts tab" (this computer's Drive connector cannot open that doc); (2) set a spend cap on the Gemini key; (3) H-1 Vercel link (Pranav).
+- **A-010 + A-017**: Complete (02:30 ET). Gate live, tokens, compose/verify, FCC translator. `c3-gate` tagged.
+- **Next:** 02:20 AUDIT rule fixes, A-011, A-012.
+- **Supervisor last full check:** 02:30 ET (yellow: Vercel login wall, Gemini free-tier quota)
+- **Waiting on Hari:** (1) enable a paid tier on the Gemini key (free tier 429s and is slow); (2) set a spend cap on the Gemini key; (3) H-1 Vercel link (Pranav).
