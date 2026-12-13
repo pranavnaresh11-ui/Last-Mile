@@ -1,0 +1,88 @@
+{
+  "contractVersion": 1,
+  "mode": "demo",
+  "level": "tract",
+  "unitsIntersected": 3,
+  "polygonAreaKm2": 12.5,
+  "totals": {
+    "population5plus": { "estimate": 150000, "moe": 3200, "low": 146800, "high": 153200 },
+    "lepAll": { "estimate": 42000, "moe": 1800, "low": 40200, "high": 43800 },
+    "lepSpanish": { "estimate": 16000, "moe": 1100, "low": 14900, "high": 17100 },
+    "lepOtherThanSpanish": { "estimate": 26000, "moe": 2110, "low": 23890, "high": 28110 },
+    "lepNoFccTemplate": { "estimate": 7500, "moe": 920, "low": 6580, "high": 8420 }
+  },
+  "templateGapShare": 0.2885,
+  "households": null,
+  "languages": [
+    {
+      "code": "es",
+      "name": "Spanish",
+      "censusLabel": "Spanish: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": { "estimate": 16000, "moe": 1100, "low": 14900, "high": 17100 },
+      "coveredByCurrentPhoneAlerts": true,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": false,
+      "splitMethod": "direct"
+    },
+    {
+      "code": "zh",
+      "name": "Chinese",
+      "censusLabel": "Chinese (incl. Mandarin, Cantonese): Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": { "estimate": 12000, "moe": 950, "low": 11050, "high": 12950 },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": false,
+      "splitMethod": "direct"
+    },
+    {
+      "code": "bn",
+      "name": "Bengali",
+      "censusLabel": "Bengali: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": { "estimate": 5500, "moe": 780, "low": 4720, "high": 6280 },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": true,
+      "splitMethod": "direct"
+    },
+    {
+      "code": "ko",
+      "name": "Korean",
+      "censusLabel": "Korean: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": { "estimate": 4500, "moe": 620, "low": 3880, "high": 5120 },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": false,
+      "splitMethod": "direct"
+    },
+    {
+      "code": "vi",
+      "name": "Vietnamese",
+      "censusLabel": "Vietnamese: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": { "estimate": 2000, "moe": 410, "low": 1590, "high": 2410 },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": true,
+      "supportedByLastMile": true,
+      "splitMethod": "direct"
+    },
+    {
+      "code": "ur",
+      "name": "Urdu",
+      "censusLabel": "Urdu: Speak English less than \"very well\"",
+      "isGroup": false,
+      "estimate": { "estimate": 2000, "moe": 490, "low": 1510, "high": 2490 },
+      "coveredByCurrentPhoneAlerts": false,
+      "fccTemplateLanguage": false,
+      "supportedByLastMile": false,
+      "splitMethod": "direct"
+    }
+  ],
+  "tableUsed": "B16001",
+  "dataVintage": "ACS 2020-2024 5-year",
+  "disclaimer": "Estimated population with potential language-access needs (speak English less than \"very well\"), from American Community Survey data. Estimates use area-weighted interpolation and assume people are spread evenly within each Census area. Ranges are 90% margins of error.",
+  "warnings": ["STUB: fixture data"]
+}

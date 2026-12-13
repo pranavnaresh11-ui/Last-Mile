@@ -1,0 +1,64 @@
+{
+  "contractVersion": 1,
+  "ok": true,
+  "blockedReason": null,
+  "currency": {
+    "alertId": "demo-ida-nyc-2021",
+    "status": "demo",
+    "checkedAt": "2026-12-13T00:00:00Z",
+    "reason": "Historical replay. There is no live NWS message to compare.",
+    "replacedBy": null
+  },
+  "header": "UNOFFICIAL DRAFT, prepared with Last Mile. Not an official alert. Verify against the National Weather Service before sharing.",
+  "body": "UNOFFICIAL DRAFT, prepared with Last Mile. Not an official alert. Verify against the National Weather Service before sharing.\n\nSTUB: Queens County-এ 11:45 PM EDT পর্যন্ত আকস্মিক বন্যা সতর্কতা। এখনই উঁচু স্থানে যান। প্লাবিত রাস্তায় গাড়ি চালাবেন না।\n\nEnglish back-translation (machine, for the reviewer):\nSTUB: Flash flood warning for Queens County until 11:45 PM EDT. Move to higher ground now. Do not drive on flooded roads.\n\nReviewer checklist:\n[ ] Does the message name the same hazard?\n[ ] Does it still tell people what to do?\n[ ] Does every \"do NOT\" from the original still say do NOT?\n[ ] Are the places, directions and times the same?\n[ ] Is there anything added that the original did not say?\n\nChecks: 12/12 passed automated checks.\nStatus: Passed automated checks\nVerification hash: 0000000000000000000000000000000000000000000000000000000000000000\nChecked: 2026-12-13T00:00:00Z. Alert: demo-ida-nyc-2021 version 2021-09-02T01:28:00Z.",
+  "record": {
+    "recordVersion": 1,
+    "tool": "Last Mile",
+    "contractVersion": 1,
+    "alertId": "demo-ida-nyc-2021",
+    "alertVersion": "2021-09-02T01:28:00Z",
+    "languageCode": "bn",
+    "channel": "wea360",
+    "text": "STUB: Queens County-এ 11:45 PM EDT পর্যন্ত আকস্মিক বন্যা সতর্কতা। এখনই উঁচু স্থানে যান। প্লাবিত রাস্তায় গাড়ি চালাবেন না।",
+    "textHash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "gateStatus": "passed_automated",
+    "checks": [
+      {
+        "id": "alert_current",
+        "layer": "export",
+        "status": "pass",
+        "label": "Alert still current",
+        "reason": "Historical replay. There is no live NWS message to compare."
+      }
+    ],
+    "modelIds": {
+      "generator": "stub-generator",
+      "verifier": "stub-verifier",
+      "extractor": "stub-verifier"
+    },
+    "checkedAt": "2026-12-13T00:00:00Z",
+    "exportedAt": "2026-12-13T00:00:00Z",
+    "reviewer": {
+      "decision": "approved",
+      "note": "STUB: fixture data"
+    },
+    "currency": {
+      "alertId": "demo-ida-nyc-2021",
+      "status": "demo",
+      "checkedAt": "2026-12-13T00:00:00Z",
+      "reason": "Historical replay. There is no live NWS message to compare.",
+      "replacedBy": null
+    },
+    "limitations": [
+      "Not a replacement for certified translators or official alert systems.",
+      "Machine translation in lower-resource languages can be unreliable.",
+      "Fluent text can hide subtle errors, and the checks can miss them. We publish our misses.",
+      "Our catch rate is measured on seeded errors in real alerts, not on naturally occurring mistranslations.",
+      "Population figures are estimates from Census data with margins of error.",
+      "Census data measures spoken English ability, not reading ability.",
+      "The generator and the verifier come from the same AI vendor, so they may share blind spots.",
+      "United States alerts only.",
+      "Passing automated checks is not a guarantee of safety."
+    ]
+  }
+}

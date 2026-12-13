@@ -1,0 +1,12 @@
+{
+  "contractVersion": 1,
+  "buildSha": "local",
+  "modelChecksAvailable": false,
+  "liveGenerationEnabled": false,
+  "budget": {
+    "modelCallsRemainingToday": null
+  },
+  "dataVintage": null,
+  "demoAlertId": "demo-ida-nyc-2021",
+  "stubs": true
+}

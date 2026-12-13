@@ -1,0 +1,29 @@
+{
+  "contractVersion": 1,
+  "languages": [
+    {
+      "code": "bn",
+      "name": "Bengali",
+      "nativeName": "বাংলা",
+      "script": "Bengali",
+      "fccTemplateLanguage": false,
+      "hasFccAnswerKey": false,
+      "negationMarkers": { "count": 0, "sourced": 0 },
+      "directionPairs": { "count": 0, "sourced": 0 },
+      "glossary": { "total": 0, "sourced": 0, "needsReview": 0 },
+      "ttsLang": "bn-BD"
+    },
+    {
+      "code": "vi",
+      "name": "Vietnamese",
+      "nativeName": "Tiếng Việt",
+      "script": "Latin",
+      "fccTemplateLanguage": true,
+      "hasFccAnswerKey": true,
+      "negationMarkers": { "count": 0, "sourced": 0 },
+      "directionPairs": { "count": 0, "sourced": 0 },
+      "glossary": { "total": 0, "sourced": 0, "needsReview": 0 },
+      "ttsLang": "vi-VN"
+    }
+  ]
+}
