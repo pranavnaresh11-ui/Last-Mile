@@ -106,9 +106,11 @@ export default function AlertMap({ polygon, units, overlay = null }: AlertMapPro
           id: "units-fill",
           type: "fill",
           source: "units",
-          paint: { "fill-color": fillFor(overlayRef.current), "fill-opacity": 0.65 },
+          paint: { "fill-color": fillFor(overlayRef.current), "fill-opacity": ["case", ["==", ["get", "level"], "county"], 0.3, 0.65] },
         });
         map.addLayer({ id: "units-line", type: "line", source: "units", paint: { "line-color": "#0b1220", "line-width": 0.3 } });
+        // County-level estimates (outside tract coverage): dashed outline so they read as approximate, not tract data.
+        map.addLayer({ id: "units-county-line", type: "line", source: "units", filter: ["==", ["get", "level"], "county"], paint: { "line-color": "#f5a524", "line-width": 1.2, "line-dasharray": [2, 2] } });
       }
       if (poly && !map.getSource("alert")) {
         const feature = { type: "Feature", geometry: poly, properties: {} } as unknown as GeoJSON.Feature;

@@ -5,9 +5,9 @@ import { estimateLabel } from "@/components/common/EstimateText";
 export function tableUsedLabel(table: ImpactResult["tableUsed"]): string {
   switch (table) {
     case "B16001":
-      return "Census table B16001 (detailed languages), used directly.";
+      return "Census detailed-language table, used directly.";
     case "C16001":
-      return "Census table C16001 (broad language groups only).";
+      return "Census language table (broad language groups only).";
     case "C16001+B16001_county_split":
       return "Detailed languages split from broad Census groups using county-level shares (an approximation).";
     case "C16001+B16001_puma_split":

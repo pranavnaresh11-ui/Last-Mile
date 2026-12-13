@@ -10,7 +10,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swa
 export const metadata: Metadata = {
   title: "Last Mile",
   description:
-    "Checks that the life-saving instruction survives translation, inside phone-alert limits, and publishes how often its own checks miss.",
+    "Checks that the life-saving instruction survives translation, inside phone-alert limits, and will publish how often its own checks miss (test run pending).",
 };
 
 export default function RootLayout({

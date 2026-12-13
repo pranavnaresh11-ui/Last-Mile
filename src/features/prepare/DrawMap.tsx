@@ -109,7 +109,7 @@ export default function DrawMap({ vertices, closed, onAdd, onClose }: DrawMapPro
     <figure className="space-y-2" aria-label="Map for drawing a simulation area">
       <div ref={container} className="h-[340px] w-full overflow-hidden rounded-lg border border-lm-simulation/50 sm:h-[440px]" aria-hidden="true" />
       <figcaption className="space-y-1 text-xs text-muted-foreground">
-        <p>Click to add corners. Double-click or press &ldquo;Close shape&rdquo; to finish. Census data in this build covers New York State.</p>
+        <p>Click to add corners. Double-click or press &ldquo;Close shape&rdquo; to finish. Census tract data in this build covers New York State; outside NY we use county estimates.</p>
         {styleNote ? <p>{styleNote}</p> : null}
       </figcaption>
     </figure>

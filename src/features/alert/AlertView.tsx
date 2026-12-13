@@ -119,7 +119,7 @@ export function AlertView({ id, mode, support, sourceGuard }: { id: string; mode
           ) : impactQ.isError ? (
             <ErrorState error={impactQ.error} title="The impact estimate could not be loaded" />
           ) : (
-            <ImpactPanel impact={impactQ.data} />
+            <ImpactPanel impact={impactQ.data} countLabel={unitsQ.data?.countLabel} />
           )}
           {impactReq !== null ? <AgeDisabilityPanel depth={depthQ.data} error={depthQ.isError} /> : null}
         </div>
