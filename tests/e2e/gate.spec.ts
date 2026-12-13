@@ -55,6 +55,7 @@ test.describe("with the precomputed demo pass (no key needed)", () => {
 
   test("naive vs verified: one planted error fails with a negation reason", async ({ page }) => {
     expect(await serverPass(page)).toBe(true);
+    await page.getByText("Advanced tools", { exact: true }).click();
     await page.getByRole("tab", { name: "Seeded test" }).click();
     await page.getByLabel("Show what a single planted error looks like").check();
     await expect(page.getByText("Seeded test: this error was planted on purpose to show the check working.")).toBeVisible();
@@ -89,6 +90,7 @@ test.describe("with the real model checks", () => {
 
   test("template concordance shows the server's real verdict for the official translation", async ({ page }) => {
     await page.goto(STUDIO_VI);
+    await page.getByText("Advanced tools", { exact: true }).click();
     await page.getByRole("tab", { name: "Official translation" }).click();
     await page.getByRole("button", { name: "Check the official translation with the same gate" }).click();
     await expect(page.getByText(/Passed automated checks|Failed: export blocked|Needs human review/).first()).toBeVisible({ timeout: 60_000 });

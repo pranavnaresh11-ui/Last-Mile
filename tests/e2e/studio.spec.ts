@@ -35,6 +35,7 @@ test("a stored pass: verdict from the server, review tied to the version, then e
   await loadDemo(page, pass.url);
   await expect(page.getByTestId("gate-verdict")).toHaveAttribute("data-gate-status", "passed_automated");
   await expect(page.getByTestId("why-blocked")).toHaveCount(0);
+  await page.getByText("Advanced tools", { exact: true }).click();
   await expect(page.getByTestId("trim-report")).toContainText("a claim, not a check");
   // Export stays locked until a person approves this exact version.
   await expect(page.getByRole("button", { name: "Prepare export" })).toHaveCount(0);
@@ -169,6 +170,7 @@ test("Studio in demo mode: a language with no precomputed draft shows a neutral 
 
 test("seeded test waits for a real server pass", async ({ page }) => {
   await page.goto(STUDIO_BN);
+  await page.getByText("Advanced tools", { exact: true }).click();
   await page.getByRole("tab", { name: "Seeded test" }).click();
   await expect(page.getByText("Available once a text has passed automated checks on the server.")).toBeVisible();
   await expectNoGreenPass(page);

@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, FileSearch, Loader2, Sparkles } from "lucide-react";
+import { Loader2, Sparkles } from "lucide-react";
 import { COPY, type Format, type Glossary, type LanguageConfig, type Translator } from "@/contracts";
 import { countText, getFormatLimit } from "@/core/limits";
 import type { FccTemplate } from "@/core/fcc/fill";
 import type { SupportBadge } from "@/core/metrics";
 import { DemoBadge } from "@/components/common/DemoBadge";
 import { ErrorState } from "@/components/common/ErrorState";
-import { PageBody, PageHeader, PageMeta } from "@/components/common/Page";
+import { PageBody, PageHeader } from "@/components/common/Page";
 import { Panel, PanelBody, PanelHeader } from "@/components/common/Panel";
 import { StatusBadge, StatusIcon, type StatusKind } from "@/components/common/StatusBadge";
 import { CharCounter } from "@/components/message/CharCounter";
@@ -218,40 +218,21 @@ export function TranslateWorkspace({
         badges={alert.dataMode === "demo" ? <DemoBadge /> : <StatusBadge status="live">Live warning</StatusBadge>}
         description={
           <>
-            {alert.event} for {alert.areaDesc}. {COPY.neverSends}
-          </>
-        }
-        meta={
-          <>
-            <PageMeta label="Issued" mono>
-              {formatEt(alert.sent) || "Not stated"}
-            </PageMeta>
-            <PageMeta label="Expires" mono>
-              {formatEt(alert.expires) || "Not stated"}
-            </PageMeta>
-            <PageMeta label="Source">{alert.senderName}</PageMeta>
-          </>
-        }
-        actions={
-          <>
-            <Link href={routes.incident(alertId, { mode })} className="inline-flex h-7 items-center gap-1.5 rounded-md border border-hairline px-2.5 text-[0.8rem] font-medium text-ink hover:bg-well">
-              Open incident <ArrowUpRight aria-hidden className="size-3.5" />
-            </Link>
-            <Link href={routes.check()} className="inline-flex h-7 items-center gap-1.5 rounded-md border border-hairline px-2.5 text-[0.8rem] font-medium text-ink hover:bg-well">
-              <FileSearch aria-hidden className="size-3.5" /> Check any translation
-            </Link>
+            {alert.event}, issued <span className="font-mono">{formatEt(alert.sent) || "not stated"}</span>
           </>
         }
       >
         {story ? (
-          <p data-testid="language-story" className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-hairline bg-panel px-3 py-2 text-[0.8125rem] leading-5 text-ink">
-            <Sparkles aria-hidden className="size-3.5 text-steel" />
-            <span className="text-steel">Stored replay results:</span>
-            <span>{story}</span>
+          <details data-testid="language-story" className="group mb-3 rounded-lg border border-hairline bg-panel px-3 py-2 text-[0.8125rem] leading-5 text-ink">
+            <summary className="cursor-pointer list-none text-steel">
+              <Sparkles aria-hidden className="mr-1.5 inline size-3.5 align-text-bottom" />
+              Stored replay results
+            </summary>
+            <p className="mt-2">{story}</p>
             {verdicts.find((v) => v.status !== "passed_automated" && v.reason) ? (
-              <span className="text-xs text-steel">First reason at {FORMAT_LABEL[verdicts.find((v) => v.status !== "passed_automated" && v.reason)!.format].short}: {verdicts.find((v) => v.status !== "passed_automated" && v.reason)!.reason}</span>
+              <p className="mt-1 text-xs text-steel">First reason at {FORMAT_LABEL[verdicts.find((v) => v.status !== "passed_automated" && v.reason)!.format].short}: {verdicts.find((v) => v.status !== "passed_automated" && v.reason)!.reason}</p>
             ) : null}
-          </p>
+          </details>
         ) : null}
       </PageHeader>
 
@@ -340,15 +321,17 @@ export function TranslateWorkspace({
                         >
                           {v?.status ? <StatusIcon status={GATE_STATUS_KIND[v.status]} className="size-3.5" /> : null}
                           {t.label}
-                          <span className="text-[0.625rem] font-normal text-steel">{t.hint}</span>
                           {v?.status ? <span className="sr-only"> (stored result: {COPY.statusLabels[v.status]})</span> : null}
                         </button>
                       );
                     })}
                   </div>
-                  <p className="text-[0.6875rem] leading-4 text-steel">
-                    {getFormatLimit(format).note} {format === "wea360" || format === "wea90" ? COPY.charLimitNote : null}
-                  </p>
+                  <details className="text-[0.6875rem] leading-4 text-steel">
+                    <summary className="cursor-pointer">About limits</summary>
+                    <p className="mt-1">
+                      {getFormatLimit(format).note} {format === "wea360" || format === "wea90" ? COPY.charLimitNote : null}
+                    </p>
+                  </details>
                 </div>
 
                 <div id="composer-body" className="space-y-2.5">
@@ -358,9 +341,6 @@ export function TranslateWorkspace({
                         {pending === "compose" ? <Loader2 aria-hidden className="animate-spin" /> : null}
                         {mode === "demo" ? "Load precomputed draft and checks" : "Generate and check"}
                       </Button>
-                      <span className="text-[0.6875rem] text-steel">
-                        {mode === "demo" ? "Stored from real model runs; the rule checks re-run on the server." : "A writer model drafts; a separate checker verifies."}
-                      </span>
                     </div>
                   ) : (
                     <p data-testid="not-precomputed" className="rounded-lg border border-hairline bg-well px-3 py-2 text-[0.8125rem] leading-5 text-steel">
@@ -414,30 +394,12 @@ export function TranslateWorkspace({
                   </p>
                 ) : null}
 
-                {claim ? (
-                  <section aria-labelledby="claim-h" data-testid="trim-report" className="rounded-lg border border-dashed border-hairline px-3 py-2.5">
-                    <h3 id="claim-h" className="text-xs font-medium text-ink">
-                      The writer model&apos;s own summary <span className="font-normal text-steel">(a claim, not a check)</span>
-                    </h3>
-                    <p className="mt-0.5 text-[0.6875rem] leading-4 text-steel">What the writer says it kept while fitting the limit. The verification gate decides; it can disagree.</p>
-                    <dl className="mt-2 grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-2 gap-y-1 text-xs">
-                      <dt className="text-steel">Says kept</dt>
-                      <dd className="text-ink">{claim.kept.join(", ") || "nothing"}</dd>
-                      <dt className="text-steel">Says dropped</dt>
-                      <dd className="text-ink">{claim.dropped.join(", ") || "nothing"}</dd>
-                      {claim.both.length > 0 ? (
-                        <>
-                          <dt className="text-hazard">Both</dt>
-                          <dd className="text-hazard">{claim.both.join(", ")}: listed as kept and as dropped, so the summary contradicts itself.</dd>
-                        </>
-                      ) : null}
-                    </dl>
-                    {claim.note ? <p className="mt-1.5 text-[0.6875rem] text-steel">{claim.note}</p> : null}
-                  </section>
-                ) : null}
               </PanelBody>
             </Panel>
 
+            <details className="group rounded-lg border border-hairline bg-panel">
+              <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-ink">Advanced tools</summary>
+              <div className="space-y-3 pb-3">
             <Panel aria-labelledby="tools-h">
               <h2 id="tools-h" className="sr-only">
                 Preview and comparison
@@ -488,6 +450,30 @@ export function TranslateWorkspace({
                 </TabsContent>
               </Tabs>
             </Panel>
+
+          {claim ? (
+            <section aria-labelledby="claim-h" data-testid="trim-report" className="rounded-lg border border-dashed border-hairline px-3 py-2.5">
+              <h3 id="claim-h" className="text-xs font-medium text-ink">
+                The writer model&apos;s own summary <span className="font-normal text-steel">(a claim, not a check)</span>
+              </h3>
+              <p className="mt-0.5 text-[0.6875rem] leading-4 text-steel">What the writer says it kept while fitting the limit. The verification gate decides; it can disagree.</p>
+              <dl className="mt-2 grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-2 gap-y-1 text-xs">
+                <dt className="text-steel">Says kept</dt>
+                <dd className="text-ink">{claim.kept.join(", ") || "nothing"}</dd>
+                <dt className="text-steel">Says dropped</dt>
+                <dd className="text-ink">{claim.dropped.join(", ") || "nothing"}</dd>
+                {claim.both.length > 0 ? (
+                  <>
+                    <dt className="text-hazard">Both</dt>
+                    <dd className="text-hazard">{claim.both.join(", ")}: listed as kept and as dropped, so the summary contradicts itself.</dd>
+                  </>
+                ) : null}
+              </dl>
+              {claim.note ? <p className="mt-1.5 text-[0.6875rem] text-steel">{claim.note}</p> : null}
+            </section>
+          ) : null}
+              </div>
+            </details>
           </div>
 
           {/* RIGHT: verification gate, then review and export */}
