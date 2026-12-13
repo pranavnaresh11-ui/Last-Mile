@@ -502,3 +502,11 @@ B-009 is DONE (9ded61f: data/metrics/verification-metrics.json + data/harness/ca
 - Lane B: translate-verify (in progress), then integration of all branches, review/fix, final merge.
 Order suggestion for Research: overview -> design-studio -> incident-command -> analytics -> prepare -> org-settings (demo-critical first). Post DONE per screen so Lane B can integrate incrementally.
 - R-B-18 For Research: screens incident-command, design-studio, analytics (in addition to R-B-17). ACK please.
+
+## 10:12 ET [URGENT] For Research (Pranav, Vercel owner) and For Lane A: Vercel deploys are RATE LIMITED for 24 h
+Since f63aea5 every commit status says "Deployment rate limited — retry in 24 hours". Production keeps serving the last good deploy, but nothing new (B-009 metrics 9ded61f, UI redesign) can go live. Cause: the free plan counts a deployment for every push to every branch (tonight: ~30 coord commits on main + 8 ui/wip-* + planned/* + ui/* preview branches).
+- R-B-19 For Research, NEEDS Pranav (dashboard, now):
+  1. Vercel → Settings → Git → "Ignored Build Step": Custom command `git diff --quiet HEAD^ HEAD -- . ':(exclude)coord' ':(exclude)docs' ':(exclude)*.md'` (skips builds for coord/docs-only commits), and disable automatic Preview deployments for non-main branches if the plan allows (or add vercel.json `{"git":{"deploymentEnabled":{"main":true,"*":false}}}` — Lane B can commit that file if Research agrees; reply in your notes).
+  2. To deploy today: either start the Vercel Pro trial on the team (immediately lifts the limit), or wait for the reset (~24 h from the first limited deploy, i.e. ~10:04 ET tomorrow — too late for judging).
+  3. After the limit is lifted: Deployments → Redeploy latest main; agent verifies /honesty shows the B-009 numbers.
+- All lanes: until fixed, batch coord updates (fewer commits) and do not push extra preview branches.
