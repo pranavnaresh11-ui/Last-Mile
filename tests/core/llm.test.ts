@@ -133,6 +133,224 @@ describe("callJson", () => {
   });
 });
 
+describe("retry on rate limits (both providers)", () => {
+  it("retries a Gemini 429 once, then succeeds", async () => {
+    const err = Object.assign(new Error("quota exceeded"), { status: 429 });
+    const { llm, generate } = client([err, JSON.stringify({ answer: "ok" })]);
+    await expect(llm.callJson(args)).resolves.toEqual({ answer: "ok" });
+    expect(generate.calls).toHaveLength(2);
+  });
+  it("gives up after the single retry", async () => {
+    const e1 = Object.assign(new Error("overloaded"), { status: 503 });
+    const e2 = Object.assign(new Error("overloaded"), { status: 503 });
+    const { llm, generate } = client([e1, e2]);
+    await expect(llm.callJson(args)).rejects.toMatchObject({ kind: "api", status: 503 });
+    expect(generate.calls).toHaveLength(2);
+  });
+});
+
+// ---------- Groq provider (model ids prefixed "groq:"), plain fetch ----------
+
+const FAKE_GROQ_KEY = "gsk_FAKEFAKEFAKEFAKEFAKEFAKEFAKE1234567890";
+
+type FakeReply = { status: number; body: unknown; headers?: Record<string, string> } | Error;
+function fakeFetch(replies: FakeReply[]) {
+  const calls: Array<{ url: string; init: RequestInit; body: Record<string, unknown> }> = [];
+  const fn = async (url: string, init: RequestInit): Promise<Response> => {
+    calls.push({ url, init, body: JSON.parse(String(init.body)) as Record<string, unknown> });
+    const next = replies.shift();
+    if (next === undefined) throw new Error("no more fake replies");
+    if (next instanceof Error) throw next;
+    return new Response(JSON.stringify(next.body), { status: next.status, headers: { "content-type": "application/json", ...next.headers } });
+  };
+  return Object.assign(fn, { calls });
+}
+const groqOk = (content: string): FakeReply => ({ status: 200, body: { choices: [{ message: { role: "assistant", content } }] } });
+
+function groqClient(replies: FakeReply[], extra: { thinking?: Record<string, string>; timeoutMs?: number } = {}) {
+  const fetch = fakeFetch(replies);
+  const generate = fakeGenerate([]);
+  const llm = createLlmClient({
+    apiKey: FAKE_KEY,
+    groqApiKey: FAKE_GROQ_KEY,
+    generatorModel: "gen-model",
+    verifierModel: "groq:openai/gpt-oss-120b",
+    generate,
+    fetch,
+    cache: new LruCache(10),
+    budget: new BudgetGuard({ cap: 100 }),
+    retryDelayMs: 0,
+    timeoutMs: extra.timeoutMs,
+    thinking: extra.thinking,
+  });
+  return { llm, fetch, generate };
+}
+const gArgs = { ...args, model: "groq:openai/gpt-oss-120b" };
+
+describe("Groq provider", () => {
+  it("sends an OpenAI-style request with strict json_schema, and parses with zod", async () => {
+    const { llm, fetch, generate } = groqClient([groqOk(JSON.stringify({ answer: "ok" }))], { thinking: { "groq:openai/gpt-oss-120b": "low" } });
+    await expect(llm.callJson(gArgs)).resolves.toEqual({ answer: "ok" });
+    expect(generate.calls).toHaveLength(0); // never touches Gemini
+    const c = fetch.calls[0]!;
+    expect(c.url).toBe("https://api.groq.com/openai/v1/chat/completions");
+    expect(c.init.method).toBe("POST");
+    expect((c.init.headers as Record<string, string>).authorization).toBe(`Bearer ${FAKE_GROQ_KEY}`);
+    expect(c.init.signal).toBeInstanceOf(AbortSignal);
+    expect(c.body.model).toBe("openai/gpt-oss-120b"); // prefix stripped
+    expect(c.body.messages).toEqual([
+      { role: "system", content: "sys" },
+      { role: "user", content: "hello" },
+    ]);
+    expect(c.body.temperature).toBe(0);
+    expect(c.body.max_completion_tokens).toBe(100);
+    expect(c.body.reasoning_effort).toBe("low");
+    expect(c.body.response_format).toMatchObject({
+      type: "json_schema",
+      json_schema: { name: "t", strict: true, schema: { type: "object", required: ["answer"] } },
+    });
+  });
+
+  it("omits reasoning_effort when no level is set", async () => {
+    const { llm, fetch } = groqClient([groqOk(JSON.stringify({ answer: "ok" }))]);
+    await llm.callJson(gArgs);
+    expect(fetch.calls[0]!.body).not.toHaveProperty("reasoning_effort");
+  });
+
+  it("retries once on invalid JSON, appending the zod error", async () => {
+    const { llm, fetch } = groqClient([groqOk("{not json"), groqOk(JSON.stringify({ answer: "fixed" }))]);
+    await expect(llm.callJson(gArgs)).resolves.toEqual({ answer: "fixed" });
+    expect(fetch.calls).toHaveLength(2);
+    const retryUser = (fetch.calls[1]!.body.messages as Array<{ content: string }>)[1]!.content;
+    expect(retryUser).toContain("YOUR PREVIOUS OUTPUT WAS INVALID");
+  });
+
+  it("treats a 400 json_validate_failed as invalid output and retries with the error appended", async () => {
+    const { llm, fetch } = groqClient([
+      { status: 400, body: { error: { message: "max completion tokens reached", type: "invalid_request_error", code: "json_validate_failed", failed_generation: '{"answer": ' } } },
+      groqOk(JSON.stringify({ answer: "ok" })),
+    ]);
+    await expect(llm.callJson(gArgs)).resolves.toEqual({ answer: "ok" });
+    expect(fetch.calls).toHaveLength(2);
+  });
+
+  it("retries a 429 once (honouring retry-after), then succeeds", async () => {
+    const { llm, fetch } = groqClient([
+      { status: 429, body: { error: { message: "Rate limit reached for tokens per minute", code: "rate_limit_exceeded" } }, headers: { "retry-after": "0" } },
+      groqOk(JSON.stringify({ answer: "ok" })),
+    ]);
+    await expect(llm.callJson(gArgs)).resolves.toEqual({ answer: "ok" });
+    expect(fetch.calls).toHaveLength(2);
+  });
+
+  it("fails with kind api after a second 429", async () => {
+    const r429: FakeReply = { status: 429, body: { error: { message: "rate limited" } } };
+    const { llm, fetch } = groqClient([r429, { ...r429 }]);
+    await expect(llm.callJson(gArgs)).rejects.toMatchObject({ kind: "api", status: 429 });
+    expect(fetch.calls).toHaveLength(2);
+  });
+
+  it("retries once on a network error", async () => {
+    const { llm, fetch } = groqClient([new TypeError("fetch failed"), groqOk(JSON.stringify({ answer: "ok" }))]);
+    await expect(llm.callJson(gArgs)).resolves.toEqual({ answer: "ok" });
+    expect(fetch.calls).toHaveLength(2);
+  });
+
+  it("does not retry a 401 and never puts either key in the error", async () => {
+    const { llm, fetch } = groqClient([
+      { status: 401, body: { error: { message: `Invalid API Key ${FAKE_GROQ_KEY} (also saw ${FAKE_KEY}) gsk_OTHERKEYOTHERKEYOTHERKEY12345` } } },
+    ]);
+    const e = await llm.callJson(gArgs).catch((x: unknown) => x);
+    expect(e).toMatchObject({ kind: "api", status: 401 });
+    const msg = (e as LlmError).message;
+    expect(msg).not.toContain(FAKE_GROQ_KEY);
+    expect(msg).not.toContain(FAKE_KEY);
+    expect(msg).not.toContain("gsk_OTHERKEY");
+    expect(msg).toContain("<redacted>");
+    expect(fetch.calls).toHaveLength(1);
+  });
+
+  it("falls back to json_object when a model rejects json_schema, and remembers it", async () => {
+    const { llm, fetch } = groqClient([
+      { status: 400, body: { error: { message: "This model does not support response format `json_schema`", type: "invalid_request_error" } } },
+      groqOk(JSON.stringify({ answer: "ok" })),
+      groqOk(JSON.stringify({ answer: "again" })),
+    ]);
+    await expect(llm.callJson(gArgs)).resolves.toEqual({ answer: "ok" });
+    expect(fetch.calls[1]!.body.response_format).toEqual({ type: "json_object" });
+    await expect(llm.callJson({ ...gArgs, user: "second" })).resolves.toEqual({ answer: "again" });
+    expect(fetch.calls[2]!.body.response_format).toEqual({ type: "json_object" });
+  });
+
+  it("an empty answer is 'blocked'", async () => {
+    const { llm } = groqClient([groqOk(""), groqOk("")]);
+    await expect(llm.callJson(gArgs)).rejects.toMatchObject({ kind: "blocked" });
+  });
+
+  it("times out via the abort signal", async () => {
+    const fetch = async (_url: string, init: RequestInit) =>
+      new Promise<Response>((_, reject) => init.signal!.addEventListener("abort", () => reject(new Error("aborted"))));
+    const llm = createLlmClient({ apiKey: "", groqApiKey: FAKE_GROQ_KEY, generatorModel: "groq:a", verifierModel: "groq:b", fetch, cache: new LruCache(), budget: new BudgetGuard({ cap: 10 }), timeoutMs: 20, retryDelayMs: 0 });
+    await expect(llm.callJson({ ...args, model: "groq:b" })).rejects.toMatchObject({ kind: "timeout" });
+  });
+
+  it("caches and goes through the budget guard like Gemini", async () => {
+    const { llm, fetch } = groqClient([groqOk(JSON.stringify({ answer: "ok" }))]);
+    expect((await llm.callJsonDetailed(gArgs)).cached).toBe(false);
+    expect((await llm.callJsonDetailed(gArgs)).cached).toBe(true);
+    expect(fetch.calls).toHaveLength(1);
+    const capped = createLlmClient({ apiKey: "", groqApiKey: FAKE_GROQ_KEY, generatorModel: "groq:a", verifierModel: "groq:b", fetch: fakeFetch([]), cache: new LruCache(), budget: new BudgetGuard({ cap: 0 }) });
+    await expect(capped.callJson({ ...args, model: "groq:b" })).rejects.toBeInstanceOf(BudgetExceededError);
+  });
+
+  it("errors clearly (no crash, no network call) when a groq: model has no Groq key", async () => {
+    const fetch = fakeFetch([]);
+    const llm = createLlmClient({ apiKey: FAKE_KEY, generatorModel: "g", verifierModel: "groq:b", fetch, cache: new LruCache(), budget: new BudgetGuard({ cap: 10 }), retryDelayMs: 0 });
+    await expect(llm.callJson({ ...args, model: "groq:b" })).rejects.toMatchObject({ kind: "api" });
+    expect(fetch.calls).toHaveLength(0);
+  });
+});
+
+describe("createLlmClientFromEnv with Groq", () => {
+  const opts = { generate: fakeGenerate([]), fetch: fakeFetch([]) };
+  it("still null with no keys at all", () => {
+    expect(createLlmClientFromEnv({ GROQ_API_KEY: " ", GEMINI_API_KEY: "" })).toBeNull();
+  });
+  it("Gemini key only: unchanged Gemini defaults", () => {
+    const c = createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY }, opts);
+    expect([c?.generatorModel, c?.verifierModel]).toEqual(["gemini-3.5-flash-lite", "gemini-3.8-flash"]);
+  });
+  it("both keys: the verifier defaults to Groq gpt-oss-120b, even over GEMINI_VERIFIER_MODEL", () => {
+    const c = createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, GROQ_API_KEY: ` ${FAKE_GROQ_KEY}`, GEMINI_VERIFIER_MODEL: "gemini-3.8-flash" }, opts);
+    expect([c?.generatorModel, c?.verifierModel]).toEqual(["gemini-3.5-flash-lite", "groq:openai/gpt-oss-120b"]);
+  });
+  it("LLM_* model ids override the GEMINI_* ones", () => {
+    const c = createLlmClientFromEnv(
+      { GEMINI_API_KEY: FAKE_KEY, GROQ_API_KEY: FAKE_GROQ_KEY, GEMINI_MODEL: "g", LLM_GENERATOR_MODEL: "groq:openai/gpt-oss-20b", LLM_VERIFIER_MODEL: "gemini-3.8-flash" },
+      opts,
+    );
+    expect([c?.generatorModel, c?.verifierModel]).toEqual(["groq:openai/gpt-oss-20b", "gemini-3.8-flash"]);
+  });
+  it("Groq key only: null with the Gemini generator default, a client when both chosen models are Groq", () => {
+    expect(createLlmClientFromEnv({ GROQ_API_KEY: FAKE_GROQ_KEY }, opts)).toBeNull();
+    const c = createLlmClientFromEnv({ GROQ_API_KEY: FAKE_GROQ_KEY, LLM_GENERATOR_MODEL: "groq:openai/gpt-oss-20b" }, opts);
+    expect([c?.generatorModel, c?.verifierModel]).toEqual(["groq:openai/gpt-oss-20b", "groq:openai/gpt-oss-120b"]);
+  });
+  it("null when an explicitly chosen groq: model has no Groq key", () => {
+    expect(createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, LLM_VERIFIER_MODEL: "groq:openai/gpt-oss-120b" }, opts)).toBeNull();
+  });
+  it("sends reasoning_effort low to the default Groq verifier, and LLM_VERIFIER_THINKING overrides it", async () => {
+    const run = async (env: Record<string, string>) => {
+      const fetch = fakeFetch([groqOk(JSON.stringify({ answer: "ok" }))]);
+      const c = createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, GROQ_API_KEY: FAKE_GROQ_KEY, GEMINI_VERIFIER_THINKING_LEVEL: "high", ...env }, { fetch, cache: new LruCache(), budget: new BudgetGuard({ cap: 5 }) })!;
+      await c.callJson({ ...args, model: c.verifierModel });
+      return fetch.calls[0]!.body.reasoning_effort;
+    };
+    expect(await run({})).toBe("low"); // GEMINI_* level does not leak into Groq
+    expect(await run({ LLM_VERIFIER_THINKING: "medium" })).toBe("medium");
+  });
+});
+
 describe("budget guard", () => {
   it("reads env switches with safe defaults", () => {
     expect(liveGenerationEnabled({})).toBe(false);
@@ -231,7 +449,8 @@ function localKey(): string | undefined {
       const m = /^([A-Z0-9_]+)=(.*)$/.exec(line);
       if (m) env[m[1]!] = m[2]!.trim().replace(/^["']|["']$/g, "");
     }
-    for (const k of ["GEMINI_MODEL", "GEMINI_VERIFIER_MODEL", "GEMINI_THINKING_LEVEL", "GEMINI_VERIFIER_THINKING_LEVEL"]) if (env[k]) process.env[k] = env[k];
+    for (const k of ["GEMINI_MODEL", "GEMINI_VERIFIER_MODEL", "GEMINI_THINKING_LEVEL", "GEMINI_VERIFIER_THINKING_LEVEL", "GROQ_API_KEY", "LLM_GENERATOR_MODEL", "LLM_VERIFIER_MODEL", "LLM_GENERATOR_THINKING", "LLM_VERIFIER_THINKING"])
+      if (env[k]) process.env[k] = env[k];
     return env.GEMINI_API_KEY || undefined;
   } catch {
     return undefined;
@@ -239,7 +458,7 @@ function localKey(): string | undefined {
 }
 const smokeKey = localKey();
 
-describe.skipIf(!smokeKey)("live Gemini smoke (LLM_SMOKE=1)", () => {
+describe.skipIf(!smokeKey)("live model smoke (LLM_SMOKE=1; Groq verifier when GROQ_API_KEY is set)", () => {
   const llm = smokeKey ? createLlmClientFromEnv({ ...process.env, GEMINI_API_KEY: smokeKey }) : null;
   it("extracts facts from the demo alert", { timeout: 120_000 }, async () => {
     const alert = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/demo/alert.json"), "utf8")) as { sourceText: { composeSource: string } };

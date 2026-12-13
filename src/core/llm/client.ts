@@ -1,7 +1,8 @@
 /**
- * Spec 12.1 model client, on the Gemini API (TEAM.md O-1) instead of Anthropic.
+ * Spec 12.1 model client, on the Gemini API (TEAM.md O-1) instead of Anthropic, plus Groq
+ * (OpenAI-compatible chat completions, plain fetch) for model ids prefixed `groq:`.
  * Server-side only by use (never imported from client components); no `server-only` import so
- * Lane B's harness can run it under tsx. Never logs prompts or the key; errors are scrubbed.
+ * Lane B's harness can run it under tsx. Never logs prompts or keys; errors are scrubbed.
  */
 import { GoogleGenAI, type ThinkingLevel } from "@google/genai";
 import type { z } from "zod";
@@ -62,26 +63,66 @@ export interface GenerateContentFn {
   }): Promise<{ text?: string | undefined }>;
 }
 
+/** The fetch used for Groq calls. Tests pass a fake. */
+export type FetchFn = (url: string, init: RequestInit) => Promise<Response>;
+
 export interface LlmClientOptions {
+  /** Gemini API key. May be "" when every model is a `groq:` model. */
   apiKey: string;
+  /** Groq API key, needed only for `groq:` model ids. */
+  groqApiKey?: string;
   generatorModel: string;
   verifierModel: string;
   generate?: GenerateContentFn;
+  fetch?: FetchFn;
   budget?: BudgetGuard;
   cache?: JsonCache;
   timeoutMs?: number;
   /** Wait before the single retry after a 429/5xx/network error (ms). Default 4000. */
   retryDelayMs?: number;
-  /** Gemini thinking level per model id ("low", "medium", "high"); unset = model default. */
+  /**
+   * Reasoning level per model id ("low", "medium", "high"); unset = model default.
+   * Sent as Gemini `thinkingLevel`, or as Groq `reasoning_effort`.
+   */
   thinking?: Record<string, string | undefined>;
 }
 
 export const DEFAULT_TIMEOUT_MS = 40_000;
+export const GROQ_PREFIX = "groq:";
+export const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
+/** Upper bound for honouring a 429 retry-after header before the single retry. */
+const MAX_RETRY_WAIT_MS = 20_000;
 
-function scrub(text: string, apiKey: string): string {
-  let out = apiKey ? text.split(apiKey).join("<redacted>") : text;
-  out = out.replace(/AIza[0-9A-Za-z_-]{20,}/g, "<redacted>");
+export function isGroqModel(model: string): boolean {
+  return model.startsWith(GROQ_PREFIX);
+}
+
+function scrub(text: string, keys: Array<string | undefined>): string {
+  let out = text;
+  for (const k of keys) if (k) out = out.split(k).join("<redacted>");
+  out = out.replace(/AIza[0-9A-Za-z_-]{20,}/g, "<redacted>").replace(/gsk_[0-9A-Za-z]{20,}/g, "<redacted>");
   return out.slice(0, 300);
+}
+
+/** Non-2xx HTTP answer from Groq; `status` drives the transient/permanent split like SDK errors. */
+class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly retryAfterMs?: number,
+  ) {
+    super(message);
+  }
+}
+
+interface GroqError {
+  message?: string;
+  code?: string;
+  failed_generation?: string;
+}
+interface GroqChatResponse {
+  choices?: Array<{ message?: { content?: string | null } }>;
+  error?: GroqError;
 }
 
 function statusOf(err: unknown): number | undefined {
@@ -90,23 +131,92 @@ function statusOf(err: unknown): number | undefined {
 }
 
 function isTransient(err: unknown): boolean {
-  if (err instanceof LlmError) return err.kind === "timeout" || err.kind === "network";
+  if (err instanceof LlmError) {
+    if (err.kind === "timeout" || err.kind === "network") return true;
+    // once() wraps HTTP errors as kind "api" with the status: 429 and 5xx clear after a wait.
+    return err.kind === "api" && err.status !== undefined && (err.status === 429 || err.status >= 500);
+  }
   const s = statusOf(err);
   if (s === undefined) return true; // fetch failures have no status
   return s === 429 || s >= 500;
 }
 
 export function createLlmClient(opts: LlmClientOptions): LlmClient {
-  const generate: GenerateContentFn =
-    opts.generate ??
-    (() => {
+  let sdkGenerate: GenerateContentFn | undefined = opts.generate;
+  // Built on first Gemini call, so a Groq-only client never constructs the Gemini SDK.
+  const generate: GenerateContentFn = (params) => {
+    if (!sdkGenerate) {
       const ai = new GoogleGenAI({ apiKey: opts.apiKey });
-      return (params) => ai.models.generateContent(params);
-    })();
+      sdkGenerate = (p) => ai.models.generateContent(p);
+    }
+    return sdkGenerate(params);
+  };
+  const fetchFn: FetchFn = opts.fetch ?? ((url, init) => fetch(url, init));
   const budget = opts.budget ?? sharedBudget();
   const cache = opts.cache ?? sharedLlmCache;
   const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const retryDelayMs = opts.retryDelayMs ?? 4000;
+  const keys = [opts.apiKey, opts.groqApiKey];
+  /** Groq models that rejected `json_schema`; they get `json_object` (the zod parse still applies). */
+  const jsonObjectOnly = new Set<string>();
+  /** retry-after (ms) from a Groq 429, keyed by the error it produced. */
+  const retryAfterMsOf = new WeakMap<LlmError, number>();
+
+  async function geminiText<T>(args: CallJsonArgs<T>, user: string, level: string | undefined, signal: AbortSignal): Promise<string | undefined> {
+    const res = await generate({
+      model: args.model,
+      contents: [{ role: "user", parts: [{ text: user }] }],
+      config: {
+        systemInstruction: args.system,
+        temperature: args.temperature,
+        maxOutputTokens: args.maxTokens,
+        responseMimeType: "application/json",
+        responseJsonSchema: toResponseJsonSchema(args.schema),
+        abortSignal: signal,
+        ...(level ? { thinkingConfig: { thinkingLevel: level.toUpperCase() as ThinkingLevel } } : {}),
+      },
+    });
+    return res.text;
+  }
+
+  async function groqText<T>(args: CallJsonArgs<T>, user: string, level: string | undefined, signal: AbortSignal): Promise<string | undefined> {
+    if (!opts.groqApiKey) throw new LlmError("api", `${args.toolName}: no Groq API key for model ${args.model}.`);
+    const model = args.model.slice(GROQ_PREFIX.length);
+    for (;;) {
+      const plainJson = jsonObjectOnly.has(model);
+      const res = await fetchFn(`${GROQ_BASE_URL}/chat/completions`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${opts.groqApiKey}`, "content-type": "application/json" },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: args.system },
+            { role: "user", content: user },
+          ],
+          temperature: args.temperature,
+          max_completion_tokens: args.maxTokens,
+          response_format: plainJson
+            ? { type: "json_object" }
+            : { type: "json_schema", json_schema: { name: args.toolName, schema: toResponseJsonSchema(args.schema), strict: true } },
+          ...(level ? { reasoning_effort: level } : {}),
+        }),
+        signal,
+      });
+      const body = (await res.json().catch(() => null)) as GroqChatResponse | null;
+      if (res.ok) return body?.choices?.[0]?.message?.content ?? undefined;
+      const e = body?.error;
+      // Output did not fit the schema (or was cut off): hand it to the zod parse so the
+      // spec's "one retry with the error appended" runs, instead of failing as an API error.
+      if (res.status === 400 && e?.code === "json_validate_failed") return e.failed_generation || `(invalid output: ${e.message ?? "json_validate_failed"})`;
+      if (res.status === 400 && !plainJson && /json_schema|response_format/i.test(e?.message ?? "")) {
+        jsonObjectOnly.add(model);
+        budget.consume(args.clientKey ?? null);
+        continue;
+      }
+      const retryAfter = Number.parseFloat(res.headers.get("retry-after") ?? "");
+      throw new HttpError(res.status, e?.message ?? `HTTP ${res.status}`, Number.isFinite(retryAfter) ? retryAfter * 1000 : undefined);
+    }
+  }
 
   async function once<T>(args: CallJsonArgs<T>, user: string): Promise<{ raw: string }> {
     budget.consume(args.clientKey ?? null);
@@ -114,28 +224,19 @@ export function createLlmClient(opts: LlmClientOptions): LlmClient {
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     const level = opts.thinking?.[args.model];
     try {
-      const res = await generate({
-        model: args.model,
-        contents: [{ role: "user", parts: [{ text: user }] }],
-        config: {
-          systemInstruction: args.system,
-          temperature: args.temperature,
-          maxOutputTokens: args.maxTokens,
-          responseMimeType: "application/json",
-          responseJsonSchema: toResponseJsonSchema(args.schema),
-          abortSignal: controller.signal,
-          ...(level ? { thinkingConfig: { thinkingLevel: level.toUpperCase() as ThinkingLevel } } : {}),
-        },
-      });
-      const raw = res.text;
+      const raw = isGroqModel(args.model)
+        ? await groqText(args, user, level, controller.signal)
+        : await geminiText(args, user, level, controller.signal);
       if (!raw) throw new LlmError("blocked", `${args.toolName}: the model returned no text (blocked or empty).`);
       return { raw };
     } catch (err) {
       if (err instanceof LlmError) throw err;
       if (controller.signal.aborted) throw new LlmError("timeout", `${args.toolName}: model call timed out after ${timeoutMs} ms.`);
       const status = statusOf(err);
-      const msg = scrub(err instanceof Error ? err.message : String(err), opts.apiKey);
-      throw new LlmError(status === undefined ? "network" : "api", `${args.toolName}: ${msg}`, status);
+      const msg = scrub(err instanceof Error ? err.message : String(err), keys);
+      const llmErr = new LlmError(status === undefined ? "network" : "api", `${args.toolName}: ${msg}`, status);
+      if (err instanceof HttpError && err.retryAfterMs !== undefined) retryAfterMsOf.set(llmErr, err.retryAfterMs);
+      throw llmErr;
     } finally {
       clearTimeout(timer);
     }
@@ -171,7 +272,10 @@ export function createLlmClient(opts: LlmClientOptions): LlmClient {
         if (err instanceof BudgetExceededError) throw err;
         if (attempt === 1 && isTransient(err)) {
           // Rate limits (429) and overload (503) clear after a few seconds; an instant retry fails again.
-          if (retryDelayMs > 0) await new Promise((r) => setTimeout(r, retryDelayMs));
+          // Groq sends retry-after with its per-minute token limit; honour it, within a bound.
+          const hinted = err instanceof LlmError ? retryAfterMsOf.get(err) : undefined;
+          const wait = retryDelayMs > 0 ? Math.min(Math.max(retryDelayMs, hinted ?? 0), MAX_RETRY_WAIT_MS) : 0;
+          if (wait > 0) await new Promise((r) => setTimeout(r, wait));
           continue;
         }
         throw err;
@@ -202,26 +306,47 @@ export interface LlmEnv {
   GEMINI_VERIFIER_MODEL?: string;
   GEMINI_THINKING_LEVEL?: string;
   GEMINI_VERIFIER_THINKING_LEVEL?: string;
+  GROQ_API_KEY?: string;
+  /** Provider-neutral overrides: win over GEMINI_MODEL / GEMINI_VERIFIER_MODEL. `groq:<id>` selects Groq. */
+  LLM_GENERATOR_MODEL?: string;
+  LLM_VERIFIER_MODEL?: string;
+  /** Reasoning level per role for any provider; win over the GEMINI_*_THINKING_LEVEL ones. */
+  LLM_GENERATOR_THINKING?: string;
+  LLM_VERIFIER_THINKING?: string;
   LLM_TIMEOUT_MS?: string;
 }
 
 /** Chosen from the real ListModels output on 2026-12-13 (docs/decisions/A.md, A-009). */
 export const DEFAULT_GENERATOR_MODEL = "gemini-3.5-flash-lite";
 export const DEFAULT_VERIFIER_MODEL = "gemini-3.8-flash";
+/** Verifier when GROQ_API_KEY is set (A-009 follow-up: same catches on the eval set, ~1-2 s vs 20-60 s, no 429 bursts). */
+export const DEFAULT_GROQ_VERIFIER_MODEL = "groq:openai/gpt-oss-120b";
 
-/** null when GEMINI_API_KEY is missing: callers show "model check unavailable (no API key)". */
+/**
+ * Model choice: LLM_*_MODEL, else for the verifier the Groq default when GROQ_API_KEY is set,
+ * else GEMINI_MODEL / GEMINI_VERIFIER_MODEL, else the Gemini defaults.
+ * null when a chosen model's key is missing: callers show "model check unavailable (no API key)".
+ */
 export function createLlmClientFromEnv(env: LlmEnv = process.env, overrides: Partial<LlmClientOptions> = {}): LlmClient | null {
-  const apiKey = env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return null;
-  const generatorModel = env.GEMINI_MODEL?.trim() || DEFAULT_GENERATOR_MODEL;
-  const verifierModel = env.GEMINI_VERIFIER_MODEL?.trim() || DEFAULT_VERIFIER_MODEL;
+  const apiKey = env.GEMINI_API_KEY?.trim() ?? "";
+  const groqApiKey = env.GROQ_API_KEY?.trim() ?? "";
+  const generatorModel = env.LLM_GENERATOR_MODEL?.trim() || env.GEMINI_MODEL?.trim() || DEFAULT_GENERATOR_MODEL;
+  const verifierModel =
+    env.LLM_VERIFIER_MODEL?.trim() || (groqApiKey ? DEFAULT_GROQ_VERIFIER_MODEL : env.GEMINI_VERIFIER_MODEL?.trim() || DEFAULT_VERIFIER_MODEL);
+  const hasKeyFor = (model: string) => Boolean(isGroqModel(model) ? groqApiKey : apiKey);
+  if (!hasKeyFor(generatorModel) || !hasKeyFor(verifierModel)) return null;
   const timeout = Number.parseInt(env.LLM_TIMEOUT_MS ?? "", 10);
-  // Thinking level per role; flash-lite rejects thinking settings, so the generator default is none.
-  const genLevel = env.GEMINI_THINKING_LEVEL?.trim() || undefined;
-  const verLevel = env.GEMINI_VERIFIER_THINKING_LEVEL?.trim() || (verifierModel === DEFAULT_VERIFIER_MODEL ? "low" : undefined);
+  // Reasoning level per role. flash-lite rejects thinking settings, so the generator default is none.
+  // The GEMINI_* levels apply to Gemini models only.
+  const genLevel = env.LLM_GENERATOR_THINKING?.trim() || (isGroqModel(generatorModel) ? undefined : env.GEMINI_THINKING_LEVEL?.trim()) || undefined;
+  const verLevel =
+    env.LLM_VERIFIER_THINKING?.trim() ||
+    (isGroqModel(verifierModel) ? undefined : env.GEMINI_VERIFIER_THINKING_LEVEL?.trim()) ||
+    (verifierModel === DEFAULT_VERIFIER_MODEL || verifierModel === DEFAULT_GROQ_VERIFIER_MODEL ? "low" : undefined);
   const thinking: Record<string, string | undefined> = { [generatorModel]: genLevel, [verifierModel]: verLevel };
   return createLlmClient({
     apiKey,
+    groqApiKey,
     generatorModel,
     verifierModel,
     thinking,
