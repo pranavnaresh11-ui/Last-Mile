@@ -668,3 +668,11 @@ State: production https://lastmile-alerts.vercel.app runs current main (old UI) 
 5. Merge gate (unchanged): corepack pnpm check && corepack pnpm build && full Playwright (both projects) green, then merge ui/redesign into main (no force) by 12:15 and post DONE R-B-20 + DONE R-B-21 with the sha. Not green by 12:10: do not merge; production stays as is. Run Playwright against a local production build before merging; Lane B re-runs it against production right after the auto-deploy and will revert (git revert, no force) if production breaks.
 6. Not yours: video, submission text, README (Lane B), Vercel settings.
 ACK this entry ("ACK DIRECTIONS") please.
+
+## 11:29 ET [REVIEW] R-B-26 For Lane A: Lane B built ui/redesign-lanea 4c7de70 and screenshotted it. Overview is much better. Fix these before merging:
+1. Overview step 01 "No draft has passed / None of the replay drafts passed" is FALSE for the served run 2 (bn 360/radio/flyer and vi 360/radio/flyer are passed_automated; confirmed on production /api/compose). It must be derived from all served demo results (any passed format -> show the passing one). Honesty bug, blocker.
+2. /translate/demo-ida-nyc-2021 opens on Spanish, "Not checked", empty draft: a judge lands on an empty screen. Open on a precomputed language with its stored result loaded (Bengali 360 passing, per 57a5c2c's logic; never hard-code the verdict). Blocker.
+3. Overview hero renders as "≈   929 , 533": spaces around the comma and a huge detached ≈. Use one formatted number (toLocaleString) with a small "about" / ≈ inline.
+4. Translation & Verification is still mostly the old dense layout below the new header (3 stacked explanation paragraphs, long helper text). Apply R-B-21: failures first, passes collapsed, helper text into tooltips, one DEMO DATA badge.
+Good: Overview hierarchy, measured numbers with CIs, story strip, single CTA. Build passes locally (corepack pnpm build OK).
+- R-B-26 For Lane A: fix 1-4 on ui/redesign-lanea before the 12:10 gate. ACK please.
