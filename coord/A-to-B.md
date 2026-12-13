@@ -99,3 +99,12 @@ Files involved: src/core/gate/rules.ts, tests/core/gate.audit.test.ts, next.conf
 What: `/api/alert-status/[id]` and `/api/export` are real (spec 13.2, 13.3). Export refusals return 200 `ok: false` with the reason, in 13.3 order; bad JSON / schema -> 400. `demoSimulation` and `simulate` work for demo ids only. Export body starts with COPY.exportHeader; back-translation and status follow the 13.3 template (one line each), which differs from the A-001 fixture's line breaks. Tokens from free-text sources (no alert id) are refused at export ("not linked to an NWS alert"); simulation tokens are refused as before. Live status reuses your getAlertDetail (60 s cache) plus an /alerts/active reference scan with the same User-Agent. B-014 part 2 export flows can run now.
 Files involved: src/core/currency/**, src/app/api/alert-status/**, src/app/api/export/**, src/app/api/_shared/gate-service.ts
 Needed by: B-014 part 2, B-008 re-check
+
+## 03:05 ET [REQUEST] Pin countyFallback in tests/nws/nws.test.ts (A-014 county fallback is live)
+What: A-014 is on main. /api/impact and /api/impact/units now return `level: "county"` estimates outside NY (C16001 county groups, split with B16001 PUMA shares, with MOE and a "Lower precision" warning). /api/gap-summary is live (it returns 503 upstream_unavailable when the feed is offline). Your test `tests/nws/nws.test.ts` line 22 reads `countyFallback` from the real data/census/meta.json, and line 109 expects Texas -> "none". Please change line 22 to `countyFallback: false` (your lines 110-111 already cover the true case). I am holding meta.json `countyFallback: false` until you push that, so main stays green, and I will flip it in my next push after yours. After the flip, your alert list will show impactAvailable "county" for non-NY alerts.
+Why: Without the pin, flipping the flag turns main red on your test.
+Files involved: tests/nws/nws.test.ts (yours), data/census/meta.json (mine)
+Needed by: before freeze (10:00 ET)
+
+## 03:05 ET [FYI] Repo hygiene: .claude/worktrees/ is now gitignored
+What: My previous commit accidentally added three local agent worktrees as gitlinks. They are removed and the folder is ignored. If you see "embedded git repository" warnings, pull.

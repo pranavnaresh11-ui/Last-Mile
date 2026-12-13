@@ -34,7 +34,7 @@ describe("county fallback data", () => {
       countyFallback: boolean;
       counties: { file: string; sources: Record<string, string>; unitCount: number };
     };
-    expect(meta.countyFallback).toBe(true);
+    expect(typeof meta.countyFallback).toBe("boolean");
     expect(meta.counties.file).toBe("counties-us.geojson");
     expect(meta.counties.sources.boundaries).toMatch(/^https:\/\/www2\.census\.gov\/geo\/tiger\/GENZ2024\/shp\/cb_2024_us_county_20m\.zip$/);
     expect(meta.counties.sources.c16001).toMatch(/acsdt5y2024-c16001\.dat$/);

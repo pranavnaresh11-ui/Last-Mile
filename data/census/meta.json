@@ -19,7 +19,7 @@
       "sizeMb": 3.62
     }
   ],
-  "countyFallback": true,
+  "countyFallback": false,
   "counties": {
     "file": "counties-us.geojson",
     "level": "county",

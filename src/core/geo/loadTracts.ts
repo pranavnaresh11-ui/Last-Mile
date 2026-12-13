@@ -48,11 +48,12 @@ export function loadTracts(): TractFeature[] {
   return out;
 }
 
-/** Nationwide county units when meta.json has countyFallback (A-014); empty otherwise. Parsed once and cached. */
+/** Nationwide county units when meta.json has a counties block (A-014); empty otherwise. Parsed once and cached.
+ *  Independent of countyFallback: that flag only drives Lane B's alert-list impactAvailable and is flipped once Lane B pins its test. */
 export function loadCounties(): TractFeature[] {
   if (countiesCache) return countiesCache;
   const meta = loadCensusMeta();
-  const file = meta?.countyFallback && meta.counties?.file ? path.join(CENSUS_DIR, meta.counties.file) : null;
+  const file = meta?.counties?.file ? path.join(CENSUS_DIR, meta.counties.file) : null;
   countiesCache =
     file && fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")) as { features: TractFeature[] }).features : [];
   return countiesCache;

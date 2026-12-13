@@ -102,7 +102,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [ ] A-013 Hardening and production deploy → C4 (7:30 AM)
 - [x] A-017 FCC template translator (8:00 AM) (done 02:21 ET)
 - [ ] A-016 Channel formats: SMS, radio, flyer (8:30 AM)
-- [ ] A-014 County fallback and gap summary (9:15 AM)
+- [x] A-014 County fallback and gap summary (9:15 AM) (done 03:05 ET)
 - [ ] A-015 Zero-English households, B16002 (9:45 AM)
 - [ ] A-018 Bug fixes from the judge test (whenever filed)
 

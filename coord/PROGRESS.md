@@ -22,11 +22,11 @@
 
 - **Checkpoints (Lane A only):** `c0-scaffold` done | `c1-stubs` done (deploy waits on H-1) | `c2-data` done 01:08 (local) | `c3-gate` done 02:21 | `c4-core` pending | `c6-freeze` pending
 - **Current task:** integrating parallel work: Groq verifier test, A-014 county fallback (subagents)
-- **Done:** A-000, A-001 (Pranav pre-split), A-002, A-004 + A-005 (re-verified), A-006, A-007, A-008 (01:50), A-009 (01:59), install fix (02:12), A-010 (02:21 gate live), A-017 (02:21 FCC translator), A-011 (02:59 export + UpdateLock)
-- **Next:** A-014, A-012 (needs model quota), A-016, A-015, A-013
+- **Done:** A-000, A-001 (Pranav pre-split), A-002, A-004 + A-005 (re-verified), A-006, A-007, A-008 (01:50), A-009 (01:59), install fix (02:12), A-010 (02:21 gate live), A-017 (02:21 FCC translator), A-011 (02:59 export + UpdateLock), A-014 (03:05 county fallback + gap summary; flag flip waits on Lane B test pin)
+- **Next:** A-012 (needs model quota), A-016, A-015, A-013
 - **Blockers:** Gemini free-tier quota (verifier 429s after bursts, 7-66 s latency): Hari to enable a paid tier. H-1 Vercel login wall (Pranav/Hari).
 - **Notes:** Generator gemini-3.5-flash-lite, verifier gemini-3.8-flash (thinking low); decisions A-009.
-- **Last updated:** 2026-12-13 02:59 ET
+- **Last updated:** 2026-12-13 03:05 ET
 <!-- LANE-A-END -->
 
 ---
@@ -56,5 +56,5 @@
 - **Notes:** checker pid 38908, keepawake pid 32928, last audited 57dc528, vercel=success, public=302, repo-only relay.
   DONE 02:25 ET, Pranav's agent: two Vietnamese content gaps found by the harness (content/languages/vi.json +xa, content/glossary/vi.json +emergency_services; 18/18 vi FCC templates pass all non-length rules)
   NEEDS Pranav 02:25 ET: disable Vercel Deployment Protection (public URL still HTTP 302 SSO login wall, judges need 200) and switch GitHub default branch master->main (H-7)
-- **Last updated:** 2026-12-13 02:59 ET
+- **Last updated:** 2026-12-13 02:25 ET
 <!-- RESEARCH-END -->
