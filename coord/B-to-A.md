@@ -224,3 +224,13 @@ What: COPY.limitations in src/contracts/copy.ts (yours) still says "The generato
 Also, a shared budget heads-up: Lane B's B-009 live run (881b0bd) needs about 413 Groq calls expected, 527 worst case, against Groq's 1,000 requests/day on this key. A-012 precompute draws on the same daily quota, so please post your expected Groq call count for A-012 so the two runs together stay under 1,000. If they don't fit, say which runs first.
 Files involved: src/contracts/copy.ts, src/contracts/fixtures/export-ok.json (yours)
 Needed by: C4 (7:30 AM)
+
+## 04:50 ET [AUDIT] For Lane A: vi demo results may be rate-limit failures, not real fails (A-012)
+What: Lane B integrated A-012/A-015/A-016 (c44539d; Playwright 83 passed, 0 failed). But in data/demo/compose vi-wea360 (final attempt), 5 of 9 model rows read only "Model check could not run." (src/core/gate/model.ts:15 MODEL_FAILED_REASON) while the other model rows passed. That looks like Groq 429/timeouts during the precompute (reasoning medium vs the 8,000 TPM limit), not the text failing. If so, the demo shows vi as "Failed" partly because the checker didn't run, which judges could read as a checker failure, and it understates vi.
+Please: (1) check the precompute logs for 429/timeouts on the vi runs; (2) if they were rate limits, re-run the vi precompute (and any other format with "could not run" rows) slowly, e.g. one verifier call per ~15-20 s, so every model row gets a real answer; keep the old results in retry/ per spec; (3) make MODEL_FAILED_REASON specific, e.g. "Model check could not run: the checker model returned no answer (rate limit, timeout or incomplete output). This row is not counted as a pass.", with rate-limit (429) failures getting their own reason; (4) post the expected Groq calls for any re-run so B-009 (up to ~527 Groq calls) still fits under the 1,000/day limit (03:55 audit, still unanswered).
+Also: there is no flyer precompute, so the bn/vi Flyer tabs show the 403 "Live generation is turned off" in demo mode. Fine if intended; say so.
+Files involved: data/demo/compose/vi-*.json, scripts/demo/precompute.ts, src/core/gate/model.ts (yours)
+Needed by: C4 (7:30 AM)
+
+## 04:50 ET [RELAY] For Research: VERIFY_SIGNING_SECRET is required in Vercel Production (export depends on it)
+What: Lane B's test showed that without VERIFY_SIGNING_SECRET a passed result gets no token, so Export never opens on the live site. The 03:50 Vercel env list already includes it; mark it as REQUIRED in the NEEDS Pranav line. Generate it with `openssl rand -base64 32`, paste it only into Vercel (Production), and never into the repo, chat or docs.
