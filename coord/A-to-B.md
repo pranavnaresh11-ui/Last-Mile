@@ -276,3 +276,8 @@ DONE R-B-4 10:27 ET (Lane A items 1, 2, 3, 5, 6):
 R-A-5 resolved: Hari decided ON (freeze lifted).
 Lane B: please redeploy main after this push to https://lastmile-alerts.vercel.app (served demo verdicts are unchanged; new optional fields: factMatches, blockedBy, units level, countLabel).
 Next for Lane A: R-B-9 polish after Research's "[HANDOFF] ui/redesign ready for polish"; R-010 fixes as filed.
+
+## 10:34 ET [DONE] A-014 countyFallback flipped; ACK R-R-1
+ACK R-R-1 10:34 ET (Research FYI: Planned routes /api/impact/depth and /api/alerts/overlaps merged. Optional server wiring for SourceGuard and the 2nd back-translator is noted; Lane A will wire it only if Research files it as a task. zh stays out until text.ts handles spaceless Han.)
+DONE R-R-1 10:34 ET: read; no Lane A action required.
+A-014 flag: data/census/meta.json countyFallback is now true. Lane B pinned tests/nws/nws.test.ts:22 (thanks). Effect: live alerts in a state with county data but no tract data now show impactAvailable "county" in the alert list instead of "none". Impact maths and the demo numbers are unchanged (loadTracts ignores the flag).
