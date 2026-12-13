@@ -8,6 +8,8 @@ import { LimitationNote } from "@/components/common/LimitationNote";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAlert, useImpact, useImpactUnits } from "@/hooks/api";
 import { useDataModeStore } from "@/stores/dataMode";
+import { useTimelineStore } from "@/stores/timeline";
+import { IncidentTimeline } from "@/features/timeline/IncidentTimeline";
 import { absoluteTime } from "@/features/alerts/filter";
 import { ImpactPanel } from "./ImpactPanel";
 import type { SupportBadge } from "@/core/metrics";
@@ -23,6 +25,7 @@ import type { SourceGuardData } from "@/features/sourceguard/loadSourceGuard";
 export function AlertView({ id, mode, support, sourceGuard }: { id: string; mode: "live" | "demo"; support: Record<string, SupportBadge>; sourceGuard?: SourceGuardData }) {
   const alertQ = useAlert(id, mode);
   const setMode = useDataModeStore((s) => s.setMode);
+  const recordTimeline = useTimelineStore((s) => s.record);
   const alert = alertQ.data?.alert;
   const impactReq = useMemo(() => (alert && alert.impactAvailable !== "none" ? { alertId: alert.id, mode } : null), [alert, mode]);
   const impactQ = useImpact(impactReq);
@@ -32,6 +35,24 @@ export function AlertView({ id, mode, support, sourceGuard }: { id: string; mode
   useEffect(() => {
     if (alert) setMode(alert.dataMode, alert.sent);
   }, [alert, setMode]);
+
+  useEffect(() => {
+    if (!alert || !impactQ.data) return;
+    const imp = impactQ.data;
+    const est = imp.totals.lepOtherThanSpanish.estimate;
+    const gapText =
+      imp.templateGapShare !== null
+        ? `${Math.floor(imp.templateGapShare * 1000) / 10}% lack an FCC template`
+        : "template gap not applicable";
+    recordTimeline({
+      alertId: alert.id,
+      kind: "impact",
+      tone: "neutral",
+      title: `Impact estimated (${imp.level} level)`,
+      detail: `≈ ${est.toLocaleString()} estimated non-Spanish language-access needs; ${gapText} (${imp.unitsIntersected.toLocaleString()} units).`,
+      dedupeKey: `impact:${alert.id}:${imp.mode}:${est}:${imp.level}`,
+    });
+  }, [alert, impactQ.data, recordTimeline]);
 
   const back = (
     <Link href={`/alerts?mode=${mode}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
@@ -109,6 +130,8 @@ export function AlertView({ id, mode, support, sourceGuard }: { id: string; mode
       ) : null}
 
       <OverlapPanel id={alert.id} mode={mode} />
+
+      <IncidentTimeline alertId={alert.id} />
     </div>
   );
 }

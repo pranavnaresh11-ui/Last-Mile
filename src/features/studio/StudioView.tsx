@@ -12,6 +12,13 @@ import { StatusPill } from "@/components/common/StatusPill";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAlert, useCompose, useImpact, useLanguages, useVerify } from "@/hooks/api";
 import { useDataModeStore } from "@/stores/dataMode";
+import {
+  formatSummaryLabel,
+  formatTally,
+  labelForGateStatus,
+  toneForGateStatus,
+  useTimelineStore,
+} from "@/stores/timeline";
 import type { FccTemplate } from "@/core/fcc/fill";
 import type { SupportBadge } from "@/core/metrics";
 import { Concordance } from "./Concordance";
@@ -105,21 +112,68 @@ export function StudioView({
 
   const generate = () => {
     if (!language || !alert) return;
+    const alertId = alert.id;
     compose.mutate(
-      { alertId: alert.id, mode, languageCode: language.code, format, translator: effectiveTranslator },
+      { alertId, mode, languageCode: language.code, format, translator: effectiveTranslator },
       { onSuccess: (result) => {
         if (targetRef.current === `${result.final.languageCode}|${result.final.format}`) dispatch({ type: "composed", result });
+        if (!isPlaceholderGate(result.final)) {
+          const rec = useTimelineStore.getState().record;
+          const tag = formatSummaryLabel(result.final.languageCode, result.final.format);
+          if (result.attempts.length > 0) {
+            for (const att of result.attempts) {
+              rec({
+                alertId,
+                kind: "compose",
+                tone: toneForGateStatus(att.gate.status),
+                title: `Compose attempt ${att.attempt} (${tag}): ${labelForGateStatus(att.gate.status)}`,
+                detail: `${result.translator === "fcc_template" ? "FCC template" : "AI draft"}${att.gate.precomputed ? " (precomputed)" : ""} · ${formatTally(att.gate.checks)}`,
+              });
+            }
+          } else {
+            rec({
+              alertId,
+              kind: "compose",
+              tone: toneForGateStatus(result.final.status),
+              title: `Compose (${tag}): ${labelForGateStatus(result.final.status)}`,
+              detail: result.note ?? formatTally(result.final.checks),
+            });
+          }
+        }
       } },
     );
   };
   const check = () => {
     if (!language || !alert || !state.text.trim()) return;
+    const alertId = alert.id;
     verify.mutate(
-      { alertId: alert.id, sourceText: null, mode, languageCode: language.code, format, candidateText: state.text, runModelChecks: true },
+      { alertId, sourceText: null, mode, languageCode: language.code, format, candidateText: state.text, runModelChecks: true },
       { onSuccess: (result) => {
         if (targetRef.current === `${result.languageCode}|${result.format}`) dispatch({ type: "verified", result });
+        if (!isPlaceholderGate(result)) {
+          const tag = formatSummaryLabel(result.languageCode, result.format);
+          useTimelineStore.getState().record({
+            alertId,
+            kind: "verify",
+            tone: toneForGateStatus(result.status),
+            title: `Check (${tag}): ${labelForGateStatus(result.status)}`,
+            detail: formatTally(result.checks),
+          });
+        }
       } },
     );
+  };
+  const handleEdit = (nextText: string) => {
+    if (exportable && alert && language && nextText !== state.text) {
+      useTimelineStore.getState().record({
+        alertId: alert.id,
+        kind: "edit_closed_export",
+        tone: "warn",
+        title: `Draft edited — export closed (${formatSummaryLabel(language.code, format)})`,
+        detail: "Editing a checked draft clears its server verification token until checked again.",
+      });
+    }
+    dispatch({ type: "edit", text: nextText });
   };
 
   const back = (
@@ -235,13 +289,9 @@ export function StudioView({
             {compose.isPending ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}
             {mode === "demo" ? "Load precomputed draft and checks" : "Generate and check"}
           </button>
-        ) : tab.serverReady ? (
+        ) : (
           <p data-testid="not-precomputed" className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
             {NOT_PRECOMPUTED_NOTE}
-          </p>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            Server checks for this format are planned. You can still paste or type text below to see the length budget and the phone cut-off.
           </p>
         )}
         {compose.isError ? <ErrorState error={compose.error} title="The draft could not be prepared" /> : null}
@@ -260,12 +310,12 @@ export function StudioView({
           </div>
           <textarea
             value={state.text}
-            onChange={(e) => dispatch({ type: "edit", text: e.target.value })}
+            onChange={(e) => handleEdit(e.target.value)}
             lang={language.code}
             rows={7}
             aria-labelledby="cand-h"
             aria-describedby="cand-help"
-            placeholder={tab.serverReady ? "Generate a draft, or type or paste one to check." : "Type or paste text to measure it."}
+            placeholder="Generate a draft, or type or paste one to check."
             className="w-full rounded-md border border-border bg-background p-3 text-base leading-relaxed"
           />
           <p id="cand-help" className="text-xs text-muted-foreground">
@@ -326,7 +376,7 @@ export function StudioView({
         languageCode={language.code}
         languageName={language.name}
         format={format}
-        onUse={(text) => dispatch({ type: "edit", text })}
+        onUse={(text) => handleEdit(text)}
       />
 
       <Concordance

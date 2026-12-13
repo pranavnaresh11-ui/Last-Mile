@@ -36,9 +36,9 @@ test("Preparedness: sample area gives a simulated estimate and no export", async
   await expect(page.getByRole("button", { name: /^Export/ })).toHaveCount(0);
 });
 
-test("Planned lists features honestly with no working buttons", async ({ page }) => {
+test("Planned lists remaining capabilities honestly with no working buttons", async ({ page }) => {
   await page.goto("/planned");
-  await expect(page.getByText("Features we have not built. Nothing on this page works yet.")).toBeVisible();
-  expect(await page.locator("main").getByText(/^planned$/i).count()).toBeGreaterThanOrEqual(15);
+  await expect(page.getByRole("heading", { level: 1, name: "Planned" })).toBeVisible();
+  expect(await page.locator("main").getByText(/^planned$/i).count()).toBeGreaterThanOrEqual(8);
   await expect(page.locator("main button")).toHaveCount(0);
 });

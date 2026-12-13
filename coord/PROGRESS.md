@@ -48,15 +48,21 @@
 <!-- RESEARCH-START: Only Research (Pranav) edits between RESEARCH-START and RESEARCH-END. Plain markdown, commit to main. -->
 ## Research (Content — Pranav / `pranavnaresh11-ui`)
 
-- **Current task:** Planned-items integration handoff (1/7 merged: coverage-scoreboard; merging 2..7 + overlap-delivery + incident-timeline next) + 6 new FCC languages added
-- **Done:** R-001..R-007 (all URLs HTTP 200; 8 languages: bn, vi, es, fr, ht, ru, ko, ar — 0 contentWarnings); 02:40/03:45/03:50/08:50/09:15 relays; Vercel public HTTP 200; planned/coverage-scoreboard merged (9679f55)
-- **Next:** Merge planned branches 2..7, finish overlap-delivery-wip, build incident-timeline, update planned.ts, run Playwright; verify Vercel token once Pranav sets Production Branch=main + Preview/Production envs
-- **Blockers:** Vercel prod env vars still not taking effect (likely Production Branch=master or Preview unchecked; needs Pranav dashboard fix per 09:30 relay)
-- **Supervisor last full check:** 09:19 ET (yellow)
-- **Notes:** checker pid 38908, keepawake pid 32928, last audited 9679f55, vercel=success, public=200 (models null, bn wea360 hasToken=false).
-  DONE 09:12 ET, Pranav's agent: merged origin/planned/coverage-scoreboard into main (9679f55; /coverage, /coverage/[alertType], /scoreboard; tsc + 25 tests + build green)
-  DONE 09:19 ET, Pranav's agent: added 6 verbatim FCC-sourced + CLDR-verified languages (es, fr, ht, ru, ko, ar -> 8 total in /api/languages, 0 contentWarnings, 72/72 tests pass; zh held out until text.ts supports spaceless Han segmentation)
-  For Lane A, 09:19 ET, from Research's agent: FYI — added es/fr/ht/ru/ko/ar content configs & glossaries; zh (Chinese) held out honestly because src/core/gate/text.ts whitespace tokenizer misses Han tokens inside spaceless clauses.
-  NEEDS Pranav 09:19 ET: Vercel dashboard fix (09:30 relay) — (1) Settings->Git->Production Branch = main; (2) tick BOTH Production & Preview on VERIFY_SIGNING_SECRET, NWS_USER_AGENT, GEMINI_API_KEY, GEMINI_MODEL, GROQ_API_KEY/ANTHROPIC_API_KEY, LLM_VERIFIER_MODEL, LIVE_GENERATION=off, MODEL_CHECKS=on; (3) Redeploy newest main; (4) check Settings->Domains.
-- **Last updated:** 2026-12-13 09:19 ET
+- **Current task:** R-B-2 Planned-items handoff COMPLETE; waiting on Pranav to finish R-B-1 (Vercel Sonnet checker + signing secret) and B-009 metrics for R-008/R-009
+- **Done:** R-001..R-007 (8 languages: bn, vi, es, fr, ht, ru, ko, ar; 0 contentWarnings); R-B-2 (all 7 planned/* branches + overlap-delivery-wip + Incident Timeline + planned.ts); R-B-7; R-B-8
+- **Next:** Verify R-B-1 once Pranav redeploys Vercel (`claude:claude-sonnet-5-5` + non-null Export token); R-010 judge test; R-008 recording; R-009 final metrics
+- **Blockers:** R-B-1 half done (prod /api/health shows groq + modelChecksAvailable:true, but needs LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5, ANTHROPIC_API_KEY, and VERIFY_SIGNING_SECRET on Prod+Preview + Redeploy)
+- **Supervisor last full check:** 09:41 ET (yellow)
+- **Notes:** checker pid 40016 (ACK tracker live), keepawake pid 32928, vercel=success, public=200.
+  ACK R-B-1 09:41 ET
+  ACK R-B-2 09:41 ET
+  DONE R-B-2 09:41 ET: all 9 Planned items integrated on main (coverage-scoreboard 9679f55, exports-flyer/library-afteraction/memory-review/human-readback/impact-depth/sourceguard-backtranslator a695845, overlap-delivery-wip 798f099, Incident Timeline + Studio cleanup + honest planned.ts in this commit; tsc=0, eslint=0, 683/683 unit tests pass excl. Windows CRLF worker check, next build=0, 25/25 live SSR+API routes HTTP 200)
+  ACK R-B-7 09:41 ET
+  DONE R-B-7 09:41 ET: UI redesign FYI acknowledged; no restyles of shared shell files on main
+  ACK R-B-8 09:41 ET
+  DONE R-B-8 09:41 ET: ACK/DONE tracker live in local checker.ps1 (pid 40016, state/ack_status verified)
+  - R-R-1 For Lane A: FYI — merged Planned routes /api/impact/depth (scripts/census/age-disability.ts, data/census/age-disability-ny.json), /api/alerts/overlaps, /api/alerts/[id]/overlaps; SourceGuard & 2nd back-translator UI panels ready for optional server wiring; zh held out until text.ts supports spaceless Han.
+  - R-R-2 For Lane B: FYI — Planned handoff complete; shared files updated: TopBar, ExportPanel, StudioView, AlertView, AlertMap, AlertCard, AlertsView, VerificationCenter, CheckView, PrepareView, planned.ts, overview.test.ts, pages.spec.ts. Please run full Playwright E2E on Mac (Chromium missing on Windows).
+  NEEDS Pranav 09:41 ET (R-B-1): Vercel Env Vars (tick BOTH Production & Preview) -> set LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5, add ANTHROPIC_API_KEY (from Svar by DM), check VERIFY_SIGNING_SECRET is spelled exact & non-empty -> Redeploy -> reply "R-B-1 done".
+- **Last updated:** 2026-12-13 09:41 ET
 <!-- RESEARCH-END -->

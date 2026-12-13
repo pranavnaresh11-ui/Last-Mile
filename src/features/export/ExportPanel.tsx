@@ -9,6 +9,7 @@ import { useAlertStatus, useExport } from "@/hooks/api";
 import { currencyBanner, exportFilename, exportView, NOTE_MAX, type CurrencyTone } from "./logic";
 import { MoreExports } from "@/features/exports/MoreExports";
 import { OpenFlyerButton } from "@/features/flyer/OpenFlyerButton";
+import { formatSummaryLabel, useTimelineStore } from "@/stores/timeline";
 
 const TONE: Record<CurrencyTone, string> = {
   pass: "border-lm-pass/60 text-lm-pass",
@@ -64,7 +65,27 @@ export function ExportPanel({
       channel: format,
       reviewer: { decision, note: note.slice(0, NOTE_MAX) },
       demoSimulation: demo && simulateCancel ? "cancelled" : "none",
-    }, { onSuccess: (r) => { if (r.ok && r.record) onRecord?.(r.record); } });
+    }, { onSuccess: (r) => {
+      if (r.ok && r.record) onRecord?.(r.record);
+      const tag = formatSummaryLabel(languageCode, format);
+      useTimelineStore.getState().record(
+        r.ok
+          ? {
+              alertId,
+              kind: "export_ok",
+              tone: "pass",
+              title: `Export prepared (${tag})`,
+              detail: `Reviewer decision: ${decision}. Server re-checked token, hash, and alert currency.`,
+            }
+          : {
+              alertId,
+              kind: "export_blocked",
+              tone: "fail",
+              title: `Export blocked (${tag})`,
+              detail: r.blockedReason ?? "Export was refused by the server.",
+            },
+      );
+    } });
   };
 
   const view = exp.data ? exportView(exp.data) : null;

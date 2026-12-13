@@ -40,5 +40,8 @@ describe("operational split comes from Research's copy", () => {
 });
 
 describe("planned page", () => {
-  it("lists the 15 spec 16.11 items", () => expect(PLANNED).toHaveLength(15));
+  it("lists remaining unbuilt or partial capabilities honestly", () => {
+    expect(PLANNED.length).toBeGreaterThanOrEqual(8);
+    expect(PLANNED.every((p) => p.name.trim().length > 0 && /planned/i.test(p.line))).toBe(true);
+  });
 });
