@@ -10,6 +10,7 @@ import {
   type ImpactInput,
   type VerifyInput,
 } from "@/lib/client/api";
+import { recordComposeResult, recordExportResult, recordVerifyResult } from "@/stores/incidentLog";
 
 /** Query keys in one place so pages can invalidate precisely. */
 export const queryKeys = {
@@ -91,15 +92,37 @@ export function useHealth() {
   });
 }
 
-/** Compose, verify and export are actions: mutations, never cached or retried automatically. */
+/**
+ * Compose, verify and export are actions: mutations, never cached or retried automatically.
+ * Each real server answer for an alert is also written to the incident event log (src/stores/incidentLog.ts),
+ * so the incident timeline and audit history show what happened on any screen. Failed requests are not logged.
+ */
 export function useCompose() {
-  return useMutation({ mutationFn: (body: ComposeInput) => api.compose(body) });
+  return useMutation({
+    mutationFn: async (body: ComposeInput) => {
+      const result = await api.compose(body);
+      recordComposeResult(result);
+      return result;
+    },
+  });
 }
 
 export function useVerify() {
-  return useMutation({ mutationFn: (body: VerifyInput) => api.verify(body) });
+  return useMutation({
+    mutationFn: async (body: VerifyInput) => {
+      const result = await api.verify(body);
+      recordVerifyResult(result);
+      return result;
+    },
+  });
 }
 
 export function useExport() {
-  return useMutation({ mutationFn: (body: ExportInput) => api.export(body) });
+  return useMutation({
+    mutationFn: async (body: ExportInput) => {
+      const result = await api.export(body);
+      recordExportResult({ candidateText: body.candidateText, channel: body.channel }, result);
+      return result;
+    },
+  });
 }
