@@ -256,13 +256,18 @@ export function computeImpactUnits(polygon: Geometry, units: TractFeature[]): Fe
   const { hits } = intersectUnits(polygon, units);
   return {
     type: "FeatureCollection",
-    features: hits.map(({ unit, fraction }) => {
+    features: hits.map(({ unit, fraction, inter }) => {
       const p = unit.properties;
+      // Tract geoids are 11 digits, county geoids 5. County units are clipped to the warning polygon (A-018);
+      // `inter` is the unit-inside-polygon part. If it is unusable, keep the original geometry (level stays "county").
+      const level: "tract" | "county" = p.geoid.length <= 5 ? "county" : "tract";
+      const geometry = level === "county" && inter?.geometry ? (inter.geometry as unknown as Geometry) : unit.geometry;
       const es = p.lep.es?.[0] ?? 0;
       return {
         type: "Feature" as const,
-        geometry: unit.geometry,
+        geometry,
         properties: {
+          level,
           geoid: p.geoid,
           name: p.name,
           fraction: Math.round(fraction * 10000) / 10000,
@@ -272,4 +277,28 @@ export function computeImpactUnits(polygon: Geometry, units: TractFeature[]): Fe
       };
     }),
   };
+}
+
+const STATE_ABBR: Record<string, string> = { "34": "NJ", "36": "NY", "09": "CT", "42": "PA" };
+
+/** Honest count label for the map units (A-018). Real counts; plain tract wording when no county rows. */
+export function impactUnitsLabel(units: FeatureCollection): string {
+  const nf = (n: number) => n.toLocaleString("en-US");
+  let tracts = 0;
+  let counties = 0;
+  const states = new Set<string>();
+  for (const f of units.features) {
+    if (f.properties.level === "county") counties++;
+    else {
+      tracts++;
+      const fips = String(f.properties.geoid ?? "").slice(0, 2);
+      states.add(STATE_ABBR[fips] ?? "");
+    }
+  }
+  if (counties === 0) return `${nf(tracts)} ${tracts === 1 ? "tract" : "tracts"}`;
+  const names = [...states].filter(Boolean).sort().join("/");
+  const countyPart = `${nf(counties)} county ${counties === 1 ? "estimate" : "estimates"}`;
+  if (tracts === 0) return `${countyPart} (county level)`;
+  const tractPart = `${nf(tracts)} ${names ? names + " " : ""}${tracts === 1 ? "tract" : "tracts"}`;
+  return `${tractPart} plus county estimates${names ? ` outside ${names}` : ""}`;
 }

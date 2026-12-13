@@ -56,11 +56,13 @@ export const ImpactResultSchema = z.object({
 });
 export type ImpactResult = z.infer<typeof ImpactResultSchema>;
 
-/** Intersecting Census units for the map. properties: geoid, name, fraction, lepShare, lepOtherThanSpanish */
+/** Intersecting Census units for the map. properties: level ("tract" | "county"), geoid, name, fraction, lepShare, lepOtherThanSpanish */
 export const ImpactUnitsResponseSchema = z.object({
   contractVersion: z.number(),
   level: z.enum(["tract", "county", "none"]),
   units: FeatureCollectionSchema,
+  /** Optional (A-018). Each unit feature also carries properties.level: "tract" | "county". Honest count label for the UI. */
+  countLabel: z.string().optional(),
 });
 export type ImpactUnitsResponse = z.infer<typeof ImpactUnitsResponseSchema>;
 
