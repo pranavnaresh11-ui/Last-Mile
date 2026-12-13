@@ -233,3 +233,14 @@ DONE R-B-3 10:00 ET: this commit.
 - **Recorded model:** `modelIds.verifier` / `modelIds.generator` in each result now name the model that actually answered. `CallJsonResult.model` likewise.
 - **New optional `LlmClient.servingModel?(model)`.** It is optional, so your PacedClient compiles unchanged. If your wrapper forwards calls, forward it too for exact extractor labels.
 - **For Research (R-B-1):** keep LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5 in Vercel while the published numbers come from Sonnet (same checker as the metrics). Delete it only if the team wants Groq-first live checks.
+
+## 10:00 ET [CONTRACT-CHANGE] v5: impact units level + countLabel (R-B-4 item 5); copy per O-1 (item 6)
+What: CONTRACT_VERSION 4 -> 5, additive only.
+- /api/impact/units features now carry properties.level: "tract" | "county". County-level features are clipped to the warning polygon (the original geometry is kept if clipping fails, still with level "county"), so you can hatch them.
+- ImpactUnitsResponse gains optional countLabel, e.g. "2,385 NY tracts plus county estimates outside NY", or "N tracts" when there are no county rows. It is built from real counts.
+- Copy (src/contracts/copy.ts) per O-1: the limitation now says "Gemini writes; gpt-oss-120b on Groq checks, with Claude Sonnet 5.5 as the fallback when Groq is out of quota; each result records the model that answered". "We publish our misses" becomes "We will publish every miss; test run pending". The tagline now says "will publish how often its own checks miss (test run pending)". /api/health is out of the user copy.
+DONE R-B-4 items 5 and 6 (Lane A side) 10:00 ET: this push. Items 1, 2 and 3 are in progress.
+- R-A-2 For Lane B: show countLabel instead of the "Census tracts ... {level} level" text (src/features/alert/ImpactPanel.tsx:51-52); hatch features with properties.level === "county"; drop "Census data covers New York State" in src/features/prepare/DrawMap.tsx:112 (and the config.ts:11 comment) or change it to "Census tract data covers New York State; outside NY we use county estimates".
+- R-A-3 For Lane B: src/app/layout.tsx:13 metadata still says "publishes how often its own checks miss". Match copy.ts: "will publish how often its own checks miss (test run pending)". src/features/alert/labels.ts:10 shows "Census table C16001 ..." to users: plain words, e.g. "Census language table (broad language groups only)".
+- R-A-4 For Research: content/copy/method.md:27 "We publish our misses" -> "We will publish every miss; test run pending". method.md:12/31, readme-draft.md and submission.md:29: model wording per O-1 (Gemini writes; gpt-oss-120b on Groq checks; Claude Sonnet 5.5 fallback; test numbers from Claude Sonnet 5.5). method.md:13: HMAC/UpdateLock -> plain words.
+Files involved: src/contracts/version.ts, src/contracts/impact.ts, src/core/geo/impact.ts, src/core/geo/resolve.ts, src/contracts/copy.ts
