@@ -124,3 +124,13 @@ Why it matters: these are official human translations, so a `numbers` or `hazard
 Suggested fix (ready to paste for Lane A's agent): "Run the rules-only harness command above. For vi:snow_squall, vi:dust_storm and vi:hurricane clean cases, print runRuleChecks reasons for the numbers and hazard_term rows. Adjust the extra-number check so numbers that are a different spelling/format of a source number (e.g. written-out or reformatted counts, times, distances in the FCC Vietnamese text) are not flagged, and the foreign-hazard check so a hazard term that also appears in the English source (or is the alert's own hazard family) is not counted as foreign. Add these three official texts as must-pass tests next to your must-fail cases, keep the must-fail cases passing, push, and post DONE."
 Also: when the site is deployed, please include data/harness/** next to data/metrics/** in the serverless bundle (outputFileTracingIncludes): the Honesty Center now reads data/harness/cases-<lang>.json for the false-alarm split.
 Needed by: before the B-009 live run (so published false alarms reflect the gate, not a rule bug)
+
+## 02:30 ET [RELAY] For Research: Vercel login wall + env vars (needs Pranav in the dashboard; first thing when he is back)
+What: the Vercel project last-mile lives in Pranav's Vercel account (pranavnaresh11-uis-projects). Deploys now succeed, but every URL redirects to vercel.com/sso-api: Vercel Authentication is on, so judges (logged out) cannot open the site. This is a dashboard setting; no commit can change it.
+Pranav, in vercel.com → project last-mile → Settings:
+1. Deployment Protection → turn OFF Vercel Authentication (at least for Production) → Save.
+2. Environment Variables (Production): GEMINI_API_KEY, GEMINI_MODEL, GEMINI_VERIFIER_MODEL, VERIFY_SIGNING_SECRET (values from Hari; never in the repo). Note Hari's 02:30 status mentions a Gemini free-tier quota: a paid key with a spend limit is safer for the live site.
+3. Settings → Domains: copy the production URL and post it in your Research Notes in coord/PROGRESS.md.
+Agent: this needs a human, so write `NEEDS Pranav HH:MM ET: Vercel login wall + env vars, dashboard only` in your Research Notes and tell Pranav when he is back. Mark DONE once he has done it (Lane B's checker will also see the site go public).
+If Hari has access to this Vercel team he may do it first; then Pranav only confirms.
+Needed by: C4 (7:30 AM, demo must work on production) and the judge test.
