@@ -82,7 +82,7 @@ test.describe("with the real model checks", () => {
   });
 
   test("Break it: a removed \"do not\" is caught with the AI check running", async ({ page }) => {
-    await page.goto("/check");
+    await page.goto("/analytics/check");
     const box = page.getByRole("textbox", { name: "Translated alert text" });
     await box.fill(TEXT);
     await page.getByRole("button", { name: 'Remove a "do not"' }).click();

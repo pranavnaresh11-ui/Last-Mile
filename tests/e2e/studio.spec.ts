@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { IDA, STUDIO_BN, STUDIO_VI, expectNoGreenPass, watchErrors } from "./helpers";
+import { STUDIO_BN, STUDIO_VI, TRANSLATE, expectNoGreenPass, watchErrors } from "./helpers";
 
 // A-012: in demo mode the server serves the precomputed Ida results (real model runs, stored as measured).
 // bn wea360 passed (attempt 2); vi wea360 failed. These need no key: the rule rows are re-run on the server
@@ -102,7 +102,7 @@ test("Studio: 90-character stress test shows the phone cut-off", async ({ page }
 });
 
 test("Studio: every format tab is server-ready and the flyer limit says Our choice", async ({ page }) => {
-  await page.goto(`${IDA}/studio?lang=bn&format=flyer`);
+  await page.goto(`${TRANSLATE}?lang=bn&format=flyer`);
   for (const name of [/SMS/, /Radio/, /Flyer/]) await expect(page.getByRole("tab", { name })).not.toContainText(/planned/i);
   await expect(page.getByText(/^Our choice:/).first()).toBeVisible();
   await expect(page.getByText(/^0 of 600 characters$/)).toBeVisible();
@@ -110,7 +110,7 @@ test("Studio: every format tab is server-ready and the flyer limit says Our choi
 
 test("Studio flyer in demo mode: a neutral not-precomputed note (no 403 error), and pasted text can still be checked", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto(`${IDA}/studio?lang=bn&format=flyer&mode=demo`);
+  await page.goto(`${TRANSLATE}?lang=bn&format=flyer&mode=demo`);
   await expect(page.getByRole("tab", { name: /Flyer/ })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByTestId("not-precomputed")).toHaveText(/Flyer drafts are not precomputed for this demo\./);
   await expect(page.getByRole("button", { name: /Load precomputed draft and checks/ })).toHaveCount(0);

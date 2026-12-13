@@ -1,17 +1,7 @@
-import { OverviewView, type MetricsHeadline } from "@/features/overview/OverviewView";
-import { loadMetrics, readContent } from "@/features/honesty/loadMetrics";
-import { measuredLanguages, rateSentence } from "@/features/honesty/metricsView";
-import { operationsSummary } from "@/features/overview/operations";
-import { getLanguageConfig } from "@/core/languages";
+import { redirect } from "next/navigation";
+import { carryQuery, routes } from "@/lib/routes";
 
-export const dynamic = "force-dynamic";
-
-export default function Home() {
-  const { metrics } = loadMetrics();
-  const headlines: MetricsHeadline[] = measuredLanguages(metrics).map((l) => ({
-    languageName: getLanguageConfig(l.languageCode)?.name ?? l.languageCode,
-    caught: rateSentence("Caught", "seeded errors", l.corrupted.overall.fullGate) ?? "Not yet measured.",
-    falseAlarms: rateSentence("Wrongly blocked", "clean translations", l.clean.falseAlarms.fullGate),
-  }));
-  return <OverviewView metrics={headlines} operations={operationsSummary(readContent("copy/operations.md"))} />;
+/** "/" opens the application on the Overview. */
+export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  redirect(carryQuery(routes.overview(), await searchParams));
 }

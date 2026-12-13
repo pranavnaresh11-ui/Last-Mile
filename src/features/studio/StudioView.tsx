@@ -11,6 +11,8 @@ import { LimitationNote } from "@/components/common/LimitationNote";
 import { StatusPill } from "@/components/common/StatusPill";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAlert, useCompose, useImpact, useLanguages, useVerify } from "@/hooks/api";
+import { usePageCrumb } from "@/hooks/usePageCrumb";
+import { DEMO_INCIDENT_ID, routes } from "@/lib/routes";
 import { useDataModeStore } from "@/stores/dataMode";
 import type { FccTemplate } from "@/core/fcc/fill";
 import type { SupportBadge } from "@/core/metrics";
@@ -55,6 +57,8 @@ export function StudioView({
   const [state, dispatch] = useReducer(studioReducer, EMPTY_STUDIO);
   const [translator, setTranslator] = useState<Translator>("llm");
 
+  usePageCrumb(alert ? (alert.id === DEMO_INCIDENT_ID ? "Hurricane Ida replay" : alert.event) : null);
+
   useEffect(() => {
     if (alert) setMode(alert.dataMode, alert.sent);
   }, [alert, setMode]);
@@ -82,7 +86,7 @@ export function StudioView({
 
   const setQuery = (next: { lang?: string; format?: Format }) => {
     const p = new URLSearchParams({ lang: next.lang ?? language?.code ?? "", format: next.format ?? format, mode });
-    router.replace(`/alerts/${encodeURIComponent(id)}/studio?${p.toString()}`, { scroll: false });
+    router.replace(`${routes.translate(id)}?${p.toString()}`, { scroll: false });
   };
 
   // The draft target a server answer must still match when it arrives (the user may switch tabs meanwhile).
@@ -119,7 +123,7 @@ export function StudioView({
   };
 
   const back = (
-    <Link href={`/alerts/${encodeURIComponent(id)}?mode=${mode}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+    <Link href={routes.incident(id, { mode })} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
       <ArrowLeft aria-hidden className="size-4" /> Back to the alert
     </Link>
   );

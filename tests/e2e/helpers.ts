@@ -1,8 +1,12 @@
 import { expect, type Page } from "@playwright/test";
 
 /** The Ida replay used everywhere in the demo flow (spec 8). */
-export const IDA = "/alerts/demo-ida-nyc-2021";
-export const STUDIO_BN = `${IDA}/studio?lang=bn&format=wea360`;
+export const IDA_ID = "demo-ida-nyc-2021";
+/** The incident workspace (was /alerts/[id] before the redesign; the old path redirects here). */
+export const IDA = `/incidents/${IDA_ID}`;
+/** The translation and verification workspace (was /alerts/[id]/studio; the old path redirects here). */
+export const TRANSLATE = `/translate/${IDA_ID}`;
+export const STUDIO_BN = `${TRANSLATE}?lang=bn&format=wea360`;
 
 /** Collect console errors and failed same-origin requests for a page. */
 export function watchErrors(page: Page): () => string[] {
@@ -49,7 +53,7 @@ export function hasGeminiKey(): boolean {
 }
 
 export const NO_KEY_SKIP = "B-014 part 2 needs the real model checks: set GEMINI_API_KEY in .env.local (never commit it).";
-export const STUDIO_VI = "/alerts/demo-ida-nyc-2021/studio?lang=vi&format=wea360";
+export const STUDIO_VI = `${TRANSLATE}?lang=vi&format=wea360`;
 
 /**
  * The Ida headline numbers as the server computes them today. Tests compare the page

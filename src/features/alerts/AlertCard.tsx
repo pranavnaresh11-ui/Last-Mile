@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CircleAlert, MapPin, Smartphone, Users } from "lucide-react";
 import type { AlertSummary } from "@/contracts";
+import { routes } from "@/lib/routes";
 import { cn } from "cn";
 import { absoluteTime, isWeaType, relativeTime } from "./filter";
 
@@ -33,7 +34,7 @@ const IMPACT_LABEL: Record<AlertSummary["impactAvailable"], string> = {
 export function AlertCard({ alert, mode, now }: { alert: AlertSummary; mode: "live" | "demo"; now: Date }) {
   const rel = relativeTime(alert.expires, now);
   const abs = absoluteTime(alert.expires);
-  const href = `/alerts/${encodeURIComponent(alert.id)}?mode=${alert.dataMode === "demo" ? "demo" : mode}`;
+  const href = routes.incident(alert.id, { mode: alert.dataMode === "demo" ? "demo" : mode });
   return (
     <li>
       <Link

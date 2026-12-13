@@ -1,6 +1,8 @@
-/** Five-step single-hue blue ramp for tract shading by share of people with potential language-access needs. */
+import { SEQUENTIAL_RAMP } from "@/components/map/theme";
+
+/** Five-step single-hue ramp (Signal Orange into Obsidian) for tract shading by share of people with potential language-access needs. */
 export const LEP_SHARE_BREAKS = [0.05, 0.1, 0.2, 0.3] as const;
-export const LEP_SHARE_COLORS = ["#1b2a4a", "#22407a", "#2d5fae", "#4c8df6", "#9cc2ff"] as const;
+export const LEP_SHARE_COLORS = SEQUENTIAL_RAMP;
 
 export function shareBucket(share: number): number {
   let i = 0;

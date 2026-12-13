@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useGapSummary, useHealth, useImpact } from "@/hooks/api";
 import { activeModelRows } from "./activeModels";
 import { percent } from "@/features/alert/labels";
+import { routes } from "@/lib/routes";
 
 export const DEMO_ALERT_ID = "demo-ida-nyc-2021";
 
@@ -57,12 +58,12 @@ export function OverviewView({ metrics, operations }: { metrics: MetricsHeadline
         <p className="max-w-3xl text-lg text-muted-foreground">{COPY.tagline}</p>
         <div className="flex flex-wrap gap-3">
           <Link
-            href={`/alerts/${DEMO_ALERT_ID}?mode=demo`}
+            href={routes.incident(DEMO_ALERT_ID, { mode: "demo" })}
             className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
           >
             Open the Hurricane Ida replay <ArrowRight aria-hidden className="size-4" />
           </Link>
-          <Link href="/alerts" className="inline-flex h-10 items-center rounded-md border border-border px-4 text-sm font-medium hover:bg-muted">
+          <Link href={routes.incidents()} className="inline-flex h-10 items-center rounded-md border border-border px-4 text-sm font-medium hover:bg-muted">
             See live alerts
           </Link>
         </div>
@@ -128,7 +129,7 @@ export function OverviewView({ metrics, operations }: { metrics: MetricsHeadline
               ))}
             </ul>
           )}
-          <Link href="/honesty" className="mt-auto text-sm text-lm-accent hover:underline">
+          <Link href={routes.analytics()} className="mt-auto text-sm text-lm-accent hover:underline">
             See every miss in the Honesty Center
           </Link>
         </Card>

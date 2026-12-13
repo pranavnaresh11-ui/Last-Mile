@@ -39,64 +39,110 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 0.75rem;
+  --radius-4xl: 0.75rem;
 }
 
 :root {
-  /* Last Mile design tokens (BUILD_SPEC 16.1). Single dark theme: a calm emergency-operations tool. */
-  --lm-bg: #0b1220;
-  --lm-panel: #111a2e;
-  --lm-raised: #16213a;
-  --lm-border: #24314f;
-  --lm-text: #e8eef8;
-  --lm-muted: #9fb0cc;
-  --lm-accent: #4c8df6;
-  --lm-severity: #e5484d;
-  --lm-warning: #f5a524;
-  --lm-pass: #30a46c; /* only for checks that actually passed */
-  --lm-neutral: #6b7a99;
-  --lm-demo: #f5a524;
-  --lm-stale: #f97316;
-  --lm-simulation: #a78bfa;
+  /*
+   * Last Mile design tokens (docs/design/ui-master-prompt.md part 3). One dark product theme.
+   * The palette is mandatory and closed: do not add brand colors. Differentiate with opacity and neutrals.
+   */
+  /* Core palette */
+  --lm-obsidian: #09090b; /* Deep Obsidian: app and map background */
+  --lm-slate: #121215; /* Charcoal Slate: sidebars, panels, modals */
+  --lm-graphite: #1c1c21; /* Graphite: inputs, wells, inactive tabs */
+  --lm-hairline: #27272a; /* Ash Hairline: borders and dividers */
+  --lm-offwhite: #fafafa; /* Off-White: primary text */
+  --lm-steel: #a1a1aa; /* Muted Steel: metadata, secondary text */
+  /* Semantic accents */
+  --lm-crimson: #ef4444; /* Emergency Crimson: danger, failed checks, warning polygons */
+  --lm-crimson-glow: rgba(239, 68, 68, 0.14); /* Blood Glow: critical translucent fill */
+  --lm-signal: #f97316; /* Signal Orange: primary actions, DEMO DATA */
+  --lm-hazard: #f59e0b; /* Hazard Amber: caution, character limits, UNOFFICIAL DRAFT */
+  --lm-sage: #10b981; /* Muted Sage: passed automated checks only. Never implies safety */
+  /* Neutral steps derived from the palette (opacity of Off-White / Steel on Obsidian), for charts and maps */
+  --lm-neutral-600: #52525b;
+  --lm-neutral-500: #71717a;
 
-  --background: var(--lm-bg);
-  --foreground: var(--lm-text);
-  --card: var(--lm-panel);
-  --card-foreground: var(--lm-text);
-  --popover: var(--lm-raised);
-  --popover-foreground: var(--lm-text);
-  --primary: var(--lm-accent);
-  --primary-foreground: #0b1220; /* dark text on accent keeps contrast above 4.5:1 */
-  --secondary: var(--lm-raised);
-  --secondary-foreground: var(--lm-text);
-  --muted: var(--lm-raised);
-  --muted-foreground: var(--lm-muted);
-  --accent: var(--lm-raised);
-  --accent-foreground: var(--lm-text);
-  --destructive: var(--lm-severity);
-  --border: var(--lm-border);
-  --input: var(--lm-border);
-  --ring: var(--lm-accent);
-  --chart-1: #4c8df6;
-  --chart-2: #9fb0cc;
-  --chart-3: #30a46c;
-  --chart-4: #f5a524;
-  --chart-5: #e5484d;
+  /* Legacy aliases used by existing features. Same palette, old names. */
+  --lm-bg: var(--lm-obsidian);
+  --lm-panel: var(--lm-slate);
+  --lm-raised: var(--lm-graphite);
+  --lm-border: var(--lm-hairline);
+  --lm-text: var(--lm-offwhite);
+  --lm-muted: var(--lm-steel);
+  --lm-accent: var(--lm-signal);
+  --lm-severity: var(--lm-crimson);
+  --lm-warning: var(--lm-hazard);
+  --lm-pass: var(--lm-sage);
+  --lm-neutral: var(--lm-neutral-500);
+  --lm-demo: var(--lm-signal);
+  --lm-stale: var(--lm-hazard);
+  --lm-simulation: var(--lm-steel); /* no purple: simulation is neutral + dashed outline + label */
+
+  /* shadcn semantic slots */
+  --background: var(--lm-obsidian);
+  --foreground: var(--lm-offwhite);
+  --card: var(--lm-slate);
+  --card-foreground: var(--lm-offwhite);
+  --popover: var(--lm-slate);
+  --popover-foreground: var(--lm-offwhite);
+  --primary: var(--lm-signal);
+  --primary-foreground: #09090b; /* Obsidian on Signal Orange: 7.6:1 */
+  --secondary: var(--lm-graphite);
+  --secondary-foreground: var(--lm-offwhite);
+  --muted: var(--lm-graphite);
+  --muted-foreground: var(--lm-steel);
+  --accent: var(--lm-graphite);
+  --accent-foreground: var(--lm-offwhite);
+  --destructive: var(--lm-crimson);
+  --border: var(--lm-hairline);
+  --input: var(--lm-hairline);
+  --ring: var(--lm-signal);
+  /* Charts stay inside the palette: orange, neutrals, then semantic colors only where they carry meaning. */
+  --chart-1: var(--lm-signal);
+  --chart-2: var(--lm-steel);
+  --chart-3: var(--lm-neutral-600);
+  --chart-4: var(--lm-hazard);
+  --chart-5: var(--lm-crimson);
+  --sidebar: var(--lm-slate);
+  --sidebar-foreground: var(--lm-offwhite);
+  --sidebar-primary: var(--lm-signal);
+  --sidebar-primary-foreground: #09090b;
+  --sidebar-accent: var(--lm-graphite);
+  --sidebar-accent-foreground: var(--lm-offwhite);
+  --sidebar-border: var(--lm-hairline);
+  --sidebar-ring: var(--lm-signal);
+
+  /* Radius: 8 to 12px for surfaces, smaller for inline chips */
   --radius: 0.5rem;
-  --sidebar: var(--lm-panel);
-  --sidebar-foreground: var(--lm-text);
-  --sidebar-primary: var(--lm-accent);
-  --sidebar-primary-foreground: #0b1220;
-  --sidebar-accent: var(--lm-raised);
-  --sidebar-accent-foreground: var(--lm-text);
-  --sidebar-border: var(--lm-border);
-  --sidebar-ring: var(--lm-accent);
+  /* Shadows: minimal. Borders carry the hierarchy; shadows only lift floating layers. */
+  --lm-shadow-float: 0 8px 24px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(250, 250, 250, 0.04);
+  --lm-shadow-modal: 0 24px 64px -16px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(250, 250, 250, 0.05);
+  /* Motion: 150 to 200ms */
+  --lm-duration-fast: 150ms;
+  --lm-duration: 180ms;
+  --lm-ease: cubic-bezier(0.2, 0, 0, 1);
+  /* Layout widths */
+  --lm-sidebar-width: 15rem;
+  --lm-sidebar-collapsed: 3.25rem;
+  --lm-topbar-height: 3rem;
+  --lm-content-max: 80rem;
+  --lm-reading-max: 46rem;
+  --lm-inspector-width: 22.5rem;
+  /* Z-index scale */
+  --lm-statusbar-height: 1.75rem;
+  /* Z-index scale (Tailwind: z-map, z-sticky, z-shell, z-overlay). Portalled popups use z-50. */
+  --lm-z-map-control: 10;
+  --lm-z-sticky: 20;
+  --lm-z-shell: 30;
+  --lm-z-overlay: 50;
   color-scheme: dark;
 }
 
@@ -109,14 +155,52 @@
   }
   html {
     @apply font-sans;
+    font-feature-settings: "cv11", "ss01", "calt";
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-size: 0.875rem;
+    line-height: 1.5;
   }
   :focus-visible {
-    outline: 2px solid var(--lm-accent);
+    outline: 2px solid var(--lm-signal);
     outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--lm-signal) 35%, transparent);
+  }
+  /* Thin, quiet scrollbars that match the hairlines. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--lm-hairline) transparent;
+  }
+  a, button, [role="button"], input, select, textarea, summary {
+    transition-property: color, background-color, border-color, opacity, box-shadow;
+    transition-duration: var(--lm-duration-fast);
+    transition-timing-function: var(--lm-ease);
   }
 }
 
 @theme inline {
+  /* Palette utilities: bg-canvas, bg-panel, bg-well, border-hairline, text-ink, text-steel, *-crimson, bg-glow, *-signal, *-hazard, *-sage */
+  --color-canvas: var(--lm-obsidian);
+  --color-panel: var(--lm-slate);
+  --color-well: var(--lm-graphite);
+  --color-hairline: var(--lm-hairline);
+  --color-ink: var(--lm-offwhite);
+  --color-steel: var(--lm-steel);
+  --color-crimson: var(--lm-crimson);
+  --color-glow: var(--lm-crimson-glow);
+  --color-signal: var(--lm-signal);
+  --color-hazard: var(--lm-hazard);
+  --color-sage: var(--lm-sage);
+  --color-neutral-step: var(--lm-neutral-500);
+  --shadow-float: var(--lm-shadow-float);
+  --shadow-modal: var(--lm-shadow-modal);
+  --ease-lm: var(--lm-ease);
+  --container-content: var(--lm-content-max);
+  --container-reading: var(--lm-reading-max);
+  --container-inspector: var(--lm-inspector-width);
   --color-lm-severity: var(--lm-severity);
   --color-lm-warning: var(--lm-warning);
   --color-lm-pass: var(--lm-pass);
@@ -128,9 +212,47 @@
   --color-lm-raised: var(--lm-raised);
 }
 
+/* Z-index and motion tokens as utilities: z-map, z-sticky, z-shell, z-overlay, duration-fast, duration-base, ease-lm. */
+@utility z-map {
+  z-index: var(--lm-z-map-control);
+}
+@utility z-sticky {
+  z-index: var(--lm-z-sticky);
+}
+@utility z-shell {
+  z-index: var(--lm-z-shell);
+}
+@utility z-overlay {
+  z-index: var(--lm-z-overlay);
+}
+@utility duration-fast {
+  transition-duration: var(--lm-duration-fast);
+}
+@utility duration-base {
+  transition-duration: var(--lm-duration);
+}
+
 /* Numbers line up in tables and impact panels. */
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Technical values: IDs, timestamps, counters, coordinates, versions (brief 3.2). */
+.mono {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero";
+  letter-spacing: -0.01em;
+}
+
+/* Small uppercase section label used across panels, tables and the sidebar. */
+.eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lm-steel);
 }
 
 /* Non-Latin text falls back to system fonts; no extra font downloads (16.1). */
@@ -145,4 +267,69 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---- MapLibre chrome, restyled to the palette (controls, attribution, popups) ---- */
+.maplibregl-map {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  background: var(--lm-obsidian);
+}
+.maplibregl-ctrl-attrib.maplibregl-compact,
+.maplibregl-ctrl-attrib {
+  background: color-mix(in srgb, var(--lm-obsidian) 82%, transparent) !important;
+  color: var(--lm-steel);
+  font-size: 10px;
+  line-height: 1.4;
+}
+/* Attribution is a licence requirement of the basemaps: it must stay readable on the dark theme. */
+.maplibregl-map .maplibregl-ctrl-attrib,
+.maplibregl-map .maplibregl-ctrl-attrib a {
+  color: var(--lm-steel) !important;
+}
+.maplibregl-map .maplibregl-ctrl-attrib a:hover {
+  color: var(--lm-offwhite) !important;
+}
+.maplibregl-ctrl-attrib-button {
+  filter: invert(1) opacity(0.7);
+}
+.maplibregl-ctrl-group {
+  background: var(--lm-slate) !important;
+  border: 1px solid var(--lm-hairline);
+  border-radius: 0.5rem !important;
+  box-shadow: var(--lm-shadow-float) !important;
+  overflow: hidden;
+}
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--lm-hairline) !important;
+}
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1) opacity(0.85);
+}
+.maplibregl-popup-content {
+  background: var(--lm-slate) !important;
+  color: var(--lm-offwhite);
+  border: 1px solid var(--lm-hairline);
+  border-radius: 0.625rem !important;
+  box-shadow: var(--lm-shadow-float) !important;
+  padding: 0.75rem 0.875rem !important;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+.maplibregl-popup-tip {
+  border-top-color: var(--lm-slate) !important;
+  border-bottom-color: var(--lm-slate) !important;
+}
+.maplibregl-popup-close-button {
+  color: var(--lm-steel);
+  font-size: 1rem;
+  padding: 0.125rem 0.375rem;
+}
+
+/* ---- Sonner toasts: slate panel, hairline border, no colored fills ---- */
+.cn-toast {
+  background: var(--lm-slate) !important;
+  border: 1px solid var(--lm-hairline) !important;
+  color: var(--lm-offwhite) !important;
+  box-shadow: var(--lm-shadow-float) !important;
+  font-size: 0.8125rem !important;
 }

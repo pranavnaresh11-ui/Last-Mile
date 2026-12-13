@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
+import { PageBody } from "@/components/common/Page";
 import { PlannedTag } from "@/components/common/PlannedTag";
 import { PLANNED } from "@/features/overview/planned";
 
+export const metadata: Metadata = { title: "Planned" };
+
 export default function PlannedPage() {
   return (
-    <div className="mx-auto max-w-3xl space-y-4 py-6">
+    <PageBody width="reading" className="space-y-4">
       <h1 className="text-2xl font-semibold tracking-tight">Planned</h1>
       <p className="text-sm text-muted-foreground">Features we have not built. Nothing on this page works yet.</p>
       <ul className="divide-y divide-border rounded-lg border border-border bg-card">
@@ -16,6 +20,6 @@ export default function PlannedPage() {
           </li>
         ))}
       </ul>
-    </div>
+    </PageBody>
   );
 }

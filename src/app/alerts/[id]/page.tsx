@@ -1,20 +1,8 @@
-import type { Metadata } from "next";
-import { AlertView } from "@/features/alert/AlertView";
-import { resolveMode } from "@/features/alert/labels";
-import { loadSupportBadges } from "@/features/support/loadSupport";
+import { redirect } from "next/navigation";
+import { carryQuery, routes } from "@/lib/routes";
 
-export const metadata: Metadata = { title: "Alert · Last Mile" };
-export const dynamic = "force-dynamic";
-
-export default async function AlertPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ mode?: string }>;
-}) {
-  const { id: raw } = await params;
-  const { mode } = await searchParams;
-  const id = decodeURIComponent(raw);
-  return <AlertView id={id} mode={resolveMode(id, mode)} support={loadSupportBadges()} />;
+/** Old path. An alert's page is now its incident workspace (/incidents/[id]). */
+export default async function LegacyAlert({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { id } = await params;
+  redirect(carryQuery(routes.incident(decodeURIComponent(id)), await searchParams));
 }

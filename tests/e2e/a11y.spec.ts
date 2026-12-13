@@ -1,7 +1,22 @@
 import { expect, test } from "@playwright/test";
 import { IDA, STUDIO_BN } from "./helpers";
 
-const PAGES = ["/", "/alerts?mode=demo", `${IDA}?mode=demo`, `${STUDIO_BN}&mode=demo`, "/check", "/honesty", "/prepare", "/planned"];
+const PAGES = [
+  "/overview",
+  "/incidents?mode=demo",
+  `${IDA}?mode=demo`,
+  `${STUDIO_BN}&mode=demo`,
+  "/analytics/check",
+  "/analytics",
+  "/prepare",
+  "/planned",
+  // Screens that are still being built: the shell, the header and an honest empty state.
+  "/map",
+  "/translate",
+  "/studio",
+  "/organization",
+  "/settings",
+];
 
 for (const path of PAGES) {
   test(`a11y basics: ${path}`, async ({ page }) => {
@@ -35,7 +50,7 @@ test("Studio: the draft box is labelled and Bengali text is marked lang=bn, incl
 });
 
 test("Honesty: Bengali and Vietnamese words in the sourced docs carry lang", async ({ page }) => {
-  await page.goto("/honesty");
+  await page.goto("/analytics");
   await expect(page.locator('code[lang="bn"]').first()).toBeAttached();
   await expect(page.locator('code[lang="vi"]').first()).toBeAttached();
 });

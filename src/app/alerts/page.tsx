@@ -1,9 +1,7 @@
-import type { Metadata } from "next";
-import { AlertsView } from "@/features/alerts/AlertsView";
+import { redirect } from "next/navigation";
+import { carryQuery, routes } from "@/lib/routes";
 
-export const metadata: Metadata = { title: "Alerts · Last Mile" };
-
-export default async function AlertsPage({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
-  const { mode } = await searchParams;
-  return <AlertsView mode={mode === "demo" ? "demo" : "live"} />;
+/** Old path. The alert list is now Incident Command (/incidents). */
+export default async function LegacyAlerts({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  redirect(carryQuery(routes.incidents(), await searchParams));
 }

@@ -8,6 +8,9 @@ import { ErrorState } from "@/components/common/ErrorState";
 import { LimitationNote } from "@/components/common/LimitationNote";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAlert, useImpact, useImpactUnits } from "@/hooks/api";
+import { usePageCrumb } from "@/hooks/usePageCrumb";
+import { DEMO_INCIDENT_ID, routes } from "@/lib/routes";
+import { useShellStore } from "@/stores/shell";
 import { useDataModeStore } from "@/stores/dataMode";
 import { absoluteTime } from "@/features/alerts/filter";
 import { ImpactPanel } from "./ImpactPanel";
@@ -28,12 +31,19 @@ export function AlertView({ id, mode, support }: { id: string; mode: "live" | "d
   const impactQ = useImpact(impactReq);
   const unitsQ = useImpactUnits(impactReq);
 
+  const setCurrentIncident = useShellStore((s) => s.setCurrentIncident);
+  const incidentTitle = alert ? (alert.id === DEMO_INCIDENT_ID ? "Hurricane Ida replay" : alert.event) : null;
+  usePageCrumb(incidentTitle);
+
   useEffect(() => {
-    if (alert) setMode(alert.dataMode, alert.sent);
-  }, [alert, setMode]);
+    if (!alert) return;
+    setMode(alert.dataMode, alert.sent);
+    // The sidebar's "current incident" follows the incident the person actually opened.
+    setCurrentIncident({ id: alert.id, title: alert.id === DEMO_INCIDENT_ID ? "Hurricane Ida replay" : alert.event, area: alert.areaDesc, dataMode: alert.dataMode });
+  }, [alert, setMode, setCurrentIncident]);
 
   const back = (
-    <Link href={`/alerts?mode=${mode}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+    <Link href={routes.incidents({ mode })} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
       <ArrowLeft aria-hidden className="size-4" /> All alerts
     </Link>
   );

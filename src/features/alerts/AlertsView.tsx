@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAlerts } from "@/hooks/api";
+import { routes } from "@/lib/routes";
 import { useDataModeStore } from "@/stores/dataMode";
 import { cn } from "cn";
 import { AlertCard } from "./AlertCard";
@@ -15,7 +16,7 @@ import { DEFAULT_FILTERS, DEMO_ALERT_ID, SEVERITY_ORDER, absoluteTime, filterAle
 function DemoCard() {
   return (
     <Link
-      href={`/alerts/${DEMO_ALERT_ID}?mode=demo`}
+      href={routes.incident(DEMO_ALERT_ID, { mode: "demo" })}
       className="block rounded-lg border-2 border-lm-demo/60 bg-lm-demo/10 p-4 hover:bg-lm-demo/15 focus-visible:border-lm-demo"
     >
       <span className="inline-flex h-5 items-center rounded border border-lm-demo/60 px-1.5 text-xs font-semibold tracking-wide text-lm-demo">
@@ -36,7 +37,7 @@ function ModeSwitch({ mode }: { mode: "live" | "demo" }) {
       {(["live", "demo"] as const).map((m) => (
         <Link
           key={m}
-          href={`/alerts?mode=${m}`}
+          href={routes.incidents({ mode: m })}
           aria-current={m === mode ? "true" : undefined}
           className={cn(
             "rounded px-3 py-1 text-sm",
@@ -91,7 +92,7 @@ export function AlertsView({ mode }: { mode: "live" | "demo" }) {
           <WifiOff aria-hidden className="mt-0.5 size-5 shrink-0" />
           <p className="text-sm">
             <span className="font-semibold">OFFLINE.</span> We could not reach the National Weather Service and have no saved copy.{" "}
-            <Link href={`/alerts/${DEMO_ALERT_ID}?mode=demo`} className="text-lm-accent underline">
+            <Link href={routes.incident(DEMO_ALERT_ID, { mode: "demo" })} className="text-lm-accent underline">
               Open the Hurricane Ida replay
             </Link>{" "}
             instead.

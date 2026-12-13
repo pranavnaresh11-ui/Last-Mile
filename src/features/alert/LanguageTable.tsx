@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CircleCheck, Clock, TriangleAlert } from "lucide-react";
 import { estimateLabel } from "@/components/common/EstimateText";
 import type { LanguageEstimate } from "@/contracts";
+import { routes } from "@/lib/routes";
 import { cn } from "cn";
 import type { SupportBadge } from "@/core/metrics";
 import { badgeFor, SupportBadgeText } from "@/features/support/SupportBadgeText";
@@ -68,7 +69,7 @@ export function LanguageTable({
               <div className="shrink-0">
                 {l.supportedByLastMile ? (
                   <Link
-                    href={`/alerts/${encodeURIComponent(alertId)}/studio?lang=${encodeURIComponent(l.code)}&format=wea360&mode=${mode}`}
+                    href={routes.translate(alertId, { lang: l.code, format: "wea360", mode })}
                     className="inline-flex h-8 items-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/85"
                   >
                     Write alert in {l.name}

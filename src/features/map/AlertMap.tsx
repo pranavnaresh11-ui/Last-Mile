@@ -1,38 +1,18 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import { Map as MlMap, NavigationControl, Popup, setWorkerUrl, type StyleSpecification } from "maplibre-gl";
+import { Map as MlMap, NavigationControl, Popup } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import type { FeatureCollection, Geometry } from "@/contracts";
 import { formatCount } from "@/components/common/EstimateText";
+import { ensureWorker, WORKER_PATH } from "@/components/map/BaseMap";
+import { BASEMAPS, MAP_COLORS, RASTER_FALLBACK_NOTE, RASTER_FALLBACK_STYLE, STYLE_TIMEOUT_MS, WARNING_PAINT } from "@/components/map/theme";
 import { geometryBounds, legendItems, stepExpression } from "./shading";
 
-export const VECTOR_STYLE = "https://tiles.openfreemap.org/styles/liberty";
-export const STYLE_TIMEOUT_MS = 5000;
-/** Bundlers cannot resolve MapLibre's worker next to the module, so it is served from public/ (copied from the same package version). */
-export const WORKER_PATH = "/maplibre/maplibre-gl-worker.mjs";
-let workerSet = false;
-/** MapLibre needs its worker URL set once per page (shared by every map component). */
-export function ensureWorker() {
-  if (workerSet) return;
-  setWorkerUrl(new URL(WORKER_PATH, window.location.origin).href);
-  workerSet = true;
-}
-
-/** OpenStreetMap raster fallback (spec 16.6), attribution kept visible. */
-export const RASTER_STYLE: StyleSpecification = {
-  version: 8,
-  sources: {
-    osm: {
-      type: "raster",
-      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-      tileSize: 256,
-      attribution: "© OpenStreetMap contributors",
-      maxzoom: 19,
-    },
-  },
-  layers: [{ id: "osm", type: "raster", source: "osm" }],
-};
+/** Shared map setup lives in src/components/map; these names stay exported for the maps that still import them here. */
+export const VECTOR_STYLE = BASEMAPS.dark.style;
+export const RASTER_STYLE = RASTER_FALLBACK_STYLE;
+export { ensureWorker, STYLE_TIMEOUT_MS, WORKER_PATH };
 
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
@@ -78,7 +58,7 @@ export default function AlertMap({ polygon, units }: AlertMapProps) {
     let styleLoaded = false;
     const fallback = setTimeout(() => {
       if (!styleLoaded) {
-        setStyleNote("Base map: OpenStreetMap tiles (the vector map did not load in time).");
+        setStyleNote(RASTER_FALLBACK_NOTE);
         map.setStyle(RASTER_STYLE);
       }
     }, STYLE_TIMEOUT_MS);
@@ -91,15 +71,16 @@ export default function AlertMap({ polygon, units }: AlertMapProps) {
           id: "units-fill",
           type: "fill",
           source: "units",
-          paint: { "fill-color": stepExpression() as never, "fill-opacity": 0.65 },
+          paint: { "fill-color": stepExpression() as never, "fill-opacity": 0.6 },
         });
-        map.addLayer({ id: "units-line", type: "line", source: "units", paint: { "line-color": "#0b1220", "line-width": 0.3 } });
+        map.addLayer({ id: "units-line", type: "line", source: "units", paint: { "line-color": MAP_COLORS.obsidian, "line-width": 0.4 } });
       }
       if (poly && !map.getSource("alert")) {
         const feature = { type: "Feature", geometry: poly, properties: {} } as unknown as GeoJSON.Feature;
         map.addSource("alert", { type: "geojson", data: feature });
-        map.addLayer({ id: "alert-fill", type: "fill", source: "alert", paint: { "fill-color": "#e5484d", "fill-opacity": 0.1 } });
-        map.addLayer({ id: "alert-line", type: "line", source: "alert", paint: { "line-color": "#e5484d", "line-width": 2.5 } });
+        map.addLayer({ id: "alert-fill", type: "fill", source: "alert", paint: WARNING_PAINT.fill });
+        map.addLayer({ id: "alert-casing", type: "line", source: "alert", paint: { "line-color": MAP_COLORS.obsidian, "line-width": 5, "line-opacity": 0.7 } });
+        map.addLayer({ id: "alert-line", type: "line", source: "alert", paint: { "line-color": MAP_COLORS.crimson, "line-width": 2.5 } });
       }
     };
 
@@ -120,7 +101,7 @@ export default function AlertMap({ polygon, units }: AlertMapProps) {
       popup
         .setLngLat(e.lngLat)
         .setHTML(
-          `<div style="color:#0b1220;font-size:13px;line-height:1.4"><strong>${name}</strong><br/>` +
+          `<div><strong>${name}</strong><br/>` +
             `Share with potential language-access needs: ${(share * 100).toFixed(1)}%<br/>` +
             `Estimated people (other than English or Spanish), allocated to the warning: ${other < 100 ? "under 100" : `≈ ${formatCount(other)}`}<br/>` +
             `Inside the warning: ${(fraction * 100).toFixed(0)}% of the tract's area<br/>` +
@@ -151,11 +132,11 @@ export default function AlertMap({ polygon, units }: AlertMapProps) {
       else if (map.isStyleLoaded()) {
         map.addSource("units", { type: "geojson", data: units as unknown as GeoJSON.FeatureCollection });
         map.addLayer(
-          { id: "units-fill", type: "fill", source: "units", paint: { "fill-color": stepExpression() as never, "fill-opacity": 0.65 } },
+          { id: "units-fill", type: "fill", source: "units", paint: { "fill-color": stepExpression() as never, "fill-opacity": 0.6 } },
           map.getLayer("alert-fill") ? "alert-fill" : undefined,
         );
         map.addLayer(
-          { id: "units-line", type: "line", source: "units", paint: { "line-color": "#0b1220", "line-width": 0.3 } },
+          { id: "units-line", type: "line", source: "units", paint: { "line-color": MAP_COLORS.obsidian, "line-width": 0.4 } },
           map.getLayer("alert-fill") ? "alert-fill" : undefined,
         );
       }
@@ -166,11 +147,11 @@ export default function AlertMap({ polygon, units }: AlertMapProps) {
 
   return (
     <figure className="space-y-2" aria-label="Map of the warning area over Census tracts">
-      <div ref={container} className="h-[360px] w-full overflow-hidden rounded-lg border border-border sm:h-[460px]" aria-hidden="true" />
+      <div ref={container} className="h-[360px] w-full overflow-hidden rounded-xl border border-hairline bg-canvas sm:h-[460px]" aria-hidden="true" />
       <figcaption className="space-y-1 text-xs text-muted-foreground">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="inline-flex items-center gap-1">
-            <span className="inline-block h-3 w-5 border-2 border-[#e5484d] bg-[#e5484d]/10" aria-hidden /> Warning area
+            <span className="inline-block h-3 w-5 rounded-[2px] border-2 border-crimson bg-glow" aria-hidden /> Warning area
           </span>
           <span>Share of people with potential language-access needs:</span>
           {legendItems().map((item) => (

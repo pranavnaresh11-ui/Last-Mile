@@ -33,7 +33,7 @@ test("Ida alert page: impact with ranges, PUMA wording, disclaimer, language tab
 test("Write alert in Bengali opens the Studio", async ({ page }) => {
   await page.goto(IDA);
   await page.getByRole("link", { name: "Write alert in Bengali" }).click();
-  await expect(page).toHaveURL(/\/studio\?.*lang=bn/);
+  await expect(page).toHaveURL(/\/translate\/demo-ida-nyc-2021\?.*lang=bn/);
   await expect(page.getByRole("heading", { level: 1, name: "Translation Studio" })).toBeVisible();
 });
 

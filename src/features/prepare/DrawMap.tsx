@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { Map as MlMap, NavigationControl, type GeoJSONSource } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { ensureWorker, RASTER_STYLE, STYLE_TIMEOUT_MS, VECTOR_STYLE } from "@/features/map/AlertMap";
+import { MAP_COLORS, RASTER_FALLBACK_NOTE, SIMULATION_PAINT } from "@/components/map/theme";
 import { START_VIEW } from "./config";
 import type { Vertex } from "./logic";
 
@@ -60,7 +61,7 @@ export default function DrawMap({ vertices, closed, onAdd, onClose }: DrawMapPro
     let styleLoaded = false;
     const fallback = setTimeout(() => {
       if (!styleLoaded) {
-        setStyleNote("Base map: OpenStreetMap tiles (the vector map did not load in time).");
+        setStyleNote(RASTER_FALLBACK_NOTE);
         map.setStyle(RASTER_STYLE);
       }
     }, STYLE_TIMEOUT_MS);
@@ -69,14 +70,14 @@ export default function DrawMap({ vertices, closed, onAdd, onClose }: DrawMapPro
       styleLoaded = true;
       if (map.getSource("draw")) return;
       map.addSource("draw", { type: "geojson", data: dataRef.current });
-      map.addLayer({ id: "draw-fill", type: "fill", source: "draw", filter: ["==", "$type", "Polygon"], paint: { "fill-color": "#a78bfa", "fill-opacity": 0.15 } });
-      map.addLayer({ id: "draw-line", type: "line", source: "draw", filter: ["==", "$type", "LineString"], paint: { "line-color": "#a78bfa", "line-width": 2.5 } });
+      map.addLayer({ id: "draw-fill", type: "fill", source: "draw", filter: ["==", "$type", "Polygon"], paint: SIMULATION_PAINT.fill });
+      map.addLayer({ id: "draw-line", type: "line", source: "draw", filter: ["==", "$type", "LineString"], paint: { "line-color": MAP_COLORS.offWhite, "line-width": 2, "line-dasharray": [2, 2] } });
       map.addLayer({
         id: "draw-points",
         type: "circle",
         source: "draw",
         filter: ["==", "$type", "Point"],
-        paint: { "circle-radius": 5, "circle-color": "#a78bfa", "circle-stroke-color": "#0b1220", "circle-stroke-width": 1.5 },
+        paint: SIMULATION_PAINT.point,
       });
     });
 
@@ -107,7 +108,7 @@ export default function DrawMap({ vertices, closed, onAdd, onClose }: DrawMapPro
 
   return (
     <figure className="space-y-2" aria-label="Map for drawing a simulation area">
-      <div ref={container} className="h-[340px] w-full overflow-hidden rounded-lg border border-lm-simulation/50 sm:h-[440px]" aria-hidden="true" />
+      <div ref={container} className="h-[340px] w-full overflow-hidden rounded-xl border border-dashed border-lm-simulation/60 bg-canvas sm:h-[440px]" aria-hidden="true" />
       <figcaption className="space-y-1 text-xs text-muted-foreground">
         <p>Click to add corners. Double-click or press &ldquo;Close shape&rdquo; to finish. Census data in this build covers New York State.</p>
         {styleNote ? <p>{styleNote}</p> : null}

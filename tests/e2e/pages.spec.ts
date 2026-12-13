@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { expectNoGreenPass } from "./helpers";
 
 test("Honesty Center says Not measured yet and shows no sample numbers", async ({ page }) => {
-  await page.goto("/honesty");
+  await page.goto("/analytics");
   await expect(page.getByRole("heading", { level: 1, name: "Honesty Center" })).toBeVisible();
   await expect(page.getByText("Not measured yet.", { exact: true })).toBeVisible();
   await expect(page.getByText(/we do not show sample numbers/)).toBeVisible();
@@ -11,7 +11,7 @@ test("Honesty Center says Not measured yet and shows no sample numbers", async (
 });
 
 test("Break it: plant buttons wait for text, check shows only the server's answer", async ({ page }) => {
-  await page.goto("/check");
+  await page.goto("/analytics/check");
   await expect(page.getByRole("heading", { level: 1, name: "Break it" })).toBeVisible();
   const box = page.getByRole("textbox", { name: "Translated alert text" });
   await expect(page.getByRole("button", { name: 'Remove a "do not"' })).toBeDisabled();
