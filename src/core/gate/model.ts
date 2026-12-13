@@ -168,6 +168,8 @@ export interface ModelChecksOutput {
   backFacts: AlertFacts | null;
   /** true when the back-translation and comparator calls both ran (verifier id goes on the result). */
   ran: boolean;
+  /** Model that answered the checker calls (back-translation, comparator); differs from the configured one after a quota fallback. */
+  verifierModelUsed?: string | null;
 }
 
 /** 11.4. Never throws except a per-IP rate limit (the route answers 429). */
@@ -191,8 +193,11 @@ export async function runModelChecks(input: GateInput, deps: GateDeps): Promise<
 
   // 1. back-translation: candidate text and language name only.
   let bt;
+  let usedModel: string | null = null;
   try {
-    bt = (await backTranslate(deps.llm, languageName, input.candidateText, ctx)).value;
+    const r = await backTranslate(deps.llm, languageName, input.candidateText, ctx);
+    bt = r.value;
+    usedModel = r.model;
   } catch (err) {
     return none(failReason(err));
   }
@@ -207,6 +212,7 @@ export async function runModelChecks(input: GateInput, deps: GateDeps): Promise<
       backTranslation: bt.back_translation,
       backFacts: bt.facts,
       ran: true,
+      verifierModelUsed: usedModel,
     };
   }
 
@@ -222,10 +228,12 @@ export async function runModelChecks(input: GateInput, deps: GateDeps): Promise<
   // 3. comparator: fresh context, fact records only.
   let comparator: CheckResult[];
   try {
-    comparator = comparatorRows((await compareFacts(deps.llm, facts, bt.facts, ctx)).value);
+    const r = await compareFacts(deps.llm, facts, bt.facts, ctx);
+    usedModel = r.model;
+    comparator = comparatorRows(r.value);
   } catch (err) {
     comparator = skipAll(failReason(err), ["fact_protective_action", "fact_direction", "fact_location", "fact_hazard", "no_added_instruction"]);
   }
 
-  return { checks: order([btRow, ...deterministic, ...comparator]), backTranslation: bt.back_translation, backFacts: bt.facts, ran: true };
+  return { checks: order([btRow, ...deterministic, ...comparator]), backTranslation: bt.back_translation, backFacts: bt.facts, ran: true, verifierModelUsed: usedModel };
 }

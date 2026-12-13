@@ -181,8 +181,11 @@ export async function composeLoop(input: ComposeInput, deps: GateDeps): Promise<
   for (let n = 1; n <= MAX_COMPOSE_ATTEMPTS; n++) {
     const prev = attempts.at(-1);
     let out: ComposerOutput;
+    let generatorUsed = llm.generatorModel;
     try {
-      out = (await composeDraft(llm, prompt, input.composeSource, facts, prev ? { reasons: feedback, previousText: prev.candidateText } : undefined, { clientKey: deps.clientKey ?? null })).value;
+      const r = await composeDraft(llm, prompt, input.composeSource, facts, prev ? { reasons: feedback, previousText: prev.candidateText } : undefined, { clientKey: deps.clientKey ?? null });
+      out = r.value;
+      generatorUsed = r.model;
     } catch (err) {
       if (err instanceof BudgetExceededError && err.code === "rate_limited") throw err;
       logModelFailure("compose_message", err);
@@ -191,7 +194,7 @@ export async function composeLoop(input: ComposeInput, deps: GateDeps): Promise<
       return done(noDraftGate(input, facts, why, deps), [], null, `No draft: ${why}`, "needs_human");
     }
     last = out;
-    const gate = await runGate(gateInput(input, out.text, facts, llm.generatorModel, llm.verifierModel), deps);
+    const gate = await runGate(gateInput(input, out.text, facts, generatorUsed, (llm.servingModel?.(llm.verifierModel) ?? llm.verifierModel)), deps);
     attempts.push({ attempt: n, candidateText: out.text, gate, feedbackGiven: feedback });
     if (out.cannot_fit) {
       return done(gate, attempts, out, out.reason?.trim() || "The protective action and its hazard do not both fit in this format.", "needs_human");

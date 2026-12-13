@@ -32,7 +32,7 @@ export async function runGate(input: GateInput, deps: GateDeps): Promise<GateCor
     charCount: countText(input.candidateText, input.format),
     modelIds: {
       generator: input.generatorModelId,
-      verifier: model.ran ? (deps.llm?.verifierModel ?? null) : null,
+      verifier: model.ran ? (model.verifierModelUsed ?? deps.llm?.verifierModel ?? null) : null,
       extractor: input.source.facts ? (input.source.factsModelId ?? null) : null,
     },
     checkedAt: deps.now().toISOString(),

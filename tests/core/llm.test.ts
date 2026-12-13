@@ -621,9 +621,11 @@ describe("toClaudeJsonSchema", () => {
 
 describe("createLlmClientFromEnv with Claude", () => {
   const opts = { generate: fakeGenerate([]), fetch: fakeFetch([]), claudeCreate: fakeClaude([]) };
-  it("Anthropic key wins over Groq for the verifier; the generator stays Gemini", () => {
+  it("O-1 order: Groq checks when its key is set (Claude is the fallback); Claude checks when only it has a key", () => {
     const c = createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, GROQ_API_KEY: FAKE_GROQ_KEY, ANTHROPIC_API_KEY: FAKE_ANT_KEY }, opts);
-    expect([c?.generatorModel, c?.verifierModel]).toEqual(["gemini-3.5-flash-lite", "claude:claude-sonnet-5-5"]);
+    expect([c?.generatorModel, c?.verifierModel]).toEqual(["gemini-3.5-flash-lite", "groq:openai/gpt-oss-120b"]);
+    const d = createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, ANTHROPIC_API_KEY: FAKE_ANT_KEY }, opts);
+    expect(d?.verifierModel).toBe("claude:claude-sonnet-5-5");
   });
   it("LLM_VERIFIER_MODEL can pick Opus; null when a claude: model has no key", () => {
     const c = createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, ANTHROPIC_API_KEY: FAKE_ANT_KEY, LLM_VERIFIER_MODEL: "claude:claude-opus-5-5" }, opts);
@@ -639,5 +641,89 @@ describe("createLlmClientFromEnv with Claude", () => {
     };
     expect(await run({})).toBeUndefined();
     expect(await run({ LLM_VERIFIER_THINKING: "low" })).toBe("low");
+  });
+});
+
+// ---------- O-1 quota fallback (R-B-3) ----------
+describe("quota fallback (TEAM.md O-1)", () => {
+  const ok = (answer: string) => groqOk(JSON.stringify({ answer }));
+  const r429 = (): FakeReply => ({ status: 429, body: { error: { message: "Rate limit reached (tokens per day)", type: "tokens" } }, headers: { "retry-after": "105" } });
+  function fbClient(groqReplies: FakeReply[], claudeReplies: Array<ClaudeReply | Error>, holdMs = 60_000) {
+    const fetch = fakeFetch(groqReplies);
+    const claudeCreate = fakeClaude(claudeReplies);
+    const llm = createLlmClient({
+      apiKey: FAKE_KEY,
+      groqApiKey: FAKE_GROQ_KEY,
+      anthropicApiKey: FAKE_ANT_KEY,
+      generatorModel: "gemini-3.5-flash-lite",
+      verifierModel: "groq:openai/gpt-oss-120b",
+      fallbacks: { "groq:openai/gpt-oss-120b": "claude:claude-sonnet-5-5" },
+      fallbackHoldMs: holdMs,
+      fetch,
+      claudeCreate,
+      cache: new LruCache(),
+      budget: new BudgetGuard({ cap: 20 }),
+      retryDelayMs: 0,
+    });
+    return { llm, fetch, claudeCreate };
+  }
+  const vArgs = { ...args, model: "groq:openai/gpt-oss-120b" };
+
+  it("primary answers when it has quota, and the result names it", async () => {
+    const { llm, claudeCreate } = fbClient([ok("groq")], []);
+    const r = await llm.callJsonDetailed(vArgs);
+    expect([r.value.answer, r.model]).toEqual(["groq", "groq:openai/gpt-oss-120b"]);
+    expect(claudeCreate.calls).toHaveLength(0);
+  });
+  it("a 429 goes straight to Claude (no wait, no second Groq try), the result names Claude, and Groq is held off", async () => {
+    const { llm, fetch, claudeCreate } = fbClient([r429(), ok("never")], [claudeOk(JSON.stringify({ answer: "claude" })), claudeOk(JSON.stringify({ answer: "claude2" }))]);
+    const r = await llm.callJsonDetailed(vArgs);
+    expect([r.value.answer, r.model]).toEqual(["claude", "claude:claude-sonnet-5-5"]);
+    expect(fetch.calls).toHaveLength(1);
+    expect(llm.servingModel?.("groq:openai/gpt-oss-120b")).toBe("claude:claude-sonnet-5-5");
+    const r2 = await llm.callJsonDetailed({ ...vArgs, user: "second" });
+    expect(r2.model).toBe("claude:claude-sonnet-5-5");
+    expect(fetch.calls).toHaveLength(1); // held off: Groq not called again
+    expect(claudeCreate.calls).toHaveLength(2);
+  });
+  it("the hold expires and Groq is tried again", async () => {
+    const { llm, fetch } = fbClient([r429(), ok("groq back")], [claudeOk(JSON.stringify({ answer: "claude" }))], 0);
+    await llm.callJsonDetailed(vArgs);
+    const r = await llm.callJsonDetailed({ ...vArgs, user: "later" });
+    expect([r.value.answer, r.model]).toEqual(["groq back", "groq:openai/gpt-oss-120b"]);
+    expect(fetch.calls).toHaveLength(2);
+  });
+  it("non-quota errors (400) do not fall back", async () => {
+    const { llm, claudeCreate } = fbClient([{ status: 400, body: { error: { message: "bad request" } } }], [claudeOk("{}")]);
+    await expect(llm.callJsonDetailed(vArgs)).rejects.toMatchObject({ kind: "api", status: 400 });
+    expect(claudeCreate.calls).toHaveLength(0);
+  });
+  it("env: unpinned Groq checker gets the Sonnet fallback, unpinned Gemini writer gets Opus; a pinned checker has none", () => {
+    const o = { generate: fakeGenerate([]), fetch: fakeFetch([]), claudeCreate: fakeClaude([]) };
+    const c = createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, GROQ_API_KEY: FAKE_GROQ_KEY, ANTHROPIC_API_KEY: FAKE_ANT_KEY }, o)!;
+    expect(c.servingModel?.(c.verifierModel)).toBe("groq:openai/gpt-oss-120b");
+    const pinned = createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, GROQ_API_KEY: FAKE_GROQ_KEY, ANTHROPIC_API_KEY: FAKE_ANT_KEY, LLM_VERIFIER_MODEL: "groq:openai/gpt-oss-120b" }, o)!;
+    expect(pinned.verifierModel).toBe("groq:openai/gpt-oss-120b");
+  });
+  it("env: a pinned Groq checker that hits 429 does NOT switch to Claude", async () => {
+    const fetch = fakeFetch([r429(), r429()]);
+    const claudeCreate = fakeClaude([claudeOk(JSON.stringify({ answer: "claude" }))]);
+    const c = createLlmClientFromEnv(
+      { GEMINI_API_KEY: FAKE_KEY, GROQ_API_KEY: FAKE_GROQ_KEY, ANTHROPIC_API_KEY: FAKE_ANT_KEY, LLM_VERIFIER_MODEL: "groq:openai/gpt-oss-120b" },
+      { fetch, claudeCreate, cache: new LruCache(), budget: new BudgetGuard({ cap: 5 }), retryDelayMs: 0 },
+    )!;
+    await expect(c.callJsonDetailed({ ...args, model: c.verifierModel })).rejects.toMatchObject({ status: 429 });
+    expect(claudeCreate.calls).toHaveLength(0);
+  });
+  it("env: an unpinned Groq checker that hits 429 is answered by Claude Sonnet 5.5", async () => {
+    const fetch = fakeFetch([r429()]);
+    const claudeCreate = fakeClaude([claudeOk(JSON.stringify({ answer: "claude" }))]);
+    const c = createLlmClientFromEnv(
+      { GEMINI_API_KEY: FAKE_KEY, GROQ_API_KEY: FAKE_GROQ_KEY, ANTHROPIC_API_KEY: FAKE_ANT_KEY },
+      { fetch, claudeCreate, cache: new LruCache(), budget: new BudgetGuard({ cap: 5 }), retryDelayMs: 0 },
+    )!;
+    const r = await c.callJsonDetailed({ ...args, model: c.verifierModel });
+    expect(r.model).toBe("claude:claude-sonnet-5-5");
+    expect(claudeCreate.calls[0]!.model).toBe("claude-sonnet-5-5");
   });
 });

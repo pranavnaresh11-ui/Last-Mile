@@ -41,6 +41,8 @@ export interface LlmClient {
   callJson<T>(args: CallJsonArgs<T>): Promise<T>;
   /** Same as callJson, plus whether the result came from the cache. */
   callJsonDetailed<T>(args: CallJsonArgs<T>): Promise<CallJsonResult<T>>;
+  /** The model that currently answers calls sent to `model`: its fallback while `model` is out of quota, else `model`. */
+  servingModel?(model: string): string;
 }
 
 export type LlmErrorKind = "timeout" | "network" | "api" | "invalid_output" | "blocked";
@@ -101,6 +103,14 @@ export interface LlmClientOptions {
    * Sent as Gemini `thinkingLevel`, as Groq `reasoning_effort`, or as Claude `output_config.effort`.
    */
   thinking?: Record<string, string | undefined>;
+  /**
+   * TEAM.md O-1 quota fallback: primary model id -> fallback model id. When a call to the primary gets HTTP 429
+   * (rate or daily quota), it is answered by the fallback at once, and the primary is skipped for
+   * `fallbackHoldMs`. Results report the model that answered. A pinned model has no entry here.
+   */
+  fallbacks?: Record<string, string>;
+  /** How long a primary that returned 429 is skipped (ms). Default 10 minutes. */
+  fallbackHoldMs?: number;
 }
 
 export const DEFAULT_TIMEOUT_MS = 40_000;
@@ -227,6 +237,10 @@ export function createLlmClient(opts: LlmClientOptions): LlmClient {
   const jsonObjectOnly = new Set<string>();
   /** retry-after (ms) from a Groq 429, keyed by the error it produced. */
   const retryAfterMsOf = new WeakMap<LlmError, number>();
+  const fallbacks = opts.fallbacks ?? {};
+  const fallbackHoldMs = opts.fallbackHoldMs ?? 10 * 60_000;
+  /** Primary model id -> time (ms) until which it is treated as out of quota. */
+  const quotaOutUntil = new Map<string, number>();
 
   async function geminiText<T>(args: CallJsonArgs<T>, user: string, level: string | undefined, signal: AbortSignal): Promise<string | undefined> {
     const res = await generate({
@@ -353,7 +367,31 @@ export function createLlmClient(opts: LlmClientOptions): LlmClient {
     return r.success ? { ok: true, value: r.data } : { ok: false, error: r.error.message.slice(0, 1500) };
   }
 
+  function fallbackFor(model: string): string | undefined {
+    const fb = fallbacks[model];
+    return fb && fb !== model ? fb : undefined;
+  }
+
+  function servingModel(model: string): string {
+    const fb = fallbackFor(model);
+    return fb && (quotaOutUntil.get(model) ?? 0) > Date.now() ? fb : model;
+  }
+
+  /** O-1: primary first; on 429 the same call goes to the fallback (no wait), and the primary is held off. */
   async function callJsonDetailed<T>(args: CallJsonArgs<T>): Promise<CallJsonResult<T>> {
+    const fb = fallbackFor(args.model);
+    if (!fb) return callOnModel(args, false);
+    if (servingModel(args.model) === fb) return callOnModel({ ...args, model: fb }, false);
+    try {
+      return await callOnModel(args, true);
+    } catch (err) {
+      if (!(err instanceof LlmError) || err.status !== 429) throw err;
+      quotaOutUntil.set(args.model, Date.now() + fallbackHoldMs);
+      return callOnModel({ ...args, model: fb }, false);
+    }
+  }
+
+  async function callOnModel<T>(args: CallJsonArgs<T>, failFastOn429: boolean): Promise<CallJsonResult<T>> {
     const key = cacheKey([args.model, PROMPT_VERSION, args.toolName, args.temperature, args.system, args.user]);
     if (!args.noCache) {
       const hit = cache.get(key);
@@ -370,6 +408,8 @@ export function createLlmClient(opts: LlmClientOptions): LlmClient {
         raw = (await once(args, user)).raw;
       } catch (err) {
         if (err instanceof BudgetExceededError) throw err;
+        // With a fallback waiting, a 429 goes straight to it instead of waiting out the retry.
+        if (failFastOn429 && err instanceof LlmError && err.status === 429) throw err;
         if (attempt === 1 && isTransient(err)) {
           // Rate limits (429) and overload (503) clear after a few seconds; an instant retry fails again.
           // Groq sends retry-after with its per-minute token limit; honour it, within a bound.
@@ -395,6 +435,7 @@ export function createLlmClient(opts: LlmClientOptions): LlmClient {
     generatorModel: opts.generatorModel,
     verifierModel: opts.verifierModel,
     callJsonDetailed,
+    servingModel,
     callJson: async (args) => (await callJsonDetailed(args)).value,
   };
 }
@@ -423,24 +464,34 @@ export const DEFAULT_GENERATOR_MODEL = "gemini-3.5-flash-lite";
 export const DEFAULT_VERIFIER_MODEL = "gemini-3.8-flash";
 /** Verifier when GROQ_API_KEY is set (A-009 follow-up: same catches on the eval set, ~1-2 s vs 20-60 s, no 429 bursts). */
 export const DEFAULT_GROQ_VERIFIER_MODEL = "groq:openai/gpt-oss-120b";
-/** Verifier when ANTHROPIC_API_KEY is set (wins over Groq): a third model family, no free-tier daily token cap.
- *  Sonnet 5.5 by team choice (half the Opus 5.5 price); LLM_VERIFIER_MODEL=claude:claude-opus-5-5 switches. */
+/** Checker fallback (TEAM.md O-1) when Groq is out of quota, and the checker when only ANTHROPIC_API_KEY is set.
+ *  Sonnet 5.5 by team choice (half the Opus 5.5 price). */
 export const DEFAULT_CLAUDE_VERIFIER_MODEL = "claude:claude-sonnet-5-5";
+/** Writer fallback (O-1) when Gemini is out of quota: a different Claude model from the checker fallback. */
+export const DEFAULT_CLAUDE_GENERATOR_MODEL = "claude:claude-opus-5-5";
 
 /**
- * Model choice: LLM_*_MODEL, else for the verifier the Claude default when ANTHROPIC_API_KEY is set,
- * else the Groq default when GROQ_API_KEY is set,
- * else GEMINI_MODEL / GEMINI_VERIFIER_MODEL, else the Gemini defaults.
+ * Model choice (TEAM.md O-1): LLM_*_MODEL pins one model with no fallback. Otherwise the writer is GEMINI_MODEL or
+ * the Gemini default, and the checker is Groq when GROQ_API_KEY is set, else Claude Sonnet 5.5 when
+ * ANTHROPIC_API_KEY is set, else GEMINI_VERIFIER_MODEL / the Gemini default. With ANTHROPIC_API_KEY, an unpinned
+ * Gemini or Groq primary falls back to Claude on 429 (writer: Opus 5.5, checker: Sonnet 5.5).
  * null when a chosen model's key is missing: callers show "model check unavailable (no API key)".
  */
 export function createLlmClientFromEnv(env: LlmEnv = process.env, overrides: Partial<LlmClientOptions> = {}): LlmClient | null {
   const apiKey = env.GEMINI_API_KEY?.trim() ?? "";
   const groqApiKey = env.GROQ_API_KEY?.trim() ?? "";
   const anthropicApiKey = env.ANTHROPIC_API_KEY?.trim() ?? "";
-  const generatorModel = env.LLM_GENERATOR_MODEL?.trim() || env.GEMINI_MODEL?.trim() || DEFAULT_GENERATOR_MODEL;
+  const generatorPin = env.LLM_GENERATOR_MODEL?.trim() || undefined;
+  const verifierPin = env.LLM_VERIFIER_MODEL?.trim() || undefined;
+  const generatorModel = generatorPin || env.GEMINI_MODEL?.trim() || DEFAULT_GENERATOR_MODEL;
   const verifierModel =
-    env.LLM_VERIFIER_MODEL?.trim() ||
-    (anthropicApiKey ? DEFAULT_CLAUDE_VERIFIER_MODEL : groqApiKey ? DEFAULT_GROQ_VERIFIER_MODEL : env.GEMINI_VERIFIER_MODEL?.trim() || DEFAULT_VERIFIER_MODEL);
+    verifierPin ||
+    (groqApiKey ? DEFAULT_GROQ_VERIFIER_MODEL : anthropicApiKey ? DEFAULT_CLAUDE_VERIFIER_MODEL : env.GEMINI_VERIFIER_MODEL?.trim() || DEFAULT_VERIFIER_MODEL);
+  const fallbacks: Record<string, string> = {};
+  if (anthropicApiKey) {
+    if (!generatorPin && !isClaudeModel(generatorModel)) fallbacks[generatorModel] = DEFAULT_CLAUDE_GENERATOR_MODEL;
+    if (!verifierPin && !isClaudeModel(verifierModel) && verifierModel !== generatorModel) fallbacks[verifierModel] = DEFAULT_CLAUDE_VERIFIER_MODEL;
+  }
   const hasKeyFor = (model: string) => Boolean(isClaudeModel(model) ? anthropicApiKey : isGroqModel(model) ? groqApiKey : apiKey);
   if (!hasKeyFor(generatorModel) || !hasKeyFor(verifierModel)) return null;
   const timeout = Number.parseInt(env.LLM_TIMEOUT_MS ?? "", 10);
@@ -456,6 +507,9 @@ export function createLlmClientFromEnv(env: LlmEnv = process.env, overrides: Par
     // flood water, negated}) in 2 of 2 probes and caused false alarms; "medium" followed it 2 of 2 (~2 s).
     (verifierModel === DEFAULT_GROQ_VERIFIER_MODEL ? "medium" : verifierModel === DEFAULT_VERIFIER_MODEL ? "low" : undefined);
   const thinking: Record<string, string | undefined> = { [generatorModel]: genLevel, [verifierModel]: verLevel };
+  // Claude fallbacks: unset = API default effort; LLM_*_THINKING applies to them too.
+  if (fallbacks[verifierModel]) thinking[fallbacks[verifierModel]] = env.LLM_VERIFIER_THINKING?.trim() || undefined;
+  if (fallbacks[generatorModel]) thinking[fallbacks[generatorModel]] = env.LLM_GENERATOR_THINKING?.trim() || undefined;
   return createLlmClient({
     apiKey,
     groqApiKey,
@@ -463,6 +517,7 @@ export function createLlmClientFromEnv(env: LlmEnv = process.env, overrides: Par
     generatorModel,
     verifierModel,
     thinking,
+    fallbacks,
     timeoutMs: Number.isFinite(timeout) && timeout > 0 ? timeout : DEFAULT_TIMEOUT_MS,
     minIntervalMs: Number.isFinite(minInterval) && minInterval > 0 ? minInterval : 0,
     ...overrides,

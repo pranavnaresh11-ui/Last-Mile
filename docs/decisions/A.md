@@ -286,3 +286,28 @@ None of these loosen the protective-action, direction, location or negation rule
 | bn-radio | failed (fact_protective_action) |
 
 The bn failures are mostly real: "turn around" dropped, "do not drive into flood water" reduced to "do not drive", and an exception garbled into "no instruction". One is strict: "or under an evacuation order" dropped. The Groq-checked p1 results are kept in `data/demo/compose/superseded/groq/`.
+
+## R-B-3: TEAM.md O-1 provider order and quota fallback, 2026-12-13 10:00 ET
+
+O-1 (human decision): Gemini writes, Groq checks, and Claude is the fallback when a primary runs out. This replaces my 08:40 "Claude wins over Groq" default.
+
+**Model choice:**
+- **Checker:** `groq:openai/gpt-oss-120b` when GROQ_API_KEY is set, else `claude:claude-sonnet-5-5` when ANTHROPIC_API_KEY is set, else Gemini.
+- **Writer:** GEMINI_MODEL or the default.
+
+**Fallback (only with ANTHROPIC_API_KEY, only for unpinned models):**
+- A call that gets HTTP 429 from its primary goes straight to Claude. There is no wait and no second primary try, because Groq's daily-cap retry-after is 105 s.
+- The checker falls back to Sonnet 5.5. The writer falls back to Opus 5.5, so writer and checker never share a model.
+- The primary is then skipped for 10 minutes (`fallbackHoldMs`).
+- Other errors (400, timeout, invalid output) do not fall back.
+
+**Pins:**
+- LLM_VERIFIER_MODEL / LLM_GENERATOR_MODEL pin one model with no fallback. B-009 pins `claude:claude-sonnet-5-5`, so its published miss rate comes from a single model; that behaviour is unchanged.
+
+**Recording the model that answered:**
+- `CallJsonResult.model` is now the model that answered.
+- The gate records it in `modelIds.verifier` (from the back-translation and comparator results) and `modelIds.generator` (from the composer result).
+- The extractor id uses the model currently serving the verifier.
+- `/api/health` still shows the configured primaries.
+
+**Production note:** Vercel currently pins `LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5`, which matches the B-009 numbers. Removing that pin gives the O-1 default: Groq first, Claude on quota-out.

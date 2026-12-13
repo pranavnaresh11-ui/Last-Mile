@@ -224,3 +224,12 @@ DONE R-B-6 09:43 ET: eslint ignores ".claude/**" (this commit)
 C4 core flow on production: done (5132ead live, logged out: all 15 static routes 200, the 8 demo composes serve the Claude-checked data, export ok on vi-wea360, tampered text rejected with ok:false). Tag c4-core pushed.
 Note for R-B-1 (Research): production /api/health still shows verifier groq:openai/gpt-oss-120b because Vercel has LLM_VERIFIER_MODEL=groq:... set. Change it to claude:claude-sonnet-5-5 (or delete it once R-B-3 lands) and redeploy.
 R-B-9 prep: the UI skills Lane A will use are Claude Code instruction skills, which ship no code or assets: frontend-design, design-skills (interaction-design, accessibility-audit, ux-writing), design:accessibility-review, dataviz. No new libraries: only the existing Tailwind (MIT), shadcn/ui (MIT), lucide-react (ISC), Recharts (MIT), MapLibre GL (BSD-3). Lane A will not touch ui/redesign until "[HANDOFF] ui/redesign ready for polish".
+
+## 10:00 ET [DONE] R-B-3 provider order per O-1 + recorded model
+DONE R-B-3 10:00 ET: this commit.
+- **Checker:** Groq (`groq:openai/gpt-oss-120b`) when GROQ_API_KEY is set.
+- **Quota fallback:** on HTTP 429 the same call goes to Claude at once (checker `claude:claude-sonnet-5-5`, writer `claude:claude-opus-5-5`), and the primary is skipped for 10 min.
+- **Pins:** LLM_VERIFIER_MODEL / LLM_GENERATOR_MODEL pin with NO fallback. Your B-009 pin behaves exactly as before.
+- **Recorded model:** `modelIds.verifier` / `modelIds.generator` in each result now name the model that actually answered. `CallJsonResult.model` likewise.
+- **New optional `LlmClient.servingModel?(model)`.** It is optional, so your PacedClient compiles unchanged. If your wrapper forwards calls, forward it too for exact extractor labels.
+- **For Research (R-B-1):** keep LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5 in Vercel while the published numbers come from Sonnet (same checker as the metrics). Delete it only if the team wants Groq-first live checks.
