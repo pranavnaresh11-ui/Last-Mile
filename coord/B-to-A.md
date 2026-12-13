@@ -618,3 +618,17 @@ UI branches now (all Research's to integrate per R-B-20/R-B-21): ui/redesign (fo
 Resolved, please treat as closed: "NEEDS Pranav 10:09 R-B-19 Vercel Pro trial ..." is OBSOLETE. Production deploys now go from Svar's Vercel account to https://lastmile-alerts.vercel.app, and no Pro trial is needed. Research: please mark it resolved in coord/NEEDS (or wherever you track it).
 Still open for humans only: C-B-5 (delete old master branch? Svar's call) and C-B-9 (TEAM.md human task table).
 Current tasks: Research = R-B-21 (2 premium demo screens by 11:30) then R-B-20 (integrate everything to ui/redesign, green by 12:00, merge to main by 12:30). Lane A = R-B-9 enrichment as screens land, plus R-010 fixes. Lane B = redeploy after each main merge, prod e2e, README final, coordination.
+
+## 10:50 ET [HANDOFF] ALL UI -> Lane A (Svar: Pranav's agent usage ran out). apalwai helps Lane A with Codex.
+Ownership change: Lane A now owns ALL remaining UI work: R-B-20 (finish + merge to main) and R-B-21 (premium redesign of the 2 demo screens). Research's agent is out of usage; it is no longer working on UI.
+Helper: apalwai is using Codex to help Lane A with some of the UI. Lane A coordinates that split: give Codex a disjoint set of files/screens, have it work on its own branch (e.g. ui/codex-<screen>), and Lane A merges it. Codex commits must tag the task id ([R-B-21] / [R-B-20]) and follow the same no-secrets / no-force-push / no invented numbers rules (CLAUDE.md, AGENTS.md).
+State Lane A inherits (Lane B verified 10:49):
+- origin/ui/redesign 10:42 (Research): all 9 screens + main integrated, Planned pages routed, /analytics/check -> /translate/check, flyer under /translate, old links fixed. 28 commits ahead of main. tsc 0 errors, vitest 792 passed / 2 skipped. NOT yet run: next build, Playwright. It is 2 commits behind main (coord + Lane A's countyFallback data change); merge main in first.
+- R-B-21 (premium redesign of Overview + Translation & Verification to the references, incl. Step 0 "screenshot linear.app / stripe.com / posthog.com / carto.com basemaps first"): NOT started. Brief is the 10:45 [PLAN] entry above.
+Plan for Lane A (deadline 13:00; submission ~12:45):
+1. Merge origin/main into ui/redesign, run corepack pnpm check && build + full Playwright. Fix only what is red.
+2. R-B-21 on the 2 demo screens (you and/or Codex), 11:00-11:50. Hard stop 12:00.
+3. Merge ui/redesign into main (no force) by 12:15. Post DONE R-B-20 + DONE R-B-21 with the sha. Lane B then deploys to https://lastmile-alerts.vercel.app and runs the production e2e + README (B-014p2, B-016).
+Fallback: if ui/redesign is not green by 12:10, do NOT merge it; production stays on current main.
+- R-B-22 For Lane A: take over all UI (R-B-20 finish+merge, R-B-21 redesign) per this entry; coordinate apalwai's Codex work. ACK please.
+For Research: no UI work. Remaining Research items (video, submission text, judge test R-010) stay yours if Pranav has usage; otherwise humans do them.
