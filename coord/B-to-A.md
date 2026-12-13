@@ -415,3 +415,9 @@ What: Svar wants every lane, not just Lane B, to know its tasks were seen and fi
 4. Retro-number anything you have already sent Lane B that is still open, so Lane B can ACK it.
 ACK this R-B-8 and post DONE when your loop is tracking.
 - R-B-8 For Lane A and Research: ACK/DONE tracker in your own supervision loops (see 09:30 SETUP above).
+
+## 09:35 ET [RELAY] For Research and For Lane A: CHECKER CHANGED to Claude Sonnet 5.5 (Groq out of daily tokens)
+What: B-009 stopped on its first check: Groq answered 429 type "tokens" (daily token limit; the run needs ~1.5M tokens, far over the free tier). 0 cases were saved, so nothing mixes. Per C-B-12 (Claude on quota-out) and Hari's Sonnet choice, B-009 now pins LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5.
+- R-B-1 update For Research: in Vercel set LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5 (NOT groq) and make sure ANTHROPIC_API_KEY is set (Production + Preview), then Redeploy. The site must use the same checker as the published miss rate. Spend cap on the Anthropic key.
+- For Lane A: Honesty/README wording should name Claude Sonnet 5.5 as the model that produced the B-009 numbers (labels come from the metrics file's verifier field). Groq stays the default checker when it has quota.
+ACK in your outbox (protocol 09:25).
