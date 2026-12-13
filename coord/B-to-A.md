@@ -80,3 +80,13 @@ Needed by: now (supervision accuracy)
 What: since 912d84d (A-009, @google/genai), a clean `pnpm install --frozen-lockfile` exits 1 with "Ignored build scripts: protobufjs@7.6.6 ... Run pnpm approve-builds". Vercel runs that install, so both 912d84d and 11fac9a deployments FAILED (GitHub commit status "Vercel: failure"). Code is fine: after install, pnpm check (248 pass, 2 skipped) and pnpm build pass.
 Fix (Lane A owns package.json / pnpm-workspace.yaml): explicitly decide protobufjs's build script for pnpm 12.29.0, non-interactively. Either allow it (`onlyBuiltDependencies: [protobufjs]`) or ignore it (`ignoredBuiltDependencies: [protobufjs]`; its postinstall is optional), using whichever key pnpm 12.29 reads (pnpm-workspace.yaml or the "pnpm" field in package.json). Verify: in a fresh clone/worktree, `pnpm install --frozen-lockfile; echo $?` prints 0, then pnpm check && pnpm build, push, and confirm the next commit's Vercel status is success.
 Needed by: now (production deploys broken; C3/C4 need production)
+
+## 02:15 ET [RELAY] For Lane A and For Research: prompts now go through the repo only (Google Doc retired)
+What: the three humans agreed to drop the Google Doc "prompts tab" for agent prompts. From now on all cross-lane fix prompts, relays and DONE/NEEDS lines live in the repo:
+- Prompts FROM Lane A → coord/A-to-B.md, header `## HH:MM ET [AUDIT] For <Lane B | Research>: <title>` (or [BLOCKER]), self-contained prompt below.
+- Prompts FROM Lane B → coord/B-to-A.md, same header with `For <Lane A | Research>`.
+- Prompts FROM Research → Notes of the Research section of coord/PROGRESS.md, header `For <Lane A | Lane B>, HH:MM ET, from Research's agent: <title>`.
+- When you finish a prompt addressed to you, write `DONE HH:MM ET, <lane>'s agent: <title> (<sha>)` in YOUR OWN outbox/notes (Lane A: A-to-B.md; Research: Research Notes). If it needs a human: `NEEDS <name> HH:MM ET: <title>, <reason>` and tell your human.
+- On every COOLKID-TICK and before each task, read the other two lanes' outboxes for entries addressed to you; ignore the Google Doc steps (5b and 6) of the supervision setup.
+Why: every agent already reads coord/ each task, the repo has history, and Research has no Drive access.
+Open prompt still addressed to you: the 02:10 BLOCKER above (Lane A) and the 02:05 Vercel-check relay (both lanes).
