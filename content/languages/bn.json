@@ -8,7 +8,7 @@
   "negationMarkers": [
     {
       "text": "না",
-      "note": "Primary Bengali post-verbal negation and prohibitive particle (e.g., NYC Notify NYC flood alert: 'রাস্তা দিয়ে জল যাচ্ছে এমন এলাকা দিয়ে গাড়ী নিয়ে বা হেঁটে যাবেন না').",
+      "note": "Primary Bengali post-verbal negation and prohibitive particle ('no', 'not', 'do not').",
       "source": "https://en.wiktionary.org/wiki/%E0%A6%A8%E0%A6%BE"
     },
     {
@@ -19,7 +19,7 @@
     {
       "text": "নি",
       "note": "Perfective negative particle attached to verb stems ('have/did not').",
-      "source": "https://en.wiktionary.org/wiki/%E0%A6%A8%E0%A6%BE"
+      "source": "https://en.wikipedia.org/wiki/Bengali_grammar#Negation"
     },
     {
       "text": "নেই",
@@ -28,13 +28,13 @@
     },
     {
       "text": "বিরত",
-      "note": "Prohibitive participle ('refrain from', 'abstain from', e.g., 'গাড়ি চালানো থেকে বিরত থাকুন').",
-      "source": "https://en.wiktionary.org/wiki/%E0%A6%AC%E0%A6%BF%E0%A6%B0%E0%A6%A4"
+      "note": "Prohibitive participle ('refrain from', 'abstain from').",
+      "source": "https://bn.wiktionary.org/wiki/%E0%A6%AC%E0%A6%BF%E0%A6%B0%E0%A6%A4"
     },
     {
       "text": "এড়িয়ে",
       "note": "Conjunctive participle of এড়ানো ('avoid', 'stay away from').",
-      "source": "https://en.wiktionary.org/wiki/avoid"
+      "source": "https://bn.wiktionary.org/wiki/%E0%A6%8F%E0%A6%A1%E0%A6%BC%E0%A6%BE%E0%A6%A8%E0%A7%8B"
     }
   ],
   "directionPairs": [
@@ -42,13 +42,13 @@
       "id": "higher_lower",
       "a": {
         "en": ["higher", "high", "higher ground", "high ground"],
-        "target": ["উঁচু স্থানে", "উঁচু", "উচ্চ"]
+        "target": ["উঁচু", "উচ্চ"]
       },
       "b": {
         "en": ["lower", "low", "lower ground", "lowest"],
-        "target": ["নিচু স্থানে", "নিচু", "নিম্ন"]
+        "target": ["নিচু", "নিম্ন"]
       },
-      "source": "https://en.wiktionary.org/wiki/%E0%A6%89%E0%A6%81%E0%A6%9A%E0%A7%81"
+      "source": "https://bn.wiktionary.org/wiki/%E0%A6%89%E0%A6%81%E0%A6%9A%E0%A7%81"
     },
     {
       "id": "north_south",
@@ -90,11 +90,11 @@
       "id": "upstairs_downstairs",
       "a": {
         "en": ["upstairs", "upper floor", "upper"],
-        "target": ["উপরে", "উপরের তলায়"]
+        "target": ["উপরে"]
       },
       "b": {
         "en": ["downstairs", "lower floor", "basement", "lowest floor"],
-        "target": ["নিচে", "নিচতলায়", "বেসমেন্ট"]
+        "target": ["নিচে"]
       },
       "source": "https://en.wiktionary.org/wiki/%E0%A6%89%E0%A6%AA%E0%A6%B0%E0%A7%87"
     },
@@ -117,5 +117,5 @@
     "source": "https://raw.githubusercontent.com/unicode-org/cldr/main/common/main/bn.xml"
   },
   "nativeDigits": "০১২৩৪৫৬৭৮৯",
-  "notes": "Native name, Bengali digits (beng numberingSystem), and day periods verified from Unicode CLDR (bn.xml and numberingSystems.xml); negation and directional pairs verified from English Wiktionary and NYC Emergency Management Bengali Notify NYC alerts. Bengali has no FCC multilingual WEA template (fccTemplateLanguage: false)."
+  "notes": "Native name, Bengali digits (beng numberingSystem), and day periods verified from Unicode CLDR (bn.xml and numberingSystems.xml); negation particles and direction pairs verified against live HTTP-200 English/Bengali Wiktionary and Wikipedia Bengali grammar entries. Bengali has no FCC multilingual WEA template (fccTemplateLanguage: false)."
 }

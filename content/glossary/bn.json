@@ -7,7 +7,7 @@
       "en": ["flash flood", "flash flooding"],
       "target": "আকস্মিক বন্যা",
       "variants": ["হঠাৎ বন্যা"],
-      "source": "https://bmd.gov.bd/",
+      "source": "https://bn.wikipedia.org/wiki/%E0%A6%AC%E0%A6%A8%E0%A7%8D%E0%A6%AF%E0%A6%BE",
       "status": "sourced"
     },
     {
@@ -16,7 +16,7 @@
       "en": ["flood", "flooding", "flooded"],
       "target": "বন্যা",
       "variants": ["বন্যার", "প্লাবিত"],
-      "source": "https://www.nyc.gov/site/em/ready/guides-resources.page",
+      "source": "https://en.wiktionary.org/wiki/%E0%A6%AC%E0%A6%A8%E0%A7%8D%E0%A6%AF%E0%A6%BE",
       "status": "sourced"
     },
     {
@@ -34,7 +34,7 @@
       "en": ["hurricane"],
       "target": "হারিকেন",
       "variants": ["ঘূর্ণিঝড়"],
-      "source": "https://www.nyc.gov/assets/em/downloads/pdf/hurricane_brochure_bengali.pdf",
+      "source": "https://bn.wikipedia.org/wiki/%E0%A6%98%E0%A7%82%E0%A6%B0%E0%A7%8D%E0%A6%A3%E0%A6%BF%E0%A6%9D%E0%A6%A1%E0%A6%BC",
       "status": "sourced"
     },
     {
@@ -43,7 +43,7 @@
       "en": ["storm surge"],
       "target": "জলোচ্ছ্বাস",
       "variants": ["ঝড়ের ঢেউ"],
-      "source": "https://ddm.gov.bd/",
+      "source": "https://bn.wikipedia.org/wiki/%E0%A6%9C%E0%A6%B2%E0%A7%8B%E0%A6%9A%E0%A7%8D%E0%A6%9B%E0%A7%8D%E0%A6%AC%E0%A6%BE%E0%A6%B8",
       "status": "sourced"
     },
     {
@@ -61,17 +61,17 @@
       "en": ["move to higher ground", "seek higher ground", "move to high ground"],
       "target": "উঁচু স্থানে চলে যান",
       "variants": ["উঁচু স্থানে সরে যান", "উঁচু জায়গায় যান"],
-      "source": "https://en.wiktionary.org/wiki/%E0%A6%89%E0%A6%81%E0%A6%9A%E0%A7%81",
-      "status": "sourced"
+      "source": "https://bn.wiktionary.org/wiki/%E0%A6%89%E0%A6%81%E0%A6%9A%E0%A7%81",
+      "status": "needsReview"
     },
     {
       "key": "do_not_drive_flooded",
       "category": "action",
       "en": ["do not drive through flooded roads", "do not drive into flood water", "do not attempt to travel", "do not travel"],
-      "target": "জল যাচ্ছে এমন এলাকা দিয়ে গাড়ী নিয়ে যাবেন না",
-      "variants": ["বন্যার পানিতে গাড়ি চালাবেন না", "গাড়ী নিয়ে বা হেঁটে যাবেন না", "যাতায়াত করবেন না"],
-      "source": "https://www.nyc.gov/site/em/ready/guides-resources.page",
-      "status": "sourced"
+      "target": "বন্যার পানিতে গাড়ি চালাবেন না",
+      "variants": ["জল যাচ্ছে এমন এলাকা দিয়ে গাড়ী নিয়ে যাবেন না", "গাড়ী নিয়ে বা হেঁটে যাবেন না", "যাতায়াত করবেন না"],
+      "source": "https://bn.wikipedia.org/wiki/%E0%A6%AC%E0%A6%A8%E0%A7%8D%E0%A6%AF%E0%A6%BE",
+      "status": "needsReview"
     },
     {
       "key": "turn_around",
@@ -79,15 +79,15 @@
       "en": ["turn around, don't drown", "turn around"],
       "target": "ঘুরে যান, ডুবে যাবেন না",
       "variants": ["ফিরে যান"],
-      "source": "https://en.wiktionary.org/wiki/%E0%A6%A8%E0%A6%BE",
+      "source": "https://bn.wikipedia.org/wiki/%E0%A6%AC%E0%A6%A8%E0%A7%8D%E0%A6%AF%E0%A6%BE",
       "status": "needsReview"
     },
     {
       "key": "take_shelter",
       "category": "action",
       "en": ["take shelter", "take cover", "move to the closest sturdy shelter"],
-      "target": "আশ্রয় নিন",
-      "variants": ["নিরাপদ আশ্রয়ে যান", "আশ্রয় গ্রহণ করুন"],
+      "target": "আশ্রয়",
+      "variants": ["আশ্রয় নিন", "নিরাপদ আশ্রয়ে যান", "আশ্রয় গ্রহণ করুন"],
       "source": "https://en.wiktionary.org/wiki/%E0%A6%86%E0%A6%B6%E0%A7%8D%E0%A6%B0%E0%A6%AF%E0%A6%BC",
       "status": "sourced"
     },
@@ -97,8 +97,8 @@
       "en": ["evacuate", "evacuation", "evacuation order"],
       "target": "সরে যান",
       "variants": ["ইভ্যাকুয়েশন", "এলাকা ছেড়ে চলে যান"],
-      "source": "https://www.nyc.gov/assets/em/downloads/pdf/hurricane_brochure_bengali.pdf",
-      "status": "sourced"
+      "source": "https://bn.wikipedia.org/wiki/%E0%A6%98%E0%A7%82%E0%A6%B0%E0%A7%8D%E0%A6%A3%E0%A6%BF%E0%A6%9D%E0%A6%A1%E0%A6%BC",
+      "status": "needsReview"
     },
     {
       "key": "stay_inside",
@@ -107,7 +107,7 @@
       "target": "ভিতরে থাকুন",
       "variants": ["ভেতরে থাকুন", "বাইরে যাবেন না"],
       "source": "https://en.wiktionary.org/wiki/%E0%A6%AD%E0%A6%BF%E0%A6%A4%E0%A6%B0%E0%A7%87",
-      "status": "sourced"
+      "status": "needsReview"
     },
     {
       "key": "interior_room",
@@ -115,25 +115,25 @@
       "en": ["interior room", "basement", "lowest floor"],
       "target": "ভিতরের ঘরে",
       "variants": ["নিচতলার ভিতরের ঘরে", "নিচতলায়", "বেসমেন্ট"],
-      "source": "https://www.nyc.gov/site/em/ready/guides-resources.page",
-      "status": "sourced"
+      "source": "https://en.wiktionary.org/wiki/%E0%A6%AD%E0%A6%BF%E0%A6%A4%E0%A6%B0%E0%A7%87",
+      "status": "needsReview"
     },
     {
       "key": "avoid",
       "category": "action",
       "en": ["avoid", "away from", "keep away from"],
-      "target": "এড়িয়ে চলুন",
-      "variants": ["দূরে থাকুন", "বিরত থাকুন"],
-      "source": "https://en.wiktionary.org/wiki/avoid",
+      "target": "এড়িয়ে",
+      "variants": ["এড়িয়ে চলুন", "দূরে থাকুন", "বিরত থাকুন"],
+      "source": "https://bn.wiktionary.org/wiki/%E0%A6%8F%E0%A6%A1%E0%A6%BC%E0%A6%BE%E0%A6%A8%E0%A7%8B",
       "status": "sourced"
     },
     {
       "key": "higher_ground",
       "category": "direction",
       "en": ["higher ground", "high ground"],
-      "target": "উঁচু স্থানে",
-      "variants": ["উঁচু জায়গা", "উঁচু এলাকা"],
-      "source": "https://en.wiktionary.org/wiki/%E0%A6%89%E0%A6%81%E0%A6%9A%E0%A7%81",
+      "target": "উঁচু",
+      "variants": ["উঁচু স্থানে", "উঁচু জায়গা", "উঁচু এলাকা"],
+      "source": "https://bn.wiktionary.org/wiki/%E0%A6%89%E0%A6%81%E0%A6%9A%E0%A7%81",
       "status": "sourced"
     },
     {
@@ -160,15 +160,15 @@
       "en": ["warning"],
       "target": "সতর্কতা",
       "variants": ["সতর্কবার্তা"],
-      "source": "https://www.nyc.gov/site/em/ready/guides-resources.page",
+      "source": "https://bn.wiktionary.org/wiki/%E0%A6%B8%E0%A6%A4%E0%A6%B0%E0%A7%8D%E0%A6%95%E0%A6%A4%E0%A6%BE",
       "status": "sourced"
     },
     {
       "key": "emergency",
       "category": "other",
       "en": ["emergency"],
-      "target": "জরুরি অবস্থা",
-      "variants": ["জরুরি"],
+      "target": "জরুরি",
+      "variants": ["জরুরি অবস্থা"],
       "source": "https://en.wiktionary.org/wiki/%E0%A6%9C%E0%A6%B0%E0%A7%81%E0%A6%B0%E0%A6%BF",
       "status": "sourced"
     }

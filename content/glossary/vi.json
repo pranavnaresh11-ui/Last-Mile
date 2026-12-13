@@ -95,9 +95,9 @@
       "key": "do_not_drive_flooded",
       "category": "action",
       "en": ["do not drive through flooded roads", "do not drive into flood water"],
-      "target": "không lái xe qua đường bị ngập lụt",
-      "variants": ["không lái xe qua đường ngập lụt", "không lái xe trên những con đường bị ngập lụt", "không lái xe qua dòng nước lũ"],
-      "source": "https://www.weather.gov/translate/?lan=VIE",
+      "target": "không đi bộ, bơi lội, hoặc lái xe qua dòng nước lũ",
+      "variants": ["lái xe qua dòng nước lũ", "không lái xe qua đường ngập lụt", "không lái xe qua đường bị ngập lụt"],
+      "source": "https://www.ready.gov/vi/floods",
       "status": "sourced"
     },
     {
