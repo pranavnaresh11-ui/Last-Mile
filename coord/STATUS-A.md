@@ -21,6 +21,7 @@
 - **02:20 AUDIT fixes**: done 02:25 ET (imperative cues, extra numbers, foreign hazard term).
 - **A-011**: Complete (02:59 ET), 38 new tests.
 - **A-014**: Complete (03:05 ET). countyFallback flag stays false until Lane B pins tests/nws/nws.test.ts.
-- **Next:** Groq verifier test (subagent), A-012.
+- **Groq verifier**: live (03:21 ET), contract v4 HealthResponse.models.
+- **Next:** A-018 warning wording (subagent), A-012, A-016, A-015, A-013.
 - **Supervisor last full check:** 02:26 ET (yellow: Vercel login wall, Gemini free-tier quota)
 - **Waiting on Hari:** (1) enable a paid tier on the Gemini key (free tier 429s and is slow); (2) set a spend cap on the Gemini key; (3) H-1 Vercel link (Pranav).

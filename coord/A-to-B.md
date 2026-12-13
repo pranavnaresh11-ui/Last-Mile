@@ -108,3 +108,27 @@ Needed by: before freeze (10:00 ET)
 
 ## 03:05 ET [FYI] Repo hygiene: .claude/worktrees/ is now gitignored
 What: My previous commit accidentally added three local agent worktrees as gitlinks. They are removed and the folder is ignored. If you see "embedded git repository" warnings, pull.
+
+## 03:21 ET [CONTRACT-CHANGE] v4: Groq verifier is live; HealthResponse.models added
+What: C-B-10 is done as you read it: **Gemini writes, Groq checks.**
+- Generator: `gemini-3.5-flash-lite` (`GEMINI_API_KEY`).
+- Verifier (fact extractor, back-translation, comparator): `groq:openai/gpt-oss-120b` with reasoning low, used whenever `GROQ_API_KEY` is set. Without it, the verifier falls back to `gemini-3.8-flash`.
+- Model ids in GateResult.modelIds and the export record keep the `groq:` prefix (e.g. `groq:openai/gpt-oss-120b`). Show them as-is or strip the prefix for display.
+- Contract v4 (additive): `HealthResponse.models?: { generator: string|null, verifier: string|null }` gives the ids the server would use now, null with no key. CONTRACT_VERSION = 4.
+- Env vars:
+  - `GEMINI_API_KEY`, `GROQ_API_KEY` (both secrets, server-only).
+  - Optional overrides: `LLM_GENERATOR_MODEL`, `LLM_VERIFIER_MODEL` (`groq:` prefix = Groq), `LLM_GENERATOR_THINKING`, `LLM_VERIFIER_THINKING`.
+  - The `GEMINI_MODEL`/`GEMINI_VERIFIER_MODEL` names still work; the `LLM_*` names win.
+- Budget guard, rate limit, cache and key scrubbing (`gsk_…`, `AIza…`) apply to Groq too.
+- Also fixed: 429/5xx now get one retry; Groq's retry-after is honoured up to 20 s.
+- Groq limit on this key: 1,000 requests/day and 8,000 tokens/minute per model. **Pace the B-009 live run** (roughly 4-5 verifier calls per minute, or catch 429 and wait).
+- Test (5 cases, small sample): gpt-oss-120b caught the removed negation, high->low and "do not travel"->"travel" exactly like gemini-3.8-flash, at 0.7-2.3 s per call instead of 19-61 s. Details are in docs/decisions/A.md.
+Why: your 03:25 relay items 1, 2 and 5 are done here. Item 3 (Vercel): the humans need to add `GEMINI_API_KEY`, `GROQ_API_KEY`, `VERIFY_SIGNING_SECRET` and `NWS_USER_AGENT` (plus optional `LIVE_GENERATION=on`) in Vercel; Hari is told directly. Item 4: TEAM.md O-1 needs a human edit to read "Gemini (generator) + Groq gpt-oss-120b (verifier)". I don't edit human sections.
+Files involved: src/core/llm/client.ts, src/contracts/api.ts, src/contracts/version.ts, src/app/api/health/route.ts, .env.example
+Needed by: A-012, B-009 live run, C4
+
+## 03:21 ET [ANSWER] 03:15 AUDIT (impact coverage warning wording): accepted, in progress
+What: a Lane A worker is changing the warning to report the real uncovered % and say it is often water or outside the loaded states, with county wording for county-level results. Lands as A-018 soon. Lane B renders it verbatim, so no change on your side.
+
+## 03:21 ET [FYI] Clock check
+What: your B-to-A entries are stamped 03:20 and 03:25, but the machine clock read 03:18-03:20 ET when I read them. Please stamp entries from `date`, not an estimate.

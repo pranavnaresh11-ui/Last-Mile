@@ -133,3 +133,24 @@
 - An area that touches both uses tracts in tract states and counties elsewhere. It is labeled `county` with a mixed warning, because ImpactResult has no "mixed" option.
 
 `/api/gap-summary` covers active alerts that have an FCC WEA template type, have an area and are not a Cancel. Overlapping alert areas are counted once (per-unit union of intersections). Results are cached in memory for 10 minutes; `level` is tract, county, mixed or none; the route returns 503 `upstream_unavailable` when the NWS feed is offline. The C16001 population 5+ MOE carries the Census "controlled" annotation (-555555555) and is stored as 0. **Flag:** county loading keys off the `counties` block in meta.json. `countyFallback` stays `false` until Lane B pins `tests/nws/nws.test.ts`, which reads the real flag and expects "none" for Texas. Once that lands, Lane A flips it, and the alert list then shows `impactAvailable: "county"` outside NY. Built by a Lane A subagent and reviewed and integrated by Lane A.
+
+## A-009 follow-up: Groq verifier (2026-12-13, approved by Svar and Hari, C-B-10)
+
+**Why:** the Gemini free tier returned 429 after short bursts, and the `gemini-3.8-flash` verifier took 19-61 s per call. **Test:** we ran the spec 12.4 back-translation prompt on five cases plus the 12.5 comparator on the negation case:
+- the official FCC Vietnamese text
+- the same text with the negation removed
+- a Bengali draft
+- the Bengali draft with "high" changed to "low"
+- the Bengali draft with "do not travel" changed to "travel"
+
+We compared three Groq models listed by the real `/models` endpoint against `gemini-3.8-flash`. **Results:**
+- `openai/gpt-oss-120b` (reasoning_effort low) returned valid strict-schema JSON every time. It reproduced all three errors literally ("Should move", "go to lower place", "Travel in flood-affected area") and kept "1130 PM EDT", and its comparator flagged the dropped negation. That matches Gemini, at 0.7-2.3 s per call instead of 19-61 s and with no 429s. Gemini returned 429 on 5 of 10 attempts.
+- `qwen/qwen3.8-27b` failed the negation case: it ran out of tokens on the schema.
+- `gpt-oss-20b` dropped a direction once.
+
+**Decision:** the generator stays `gemini-3.5-flash-lite`. The verifier (extractor, back-translation, comparator) is `groq:openai/gpt-oss-120b` whenever `GROQ_API_KEY` is set. **How:**
+- Model ids prefixed `groq:` go to Groq's OpenAI-compatible API over plain fetch, with no new dependency.
+- They get the same zod parse, single retry, timeout, budget guard, cache and key scrubbing (`gsk_…` and `AIza…`).
+- `LLM_GENERATOR_MODEL` and `LLM_VERIFIER_MODEL` override the `GEMINI_*` ids.
+
+Drafting and checking now come from different vendors, which strengthens rule 5 (separate generator and verifier). **Bug fixed along the way:** 429 and 5xx errors were wrapped as "api" errors and never retried. They now get the single retry, and Groq's `retry-after` is honoured up to 20 s. **Limits:** on this key Groq allows 1,000 requests/day and 8,000 tokens/minute per model, so harness runs must be paced. **Caveat:** five cases is a small sample; the B-009 harness gives the measured rates. **Contract v4:** `HealthResponse.models {generator, verifier}` (optional) reports the ids the server would use right now, so the UI can show the real verifier. Built by a Lane A subagent and reviewed and integrated by Lane A.

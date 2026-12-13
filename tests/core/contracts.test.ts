@@ -126,6 +126,24 @@ describe("Stub API routes (Lane A routes)", () => {
     expect(parsed.stubs).toBe(true);
   });
 
+  it("GET /api/health reports the model ids in use (Groq verifier when GROQ_API_KEY is set)", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-gemini");
+    vi.stubEnv("GROQ_API_KEY", "test-groq");
+    vi.stubEnv("LLM_VERIFIER_MODEL", "");
+    vi.stubEnv("LLM_GENERATOR_MODEL", "");
+    try {
+      const parsed = HealthResponseSchema.parse(await (await getHealth()).json());
+      expect(parsed.models?.verifier).toBe("groq:openai/gpt-oss-120b");
+      expect(parsed.models?.generator).toMatch(/^gemini-/);
+      vi.stubEnv("GEMINI_API_KEY", "");
+      vi.stubEnv("GROQ_API_KEY", "");
+      const none = HealthResponseSchema.parse(await (await getHealth()).json());
+      expect(none.models).toEqual({ generator: null, verifier: null });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("GET /api/alert-status/[id] returns schema-valid JSON", async () => {
     const req = new NextRequest("http://localhost:3000/api/alert-status/demo-ida-nyc-2021?simulate=none");
     const res = await getAlertStatus(req, { params: Promise.resolve({ id: "demo-ida-nyc-2021" }) });

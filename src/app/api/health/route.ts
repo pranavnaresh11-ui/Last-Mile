@@ -9,7 +9,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const hasModel = createLlmClientFromEnv() !== null;
+  const client = createLlmClientFromEnv();
+  const hasModel = client !== null;
   return validatedJson(HealthResponseSchema, {
     ...healthFixture,
     modelChecksAvailable: hasModel && modelChecksEnabled(),
@@ -19,6 +20,7 @@ export async function GET() {
     buildSha: process.env.VERCEL_GIT_COMMIT_SHA || "local",
     dataVintage: loadCensusMeta()?.dataVintage ?? null,
     contentWarnings: contentWarnings(),
+    models: { generator: client?.generatorModel ?? null, verifier: client?.verifierModel ?? null },
     stubs: true,
   });
 }

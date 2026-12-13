@@ -25,5 +25,7 @@ export const HealthResponseSchema = z.object({
   demoAlertId: z.string().nullable(),
   stubs: z.boolean(), // true while routes still return fixtures
   contentWarnings: z.array(z.string()).optional(), // v3: problems found in content/ files (A-007)
+  // v4: model ids the server would use right now ("groq:" prefix = Groq), null when no key is configured
+  models: z.object({ generator: z.string().nullable(), verifier: z.string().nullable() }).optional(),
 });
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
