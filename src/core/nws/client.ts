@@ -183,7 +183,12 @@ export function createNwsClient(deps: NwsDeps) {
     return detail;
   }
 
-  return { getAlerts, getAlertDetail, unionZones };
+  /** Raw features of the last good live feed (call getAlerts("live") first). Used by the overlap check. */
+  function lastLiveFeatures(): { features: NwsFeature[]; fetchedAt: number } | null {
+    return lastGood ? { features: lastGood.data.features ?? [], fetchedAt: lastGood.fetchedAt } : null;
+  }
+
+  return { getAlerts, getAlertDetail, unionZones, lastLiveFeatures };
 }
 
 /** Union Polygon/MultiPolygon geometries with Turf. Returns null for an empty list. */

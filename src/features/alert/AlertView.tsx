@@ -12,6 +12,7 @@ import { absoluteTime } from "@/features/alerts/filter";
 import { ImpactPanel } from "./ImpactPanel";
 import type { SupportBadge } from "@/core/metrics";
 import { LanguageTable } from "./LanguageTable";
+import { OverlapPanel } from "@/features/overlap/OverlapPanel";
 import { SourceTextPanel } from "./SourceTextPanel";
 import { AgeDisabilityPanel } from "@/features/impact-depth/AgeDisabilityPanel";
 import { UncertaintyMap } from "@/features/impact-depth/UncertaintyMap";
@@ -106,6 +107,8 @@ export function AlertView({ id, mode, support, sourceGuard }: { id: string; mode
       {impactQ.data && impactQ.data.languages.length > 0 ? (
         <LanguageTable languages={impactQ.data.languages} alertId={alert.id} mode={mode} support={support} />
       ) : null}
+
+      <OverlapPanel id={alert.id} mode={mode} />
     </div>
   );
 }
