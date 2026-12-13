@@ -1,0 +1,320 @@
+{
+  "dataVintage": "ACS 2020-2024 5-year",
+  "acsYear": "2024",
+  "tableUsed": "C16001+B16001_county_split",
+  "disaggregationNote": "ACS 2020-2024 5-year B16001 is published at PUMA level (795P200US) and above, not tract or county level. Tract C16001 broad groups are split using exact 2020 Tract-to-PUMA B16001 shares (finer than county level in NYC).",
+  "sources": {
+    "b16001": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b16001.dat",
+    "c16001": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-c16001.dat",
+    "tractToPuma": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/2020_Census_Tract_to_2020_PUMA.txt",
+    "tigerPattern": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_<state>_tract_500k.zip"
+  },
+  "states": [
+    {
+      "fips": "36",
+      "name": "New York",
+      "tracts": true,
+      "tractCount": 5394,
+      "pumaCount": 144,
+      "sizeMb": 3.62
+    }
+  ],
+  "countyFallback": false,
+  "languageCodes": {
+    "es": {
+      "name": "Spanish",
+      "censusLabel": "Spanish: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": true,
+      "splitMethod": "direct"
+    },
+    "fr": {
+      "name": "French (incl. Cajun)",
+      "censusLabel": "French (incl. Cajun): Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": true,
+      "splitMethod": "county_share_split"
+    },
+    "ht": {
+      "name": "Haitian Creole",
+      "censusLabel": "Haitian: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": true,
+      "splitMethod": "county_share_split"
+    },
+    "it": {
+      "name": "Italian",
+      "censusLabel": "Italian: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": true,
+      "splitMethod": "county_share_split"
+    },
+    "pt": {
+      "name": "Portuguese",
+      "censusLabel": "Portuguese: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": true,
+      "splitMethod": "county_share_split"
+    },
+    "de": {
+      "name": "German",
+      "censusLabel": "German: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": true,
+      "splitMethod": "county_share_split"
+    },
+    "grp_yiddish_west_germanic": {
+      "name": "Yiddish, Pennsylvania Dutch or other West Germanic",
+      "censusLabel": "Yiddish, Pennsylvania Dutch or other West Germanic languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "el": {
+      "name": "Greek",
+      "censusLabel": "Greek: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "ru": {
+      "name": "Russian",
+      "censusLabel": "Russian: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": true,
+      "splitMethod": "county_share_split"
+    },
+    "pl": {
+      "name": "Polish",
+      "censusLabel": "Polish: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "hbs": {
+      "name": "Serbo-Croatian",
+      "censusLabel": "Serbo-Croatian: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "grp_ukrainian_other_slavic": {
+      "name": "Ukrainian or other Slavic languages",
+      "censusLabel": "Ukrainian or other Slavic languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "hy": {
+      "name": "Armenian",
+      "censusLabel": "Armenian: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "fa": {
+      "name": "Persian (incl. Farsi, Dari)",
+      "censusLabel": "Persian (incl. Farsi, Dari): Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "gu": {
+      "name": "Gujarati",
+      "censusLabel": "Gujarati: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "hi": {
+      "name": "Hindi",
+      "censusLabel": "Hindi: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": true,
+      "splitMethod": "county_share_split"
+    },
+    "ur": {
+      "name": "Urdu",
+      "censusLabel": "Urdu: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "pa": {
+      "name": "Punjabi",
+      "censusLabel": "Punjabi: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "bn": {
+      "name": "Bengali",
+      "censusLabel": "Bengali: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "grp_nepali_marathi_other_indic": {
+      "name": "Nepali, Marathi, or other Indic languages",
+      "censusLabel": "Nepali, Marathi, or other Indic languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "grp_other_indo_european": {
+      "name": "Other Indo-European languages",
+      "censusLabel": "Other Indo-European languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "te": {
+      "name": "Telugu",
+      "censusLabel": "Telugu: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "ta": {
+      "name": "Tamil",
+      "censusLabel": "Tamil: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "grp_malayalam_kannada_dravidian": {
+      "name": "Malayalam, Kannada, or other Dravidian languages",
+      "censusLabel": "Malayalam, Kannada, or other Dravidian languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "zh": {
+      "name": "Chinese (incl. Mandarin, Cantonese)",
+      "censusLabel": "Chinese (incl. Mandarin, Cantonese): Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": true,
+      "splitMethod": "direct"
+    },
+    "ja": {
+      "name": "Japanese",
+      "censusLabel": "Japanese: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "ko": {
+      "name": "Korean",
+      "censusLabel": "Korean: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": true,
+      "splitMethod": "direct"
+    },
+    "hmn": {
+      "name": "Hmong",
+      "censusLabel": "Hmong: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "vi": {
+      "name": "Vietnamese",
+      "censusLabel": "Vietnamese: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": true,
+      "splitMethod": "direct"
+    },
+    "km": {
+      "name": "Khmer",
+      "censusLabel": "Khmer: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "grp_thai_lao_tai_kadai": {
+      "name": "Thai, Lao, or other Tai-Kadai languages",
+      "censusLabel": "Thai, Lao, or other Tai-Kadai languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "grp_other_asian": {
+      "name": "Other languages of Asia",
+      "censusLabel": "Other languages of Asia: Speak English less than \"very well\"",
+      "isGroup": true,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "tl": {
+      "name": "Tagalog (incl. Filipino)",
+      "censusLabel": "Tagalog (incl. Filipino): Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": true,
+      "splitMethod": "direct"
+    },
+    "grp_austronesian": {
+      "name": "Ilocano, Samoan, Hawaiian, or other Austronesian",
+      "censusLabel": "Ilocano, Samoan, Hawaiian, or other Austronesian languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "ar": {
+      "name": "Arabic",
+      "censusLabel": "Arabic: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": true,
+      "splitMethod": "direct"
+    },
+    "he": {
+      "name": "Hebrew",
+      "censusLabel": "Hebrew: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "grp_amharic_somali_other_afroasiatic": {
+      "name": "Amharic, Somali, or other Afro-Asiatic languages",
+      "censusLabel": "Amharic, Somali, or other Afro-Asiatic languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "grp_west_african": {
+      "name": "Yoruba, Twi, Igbo, or other languages of Western Africa",
+      "censusLabel": "Yoruba, Twi, Igbo, or other languages of Western Africa: Speak English less than \"very well\"",
+      "isGroup": true,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "grp_swahili_other_african": {
+      "name": "Swahili or other languages of Central, Eastern, and Southern Africa",
+      "censusLabel": "Swahili or other languages of Central, Eastern, and Southern Africa: Speak English less than \"very well\"",
+      "isGroup": true,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "nv": {
+      "name": "Navajo",
+      "censusLabel": "Navajo: Speak English less than \"very well\"",
+      "isGroup": false,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "grp_other_native_north_america": {
+      "name": "Other Native languages of North America",
+      "censusLabel": "Other Native languages of North America: Speak English less than \"very well\"",
+      "isGroup": true,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    },
+    "grp_other_unspecified": {
+      "name": "Other and unspecified languages",
+      "censusLabel": "Other and unspecified languages: Speak English less than \"very well\"",
+      "isGroup": true,
+      "fccTemplateLanguage": false,
+      "splitMethod": "county_share_split"
+    }
+  },
+  "builtAt": "2026-12-13T05:20:50.229Z"
+}

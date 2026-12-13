@@ -38,6 +38,7 @@ yarn-error.log*
 # Last Mile data caches and test artifacts
 data/harness/cache/
 data/demo/cache/
+data/census/raw/
 data/**/raw/*.zip
 playwright-report/
 test-results/
