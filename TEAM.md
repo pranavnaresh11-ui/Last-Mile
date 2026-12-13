@@ -119,7 +119,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [ ] B-009 Harness runner (7:20 AM)
 - [ ] B-010 Metrics math, ablation, support badges (7:40 AM)
 - [x] B-011 Honesty Center (done 01:23 ET; shows 'Not measured yet' until B-009)
-- [ ] B-012 Break-it page (8:55 AM)
+- [x] B-012 Break-it page (done 01:25 ET)
 - [x] B-013 Overview and Planned pages (done 01:19 ET)
 - [ ] B-014 End-to-end tests (9:35 AM)
 - [ ] B-015 Preparedness Mode (10:00 AM, not cut, see O-4)

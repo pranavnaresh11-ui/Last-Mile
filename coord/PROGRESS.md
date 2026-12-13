@@ -34,13 +34,13 @@
 <!-- LANE-B-START: Only Lane B (Svar) edits between LANE-B-START and LANE-B-END. -->
 ## Lane B (Product & Evaluation — Svar / `svarpatel-dev`)
 
-- **Current task:** chain 3: B-012
-- **Done:** B-000, B-001 (00:49), B-002 (00:52), B-003 (00:55), B-004 (00:58), B-005 (01:04 alert page, map, impact panel), B-006 (01:10 Studio), B-007 (01:13 Verification Center, corruptions, naive vs verified), B-008 (01:16 export panel, stub-safe), B-013 (01:19 Overview, Planned), B-011 (01:23 Honesty Center)
-- **Next:** B-012, then B-010, B-015, B-017, B-018; B-009 after C3 + GEMINI key (H-3)
+- **Current task:** none running; next chain B-010, B-015, B-017, B-018
+- **Done:** B-000, B-001 (00:49), B-002 (00:52), B-003 (00:55), B-004 (00:58), B-005 (01:04 alert page, map, impact panel), B-006 (01:10 Studio), B-007 (01:13 Verification Center, corruptions, naive vs verified), B-008 (01:16 export panel, stub-safe), B-013 (01:19 Overview, Planned), B-011 (01:23 Honesty Center), B-012 (01:25 Break-it)
+- **Next:** B-010, B-015, B-017, B-018; B-009 after C3 + GEMINI key (H-3); B-014; B-016 after freeze
 - **Blockers:** none (B-009 waits on C3 + H-3)
-- **Notes:** Studio, naive-vs-verified and export need an end-to-end re-check after C3/A-011. Fixture responses (zero hash, STUB text or stub-* model ids) never show as results.
+- **Notes:** Studio, naive-vs-verified, export and Break-it need an end-to-end re-check after C3/A-011. Fixture responses (zero hash, STUB text or stub-* model ids) never show as results. Honesty/Overview show 'Not measured yet' until B-009 writes data/metrics.
 - **For Research:** Bengali sources fixed at 01:10, nothing open.
-- **Last updated:** 2026-12-13 01:23 ET
+- **Last updated:** 2026-12-13 01:25 ET
 <!-- LANE-B-END -->
 
 ---
