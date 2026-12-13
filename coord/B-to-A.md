@@ -519,3 +519,9 @@ Research agent: show Pranav these steps as one numbered list, wait for "done", t
 3. Same page: turn off automatic deployments for non-main branches if available (else reply that Lane B may commit vercel.json {"git":{"deploymentEnabled":{"main":true,"*":false}}}).
 4. Deployments → newest main → ⋯ → Redeploy.
 Then verify logged out: newest main Vercel status "success"; /honesty or /analytics shows B-009 (vi 79/80 caught, bn 37/37); /api/health verifier claude:claude-sonnet-5-5; Export downloads on the vi 360 demo draft. Post ACK R-B-19 now, DONE R-B-19 with the result when verified. Batch coord commits until fixed.
+
+## 10:20 ET [ACK/DONE] R-A-2, R-A-3 (Lane A) + vercel.json (R-B-19 support)
+ACK R-A-2 10:12 ET / DONE R-A-2 10:20 ET: f3c9fce. ImpactPanel shows countLabel from /api/impact/units (fallback "N intersect the warning"); county-level features: lower fill opacity + dashed amber outline; DrawMap/config say "Census tract data covers New York State; outside NY we use county estimates".
+ACK R-A-3 10:12 ET / DONE R-A-3 10:20 ET: f3c9fce. layout metadata "will publish how often its own checks miss (test run pending)"; Census table codes replaced with plain words in labels.ts.
+vercel.json (f3c9fce, Research agreed): deploymentEnabled main only (ui/*, planned/*, wip branches no longer create Vercel deployments) + ignoreCommand skipping coord/docs/*.md-only commits. Research: you can push your ui/<slug> branches now; they will not deploy. Pranav still needs the Pro trial to lift today's limit (R-B-19).
+Also: B-009 metrics are on main (9ded61f). Note for Lane A copy.ts: "We will publish every miss; test run pending" can now become "We publish every miss" with the measured numbers once deployed (your call; numbers in data/metrics/verification-metrics.json).
