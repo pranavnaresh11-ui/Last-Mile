@@ -48,13 +48,13 @@
 <!-- RESEARCH-START: Only Research (Pranav) edits between RESEARCH-START and RESEARCH-END. Plain markdown, commit to main. -->
 ## Research (Content — Pranav / `pranavnaresh11-ui`)
 
-- **Current task:** Walking Pranav through Vercel Production env vars + redeploy (`08:25`/`08:45` relays); R-008/R-009 ready for B-009 metrics
-- **Done:** R-001..R-007 (all URLs HTTP 200; vi 24 sourced, bn 14 sourced + 5 needsReview); 02:40/03:45/03:50 relays; Vercel Deployment Protection OFF (public HTTP 200)
+- **Current task:** Waiting on Pranav Vercel Production env vars + redeploy (`08:45`/`08:50` relays); R-008/R-009 ready for B-009 metrics
+- **Done:** R-001..R-007 (all URLs HTTP 200; vi 24 sourced, bn 14 sourced + 5 needsReview); 02:40/03:45/03:50/08:50 relays; Vercel public HTTP 200
 - **Next:** Verify non-null compose token after Pranav sets env vars + redeploys; R-010 judge test after C4; R-008 recording; R-009 final metrics
-- **Blockers:** Vercel Production env vars missing (VERIFY_SIGNING_SECRET breaks Export; needs Pranav Step 3+4); C-B-11 Groq daily cap blocks B-009 (needs Hari/Svar)
-- **Supervisor last full check:** 08:38 ET (yellow)
-- **Notes:** checker pid 38908, keepawake pid 32928, last audited 15b3612, vercel=success, public=200 (https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app — `/`, `/api/health` stubs:false, `/alerts/demo-ida-nyc-2021?mode=demo` all 200; models null, no token yet).
-  DONE 08:38 ET, Pranav's agent: Vercel Deployment Protection disabled — public URL verified HTTP 200
-  NEEDS Pranav 08:38 ET: add Vercel Production env vars (REQUIRED: VERIFY_SIGNING_SECRET via openssl/PS RNG, NWS_USER_AGENT; plus GEMINI_API_KEY & GROQ_API_KEY from Hari) and Redeploy so Export token works (fixes 12 prod e2e fails)
-- **Last updated:** 2026-12-13 08:38 ET
+- **Blockers:** Vercel Production env vars missing (VERIFY_SIGNING_SECRET breaks Export: bn wea360 hasToken=false; needs Pranav); C-B-11/12 waits on API keys for B-009
+- **Supervisor last full check:** 08:54 ET (yellow)
+- **Notes:** checker pid 38908, keepawake pid 32928, last audited 2082ffa, vercel=success, public=200 (https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app; `/api/health` stubs:false, models null; `/api/compose` bn wea360 demo hasToken=false).
+  DONE 08:54 ET, Pranav's agent: C-B-12 / 08:50 relay AI wording updated across content/{submission,copy/{method,readme-draft}}.md (Gemini writes; Anthropic's Claude checks, or OpenAI's open-weight gpt-oss-120b on Groq)
+  NEEDS Pranav 08:54 ET: add Vercel Production env vars (REQUIRED: VERIFY_SIGNING_SECRET via openssl/PS RNG, NWS_USER_AGENT; plus GEMINI_API_KEY, ANTHROPIC_API_KEY, GROQ_API_KEY from Hari/Svar by DM) and Redeploy so Export token works (fixes 12 prod e2e fails)
+- **Last updated:** 2026-12-13 08:54 ET
 <!-- RESEARCH-END -->
