@@ -2536,7 +2536,8 @@
       "LOCATION",
       "TIME",
       "URL"
-    ]
+    ],
+    "sourceIssue": "FCC source row labeled \"Tornado Warning\" contains the Tornado Emergency text (\"UNA EMERGENCIA POR TORNADO\"); no es Tornado Warning text exists in the source. Excluded from the answer key."
   },
   {
     "alertTypeKey": "tornado_emergency",

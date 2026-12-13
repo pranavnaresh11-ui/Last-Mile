@@ -73,6 +73,14 @@ export interface FccTemplateRecord {
   language: string;
   text: string;
   slots: string[];
+  /** Set when the FCC source row is wrong for its label (B-004). Loaders exclude such rows from the answer key. */
+  sourceIssue?: string;
+}
+
+/** The uppercase hazard phrase right after the "[SENDING AGENCY]:" prefix, e.g. "UNA EMERGENCIA POR TORNADO". */
+function hazardPhrase(text: string): string | null {
+  const m = text.replace(/\[[^\]]*\]/g, " ").match(/\p{Lu}[\p{Lu}\p{M}]+(?:[ \u00A0]+\p{Lu}[\p{Lu}\p{M}]*)+/u);
+  return m ? m[0].replace(/\s+/g, " ") : null;
 }
 
 async function main() {
@@ -159,14 +167,25 @@ async function main() {
     }
   }
 
-  // Detect known FCC doc label swap in Spanish Tornado Emergency/Warning
-  const esTornadoWarn = templates.find(
-    (t) => t.language === "es" && t.alertTypeKey === "tornado_warning",
-  );
-  if (esTornadoWarn && /EMERGENCIA POR TORNADO/i.test(esTornadoWarn.text)) {
-    anomalies.push(
-      'Source DOCX note: Spanish table labels "Tornado Warning" and "Tornado Emergency" appear swapped relative to their Spanish body text ("UNA EMERGENCIA POR TORNADO"). Preserved verbatim from FCC source.',
-    );
+  // Content check (B-004): a "Warning" row must not carry the same hazard phrase as its "Emergency" row.
+  // In the FCC Spanish table both "Tornado Warning" and "Tornado Emergency" rows say
+  // "UNA EMERGENCIA POR TORNADO" with emergency wording: the source has no Spanish Tornado Warning text.
+  // We keep the row verbatim but flag it so it is never used as a Tornado Warning reference.
+  const PAIRS: Array<[string, string]> = [
+    ["tornado_warning", "tornado_emergency"],
+    ["flash_flood_warning", "flash_flood_emergency"],
+  ];
+  for (const lang of languagesFound) {
+    for (const [warnKey, emerKey] of PAIRS) {
+      const warn = templates.find((t) => t.language === lang && t.alertTypeKey === warnKey);
+      const emer = templates.find((t) => t.language === lang && t.alertTypeKey === emerKey);
+      if (!warn || !emer) continue;
+      const pw = hazardPhrase(warn.text);
+      if (pw && pw === hazardPhrase(emer.text)) {
+        warn.sourceIssue = `FCC source row labeled "${warn.fccTitle}" contains the ${emer.fccTitle} text ("${pw}"); no ${lang} ${warn.fccTitle} text exists in the source. Excluded from the answer key.`;
+        anomalies.push(`${lang}/${warnKey}: ${warn.sourceIssue}`);
+      }
+    }
   }
 
   const outTemplates = path.join(root, "data", "fcc", "templates.json");
@@ -179,6 +198,8 @@ async function main() {
     languages: languagesFound,
     alertTypeCount: enTemplates.length,
     totalTemplates: templates.length,
+    usableTemplates: templates.filter((t) => !t.sourceIssue).length,
+    sourceIssues: templates.filter((t) => t.sourceIssue).map((t) => ({ language: t.language, alertTypeKey: t.alertTypeKey })),
     alertTypes: enTemplates.map((t) => ({
       alertTypeKey: t.alertTypeKey,
       fccTitle: t.fccTitle,

@@ -21,6 +21,13 @@
   ],
   "alertTypeCount": 18,
   "totalTemplates": 270,
+  "usableTemplates": 269,
+  "sourceIssues": [
+    {
+      "language": "es",
+      "alertTypeKey": "tornado_warning"
+    }
+  ],
   "alertTypes": [
     {
       "alertTypeKey": "tornado_emergency",
@@ -260,6 +267,6 @@
     "Slot difference for ko/fire_warning: got [LOCATION,TIME,URL] vs en [LOCATION,SENDING AGENCY,TIME,URL]",
     "Slot difference for ru/hazardous_materials_warning: got [LOCATION,SENDING AGENCY,URL] vs en [LOCATION,SENDING AGENCY,TIME,URL]",
     "Slot difference for tl/911_outage_alert: got [LOCATION,SENDING AGENCY,TIME,URL] vs en [LOCATION,SENDING AGENCY,URL]",
-    "Source DOCX note: Spanish table labels \"Tornado Warning\" and \"Tornado Emergency\" appear swapped relative to their Spanish body text (\"UNA EMERGENCIA POR TORNADO\"). Preserved verbatim from FCC source."
+    "es/tornado_warning: FCC source row labeled \"Tornado Warning\" contains the Tornado Emergency text (\"UNA EMERGENCIA POR TORNADO\"); no es Tornado Warning text exists in the source. Excluded from the answer key."
   ]
 }

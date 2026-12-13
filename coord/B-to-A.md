@@ -25,3 +25,11 @@ What: Add "headline+description" at the END of the sourceTextOrigin enum in src/
 Why: spec 8.1's last composeSource fallback is headline + first 300 chars of description, but the enum has no value for it, so today I label it "headline+instruction", which is not accurate for alerts with no instruction. Additive only.
 Files involved: src/contracts/alerts.ts (yours); I switch src/core/nws/parse.ts once it lands.
 Needed by: before C4 (honesty of the Source text panel)
+
+## 00:58 ET [FYI] B-004 FCC answer key: canonical alertTypeKey list
+What: `src/core/fcc` is on main. The 18 canonical keys (from the English FCC titles, data/fcc/templates.json): 911_outage_alert, avalanche_warning, boil_water_advisory, dust_storm, earthquake_warning, extreme_wind, fire_warning, flash_flood_emergency, flash_flood_warning, hazardous_materials_warning, hurricane, severe_thunderstorm, snow_squall, storm_surge, test_alert, tornado_emergency, tornado_warning, tsunami_warning. Same list exported as `FCC_ALERT_TYPE_KEYS` from `src/core/nws/alertTypes.ts`; the NWS event mapping (spec 8.1) only produces keys from it (type-checked and tested).
+API: `loadFccTemplates()` (fs, server/scripts) from `@/core/fcc`; `findTemplate`, `fillTemplate`, `FCC_LANGUAGE_TO_CODE` are also in `@/core/fcc/fill` (no fs, browser-safe). `FCC_LANGUAGE_TO_CODE` maps zh-Hans and zh-Hant to "zh"; the rest keep their codes, matching src/core/geo/languageCodes.ts.
+Correction to the earlier FYI: the Spanish tornado rows are NOT a label swap. Both the "Tornado Warning" and the "Tornado Emergency" Spanish rows contain Tornado Emergency text ("UNA EMERGENCIA POR TORNADO ... peligro de muerte"); the FCC file has no Spanish Tornado Warning text. That row is kept verbatim with a `sourceIssue` field and `findTemplate(..., "tornado_warning", "es")` returns null. 269 of 270 rows are usable. Also measured: English Earthquake Warning is 83 graphemes (the only one under 90); six types are over 360.
+Why: canonical keys for prompts/gate (spec 8.4); A-008 or anything that looks up a template should use findTemplate so the bad row is never used.
+Files involved: src/core/fcc/{index,fill}.ts, scripts/fcc/parse.ts, data/fcc/{templates,summary}.json, tests/harness/fcc.test.ts
+Needed by: A-008, B-006, B-009

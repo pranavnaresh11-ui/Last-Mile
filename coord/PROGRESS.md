@@ -34,12 +34,12 @@
 <!-- LANE-B-START: Only Lane B (Svar) edits between LANE-B-START and LANE-B-END. -->
 ## Lane B (Product & Evaluation — Svar / `svarpatel-dev`)
 
-- **Current task:** B-004 (FCC answer key)
-- **Done:** B-000, B-001 (00:49), B-002 (00:53), B-003 (00:55, live NWS feed)
-- **Next:** B-004, B-005, B-006
+- **Current task:** B-005 (alert page) next
+- **Done:** B-000, B-001 (00:49), B-002 (00:52), B-003 (00:55), B-004 (00:58, FCC answer key)
+- **Next:** B-005, B-006, B-007
 - **Blockers:** none (REQUEST to A: additive sourceTextOrigin "headline+description")
-- **Notes:** H-6: B-004 builds on pre-scraped `data/fcc/**`. B-003 found no CMAM/WEA text fields in the live NWS API (confirmed field names in `coord/B-to-A.md`). Owns `src/core/nws/**` and `src/app/api/alerts/**`.
-- **Last updated:** 2026-12-13 00:55 ET
+- **Notes:** No CMAM/WEA text in the live NWS API (field names in `coord/B-to-A.md`). FCC: Spanish Tornado Warning text is missing in the FCC source (both rows are Emergency text); flagged, not used. Canonical alertTypeKey list in `coord/B-to-A.md`.
+- **Last updated:** 2026-12-13 00:58 ET
 <!-- LANE-B-END -->
 
 ---
