@@ -160,7 +160,7 @@ export function StoryStrip({ story, problem, metrics, incidentId, className }: {
               {first.falseAlarms ? ` ${first.falseAlarms}` : ""}
             </>
           ) : (
-            "We will publish every miss; test run pending. No catch rate is shown until the seeded-error run has finished."
+            "No catch rate is shown until the seeded-error run is measured."
           )}
         </Step>
       </ol>

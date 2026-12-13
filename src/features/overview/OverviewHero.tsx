@@ -91,16 +91,15 @@ export function OverviewHero({ alertId, alert, impact, impactPending, impactErro
             </div>
           ) : headline && ready ? (
             <>
-              <p data-testid="headline-number" className="font-mono text-ink tabular-nums">
-                <span className="text-[3.5rem] leading-none font-semibold tracking-[-0.06em] sm:text-[4.5rem]">
-                  <span className="mr-1 align-[0.12em] text-[0.6em] font-normal text-steel">≈</span> {formatCount(headline.estimate)}
-                </span>{" "}
-                <span className="ml-1 align-middle text-xs whitespace-nowrap text-steel">
-                  (range {formatCount(headline.low)} to {formatCount(headline.high)})
+              <p data-testid="headline-number" className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-ink">
+                <span className="text-sm font-medium text-steel">About</span>
+                <span className="text-[3.25rem] leading-none font-semibold tracking-tight tabular-nums sm:text-[4rem]">{formatCount(headline.estimate)}</span>
+                <span className="text-xs whitespace-nowrap text-steel tabular-nums">
+                  range {formatCount(headline.low)} to {formatCount(headline.high)}
                 </span>
               </p>
-              <p className="mt-4 max-w-[65ch] text-base leading-6 text-ink">
-                estimated people with potential language-access needs (speak English less than &ldquo;very well&rdquo;) who speak a language other than Spanish.
+              <p className="mt-4 max-w-[60ch] text-base leading-6 text-ink">
+                people in the warning area may not understand an English or Spanish alert.
               </p>
               {gapShare ? (
                 <p className="mt-2 max-w-[65ch] text-sm leading-5 text-steel">
@@ -124,7 +123,7 @@ export function OverviewHero({ alertId, alert, impact, impactPending, impactErro
                   Learn more about this estimate
                 </summary>
                 <p className="mt-2 pl-[1.125rem]">
-                  Phone alerts are currently issued in English and Spanish. Census estimates with 90% ranges, {ready.dataVintage}.
+                  Counted: people who speak English less than &ldquo;very well&rdquo; and speak a language other than Spanish. Phone alerts are currently issued in English and Spanish. Census estimates with 90% ranges, {ready.dataVintage}.
                   {ready.level === "county" ? " Part of the area uses county-level estimates (lower precision)." : ""} Census data measures spoken English ability, not
                   reading ability.
                 </p>

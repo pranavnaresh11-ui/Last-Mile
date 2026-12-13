@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, FileSearch, Loader2, Sparkles } from "lucide-react";
 import { COPY, type Format, type Glossary, type LanguageConfig, type Translator } from "@/contracts";
 import { countText, getFormatLimit } from "@/core/limits";
@@ -22,7 +22,7 @@ import { DEMO_INCIDENT_ID, routes } from "@/lib/routes";
 import { useDataModeStore } from "@/stores/dataMode";
 import { messageKey, useDraftStore } from "@/stores/messages";
 import { badgeFor, SupportBadgeText } from "@/features/support/SupportBadgeText";
-import { EMPTY_STUDIO, FORMAT_TABS, NOT_PRECOMPUTED_NOTE, canCompose, isEdited, isPlaceholderGate, passedWithoutToken, type StudioAction } from "@/features/studio/logic";
+import { DEMO_PRECOMPUTED_LANGUAGES, EMPTY_STUDIO, FORMAT_TABS, NOT_PRECOMPUTED_NOTE, canCompose, isEdited, isPlaceholderGate, passedWithoutToken, type StudioAction } from "@/features/studio/logic";
 import { cn } from "cn";
 import { Attempts, CompareOriginal, OfficialTranslation, SeededTest } from "./DraftTools";
 import { FormatPreview } from "./FormatPreview";
@@ -112,7 +112,13 @@ export function TranslateWorkspace({
   // Supported languages, sorted by the estimate inside this warning area (largest first).
   const estimates = useMemo(() => new Map((impactQ.data?.languages ?? []).map((l) => [l.code, l.estimate.estimate])), [impactQ.data]);
   const languages = useMemo(() => [...(langsQ.data?.languages ?? [])].sort((a, b) => (estimates.get(b.code) ?? -1) - (estimates.get(a.code) ?? -1)), [langsQ.data, estimates]);
-  const language = languages.find((l) => l.code === langCode) ?? languages[0] ?? null;
+  // With no language chosen, demo mode opens on the first language with precomputed drafts (bn, vi), never
+  // on an empty screen; otherwise the largest group in this polygon.
+  const language =
+    languages.find((l) => l.code === langCode) ??
+    (mode === "demo" ? languages.find((l) => DEMO_PRECOMPUTED_LANGUAGES.includes(l.code)) : undefined) ??
+    languages[0] ??
+    null;
 
   // Mirror the choice to the URL (shareable, reload-safe) without asking the server to re-render the page.
   useEffect(() => {
@@ -128,6 +134,17 @@ export function TranslateWorkspace({
 
   const demo = useDemoResults(alert?.id ?? null, language?.code ?? null, mode === "demo" && Boolean(alert && language));
   const verdicts = DEMO_FORMATS.map((f) => verdictOf(f, demo.byFormat.get(f)));
+
+  // Demo mode shows the server's stored result for this draft straight away (same /api/compose demo
+  // response the "Load precomputed draft" button uses; the verdict comes from the server, never from here).
+  // Once per draft, so clearing the text yourself does not bring it back.
+  const autoLoaded = useRef(new Set<string>());
+  const storedResult = demo.byFormat.get(format);
+  useEffect(() => {
+    if (mode !== "demo" || !key || !storedResult || autoLoaded.current.has(key)) return;
+    autoLoaded.current.add(key);
+    if (state.text === "" && state.gate === null) storeDispatch(key, { type: "composed", result: storedResult });
+  }, [mode, key, storedResult, state.text, state.gate, storeDispatch]);
   const story = mode === "demo" && language ? storyLine(language.name, verdicts) : null;
 
   if (alertQ.isPending || langsQ.isPending) {
