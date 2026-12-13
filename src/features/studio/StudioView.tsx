@@ -303,9 +303,18 @@ export function StudioView({
             {mode === "demo" ? "Load precomputed draft and checks" : "Generate and check"}
           </button>
         ) : (
-          <p data-testid="not-precomputed" className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-            {NOT_PRECOMPUTED_NOTE}
-          </p>
+          <div className="space-y-2">
+            <p data-testid="not-precomputed" className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+              {NOT_PRECOMPUTED_NOTE}
+            </p>
+            {mode === "demo" ? (
+              <p className="flex flex-wrap items-center gap-2 text-sm">
+                <span>See a checked demo draft:</span>
+                <a href={`/alerts/${encodeURIComponent(alert.id)}/studio?lang=bn&format=${format}&mode=demo`} className="inline-flex h-8 items-center rounded-md bg-primary px-3 font-medium text-primary-foreground hover:bg-primary/85">Bengali</a>
+                <a href={`/alerts/${encodeURIComponent(alert.id)}/studio?lang=vi&format=${format}&mode=demo`} className="inline-flex h-8 items-center rounded-md bg-primary px-3 font-medium text-primary-foreground hover:bg-primary/85">Vietnamese</a>
+              </p>
+            ) : null}
+          </div>
         )}
         {compose.isError ? <ErrorState error={compose.error} title="The draft could not be prepared" /> : null}
       </section>
