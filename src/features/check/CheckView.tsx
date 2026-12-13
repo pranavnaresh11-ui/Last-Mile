@@ -16,6 +16,7 @@ import { DEMO_ALERT_ID } from "@/features/overview/OverviewView";
 import { BREAKERS, breakIt, modelChecksSkipped, NOT_STORED, RATE_LIMIT_MESSAGE } from "./logic";
 import { ModelName } from "@/components/common/ModelName";
 import { SecondBackTranslatorPanel } from "@/features/backtranslator/SecondBackTranslatorPanel";
+import { SecondReadingPanel } from "@/features/second-reading/SecondReadingPanel";
 import { AlertSourceGuard } from "@/features/sourceguard/AlertSourceGuard";
 import type { SourceGuardData } from "@/features/sourceguard/loadSourceGuard";
 import { SourceGuardPanel } from "@/features/sourceguard/SourceGuardPanel";
@@ -240,6 +241,7 @@ export function CheckView({ content, sourceGuard }: { content: Record<string, { 
               </figure>
             ) : null}
             <SecondBackTranslatorPanel key={gate.textHash} gate={gate} />
+            <SecondReadingPanel key={`sr-${gate.textHash}`} text={gate.candidateText} languageCode={gate.languageCode} />
           </div>
         ) : !verify.data && !verify.isError ? (
           <p className="text-sm text-muted-foreground">No check has run yet.</p>
