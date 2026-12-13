@@ -374,6 +374,11 @@ export function StudioView({
               {exportable ? " · ready for review and export" : ""}
             </p>
           ) : null}
+          {state.gate && !placeholder ? (
+            <a href="#export-h" className="inline-block text-sm font-medium text-lm-accent underline-offset-2 hover:underline">
+              Jump to review and export ↓
+            </a>
+          ) : null}
         </section>
         <aside aria-label="Phone preview">
           <PhonePreview text={state.text} format={format} lang={language.code} />
