@@ -69,7 +69,10 @@ All sources verified and accessed on **2026-12-13** unless noted otherwise.
   - https://raw.githubusercontent.com/unicode-org/cldr/main/common/main/bn.xml (accessed 2026-12-13)
   - https://raw.githubusercontent.com/unicode-org/cldr/main/common/main/vi.xml (accessed 2026-12-13)
   - https://raw.githubusercontent.com/unicode-org/cldr/main/common/supplemental/numberingSystems.xml (accessed 2026-12-13)
-- **NYC Emergency Management (Ready New York & Notify NYC — Bengali):** Official Bengali flood warning text and Bengali Hurricane Evacuation Zone brochure.
+- **Ready.gov & NWS Vietnamese Flood Safety Translations:** Official Vietnamese "Turn Around, Don't Drown" and flood-driving prohibition phrasing (`Quay lại, Đừng chết đuối`, `không lái xe qua đường bị ngập lụt`).
+  - https://www.ready.gov/vi/floods (accessed 2026-12-13)
+  - https://www.weather.gov/translate/?lan=VIE (accessed 2026-12-13)
+- **NYC Emergency Management (Ready New York & Notify NYC — Bengali):** Official Bengali flood warning text, tornado interior-room guidance, and Bengali Hurricane Evacuation Zone brochure.
   - https://www.nyc.gov/site/em/ready/guides-resources.page (accessed 2026-12-13)
   - https://www.nyc.gov/assets/em/downloads/pdf/hurricane_brochure_bengali.pdf (accessed 2026-12-13)
 - **Bangladesh Meteorological Department (BMD) & Department of Disaster Management (DDM):** Official Bengali hazard terminology (`আকস্মিক বন্যা`, `ঘূর্ণিঝড়`, `জলোচ্ছ্বাস`).

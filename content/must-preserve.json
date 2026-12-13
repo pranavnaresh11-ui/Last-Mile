@@ -1,5 +1,5 @@
 {
-  "source": "Derived from FCC Multilingual WEA Fillable Alert Templates (https://www.fcc.gov/sites/default/files/FillableAlertTemplates-WEA-MultilingualOrder.docx, retrieved 2026-12-13) using canonical alertTypeKey values from data/fcc/summary.json.",
+  "source": "Derived from all 18 FCC Multilingual WEA Fillable Alert Templates (https://www.fcc.gov/sites/default/files/FillableAlertTemplates-WEA-MultilingualOrder.docx, retrieved 2026-12-13) using canonical FCC_ALERT_TYPE_KEYS from B-004 (data/fcc/summary.json).",
   "alertTypes": {
     "flash_flood_warning": [
       {
@@ -143,6 +143,32 @@
         "requiredWhen": "always"
       }
     ],
+    "snow_squall": [
+      {
+        "itemId": "warning_label",
+        "kind": "glossary",
+        "glossaryKey": "warning",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "expiry_time",
+        "kind": "time",
+        "requiredWhen": "always"
+      }
+    ],
+    "dust_storm": [
+      {
+        "itemId": "warning_label",
+        "kind": "glossary",
+        "glossaryKey": "warning",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "expiry_time",
+        "kind": "time",
+        "requiredWhen": "always"
+      }
+    ],
     "hurricane": [
       {
         "itemId": "hazard_hurricane",
@@ -201,6 +227,14 @@
         "requiredWhen": "always"
       }
     ],
+    "test_alert": [
+      {
+        "itemId": "no_action_required",
+        "kind": "negation",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["no action is required", "no action"]
+      }
+    ],
     "tsunami_warning": [
       {
         "itemId": "move_higher_ground",
@@ -222,6 +256,56 @@
         "requiredWhen": "always"
       }
     ],
+    "earthquake_warning": [
+      {
+        "itemId": "take_cover",
+        "kind": "glossary",
+        "glossaryKey": "take_shelter",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["take shelter", "take cover"]
+      }
+    ],
+    "boil_water_advisory": [
+      {
+        "itemId": "do_not_drink_unboiled",
+        "kind": "negation",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["do not drink", "do not use", "not been boiled"]
+      },
+      {
+        "itemId": "expiry_time",
+        "kind": "time",
+        "requiredWhen": "always"
+      }
+    ],
+    "911_outage_alert": [
+      {
+        "itemId": "emergency_services",
+        "kind": "glossary",
+        "glossaryKey": "emergency",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["emergency"]
+      }
+    ],
+    "avalanche_warning": [
+      {
+        "itemId": "warning_label",
+        "kind": "glossary",
+        "glossaryKey": "warning",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "do_not_return",
+        "kind": "negation",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["do not return", "not recommended"]
+      },
+      {
+        "itemId": "expiry_time",
+        "kind": "time",
+        "requiredWhen": "always"
+      }
+    ],
     "fire_warning": [
       {
         "itemId": "evacuate_now",
@@ -234,6 +318,26 @@
         "kind": "negation",
         "requiredWhen": "sourceMentions",
         "enTriggers": ["do not delay", "do not leave"]
+      },
+      {
+        "itemId": "expiry_time",
+        "kind": "time",
+        "requiredWhen": "always"
+      }
+    ],
+    "hazardous_materials_warning": [
+      {
+        "itemId": "evacuate_area",
+        "kind": "glossary",
+        "glossaryKey": "evacuate",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["evacuate", "evacuation"]
+      },
+      {
+        "itemId": "do_not_return",
+        "kind": "negation",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["do not return"]
       },
       {
         "itemId": "expiry_time",

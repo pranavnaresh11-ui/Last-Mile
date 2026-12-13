@@ -114,9 +114,9 @@
       "category": "action",
       "en": ["interior room", "basement", "lowest floor"],
       "target": "ভিতরের ঘরে",
-      "variants": ["নিচতলার ভিতরের ঘরে", "বেসমেন্ট"],
-      "source": "https://en.wiktionary.org/wiki/%E0%A6%AD%E0%A6%BF%E0%A6%A4%E0%A6%B0%E0%A7%87",
-      "status": "needsReview"
+      "variants": ["নিচতলার ভিতরের ঘরে", "নিচতলায়", "বেসমেন্ট"],
+      "source": "https://www.nyc.gov/site/em/ready/guides-resources.page",
+      "status": "sourced"
     },
     {
       "key": "avoid",

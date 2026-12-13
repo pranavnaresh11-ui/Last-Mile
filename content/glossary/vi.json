@@ -94,11 +94,20 @@
     {
       "key": "do_not_drive_flooded",
       "category": "action",
-      "en": ["do not drive through flooded roads", "do not drive into flood water", "turn around, don't drown"],
-      "target": "không lái xe qua đường ngập lụt",
-      "variants": ["đừng lái xe qua đường ngập", "không lái xe vào vùng ngập nước"],
-      "source": "https://en.wiktionary.org/wiki/kh%C3%B4ng",
-      "status": "needsReview"
+      "en": ["do not drive through flooded roads", "do not drive into flood water"],
+      "target": "không lái xe qua đường bị ngập lụt",
+      "variants": ["không lái xe qua đường ngập lụt", "không lái xe trên những con đường bị ngập lụt", "không lái xe qua dòng nước lũ"],
+      "source": "https://www.weather.gov/translate/?lan=VIE",
+      "status": "sourced"
+    },
+    {
+      "key": "turn_around",
+      "category": "action",
+      "en": ["turn around, don't drown", "turn around"],
+      "target": "quay lại, đừng chết đuối",
+      "variants": ["quay lại, đừng để bị chết đuối", "hãy quay lại"],
+      "source": "https://www.ready.gov/vi/floods",
+      "status": "sourced"
     },
     {
       "key": "take_shelter",
