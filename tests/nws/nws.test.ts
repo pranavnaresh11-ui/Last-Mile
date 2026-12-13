@@ -89,6 +89,7 @@ describe("NWS parsing on real saved responses (B-003)", () => {
     const noInstr = chooseComposeSource({ ...base, weaLong: null, weaShort: null, instruction: null });
     expect(noInstr.composeSource.startsWith("H. D D")).toBe(true);
     expect(noInstr.composeSource.length).toBeLessThanOrEqual(3 + 300);
+    expect(noInstr.origin).toBe("headline+description");
   });
 
   it("CMAM parameters are read when present (arrays of strings)", () => {

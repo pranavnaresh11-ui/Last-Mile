@@ -108,8 +108,7 @@ export function chooseComposeSource(t: {
   const head = t.headline ?? t.event;
   if (t.instruction) return { composeSource: `${head} ${t.instruction}`.replace(/\s+/g, " ").trim(), origin: "headline+instruction" };
   const desc = (t.description ?? "").replace(/\s+/g, " ").trim().slice(0, 300);
-  // The contract has no separate origin for this last fallback; it is the headline+instruction family with no instruction.
-  return { composeSource: `${head} ${desc}`.trim(), origin: "headline+instruction" };
+  return { composeSource: `${head} ${desc}`.trim(), origin: "headline+description" };
 }
 
 function messageType(v: unknown): AlertSummary["messageType"] {

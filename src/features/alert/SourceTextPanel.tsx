@@ -4,6 +4,7 @@ const ORIGIN_LABEL: Record<AlertDetail["sourceTextOrigin"], string> = {
   CMAMlongtext: "Long phone-alert text from the National Weather Service",
   CMAMtext: "Short phone-alert text from the National Weather Service",
   "headline+instruction": "Headline plus instructions from the National Weather Service alert",
+  "headline+description": "Headline plus the start of the description from the National Weather Service alert (it has no instructions)",
   demo: "Verbatim text from the archived warning (historical replay)",
 };
 
