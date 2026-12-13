@@ -13,5 +13,4 @@ Updated: 2026-12-13 02:20 ET
 
 - H-1 Vercel link (production branch main): no deployed URL yet.
 - H-3 for Svar's machine: GEMINI_API_KEY needed in .env.local to run the live harness (B-009 part 2). Never commit it.
-- Decision for humans: 8 of 18 official Vietnamese FCC templates are over 360 characters, so in the wea360 harness they fail char_limit and count as clean false alarms. Keep as is (honest: they do not fit a phone alert) or measure clean Vietnamese texts against the radio/flyer format? Default if no answer: keep and explain on the Honesty Center.
 - TEAM.md table: H-6 (decided, see docs/decisions/B.md) and H-7 (default branch is main) can be marked done by a human.
