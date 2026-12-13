@@ -91,13 +91,20 @@ export function StudioView({
   const exportable = canExport(state, format);
   const placeholder = state.gate !== null && isPlaceholderGate(state.gate);
 
-  const setQuery = (next: { lang?: string; format?: Format }) => {
-    const p = new URLSearchParams({ lang: next.lang ?? language?.code ?? "", format: next.format ?? format, mode });
-    router.replace(`/alerts/${encodeURIComponent(id)}/studio?${p.toString()}`, { scroll: false });
-  };
-
   // The draft target a server answer must still match when it arrives (the user may switch tabs meanwhile).
   const target = `${language?.code ?? ""}|${format}`;
+  // Language / format changes go through the URL, which updates a moment later. Until it has, a compose or
+  // check would run for the old target and its answer would be dropped on arrival, so both stay disabled.
+  const [switchingTo, setSwitchingTo] = useState<string | null>(null);
+  const switching = switchingTo !== null && switchingTo !== target;
+
+  const setQuery = (next: { lang?: string; format?: Format }) => {
+    const lang = next.lang ?? language?.code ?? "";
+    const fmt = next.format ?? format;
+    setSwitchingTo(`${lang}|${fmt}`);
+    const p = new URLSearchParams({ lang, format: fmt, mode });
+    router.replace(`/alerts/${encodeURIComponent(id)}/studio?${p.toString()}`, { scroll: false });
+  };
   const targetRef = useRef(target);
 
   // A new language or format starts a fresh draft: the old result and its token are for different text rules.
@@ -203,7 +210,7 @@ export function StudioView({
   }
 
   const badge = badgeFor(support, language.code);
-  const busy = compose.isPending || verify.isPending;
+  const busy = compose.isPending || verify.isPending || switching;
 
   return (
     <div className="space-y-6">
@@ -346,7 +353,9 @@ export function StudioView({
             <LimitationNote>Precomputed result (demo mode).</LimitationNote>
           ) : null}
           {!placeholder && state.compose?.trimReport ? (
-            <p className="text-sm">
+            <p className="text-sm" data-testid="trim-report">
+              {/* The writer model's own claim about its draft. The checks decide; this can disagree with them. */}
+              <span className="block text-xs text-muted-foreground">The writer model&apos;s own summary (not a check):</span>
               <span className="font-medium">Kept:</span> {state.compose.trimReport.kept.join(", ").replaceAll("_", " ") || "nothing"}.{" "}
               <span className="font-medium">Dropped:</span> {state.compose.trimReport.dropped.join(", ").replaceAll("_", " ") || "nothing"}.
               <span className="block text-xs text-muted-foreground">{state.compose.trimReport.note}</span>

@@ -60,6 +60,8 @@ export function CheckView({ content, sourceGuard }: { content: Record<string, { 
   }, [language?.code, format, source]);
 
   const prefillUnavailable = source === "demo" && compose.isSuccess && compose.data && isPlaceholderGate(compose.data.final);
+  // Demo drafts are precomputed only for some languages and formats; elsewhere the server declines (no live generation).
+  const noDemoDraft = source === "demo" && compose.error instanceof ApiClientError && compose.error.code === "budget_exhausted";
   const gate = verify.data && !isPlaceholderGate(verify.data) ? verify.data : null;
   const placeholder = verify.data ? isPlaceholderGate(verify.data) : false;
   const rateLimited = verify.error instanceof ApiClientError && verify.error.code === "rate_limited";
@@ -157,6 +159,11 @@ export function CheckView({ content, sourceGuard }: { content: Record<string, { 
       <section aria-labelledby="cand-h" className="space-y-3 rounded-lg border border-border bg-card p-4">
         <h2 id="cand-h" className="text-base font-semibold">Translation to check</h2>
         {compose.isPending ? <p className="text-sm text-muted-foreground">Loading the demo&apos;s checked translation…</p> : null}
+        {noDemoDraft && !text ? (
+          <LimitationNote>
+            No precomputed demo draft for {language?.name ?? "this language"} in this format. Type or paste a translation to try.
+          </LimitationNote>
+        ) : null}
         {prefillUnavailable && !text ? (
           <LimitationNote>The demo&apos;s checked translation is not available yet (the server&apos;s checks are still being built). Type or paste a translation to try.</LimitationNote>
         ) : null}
