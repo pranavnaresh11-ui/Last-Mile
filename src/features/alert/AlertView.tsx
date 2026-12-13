@@ -14,13 +14,15 @@ import { ImpactPanel } from "./ImpactPanel";
 import type { SupportBadge } from "@/core/metrics";
 import { LanguageTable } from "./LanguageTable";
 import { SourceTextPanel } from "./SourceTextPanel";
+import { AlertSourceGuard } from "@/features/sourceguard/AlertSourceGuard";
+import type { SourceGuardData } from "@/features/sourceguard/loadSourceGuard";
 
 const AlertMap = dynamic(() => import("@/features/map/AlertMap"), {
   ssr: false,
   loading: () => <Skeleton className="h-[360px] w-full sm:h-[460px]" />,
 });
 
-export function AlertView({ id, mode, support }: { id: string; mode: "live" | "demo"; support: Record<string, SupportBadge> }) {
+export function AlertView({ id, mode, support, sourceGuard }: { id: string; mode: "live" | "demo"; support: Record<string, SupportBadge>; sourceGuard?: SourceGuardData }) {
   const alertQ = useAlert(id, mode);
   const setMode = useDataModeStore((s) => s.setMode);
   const alert = alertQ.data?.alert;
@@ -89,6 +91,7 @@ export function AlertView({ id, mode, support }: { id: string; mode: "live" | "d
           )}
           {unitsQ.isError ? <ErrorState error={unitsQ.error} title="Census tracts could not be loaded for the map" /> : null}
           <SourceTextPanel alert={alert} />
+          {sourceGuard ? <AlertSourceGuard alert={alert} data={sourceGuard} /> : null}
         </div>
         <div className="space-y-6">
           {impactReq === null ? (

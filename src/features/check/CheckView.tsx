@@ -15,13 +15,17 @@ import { isPlaceholderGate, shortHash } from "@/features/studio/logic";
 import { DEMO_ALERT_ID } from "@/features/overview/OverviewView";
 import { BREAKERS, breakIt, modelChecksSkipped, NOT_STORED, RATE_LIMIT_MESSAGE } from "./logic";
 import { ModelName } from "@/components/common/ModelName";
+import { SecondBackTranslatorPanel } from "@/features/backtranslator/SecondBackTranslatorPanel";
+import { AlertSourceGuard } from "@/features/sourceguard/AlertSourceGuard";
+import type { SourceGuardData } from "@/features/sourceguard/loadSourceGuard";
+import { SourceGuardPanel } from "@/features/sourceguard/SourceGuardPanel";
 
 const FORMATS: { format: Format; label: string }[] = [
   { format: "wea360", label: "Phone alert 360 (standard)" },
   { format: "wea90", label: "Phone alert 90 (stress test)" },
 ];
 
-export function CheckView({ content }: { content: Record<string, { config: LanguageConfig | null; glossary: Glossary | null }> }) {
+export function CheckView({ content, sourceGuard }: { content: Record<string, { config: LanguageConfig | null; glossary: Glossary | null }>; sourceGuard?: SourceGuardData }) {
   const langsQ = useLanguages();
   const alertQ = useAlert(DEMO_ALERT_ID, "demo");
   const compose = useCompose();
@@ -145,6 +149,11 @@ export function CheckView({ content }: { content: Record<string, { config: Langu
         {langsQ.isError ? <ErrorState error={langsQ.error} title="Supported languages could not be loaded" /> : null}
       </section>
 
+      {sourceGuard && source === "demo" && alertQ.data ? <AlertSourceGuard alert={alertQ.data.alert} data={sourceGuard} idPrefix="sg-check" /> : null}
+      {sourceGuard && source === "paste" ? (
+        <SourceGuardPanel key="paste" defaultShort="" shortOrigin="user" defaultFull={null} instructions={null} areaDesc={null} terms={sourceGuard.terms} idPrefix="sg-check" />
+      ) : null}
+
       <section aria-labelledby="cand-h" className="space-y-3 rounded-lg border border-border bg-card p-4">
         <h2 id="cand-h" className="text-base font-semibold">Translation to check</h2>
         {compose.isPending ? <p className="text-sm text-muted-foreground">Loading the demo&apos;s checked translation…</p> : null}
@@ -221,6 +230,7 @@ export function CheckView({ content }: { content: Record<string, { config: Langu
                 <p className="text-sm">{gate.backTranslation}</p>
               </figure>
             ) : null}
+            <SecondBackTranslatorPanel key={gate.textHash} gate={gate} />
           </div>
         ) : !verify.data && !verify.isError ? (
           <p className="text-sm text-muted-foreground">No check has run yet.</p>
