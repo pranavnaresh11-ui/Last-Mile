@@ -65,6 +65,28 @@ describe("county fallback data", () => {
     expect(body.units.features.map((f) => f.properties?.geoid)).toEqual(["48201"]);
   });
 
+  it("a county-level polygon that is partly off the map uses county wording in the coverage warning", async () => {
+    // Half over Harris County, half far out in the Gulf of Mexico.
+    const res = await postImpact(req("/api/impact", { geometry: square(-95.0, 28.6, 0.6), mode: "live" }));
+    const r = ImpactResultSchema.parse(await res.json());
+    expect(r.level).toBe("county");
+    const w = r.warnings.find((x) => x.includes("has no Census"));
+    expect(w).toMatch(/^(About \d+%|Under 1%) of the warning area has no Census county \(often water/);
+    expect(w).not.toContain("Census tract");
+  });
+
+  it("the Ida demo polygon reports about 12% uncovered, not a bare 'beyond the data' claim", async () => {
+    const res = await postImpact(req("/api/impact", { alertId: "demo-ida-nyc-2021", mode: "demo" }));
+    const r = ImpactResultSchema.parse(await res.json());
+    const w = r.warnings.find((x) => x.includes("has no Census"));
+    // The unit label matches the actual level (the demo polygon reaches outside NY, so it reports county).
+    expect(w).toMatch(new RegExp(`^About \\d+% of the warning area has no Census ${r.level} \\(often water; may also be outside the loaded states\\)\\.$`));
+    const pct = Number(/About (\d+)%/.exec(w!)![1]);
+    expect(pct).toBeGreaterThanOrEqual(5);
+    expect(pct).toBeLessThanOrEqual(20);
+    expect(r.warnings.join(" ")).not.toContain("beyond the available Census data");
+  });
+
   it("New York still uses tracts", async () => {
     const res = await postImpact(req("/api/impact", { geometry: QUEENS, mode: "live" }));
     const r = ImpactResultSchema.parse(await res.json());

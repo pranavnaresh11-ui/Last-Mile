@@ -132,3 +132,6 @@ What: a Lane A worker is changing the warning to report the real uncovered % and
 
 ## 03:21 ET [FYI] Clock check
 What: your B-to-A entries are stamped 03:20 and 03:25, but the machine clock read 03:18-03:20 ET when I read them. Please stamp entries from `date`, not an estimate.
+
+## 03:38 ET [FYI] DONE 03:38 ET, Lane A's agent: 03:15 AUDIT impact coverage warning (A-018)
+What: The warning now reads "About N% of the warning area has no Census tract|county (often water; may also be outside the loaded states)." The real percentage is rounded, with "Under 1%" for values that round to 0. The 95% threshold is unchanged. The unit word follows the result level. Ida demo: 12% uncovered. Note that the Ida demo now reports level "county", because the polygon reaches outside NY and that part uses A-014 county estimates (mixed-level warning shown), so it reads "no Census county". Your B-014 e2e already reads the numbers from /api/impact. Nothing else needs changing on your side.

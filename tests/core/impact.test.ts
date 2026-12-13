@@ -5,7 +5,7 @@ import { ImpactResultSchema, type Geometry } from "@/contracts";
 import {
   computeImpact,
   computeImpactUnits,
-  OUTSIDE_DATA_WARNING,
+  outsideDataWarning,
   SMALL_COUNT_WARNING,
   toEstimate,
   type ImpactOptions,
@@ -113,7 +113,7 @@ describe("computeImpact", () => {
     expect(r.totals.lepAll).toEqual({ estimate: 0, moe: 0, low: 0, high: 0 });
     expect(r.languages).toEqual([]);
     expect(r.templateGapShare).toBeNull();
-    expect(r.warnings).toContain(OUTSIDE_DATA_WARNING);
+    expect(r.warnings).toContain(outsideDataWarning(100, "tract"));
   });
 
   it("combines MOE as root-sum-square (hand-computed example)", () => {
@@ -135,12 +135,40 @@ describe("computeImpact", () => {
     expect(r.languages.find((l) => l.code === "bn")?.supportedByLastMile).toBe(true);
     expect(r.languages.find((l) => l.code === "zh")?.supportedByLastMile).toBe(false);
     expect(r.warnings).toContain(SMALL_COUNT_WARNING);
-    expect(r.warnings).toContain(OUTSIDE_DATA_WARNING); // the polygon is much larger than the two tracts
+    expect(r.warnings.some((w) => w.includes("has no Census tract"))).toBe(true); // the polygon is much larger than the two tracts
   });
 
   it("does not warn about coverage when the polygon lies inside the data", () => {
     const r = computeImpact(square(-73.899, 40.701, 0.005), [A], OPTS);
-    expect(r.warnings).not.toContain(OUTSIDE_DATA_WARNING);
+    expect(r.warnings.some((w) => w.includes("has no Census"))).toBe(false);
+  });
+
+  it("reports the real uncovered percentage for a half-covered polygon", () => {
+    // Polygon spans x in [-73.905, -73.895]; tract A covers [-73.9, -73.89], so about half is covered.
+    const r = computeImpact(square(-73.905, 40.7, 0.01), [A], OPTS);
+    const w = r.warnings.find((x) => x.includes("has no Census"))!;
+    const pct = Number(/About (\d+)%/.exec(w)![1]);
+    expect(pct).toBeGreaterThanOrEqual(49);
+    expect(pct).toBeLessThanOrEqual(51);
+    expect(w).toBe(`About ${pct}% of the warning area has no Census tract (often water; may also be outside the loaded states).`);
+  });
+
+  it("does not warn at 95% coverage or more", () => {
+    // 4% of the polygon's width lies outside the tract.
+    const r = computeImpact(square(-73.9004, 40.7, 0.01), [A], OPTS);
+    expect(r.warnings.some((w) => w.includes("has no Census"))).toBe(false);
+  });
+
+  it("says county for county-level results", () => {
+    const r = computeImpact(square(-100, 30, 0.01), UNITS, { ...OPTS, level: "county" });
+    expect(r.warnings).toContain(outsideDataWarning(100, "county"));
+    expect(r.warnings.some((w) => w.includes("Census tract"))).toBe(false);
+  });
+
+  it("outsideDataWarning rounds to a whole number and never shows 0%", () => {
+    expect(outsideDataWarning(11.6, "tract")).toContain("About 12%");
+    expect(outsideDataWarning(0.3, "tract")).toContain("Under 1%");
+    expect(outsideDataWarning(0.3, "tract")).not.toContain("0%");
   });
 
   it("toEstimate clamps low at zero and rounds at output time", () => {

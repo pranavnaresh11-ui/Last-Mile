@@ -14,7 +14,15 @@ import {
 import type { LanguageInfo, TractFeature } from "./types";
 
 export const SMALL_COUNT_WARNING = "Small counts under 100 are shown as ranges.";
-export const OUTSIDE_DATA_WARNING = "Polygon extends beyond the available Census data.";
+/**
+ * Coverage warning (A-018 fix). The cartographic-boundary shapes exclude water and we have no
+ * water layer, so the text reports the real uncovered share and says "often water", never "is".
+ */
+export function outsideDataWarning(uncoveredPct: number, unitLabel: "tract" | "county"): string {
+  const whole = Math.min(100, Math.max(0, Math.round(uncoveredPct)));
+  const share = whole < 1 ? "Under 1%" : `About ${whole}%`;
+  return `${share} of the warning area has no Census ${unitLabel} (often water; may also be outside the loaded states).`;
+}
 const COVERAGE_THRESHOLD = 0.95;
 
 export interface ImpactOptions {
@@ -191,7 +199,9 @@ export function aggregateHits(hits: Intersected[], polygonAreaM2: number, opts: 
   const warnings: string[] = [];
   if (languages.some((l) => l.estimate.estimate < 100)) warnings.push(SMALL_COUNT_WARNING);
   warnings.push(...(opts.extraWarnings ?? []));
-  if (polygonAreaM2 > 0 && coveredAreaM2 / polygonAreaM2 < COVERAGE_THRESHOLD) warnings.push(OUTSIDE_DATA_WARNING);
+  if (polygonAreaM2 > 0 && coveredAreaM2 / polygonAreaM2 < COVERAGE_THRESHOLD) {
+    warnings.push(outsideDataWarning(100 * (1 - coveredAreaM2 / polygonAreaM2), opts.level));
+  }
 
   return {
     contractVersion: CONTRACT_VERSION,
