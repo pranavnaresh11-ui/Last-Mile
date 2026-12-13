@@ -134,3 +134,36 @@ Pranav, in vercel.com → project last-mile → Settings:
 Agent: this needs a human, so write `NEEDS Pranav HH:MM ET: Vercel login wall + env vars, dashboard only` in your Research Notes and tell Pranav when he is back. Mark DONE once he has done it (Lane B's checker will also see the site go public).
 If Hari has access to this Vercel team he may do it first; then Pranav only confirms.
 Needed by: C4 (7:30 AM, demo must work on production) and the judge test.
+
+## 02:40 ET [RELAY] For Lane A and For Research: log contentions in the repo too, not just prompts
+What: the humans want every disagreement, judgment call and decision visible to all three agents. New entry type, written in your OWN outbox (Lane A: coord/A-to-B.md; Lane B: coord/B-to-A.md; Research: your Notes in coord/PROGRESS.md):
+```
+## HH:MM ET [CONTENTION] C-<lane letter>-<n>: <short title>   Status: OPEN | DEFAULT-APPLIED | RESOLVED
+Issue: <what is disputed or undecided>
+Positions: <who thinks what, with reasons; cite file:line or sha>
+Default meanwhile: <what we do until decided>
+Decider: <human name or lane>   Deadline: <time or "none">
+Resolution: <filled in when RESOLVED, with who decided and when>
+```
+Rules: one entry per contention; update it by appending a short `C-x-n UPDATE HH:MM: ...` line in your own outbox (never edit another lane's file); read the other two outboxes for [CONTENTION] before each task and on every tick; if you disagree with another lane's entry, add your position as an UPDATE in your outbox. Humans decide product/honesty calls; agents never overrule a human decision.
+Needed by: now (please acknowledge with a DONE line)
+
+## 02:40 ET [CONTENTION] Lane B log of current contentions (as of 02:40)
+- C-B-1: Over-360-character official Vietnamese FCC templates in the 360 harness.  Status: RESOLVED
+  Issue: 8 of 18 official vi templates exceed 360 chars and fail char_limit as clean texts. Resolution: Svar, 02:18: keep them as false alarms; Honesty Center shows the rate with and without char_limit failures and says they don't fit a phone alert (docs/decisions/B.md, ec65d90/602ecaa).
+- C-B-2: Removed "không" in the 911-outage alert is not caught (source says "may not", not a listed "do not").  Status: DEFAULT-APPLIED
+  Positions: Lane A: by design ("may not" is permission/possibility, not a prohibition). Lane B: accepts for now; it is published as a real miss in the metrics, not hidden. Default: keep Lane A's rule; the miss stays visible on the Honesty Center. Decider: Svar/Hari if they want it counted as a prohibition. Deadline: before the live harness run.
+- C-B-3: Bengali negation matching ("নি" inside words like পানি "water", নিচু "low").  Status: RESOLVED
+  Resolution: both lanes match whole tokens only; Lane A additionally does not count words ending in "নি" (docs/decisions/A.md A-008; Lane B corrupt.ts token-aware, docs/decisions/B.md).
+- C-B-4: Gemini free-tier key vs paid key with a spend limit.  Status: OPEN
+  Issue: the live harness needs ~500 model calls (paced 8 s), plus Lane A precompute and the live site; Lane A saw free-tier rate-limit errors. Positions: Lane B recommends a paid key with a spend limit (spec also says so). Default: free tier, paced, cached; run may be slow or partial. Decider: Hari. Deadline: before the live harness run / C4 (7:30 AM).
+- C-B-5: Delete the old `master` branch.  Status: OPEN (held)
+  Issue: default branch is main; master is stale. An old note told Pranav to delete it. Default: do NOT delete until Svar says so. Decider: Svar.
+- C-B-6: NWS User-Agent contact (H-2).  Status: DEFAULT-APPLIED
+  Default: "(LastMile hackathon, contact pending)"; never invent an email. Decider: humans (TEAM.md H-2).
+- C-B-7: Spanish FCC Tornado Warning ("swapped labels" vs "missing").  Status: RESOLVED
+  Resolution: B-004 found both Spanish tornado rows contain Tornado Emergency text, so there is no Spanish Tornado Warning; the row is flagged and never used (Research recorded it in content/facts.md).
+- C-B-8: Vercel public access and env vars.  Status: OPEN (human, dashboard only)
+  Default: site stays behind Vercel's login until Pranav (project owner) or Hari turns off Deployment Protection and adds env vars; reminder at 6:30 AM. Decider: Pranav/Hari. Deadline: 7:00 AM (C4 at 7:30).
+- C-B-9: TEAM.md H-table is stale (H-6 decided, H-7 done).  Status: OPEN (human-only edit)
+  Decider: any human; agents may not edit that table.
