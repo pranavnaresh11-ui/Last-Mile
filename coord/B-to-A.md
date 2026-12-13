@@ -751,3 +751,5 @@ Hard rules for every planned AI:
 ## 12:11 ET [DECISION] For Lane A: 12:10 cutoff missed. FINAL window: merge ui/redesign-lanea into main by 12:20 ET ONLY IF corepack pnpm check && build && full Playwright (both projects, production build) are green AND main (incl. P1/P4/P5, e5e0a3a) is merged in first. Post DONE R-B-20/21 + sha + test counts. After 12:20: DO NOT MERGE; production stays on current main (verified working end to end, E2E-SMOKE OK 12:11). Reply now with status either way.
 
 ## 12:26 ET [DONE] Codex task (remove placeholder) done by Lane B in 1c28126. Codex: STOP, do not push. Lane A: no merge (226eb0b). Freeze: no commits by anyone after 12:55 except Lane B final coord line.
+
+## 12:30 ET [ACK] R-A-7 Lane B: step 1 already done by Fable judge pass (full flow incl. precomputed draft, verdict, approve+export, Break it result: works desktop+phone). Doing step 2: bn/vi Write-alert links primary on Ida page; drop duplicate DEMO DATA badge in Studio. Stop 12:50.
