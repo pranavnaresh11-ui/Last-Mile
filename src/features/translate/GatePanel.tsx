@@ -90,6 +90,10 @@ function GateResultBody({ gate, edited, languageName, showCompare }: { gate: Gat
   const t = tally(gate.checks);
   const why = whyBlocked(gate);
   const notRun = couldNotRunSummary(gate.checks);
+  const attention = groups.filter((g) => g.status !== "pass");
+  const passedGroups = groups.filter((g) => g.status === "pass");
+  const passedCount = passedGroups.reduce((n, g) => n + g.checks.length, 0);
+  const [passOpen, setPassOpen] = useState(false);
 
   const toggle = (key: GateGroupKey) =>
     setOpen((prev) => {
@@ -103,12 +107,68 @@ function GateResultBody({ gate, edited, languageName, showCompare }: { gate: Gat
     const row = gate.checks.find((c) => c.id === id);
     const key = row ? shownGroupOf(row) : "other";
     setOpen((prev) => new Set(prev).add(key));
+    if (passedGroups.some((g) => g.key === key)) setPassOpen(true);
     // After the group has opened.
     requestAnimationFrame(() => {
       const el = document.getElementById(`check-${id}`);
       el?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       el?.focus({ preventScroll: true });
     });
+  };
+
+  const renderGroup = (g: (typeof groups)[number]) => {
+            const isOpen = open.has(g.key);
+            return (
+              <li key={g.key} data-group={g.key} data-group-status={g.status}>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={`group-${g.key}`}
+                  onClick={() => toggle(g.key)}
+                  className={cn("flex w-full items-center gap-2.5 px-4 py-2 text-left text-[0.8125rem] outline-offset-[-2px] hover:bg-well/60", g.status === "fail" && "bg-glow hover:bg-glow")}
+                >
+                  <StatusIcon status={g.status} />
+                  <span className="min-w-0 flex-1">
+                    <span className="font-medium text-ink">{g.label}</span>
+                    {g.question ? <span className="ml-2 hidden text-xs text-steel sm:inline">{g.question}</span> : null}
+                  </span>
+                  <span className={cn("shrink-0 text-xs font-semibold", WORD_TONE[g.status])}>{g.word}</span>
+                  <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 text-steel transition-transform duration-fast", isOpen && "rotate-90")} />
+                </button>
+                {isOpen ? (
+                  <ul id={`group-${g.key}`} aria-label={`${g.label} checks`} className="divide-y divide-hairline border-t border-hairline bg-canvas/40">
+                    {g.checks.map((c) => {
+                      const lines = detailLines(c.detail);
+                      return (
+                        <VerificationRow
+                          key={c.id}
+                          status={rowStatus(c)}
+                          label={
+                            <span id={`check-${c.id}`} tabIndex={-1} className="rounded outline-offset-2">
+                              {c.label}
+                            </span>
+                          }
+                          reason={humanizeText(c.reason)}
+                          layer={LAYER_TAG[c.layer]}
+                          className="pl-6"
+                        >
+                          {lines.length > 0 ? (
+                            <dl className="space-y-1">
+                              {lines.map((l) => (
+                                <div key={l.label}>
+                                  <dt className="inline text-steel">{l.label}: </dt>
+                                  <dd className="inline text-ink">{l.value}</dd>
+                                </div>
+                              ))}
+                            </dl>
+                          ) : null}
+                        </VerificationRow>
+                      );
+                    })}
+                  </ul>
+                ) : null}
+              </li>
+            );
   };
 
   return (
@@ -212,63 +272,33 @@ function GateResultBody({ gate, edited, languageName, showCompare }: { gate: Gat
           )
         ) : null}
 
-        {/* Rows, grouped by fact. Passed groups stay collapsed. */}
-        <ul aria-label="Checks by fact" className="divide-y divide-hairline border-y border-hairline">
-          {groups.map((g) => {
-            const isOpen = open.has(g.key);
-            return (
-              <li key={g.key} data-group={g.key} data-group-status={g.status}>
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-controls={`group-${g.key}`}
-                  onClick={() => toggle(g.key)}
-                  className={cn("flex w-full items-center gap-2.5 px-4 py-2 text-left text-[0.8125rem] outline-offset-[-2px] hover:bg-well/60", g.status === "fail" && "bg-glow hover:bg-glow")}
-                >
-                  <StatusIcon status={g.status} />
-                  <span className="min-w-0 flex-1">
-                    <span className="font-medium text-ink">{g.label}</span>
-                    {g.question ? <span className="ml-2 hidden text-xs text-steel sm:inline">{g.question}</span> : null}
-                  </span>
-                  <span className={cn("shrink-0 text-xs font-semibold", WORD_TONE[g.status])}>{g.word}</span>
-                  <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 text-steel transition-transform duration-fast", isOpen && "rotate-90")} />
-                </button>
-                {isOpen ? (
-                  <ul id={`group-${g.key}`} aria-label={`${g.label} checks`} className="divide-y divide-hairline border-t border-hairline bg-canvas/40">
-                    {g.checks.map((c) => {
-                      const lines = detailLines(c.detail);
-                      return (
-                        <VerificationRow
-                          key={c.id}
-                          status={rowStatus(c)}
-                          label={
-                            <span id={`check-${c.id}`} tabIndex={-1} className="rounded outline-offset-2">
-                              {c.label}
-                            </span>
-                          }
-                          reason={humanizeText(c.reason)}
-                          layer={LAYER_TAG[c.layer]}
-                          className="pl-6"
-                        >
-                          {lines.length > 0 ? (
-                            <dl className="space-y-1">
-                              {lines.map((l) => (
-                                <div key={l.label}>
-                                  <dt className="inline text-steel">{l.label}: </dt>
-                                  <dd className="inline text-ink">{l.value}</dd>
-                                </div>
-                              ))}
-                            </dl>
-                          ) : null}
-                        </VerificationRow>
-                      );
-                    })}
-                  </ul>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
+        {/* Rows, grouped by fact. Failures, warnings and could-not-run first; every pass folds into one row. */}
+        {attention.length > 0 ? (
+          <ul aria-label="Checks by fact" className="divide-y divide-hairline border-y border-hairline">
+            {attention.map((g) => renderGroup(g))}
+          </ul>
+        ) : null}
+        {passedGroups.length > 0 ? (
+          <div className={cn("border-b border-hairline", attention.length === 0 && "border-t")}>
+            <button
+              type="button"
+              aria-expanded={passOpen}
+              aria-controls="passed-groups"
+              onClick={() => setPassOpen((v) => !v)}
+              className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm outline-offset-[-2px] transition-colors duration-150 ease-out hover:bg-well/60 motion-reduce:transition-none"
+            >
+              <StatusIcon status="pass" />
+              <span className="min-w-0 flex-1 text-ink">
+                <span className="mono tabular-nums">{passedCount}</span> {passedCount === 1 ? "check" : "checks"} passed
+              </span>
+              <span className="text-xs text-steel">{passOpen ? "Hide" : "Show"}</span>
+              <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 text-steel transition-transform duration-150 ease-out motion-reduce:transition-none", passOpen && "rotate-90")} />
+            </button>
+            <ul id="passed-groups" aria-label="Passed checks by fact" hidden={!passOpen} className="divide-y divide-hairline border-t border-hairline">
+              {passedGroups.map((g) => renderGroup(g))}
+            </ul>
+          </div>
+        ) : null}
 
         {showCompare ? <FactCompare gate={gate} languageName={languageName} onReveal={reveal} /> : null}
 

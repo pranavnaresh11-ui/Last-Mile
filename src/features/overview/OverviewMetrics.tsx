@@ -1,4 +1,3 @@
-import { DemoBadge } from "@/components/common/DemoBadge";
 import { formatCount } from "@/components/common/EstimateText";
 import { MetricStrip, MetricTile, type MetricState } from "@/components/common/MetricTile";
 import { StatusBadge } from "@/components/common/StatusBadge";
@@ -64,7 +63,6 @@ export function OverviewMetrics({ incidentId, feed, gap, gaps, messages }: Overv
       <div className="min-w-0 xl:col-span-2">
         <h3 className="mb-2 flex items-center gap-2">
           <span className="eyebrow">Hurricane Ida replay</span>
-          <DemoBadge size="xs" />
         </h3>
         <MetricStrip columns={4}>
           <MetricTile

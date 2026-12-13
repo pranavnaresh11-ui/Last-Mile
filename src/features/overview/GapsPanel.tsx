@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CalendarClock, CircleOff } from "lucide-react";
 import type { ImpactResult } from "@/contracts";
-import { DemoBadge } from "@/components/common/DemoBadge";
 import { ErrorState } from "@/components/common/ErrorState";
 import { formatCount, SMALL_COUNT } from "@/components/common/EstimateText";
 import { LoadingRows } from "@/components/common/LoadingRows";
@@ -93,7 +92,7 @@ export function GapsPanel({
 }) {
   return (
     <Panel aria-labelledby="gaps-h">
-      <PanelHeader id="gaps-h" title="Communication gaps" description="Largest communities phone alerts do not carry, in the replay area" badges={<DemoBadge size="xs" />} />
+      <PanelHeader id="gaps-h" title="Communication gaps" description="Largest communities phone alerts do not carry, in the replay area" />
       <PanelBody flush>
         {pending ? (
           <LoadingRows rows={5} label="Loading language estimates" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { ChevronRight, ExternalLink } from "lucide-react";
 import type { AlertDetail, GateResult } from "@/contracts";
 import { DemoBadge } from "@/components/common/DemoBadge";
 import { Panel, PanelBody, PanelHeader } from "@/components/common/Panel";
@@ -68,12 +68,18 @@ export function SourceColumn({
   return (
     <div className={cn("space-y-4", className)}>
       <Panel aria-labelledby="orig-h">
-        <PanelHeader id="orig-h" title="Original warning" badges={demo ? <DemoBadge size="xs" /> : null} description={alert ? ORIGIN_LABEL[alert.sourceTextOrigin] : "English text pasted for this check"} />
+        <PanelHeader id="orig-h" title="Original warning" description={alert ? ORIGIN_LABEL[alert.sourceTextOrigin] : "English text pasted for this check"} />
         <PanelBody className="space-y-3">
           {sourceText ? (
-            <p data-testid="source-text" className="text-[0.8125rem] leading-[1.6] whitespace-pre-wrap text-ink">
-              {sourceText}
-            </p>
+            <details className="group">
+              <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded text-sm text-ink transition-colors duration-150 ease-out hover:text-ink/80 motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
+                <ChevronRight aria-hidden className="size-3.5 text-steel transition-transform duration-150 ease-out group-open:rotate-90 motion-reduce:transition-none" />
+                Show the full source text
+              </summary>
+              <p data-testid="source-text" className="mt-3 max-w-[65ch] text-sm leading-normal whitespace-pre-wrap text-ink">
+                {sourceText}
+              </p>
+            </details>
           ) : (
             <p className="text-[0.8125rem] text-steel">No source text yet.</p>
           )}

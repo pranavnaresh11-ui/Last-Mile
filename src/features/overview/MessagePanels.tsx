@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { DEMO_REVIEW_ASSIGNMENTS, demoMember, demoOrg } from "@/demo";
 import { Avatar } from "@/components/common/Avatar";
-import { DemoBadge } from "@/components/common/DemoBadge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Panel, PanelBody, PanelFooter, PanelHeader } from "@/components/common/Panel";
 import { StatusBadge, type StatusKind } from "@/components/common/StatusBadge";
@@ -50,7 +49,6 @@ export function VerificationPanel({ messages, problem, incidentId, limit = 6 }: 
         id="results-h"
         title="Recent verification results"
         description="Replay drafts, checked on the server. A check that could not run is never counted as a pass."
-        badges={<DemoBadge size="xs" />}
       />
       <PanelBody flush>
         {messages.length === 0 ? (
@@ -136,7 +134,7 @@ export function ApprovalsPanel({ messages, orgId, incidentId }: { messages: Mess
 
   return (
     <Panel aria-labelledby="approvals-h">
-      <PanelHeader id="approvals-h" title="Pending approvals" description={`Review requests in ${org.shortName}`} badges={<DemoBadge size="xs" />} />
+      <PanelHeader id="approvals-h" title="Pending approvals" description={`Review requests in ${org.shortName}`} />
       <PanelBody flush>
         {requests.length === 0 ? (
           <EmptyState compact title="No review requests">

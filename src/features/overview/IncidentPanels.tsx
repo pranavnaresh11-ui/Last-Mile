@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ChevronRight, CircleAlert, Info, OctagonAlert, RefreshCw, Smartphone, TriangleAlert, type LucideIcon } from "lucide-react";
 import type { AlertDetail, AlertSummary, AlertsResponse } from "@/contracts";
-import { DemoBadge } from "@/components/common/DemoBadge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { LoadingRows } from "@/components/common/LoadingRows";
@@ -82,7 +81,6 @@ export function IncidentsPanel({ feed, replay, replayId, drafts, now }: { feed: 
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span className="text-[0.8125rem] leading-5 font-medium text-ink">Hurricane Ida replay</span>
-                  <DemoBadge size="xs" />
                 </span>
                 <span className="block truncate text-xs leading-4 text-steel">
                   {replay ? `${replay.event}${replay.isEmergencyTag ? ", emergency tag" : ""} · ${replay.areaDesc}` : "Archived National Weather Service warning, shown as a historical replay"}

@@ -1,7 +1,6 @@
 "use client";
 
 import { DEMO_ACTIVITY, demoMember, demoOrg } from "@/demo";
-import { DemoBadge } from "@/components/common/DemoBadge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Panel, PanelBody, PanelFooter, PanelHeader } from "@/components/common/Panel";
 import { Timeline, type TimelineEntry } from "@/components/common/Timeline";
@@ -26,7 +25,7 @@ export function TeamActivityPanel({ orgId, incidentId }: { orgId: string; incide
 
   return (
     <Panel aria-labelledby="team-h">
-      <PanelHeader id="team-h" title="Team activity" description={org.shortName} badges={<DemoBadge size="xs" />} />
+      <PanelHeader id="team-h" title="Team activity" description={org.shortName} />
       <PanelBody>
         {entries.length === 0 ? (
           <EmptyState compact title="No sample activity for this organization" />

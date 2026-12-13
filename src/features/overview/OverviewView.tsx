@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { demoOrg } from "@/demo";
-import { DemoBadge } from "@/components/common/DemoBadge";
 import type { MetricState } from "@/components/common/MetricTile";
 import { PageBody, PageHeader, PageMeta } from "@/components/common/Page";
 import { buttonVariants } from "@/components/ui/button";
@@ -12,14 +11,13 @@ import { useAlert, useAlerts, useGapSummary, useImpact, useImpactUnits } from "@
 import { DEMO_INCIDENT_ID, routes } from "@/lib/routes";
 import { useDataModeStore } from "@/stores/dataMode";
 import { useShellStore } from "@/stores/shell";
-import { cn } from "cn";
 import { communicationGaps, feedCounts, realGapSummary } from "./data";
 import { GapsPanel } from "./GapsPanel";
 import { IncidentsPanel, WarningActivityPanel, type FeedState } from "./IncidentPanels";
 import { ApprovalsPanel, VerificationPanel } from "./MessagePanels";
 import { buildStory, groupByLanguage, pipelineCounts, type MessageSummary } from "./messages";
 import { NewIncidentMenu } from "./NewIncidentMenu";
-import { OverviewHero } from "./OverviewHero";
+import { OverviewHero, ReplayMapFigure } from "./OverviewHero";
 import { OverviewMetrics } from "./OverviewMetrics";
 import { StoryStrip, type MetricsHeadline } from "./StoryStrip";
 import { TeamActivityPanel } from "./TeamActivityPanel";
@@ -78,19 +76,16 @@ export function OverviewView({ messages, messagesProblem, metrics, operations }:
   const drafts = messages.length > 0 ? pipelineCounts(messages) : null;
   const feed: FeedState = { data: feedQ.data, isPending: feedQ.isPending, error: feedQ.isError ? feedQ.error : null, refetch: () => void feedQ.refetch() };
   const counts = feedQ.data ? feedCounts(feedQ.data.alerts) : null;
-  const replayHref = routes.incident(DEMO_INCIDENT_ID, { mode: "demo" });
 
   return (
     <>
       <PageHeader
         title="Operations overview"
-        description={<span className="hidden sm:inline">Who active warnings may not reach in their language, and where each translated draft stands.</span>}
+        description={<span className="hidden sm:inline">Who active warnings may not reach in their language.</span>}
         meta={
           <>
             <PageMeta label="Organization">
-              <span className="inline-flex items-center gap-1.5">
-                {org.shortName} <DemoBadge size="xs" />
-              </span>
+              {org.shortName}
             </PageMeta>
             <PageMeta label="Now" mono>
               <time dateTime={now.toISOString()} suppressHydrationWarning>
@@ -101,9 +96,6 @@ export function OverviewView({ messages, messagesProblem, metrics, operations }:
         }
         actions={
           <>
-            <Link href={replayHref} className={cn(buttonVariants({ variant: "outline" }), "hidden sm:inline-flex")}>
-              Open the Ida replay
-            </Link>
             <NewIncidentMenu incidentId={DEMO_INCIDENT_ID} />
           </>
         }
@@ -114,7 +106,7 @@ export function OverviewView({ messages, messagesProblem, metrics, operations }:
         </Link>
       </TopBarActions>
 
-      <PageBody className="space-y-6">
+      <PageBody className="space-y-10">
         <OverviewHero
           alertId={DEMO_INCIDENT_ID}
           alert={alertQ.data?.alert}
@@ -127,34 +119,44 @@ export function OverviewView({ messages, messagesProblem, metrics, operations }:
 
         <StoryStrip story={story} problem={messagesProblem} metrics={metrics} incidentId={DEMO_INCIDENT_ID} />
 
-        <OverviewMetrics
-          incidentId={DEMO_INCIDENT_ID}
-          feed={{ counts, state: queryState(feedQ), stale: Boolean(feedQ.data && (feedQ.data.stale || feedQ.data.dataMode === "stale")) }}
-          gap={{ summary: realGapSummary(gapQ.data), state: queryState(gapQ) }}
-          gaps={{ value: gaps, state: impactQ.isPending ? "loading" : gaps ? "ready" : "error" }}
-          messages={messages.length > 0 ? messages : null}
-        />
+        <section aria-labelledby="details-h" className="space-y-4 border-t border-hairline pt-10">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 id="details-h" className="text-xl leading-7 font-semibold tracking-[-0.01em] text-ink">
+              Operations detail
+            </h2>
+            <p className="text-xs leading-5 text-steel">Replay, approval and team panels use demo data. Live panels read the National Weather Service feed.</p>
+          </div>
 
-        <div className="grid items-start gap-4 lg:grid-cols-12">
-          <div className="grid min-w-0 gap-4 lg:col-span-7">
-            <IncidentsPanel feed={feed} replay={alertQ.data?.alert} replayId={DEMO_INCIDENT_ID} drafts={drafts} now={now} />
-            <VerificationPanel messages={messages} problem={messagesProblem} incidentId={DEMO_INCIDENT_ID} />
-            <WarningActivityPanel feed={feed} now={now} />
+          <OverviewMetrics
+            incidentId={DEMO_INCIDENT_ID}
+            feed={{ counts, state: queryState(feedQ), stale: Boolean(feedQ.data && (feedQ.data.stale || feedQ.data.dataMode === "stale")) }}
+            gap={{ summary: realGapSummary(gapQ.data), state: queryState(gapQ) }}
+            gaps={{ value: gaps, state: impactQ.isPending ? "loading" : gaps ? "ready" : "error" }}
+            messages={messages.length > 0 ? messages : null}
+          />
+
+          <div className="grid items-start gap-4 lg:grid-cols-12">
+            <div className="grid min-w-0 gap-4 lg:col-span-7">
+              <IncidentsPanel feed={feed} replay={alertQ.data?.alert} replayId={DEMO_INCIDENT_ID} drafts={drafts} now={now} />
+              <VerificationPanel messages={messages} problem={messagesProblem} incidentId={DEMO_INCIDENT_ID} />
+              <WarningActivityPanel feed={feed} now={now} />
+            </div>
+            <div className="grid min-w-0 gap-4 lg:col-span-5">
+              <ReplayMapFigure alertId={DEMO_INCIDENT_ID} alert={alertQ.data?.alert} units={unitsQ.data} />
+              <GapsPanel impact={impact} gaps={gaps} pending={impactQ.isPending} error={impactQ.isError ? impactQ.error : null} languageGroups={languageGroups} incidentId={DEMO_INCIDENT_ID} />
+              <ApprovalsPanel messages={messages} orgId={orgId} incidentId={DEMO_INCIDENT_ID} />
+              <TeamActivityPanel orgId={orgId} incidentId={DEMO_INCIDENT_ID} />
+              {operations ? (
+                <section aria-labelledby="ops-h" className="px-1 pt-1">
+                  <h3 id="ops-h" className="text-xs leading-4 font-medium text-steel">
+                    When to use it
+                  </h3>
+                  <p className="mt-1.5 max-w-[65ch] text-xs leading-5 text-steel">{operations}</p>
+                </section>
+              ) : null}
+            </div>
           </div>
-          <div className="grid min-w-0 gap-4 lg:col-span-5">
-            <GapsPanel impact={impact} gaps={gaps} pending={impactQ.isPending} error={impactQ.isError ? impactQ.error : null} languageGroups={languageGroups} incidentId={DEMO_INCIDENT_ID} />
-            <ApprovalsPanel messages={messages} orgId={orgId} incidentId={DEMO_INCIDENT_ID} />
-            <TeamActivityPanel orgId={orgId} incidentId={DEMO_INCIDENT_ID} />
-            {operations ? (
-              <section aria-labelledby="ops-h" className="px-1 pt-1">
-                <h2 id="ops-h" className="eyebrow">
-                  When to use it
-                </h2>
-                <p className="mt-1.5 text-xs leading-5 text-steel">{operations}</p>
-              </section>
-            ) : null}
-          </div>
-        </div>
+        </section>
       </PageBody>
     </>
   );

@@ -48,16 +48,16 @@ function Step({
 }) {
   return (
     <li data-testid={testId} className="relative flex min-w-0 bg-panel">
-      <Link href={href} className="group/step flex min-w-0 flex-1 flex-col gap-2.5 px-4 py-4 transition-colors duration-fast hover:bg-well/50 focus-visible:z-10 focus-visible:outline-offset-[-2px] sm:px-5">
+      <Link href={href} className="group/step flex min-w-0 flex-1 flex-col gap-3 p-5 transition-colors duration-150 ease-out hover:bg-well/40 focus-visible:z-10 focus-visible:outline-offset-[-2px] motion-reduce:transition-none sm:p-6">
         <span className="flex flex-wrap items-center gap-2">
-          <span className="mono text-[0.6875rem] text-steel">{String(n).padStart(2, "0")}</span>
+          <span className="font-mono text-xs text-steel tabular-nums">{String(n).padStart(2, "0")}</span>
           <StatusBadge status={status}>{statusText}</StatusBadge>
         </span>
-        <h3 className="text-[0.9375rem] leading-5 font-medium text-ink">{title}</h3>
-        <span className="block flex-1 text-[0.8125rem] leading-5 text-steel">{children}</span>
-        <span className="inline-flex items-center gap-1 text-[0.8125rem] font-medium text-ink">
+        <h3 className="text-base leading-6 font-medium text-ink">{title}</h3>
+        <span className="block max-w-[65ch] flex-1 text-sm leading-[1.5] text-steel">{children}</span>
+        <span className="inline-flex items-center gap-1 text-sm font-medium text-ink">
           {action}
-          <ArrowRight aria-hidden className="size-3.5 text-steel transition-transform duration-fast group-hover/step:translate-x-0.5 group-hover/step:text-ink motion-reduce:transition-none" />
+          <ArrowRight aria-hidden className="size-3.5 text-steel transition-transform duration-150 ease-out group-hover/step:translate-x-0.5 group-hover/step:text-ink motion-reduce:transition-none motion-reduce:group-hover/step:translate-x-0" />
         </span>
       </Link>
     </li>
@@ -73,10 +73,10 @@ export function StoryStrip({ story, problem, metrics, incidentId, className }: {
   const first = metrics[0];
   return (
     <section aria-labelledby="story-h" className={className}>
-      <h2 id="story-h" className="eyebrow mb-2">
+      <h2 id="story-h" className="mb-3 text-sm leading-5 font-medium text-steel">
         The replay in three steps
       </h2>
-      <ol className={cn("grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-3")}>
+      <ol className={cn("grid gap-px overflow-hidden rounded-lg border border-hairline bg-hairline md:grid-cols-3")}>
         {pass ? (
           <Step
             n={1}

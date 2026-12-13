@@ -27,7 +27,7 @@ import { cn } from "cn";
 import { Attempts, CompareOriginal, OfficialTranslation, SeededTest } from "./DraftTools";
 import { FormatPreview } from "./FormatPreview";
 import { GatePanel } from "./GatePanel";
-import { FORMAT_LABEL, GATE_STATUS_KIND, formatEt, humanizeNote, storyLine, writerClaim } from "./logic";
+import { FORMAT_LABEL, GATE_STATUS_KIND, formatEt, humanizeNote, storyLine, tally, whyBlocked, writerClaim } from "./logic";
 import { ReviewPanel } from "./ReviewPanel";
 import { SourceColumn } from "./SourceColumn";
 import { DEMO_FORMATS, useDemoResults, verdictOf } from "./useDemoResults";
@@ -42,6 +42,24 @@ function draftStatus(gate: { status: "passed_automated" | "failed" | "needs_huma
   if (edited) return { status: "not_checked", word: "Not checked (edited)" };
   return { status: GATE_STATUS_KIND[gate.status], word: COPY.statusLabels[gate.status] };
 }
+
+
+/** One plain-language line for the verdict header, derived from the real gate result (never hard-coded). */
+function verdictSentence(gate: GateResultLike | null, edited: boolean, placeholder: boolean, languageName: string): string {
+  if (edited) return "Edited since the last check. Check this text again to get a new verdict.";
+  if (!gate || placeholder) return `Not checked yet. Load or write a ${languageName} draft, then check it.`;
+  if (gate.status === "passed_automated") {
+    const t = tally(gate.checks);
+    return `Passed: every check that ran agreed with the original${t.warned > 0 ? `, with ${t.warned} ${t.warned === 1 ? "warning" : "warnings"}` : ""}. A person who reads ${languageName} still approves it.`;
+  }
+  const why = whyBlocked(gate);
+  const first = why?.reasons[0];
+  const lead = gate.status === "failed" ? "Blocked" : "Needs a person";
+  if (!first) return `${lead}.`;
+  const more = (why?.reasons.length ?? 1) - 1;
+  return `${lead}: ${first.label.toLowerCase()}. ${first.reason}${more > 0 ? ` (+${more} more)` : ""}`;
+}
+type GateResultLike = Parameters<typeof whyBlocked>[0];
 
 /**
  * SCREEN 4: Translation and verification for one alert.
@@ -243,8 +261,27 @@ export function TranslateWorkspace({
           </>
         }
       >
+        <section aria-label="Verdict" data-testid="verdict-header" className="mb-4 flex flex-col gap-4 rounded-lg border border-hairline bg-panel px-6 py-5 sm:flex-row sm:items-center sm:gap-6">
+          <div className="min-w-0 flex-1 space-y-2">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-steel">
+              <span lang={language.code} className="font-medium text-ink">
+                {language.name}
+              </span>
+              <span aria-hidden>·</span>
+              <span>{FORMAT_LABEL[format].label}</span>
+              <span aria-hidden>·</span>
+              <span className="mono tabular-nums">
+                {count.measured}{count.limit !== null ? ` / ${count.limit}` : ""} {unit}
+              </span>
+            </p>
+            <p className="max-w-[65ch] text-base leading-normal text-ink">{verdictSentence(realGate, edited, placeholder, language.name)}</p>
+          </div>
+          <StatusBadge status={pill.status} size="md" className="h-8 shrink-0 self-start px-3 text-sm sm:self-center">
+            {pill.word}
+          </StatusBadge>
+        </section>
         {story ? (
-          <p data-testid="language-story" className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-hairline bg-panel px-3 py-2 text-[0.8125rem] leading-5 text-ink">
+          <p data-testid="language-story" className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-5 text-steel">
             <Sparkles aria-hidden className="size-3.5 text-steel" />
             <span className="text-steel">Stored replay results:</span>
             <span>{story}</span>
@@ -256,7 +293,7 @@ export function TranslateWorkspace({
       </PageHeader>
 
       <PageBody width="full" className="pt-4">
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] xl:grid-cols-[17.5rem_minmax(0,1fr)_minmax(0,25rem)] 2xl:grid-cols-[19rem_minmax(0,1fr)_minmax(0,27rem)]">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
           {/* LEFT: source */}
           <SourceColumn
             alert={alert}
@@ -264,11 +301,11 @@ export function TranslateWorkspace({
             gate={currentGate}
             factsFrom={factsFrom}
             demo={alert.dataMode === "demo"}
-            className="order-3 lg:order-none lg:col-start-1 lg:row-start-1 xl:row-start-1"
+            className="order-3 lg:order-none lg:col-start-1 lg:row-start-2"
           />
 
           {/* CENTER: composer */}
-          <div className="order-1 min-w-0 space-y-4 lg:order-none lg:col-start-1 lg:row-start-2 xl:col-start-2 xl:row-start-1">
+          <div className="order-1 min-w-0 space-y-4 lg:order-none lg:col-start-1 lg:row-start-1">
             <Panel aria-labelledby="cand-h">
               <PanelHeader
                 id="cand-h"
@@ -352,7 +389,7 @@ export function TranslateWorkspace({
                         {mode === "demo" ? "Load precomputed draft and checks" : "Generate and check"}
                       </Button>
                       <span className="text-[0.6875rem] text-steel">
-                        {mode === "demo" ? "Stored from real model runs; the rule checks re-run on the server." : "A writer model drafts; a separate checker verifies."}
+                        {mode === "demo" ? "Stored from real model runs; the rule checks re-run on the server." : "Gemini writes; Claude Sonnet 5.5 checks."}
                       </span>
                     </div>
                   ) : (
@@ -484,7 +521,7 @@ export function TranslateWorkspace({
           </div>
 
           {/* RIGHT: verification gate, then review and export */}
-          <div className="order-2 min-w-0 space-y-4 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:col-start-3 xl:row-span-1">
+          <div className="order-2 min-w-0 space-y-4 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-4">
             <GatePanel
               gate={realGate ?? (placeholder ? state.gate : null)}
               edited={edited}
