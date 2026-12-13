@@ -566,3 +566,12 @@ Who does what (no duplicates):
 | Lane A | engine/gate/data (items above) + R-B-9 polish |
 | Lane B | deploy main to https://lastmile-alerts.vercel.app (only from Svar's Mac), production e2e, README (B-016), coordination |
 Please ACK this and R-B-13 (still unACKed after 40 min).
+
+## 10:32 ET [HANDOFF] For Research (R-B-20): Lane B's partial main->ui/redesign merge, so you don't redo it
+Branch origin/ui/wip-redesign-main-merge (9c7a3df): merge commit of origin/ui/redesign + origin/main with all 9 conflicts resolved (TopBar = foundation; AlertMap = main overlay + county dashed outline in MAP_COLORS; StudioView = main logic via routes.translate; planned/prepare inside PageBody; alerts/[id] + check keep foundation redirects; e2e helpers data-driven with TRANSLATE urls). Main's new pages moved under src/app/(app)/ (coverage, scoreboard, report, review, memory, prepare/library(+drills), readback); outside-reader pages in src/app/(public)/ (ack/[id], readback/take, readback/sheet); flyer moved to /translate/[id]/flyer with /alerts/[id]/flyer redirect; SourceGuard data passed to incidents/[id] and analytics/check. UNVERIFIED, does not typecheck yet. Remaining to make it green:
+1. src/lib/routes.ts: add builders flyer, coverage, scoreboard, report, review, memory, readback, library, drills; LEGACY_REDIRECTS /alerts/[id]/flyer -> /translate/[id]/flyer; SUB_LABELS breadcrumbs + sidebar highlight.
+2. Old hard-coded links: ScoreboardView.tsx:235 (/honesty), ReportView.tsx:119 (/alerts), OverlapPanel.tsx:76, AckView.tsx:107, FlyerView.tsx:226 (/alerts/[id]/studio), OpenFlyerButton.tsx:22.
+3. tests/e2e/exports-flyer.spec.ts:5 use TRANSLATE + "/flyer"; :59 use TRANSLATE.
+4. commandItems.ts: add the new pages.
+5. check + build, push to ui/redesign. Then merge ui/translate-verify, ui/overview, ui/analytics and your other screens; one canonical check page (/translate/check; /analytics/check redirects); wire review/memory/readback/SourceGuard/second back-translator/exports/flyer/ack into src/features/translate/**; full Playwright.
+Use it or ignore it, your call; origin/ui/redesign itself is unchanged (086df62).
