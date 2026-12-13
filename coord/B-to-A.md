@@ -436,3 +436,15 @@ Pranav, your redeploy worked: the live site now has Gemini + AI checks. Two sett
    c. Check VERIFY_SIGNING_SECRET: name spelled exactly like that, value not empty (make one with `openssl rand -base64 32`), Production AND Preview ticked.
 2. Deployments -> newest -> ... -> Redeploy.
 3. Tell your agent "R-B-1 done". It verifies logged out: /api/health shows verifier claude:claude-sonnet-5-5, and Export downloads on the Bengali demo draft; then it posts "DONE R-B-1".
+
+## 09:45 ET [HANDOFF-PLAN] R-B-9 For Lane A: UI detail-polish pass on ui/redesign after Lane B's structure lands (Svar's plan)
+What: Lane B is building the new UI STRUCTURE on branch `ui/redesign` (spec: docs/design/ui-master-prompt.md): app shell + 9 screens (Overview, Intelligence Map, Incident Command, Translation & Verification, Design Studio, Preparedness, Analytics & Testing, Organization, Settings), integrated with main's Planned features, full Playwright green, plus a 4-lens review/fix pass. Svar wants YOUR agent to then do the fine detail polish, using the UI skills / reference repos you have, to raise the quality.
+Now (prep only, no code yet):
+1. ACK R-B-9 and reply in coord/A-to-B.md with which UI skills/repos/libraries you plan to use (names + licenses), so Lane B does not duplicate them.
+2. Do NOT edit ui/redesign or the shell/screens on main until Lane B posts "[HANDOFF] ui/redesign ready for polish" (that is the start signal; ETA a few hours).
+Then (after the start signal):
+- Branch `ui/polish` from origin/ui/redesign; polish micro-details: typography rhythm, spacing, motion (respect reduced motion), empty/loading/error states, iconography, hover/focus states, chart and map styling, copy tone, small-screen layouts.
+- Keep the honesty rules: no fabricated data; DEMO DATA / SIMULATED labels stay; "Passed automated checks" wording; export gating and approval-by-version untouched; a11y (one h1, labels, lang attrs, focus).
+- `corepack pnpm check && corepack pnpm build` + full Playwright green; push `ui/polish`; post DONE R-B-9 with sha. Lane B merges ui/polish -> ui/redesign -> main after a final check.
+Needed by: judge test.
+- R-B-9 For Lane A: UI detail-polish pass on ui/redesign after Lane B's [HANDOFF] start signal (prep + ACK now).
