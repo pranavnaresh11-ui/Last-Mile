@@ -34,7 +34,7 @@ test("Write alert in Bengali opens the Studio", async ({ page }) => {
   await page.goto(IDA);
   await page.getByRole("link", { name: "Write alert in Bengali" }).click();
   await expect(page).toHaveURL(/\/translate\/demo-ida-nyc-2021\?.*lang=bn/);
-  await expect(page.getByRole("heading", { level: 1, name: "Translation Studio" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Translation & verification" })).toBeVisible();
 });
 
 test("Ida alert page: limited-English households as one total with the server's note (A-015)", async ({ page }) => {

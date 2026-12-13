@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { PageBody } from "@/components/common/Page";
 import type { Glossary, LanguageConfig } from "@/contracts";
 import { FCC_LANGUAGE_TO_CODE, loadFccTemplates } from "@/core/fcc";
 import { getGlossary, getLanguageConfig, listLanguageInfos } from "@/core/languages";
 import { resolveMode } from "@/features/alert/labels";
 import { parseFormat } from "@/features/studio/logic";
-import { StudioView } from "@/features/studio/StudioView";
+import { TranslateWorkspace } from "@/features/translate/TranslateWorkspace";
 import { loadSupportBadges } from "@/features/support/loadSupport";
 
 export const metadata: Metadata = { title: "Translation & Verification" };
@@ -29,8 +28,6 @@ export default async function TranslatePage({
   const codes = new Set(infos.map((i) => i.code));
   const fccTemplates = loadFccTemplates().filter((t) => codes.has(FCC_LANGUAGE_TO_CODE[t.language] ?? t.language));
   return (
-    <PageBody>
-      <StudioView id={id} mode={resolveMode(id, mode)} lang={lang ?? null} format={parseFormat(format)} content={content} support={loadSupportBadges()} fccTemplates={fccTemplates} />
-    </PageBody>
+    <TranslateWorkspace id={id} mode={resolveMode(id, mode)} lang={lang ?? null} format={parseFormat(format)} content={content} support={loadSupportBadges()} fccTemplates={fccTemplates} />
   );
 }

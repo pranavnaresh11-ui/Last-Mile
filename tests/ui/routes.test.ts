@@ -12,6 +12,7 @@ describe("route builders", () => {
     expect(routes.incident("urn:oid:2.49.0.1.840.0.abc")).toBe("/incidents/urn%3Aoid%3A2.49.0.1.840.0.abc");
     expect(routes.translate(DEMO_INCIDENT_ID, { lang: "bn", format: "wea360", mode: "demo" })).toBe("/translate/demo-ida-nyc-2021?lang=bn&format=wea360&mode=demo");
     expect(routes.breakIt()).toBe("/analytics/check");
+    expect(routes.check()).toBe("/translate/check");
   });
   it("leave out empty query values", () => {
     expect(routes.incidents({ mode: undefined })).toBe("/incidents");
@@ -44,6 +45,7 @@ describe("breadcrumbs", () => {
     expect(crumbsFor("/overview")).toEqual([{ label: "Overview" }]);
     expect(crumbsFor("/analytics/check")).toEqual([{ label: "Analytics & Testing", href: "/analytics" }, { label: "Break it", mono: false }]);
     expect(crumbsFor("/planned")).toEqual([{ label: "Planned" }]);
+    expect(crumbsFor("/translate/check")).toEqual([{ label: "Translation & Verification", href: "/translate" }, { label: "Check any translation", mono: false }]);
   });
   it("show the replay by name and any other id as a technical value", () => {
     expect(crumbsFor(`/incidents/${DEMO_INCIDENT_ID}`)[1]).toEqual({ label: "Hurricane Ida replay", mono: false });

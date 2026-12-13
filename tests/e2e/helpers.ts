@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, type Page } from "@playwright/test";
 
 /** The Ida replay used everywhere in the demo flow (spec 8). */
@@ -69,3 +71,46 @@ export async function idaHeadline(page: Page): Promise<{ est: string; low: strin
 }
 
 export const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/* ---------- the demo's precomputed verdicts (data/demo/compose/<lang>-<format>.json) ---------- */
+
+/**
+ * One precomputed demo result as the server will serve it. Tests pick their pass / fail cases from these
+ * files instead of hard-coding which language or format passed: a re-run of the precompute (new model,
+ * new prompt) can flip any verdict, and the tests must follow the data.
+ */
+export interface DemoResult {
+  lang: string;
+  format: "wea360" | "wea90" | "sms" | "radio";
+  status: string;
+  finalStatus: string;
+  attempts: number;
+  /** Workspace URL for this language and format, in demo mode. */
+  url: string;
+}
+
+const DEMO_DIR = join(process.cwd(), "data", "demo", "compose");
+const FORMAT_ORDER = ["wea360", "wea90", "sms", "radio"] as const;
+
+export function demoResults(): DemoResult[] {
+  const out: DemoResult[] = [];
+  for (const file of readdirSync(DEMO_DIR)) {
+    const m = file.match(/^([a-z]{2,3}(?:-[A-Za-z]+)?)-(wea360|wea90|sms|radio)\.json$/);
+    if (!m) continue;
+    const d = JSON.parse(readFileSync(join(DEMO_DIR, file), "utf8"));
+    const lang = m[1]!;
+    const format = m[2] as DemoResult["format"];
+    out.push({ lang, format, status: d.status, finalStatus: d.final.status, attempts: d.attempts.length, url: `${TRANSLATE}?lang=${lang}&format=${format}&mode=demo` });
+  }
+  return out.sort((a, b) => FORMAT_ORDER.indexOf(a.format) - FORMAT_ORDER.indexOf(b.format) || a.lang.localeCompare(b.lang));
+}
+
+/** First demo result (phone-alert formats first) matching the predicate; fails the test clearly when none does. */
+export function demoWhere(pred: (r: DemoResult) => boolean, what: string): DemoResult {
+  const hit = demoResults().find(pred);
+  if (!hit) throw new Error(`No precomputed demo result is ${what} (data/demo/compose). Update the test to the new demo data.`);
+  return hit;
+}
+
+export const isDemoPass = (r: DemoResult) => r.status === "passed_automated" && r.finalStatus === "passed_automated";
+export const isDemoFail = (r: DemoResult) => r.status === "failed" && r.finalStatus === "failed";

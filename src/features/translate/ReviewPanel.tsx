@@ -123,7 +123,7 @@ export function ReviewPanel({
   const approved = approvedFor(review, currentHash);
 
   // Sample reviewers: people in the current sample organization who may review, readers of this language first.
-  const reviewers = DEMO_MEMBERS.filter((m) => m.orgId === orgId && demoRole(m.role).permissions.reviewMessages).sort(
+  const reviewers = DEMO_MEMBERS.filter((m) => m.orgId === orgId && demoRole(m.role)?.permissions.reviewMessages).sort(
     (a, b) => Number(b.reviewLanguages.includes(languageCode)) - Number(a.reviewLanguages.includes(languageCode)),
   );
   const [pickedReviewer, setPickedReviewer] = useState<string | null>(null);

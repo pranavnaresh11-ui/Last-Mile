@@ -7,7 +7,7 @@
  *   /alerts                -> /incidents
  *   /alerts/[id]           -> /incidents/[id]
  *   /alerts/[id]/studio    -> /translate/[id]
- *   /check                 -> /analytics/check
+ *   /check                 -> /translate/check
  *   /honesty               -> /analytics
  * Query strings (mode, lang, format) are carried across every redirect.
  */
@@ -32,6 +32,8 @@ export const routes = {
   translateIndex: (q?: { incident?: string }) => withQuery("/translate", q),
   translate: (id: string, q?: { lang?: string; format?: string; mode?: string }) =>
     withQuery(`/translate/${encodeURIComponent(id)}`, q),
+  /** Translation & verification, "check any translation" mode (absorbs the old /check page). */
+  check: (q?: { lang?: string; format?: string }) => withQuery("/translate/check", q),
   studio: (q?: { incident?: string; lang?: string }) => withQuery("/studio", q),
   prepare: () => "/prepare",
   analytics: () => "/analytics",
@@ -47,7 +49,7 @@ export const LEGACY_REDIRECTS: { from: string; to: string }[] = [
   { from: "/alerts", to: "/incidents" },
   { from: "/alerts/[id]", to: "/incidents/[id]" },
   { from: "/alerts/[id]/studio", to: "/translate/[id]" },
-  { from: "/check", to: "/analytics/check" },
+  { from: "/check", to: "/translate/check" },
   { from: "/honesty", to: "/analytics" },
 ];
 
@@ -118,6 +120,7 @@ export interface Crumb {
 
 const SUB_LABELS: Record<string, string> = {
   "/analytics/check": "Break it",
+  "/translate/check": "Check any translation",
   "/planned": "Planned",
 };
 

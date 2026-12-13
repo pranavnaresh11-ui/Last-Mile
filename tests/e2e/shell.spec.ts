@@ -60,7 +60,7 @@ test("old paths redirect to the new route map and keep their query", async ({ pa
     ["/alerts?mode=demo", "/incidents?mode=demo"],
     [`/alerts/${IDA_ID}?mode=demo`, `${IDA}?mode=demo`],
     [`/alerts/${IDA_ID}/studio?lang=vi&format=wea90&mode=demo`, `/translate/${IDA_ID}?lang=vi&format=wea90&mode=demo`],
-    ["/check", "/analytics/check"],
+    ["/check", "/translate/check"],
     ["/honesty", "/analytics"],
   ] as const) {
     await page.goto(from);
@@ -132,7 +132,7 @@ test("the sidebar collapses to icons with named links, and the choice survives a
 });
 
 test("screens that are not built yet say so and show no results", async ({ page }) => {
-  for (const [path, title] of [["/map", "Intelligence Map"], ["/studio", "Design Studio"], ["/organization", "Organization"], ["/settings", "Settings"], ["/translate", "Translation & Verification"]] as const) {
+  for (const [path, title] of [["/map", "Intelligence Map"], ["/studio", "Design Studio"], ["/organization", "Organization"], ["/settings", "Settings"]] as const) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     await expect(page.getByText("This screen is being built")).toBeVisible();

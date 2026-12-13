@@ -2,6 +2,7 @@ import { COPY, type Action, type AlertFacts, type CheckId, type CheckResult, typ
 import type { StatusKind } from "@/components/common/StatusBadge";
 import type { VerificationRowStatus } from "@/components/message/VerificationRow";
 import { couldNotRun, rateLimited } from "@/features/verification/logic";
+import { modelLabel } from "@/lib/client/modelLabel";
 
 /**
  * Pure logic for the Translation and verification workspace: how the server's check rows are grouped
@@ -25,19 +26,46 @@ export function formatEt(iso: string | null | undefined): string {
 
 /* ---------- raw keys to words ---------- */
 
+/** Raw keys as words (docs/design/ui-copy.md section 4). Never show snake_case to a reader. */
 const KEY_LABELS: Record<string, string> = {
-  higher_lower: "higher ground",
-  north_south: "north or south",
-  east_west: "east or west",
-  inside_outside: "inside or outside",
-  up_down: "up or down",
-  hazard_flash_flood: "the flash flood hazard",
-  emergency_level: "the emergency level",
-  move_higher_ground: "“move to higher ground”",
-  expiry_time: "the time it ends",
-  flash_flood_emergency: "flash flood emergency",
-  flash_flood_warning: "flash flood warning",
-  protective_action: "what to do",
+  // Direction pairs
+  higher_lower: "higher vs. lower ground",
+  north_south: "north vs. south",
+  east_west: "east vs. west",
+  inside_outside: "inside vs. outside",
+  upstairs_downstairs: "upstairs vs. downstairs",
+  toward_away: "toward vs. away from",
+  up_down: "up vs. down",
+  // Must-preserve items
+  hazard_flash_flood: "flash flood hazard",
+  hazard_tornado: "tornado hazard",
+  hazard_thunderstorm: "severe thunderstorm hazard",
+  hazard_hurricane: "hurricane hazard",
+  hazard_storm_surge: "storm surge hazard",
+  emergency_level: "emergency severity wording",
+  do_not_travel_or_drive: "“do not travel / drive” warning",
+  do_not_go_outside: "“do not go outside” warning",
+  do_not_drink_unboiled: "“do not drink unboiled water” warning",
+  do_not_return: "“do not return” warning",
+  do_not_delay: "“do not delay” warning",
+  no_action_required: "“no action required” notice",
+  move_higher_ground: "“move to higher ground” instruction",
+  take_shelter: "“take shelter” instruction",
+  take_cover: "“take cover” instruction",
+  interior_room_or_basement: "interior room or basement guidance",
+  stay_away_from_windows: "“stay away from windows” guidance",
+  keep_away_from_coast: "“keep away from coast” guidance",
+  follow_evacuation: "evacuation order guidance",
+  evacuate_now: "“evacuate now” instruction",
+  evacuate_area: "“evacuate area” instruction",
+  emergency_services: "emergency services contact guidance",
+  warning_label: "warning label",
+  expiry_time: "expiration time",
+  // Alert types
+  flash_flood_emergency: "Flash Flood Emergency",
+  flash_flood_warning: "Flash Flood Warning",
+  // Writer priorities (trim report)
+  protective_action: "protective action",
   leave_area: "leaving the area",
   turn_around: "“turn around, don’t drown”",
 };
@@ -87,7 +115,7 @@ export const LAYER_TAG: Record<CheckResult["layer"], string> = {
 
 /* ---------- the gate, grouped by the fact a reader cares about ---------- */
 
-export type GateGroupKey = "hazard" | "location" | "direction" | "time" | "negation" | "instruction" | "language" | "back" | "export" | "other";
+export type GateGroupKey = "hazard" | "location" | "direction" | "time" | "negation" | "instruction" | "language" | "back" | "export" | "other" | "not_run";
 
 const GROUP_DEFS: { key: GateGroupKey; label: string; question: string; ids: CheckId[] }[] = [
   { key: "hazard", label: "Hazard", question: "Does it name the same danger?", ids: ["hazard_term", "fact_hazard"] },
@@ -143,6 +171,38 @@ export function groupGate(checks: CheckResult[]): GateGroup[] {
   const rest = checks.filter((c) => !used.has(c));
   if (rest.length > 0) groups.push({ key: "other", label: "Other checks", question: "", checks: rest, ...groupStatus(rest) });
   return groups;
+}
+
+const GROUP_ORDER: Record<VerificationRowStatus, number> = { fail: 0, could_not_run: 1, warn: 2, pending: 3, pass: 4, not_checked: 5, skipped: 6 };
+
+/**
+ * The gate as the panel shows it: every row that could not run is pulled into one "Could not run" group
+ * (so a reader sees them together, never mixed in with passes), the rest is grouped by fact, and groups are
+ * ordered failures first, then could-not-run, warnings, passes, skipped. Within a group, failing rows come first.
+ */
+export function orderedGroups(checks: CheckResult[]): GateGroup[] {
+  const notRun = checks.filter((c) => rowStatus(c) === "could_not_run");
+  const rest = checks.filter((c) => rowStatus(c) !== "could_not_run");
+  const groups = groupGate(rest).map((g) => ({ ...g, checks: [...g.checks].sort((a, b) => GROUP_ORDER[rowStatus(a)] - GROUP_ORDER[rowStatus(b)]) }));
+  if (notRun.length > 0) {
+    groups.push({
+      key: "not_run",
+      label: "Could not run",
+      question: "Checks that should have run but did not. Never counted as a pass.",
+      checks: notRun,
+      status: "could_not_run",
+      word: `${notRun.length} ${notRun.length === 1 ? "check" : "checks"}`,
+    });
+  }
+  return groups
+    .map((g, i) => ({ g, i }))
+    .sort((a, b) => GROUP_ORDER[a.g.status] - GROUP_ORDER[b.g.status] || a.i - b.i)
+    .map(({ g }) => g);
+}
+
+/** The group a row is shown in by orderedGroups (could-not-run rows live in their own group). */
+export function shownGroupOf(c: Pick<CheckResult, "id" | "status" | "layer" | "reason">): GateGroupKey {
+  return rowStatus(c) === "could_not_run" ? "not_run" : groupKeyOf(c.id);
 }
 
 export function groupKeyOf(id: CheckId): GateGroupKey {
@@ -222,6 +282,32 @@ export function whyBlocked(gate: Pick<GateResult, "status" | "checks">): WhyBloc
   };
 }
 
+/** Plain "why blocked" wording per failing check (docs/design/ui-copy.md section 3): a headline and what to do. */
+export const WHY_COPY: Partial<Record<CheckId, { headline: string; action: string }>> = {
+  source_has_instruction: { headline: "Original alert has no clear protective action", action: "Add or select an alert with a clear instruction telling people what to do before translating." },
+  char_limit: { headline: "Draft is too long for this channel", action: "Shorten background details so the full message fits; keep the protective action, hazard, location, and every “do not.”" },
+  encoding: { headline: "Draft contains hidden or broken characters", action: "Remove invisible control, zero-width, or broken characters so phones do not drop or garble the text." },
+  script: { headline: "Draft is not in the expected writing system", action: "Rewrite the message in the target language’s standard script (keeping place names and agencies verbatim)." },
+  numbers: { headline: "A number from the original is missing, changed, or added", action: "Match every number from the English alert exactly (such as wind speeds, phone numbers, or durations)." },
+  times: { headline: "An expiration time or AM/PM marker does not match", action: "Keep the exact clock time and AM/PM meaning (or equivalent 24-hour time) from the original alert." },
+  location: { headline: "A place name from the original is missing", action: "Keep every county, city, borough, or landmark name from the English alert unchanged." },
+  negation_marker: { headline: "A “do not” warning was dropped", action: "Restore the negation word so the alert never tells people to do the dangerous action." },
+  polarity: { headline: "A direction was flipped or left out", action: "Check words like higher/lower, inside/outside, or away/toward so the draft points people in the safe direction." },
+  hazard_term: { headline: "The hazard is missing or named as a different hazard", action: "Use the approved term for this exact hazard and remove any unrelated hazard name." },
+  must_preserve: { headline: "A required safety item for this alert type is missing", action: "Restore the missing required item (hazard, action, negation, or expiration time) before exporting." },
+  glossary: { headline: "An approved emergency term is missing", action: "Use the sourced emergency term for this phrase so meaning stays consistent and clear." },
+  back_translation: { headline: "Independent back-translation could not run", action: "The checking model did not return a back-translation; a human reviewer must verify the text before sharing." },
+  fact_protective_action: { headline: "Protective action changed or went missing in back-translation", action: "Restore every protective instruction from the English alert (such as “turn around” or “move to higher ground”)." },
+  fact_negation: { headline: "A “do not” meaning was lost or weakened in back-translation", action: "Make sure every prohibition keeps its full scope (for example, “do not drive into flood water,” not just “do not drive”)." },
+  fact_direction: { headline: "Direction meaning changed in back-translation", action: "Clarify where people should move or stay away from so the back-translation matches the original direction." },
+  fact_location: { headline: "Place meaning changed in back-translation", action: "Keep exact place names intact so the back-translation identifies the same warning area." },
+  fact_hazard: { headline: "Hazard meaning changed in back-translation", action: "Make sure the translated hazard matches the exact threat and urgency in the original warning." },
+  fact_time: { headline: "Timing meaning changed in back-translation", action: "Check expiration times and time windows so the back-translation matches the original schedule." },
+  fact_numbers: { headline: "Numeric detail changed in back-translation", action: "Verify every quantity, speed, or phone number so nothing shifted during translation." },
+  no_added_instruction: { headline: "Draft added an instruction not in the original alert", action: "Remove any extra advice or command that the National Weather Service did not issue." },
+  alert_current: { headline: "Alert is no longer current", action: "The National Weather Service updated, cancelled, or expired this warning. Load the latest alert before exporting." },
+};
+
 /** One sentence for a verdict chip or a table cell: the status word plus the first failing reason. */
 export function verdictLine(gate: Pick<GateResult, "status" | "checks">): string {
   const why = whyBlocked(gate);
@@ -295,48 +381,84 @@ export function compareFacts(source: AlertFacts | null, back: AlertFacts | null,
   if (!source || !back) return [];
   const rows: FactRow[] = [];
 
-  const list = (category: FactCategory, src: string[], bk: string[], checkId: CheckId, extraCheck: CheckId = checkId) => {
-    const srcN = src.map(normFact);
-    const leftover = bk.filter((b) => b.trim() && !srcN.includes(normFact(b)));
-    let shown = false;
+  /**
+   * Pairs each original item with the back-translated item that shares the most words (greedy, each back item
+   * used once), so a row shows what that one fact was read back as, not every leftover item.
+   * Identical wording is "exact"; anything else takes the server's meaning-check status.
+   */
+  const pairUp = (
+    category: FactCategory,
+    src: string[],
+    bk: string[],
+    keyOf: (s: string) => string,
+    statusFor: (i: number) => { match: Exclude<FactMatch, "exact">; checkId: CheckId },
+    exactId: CheckId,
+    extra: { match: Exclude<FactMatch, "exact">; checkId: CheckId },
+  ) => {
+    const used = new Set<number>();
+    const pending: number[] = [];
     src.forEach((s, i) => {
       if (!s.trim()) return;
-      const same = bk.find((b) => normFact(b) === normFact(s));
-      if (same) {
-        rows.push({ id: `${category}-${i}`, category, source: s, back: [same], match: "exact", checkId });
-        return;
-      }
-      shown = true;
-      rows.push({ id: `${category}-${i}`, category, source: s, back: leftover, match: judged(checks, checkId), checkId });
+      const j = bk.findIndex((b, k) => !used.has(k) && keyOf(b) === keyOf(s));
+      if (j >= 0) {
+        used.add(j);
+        rows.push({ id: `${category}-${i}`, category, source: s, back: [bk[j]!], match: "exact", checkId: exactId });
+      } else pending.push(i);
     });
-    if (!shown && leftover.length > 0) {
-      rows.push({ id: `${category}-extra`, category, source: null, back: leftover, match: judged(checks, extraCheck), checkId: extraCheck });
+    const words = (t: string) => new Set(normFact(t).split(" ").filter((w) => w.length > 2 && !["not", "the", "and", "for"].includes(w)));
+    const overlap = (a: string, b: string) => {
+      const A = words(a);
+      let n = 0;
+      for (const w of words(b)) if (A.has(w)) n += 1;
+      return n;
+    };
+    for (const i of pending) {
+      const s = src[i]!;
+      let best = -1;
+      let bestScore = 0;
+      bk.forEach((b, k) => {
+        if (used.has(k) || !b.trim()) return;
+        const sc = overlap(s, b);
+        if (sc > bestScore) {
+          best = k;
+          bestScore = sc;
+        }
+      });
+      // A single item on each side is the same fact even with no shared words (e.g. "flash flood" / "sudden flood").
+      if (best < 0 && pending.length === 1) best = bk.findIndex((b, k) => !used.has(k) && b.trim() !== "");
+      if (best >= 0) used.add(best);
+      const st = statusFor(i);
+      rows.push({ id: `${category}-${i}`, category, source: s, back: best >= 0 ? [bk[best]!] : [], match: st.match, checkId: st.checkId });
     }
+    const rest = bk.filter((b, k) => !used.has(k) && b.trim());
+    if (rest.length > 0) rows.push({ id: `${category}-extra`, category, source: null, back: rest, match: extra.match, checkId: extra.checkId });
   };
 
-  list("hazard", [source.hazard], [back.hazard], "fact_hazard");
-  list("location", source.locations, back.locations, "fact_location");
-  list("direction", source.directions, back.directions, "fact_direction");
-  list("time", source.times, back.times, "fact_time");
-  list("number", source.numbers, back.numbers, "fact_numbers");
+  const simple = (category: FactCategory, src: string[], bk: string[], checkId: CheckId) =>
+    pairUp(category, src, bk, normFact, () => ({ match: judged(checks, checkId), checkId }), checkId, { match: judged(checks, checkId), checkId });
 
-  const key = (a: Action) => `${a.negated ? "!" : ""}${normFact(a.verb)}|${normFact(a.object ?? "")}`;
-  const srcKeys = source.actions.map(key);
-  const leftover = back.actions.filter((a) => !srcKeys.includes(key(a))).map(actionText);
-  let shown = false;
-  source.actions.forEach((a, i) => {
-    const same = back.actions.find((b) => key(b) === key(a));
-    if (same) {
-      rows.push({ id: `action-${i}`, category: "action", source: actionText(a), back: [actionText(same)], match: "exact", checkId: "fact_protective_action" });
-      return;
-    }
-    shown = true;
-    const match = a.negated ? judged(checks, "fact_protective_action", "fact_negation") : judged(checks, "fact_protective_action");
-    rows.push({ id: `action-${i}`, category: "action", source: actionText(a), back: leftover, match, checkId: a.negated && statusOf(checks, "fact_negation") === "fail" ? "fact_negation" : "fact_protective_action" });
-  });
-  if (!shown && leftover.length > 0) {
-    rows.push({ id: "action-extra", category: "action", source: null, back: leftover, match: judged(checks, "no_added_instruction"), checkId: "no_added_instruction" });
-  }
+  simple("hazard", [source.hazard], [back.hazard], "fact_hazard");
+  simple("location", source.locations, back.locations, "fact_location");
+  simple("direction", source.directions, back.directions, "fact_direction");
+  simple("time", source.times, back.times, "fact_time");
+  simple("number", source.numbers, back.numbers, "fact_numbers");
+
+  const srcActions = source.actions.map(actionText);
+  const backActions = back.actions.map(actionText);
+  const actionKey = (t: string) => normFact(t);
+  pairUp(
+    "action",
+    srcActions,
+    backActions,
+    actionKey,
+    (i) => {
+      const a = source.actions[i]!;
+      const match = a.negated ? judged(checks, "fact_protective_action", "fact_negation") : judged(checks, "fact_protective_action");
+      return { match, checkId: a.negated && statusOf(checks, "fact_negation") === "fail" ? "fact_negation" : "fact_protective_action" };
+    },
+    "fact_protective_action",
+    { match: judged(checks, "no_added_instruction"), checkId: "no_added_instruction" },
+  );
   return rows;
 }
 
@@ -482,4 +604,42 @@ export function storyLine(languageName: string, verdicts: FormatVerdict[]): stri
   if (human.length > 0) parts.push(`needs human review at ${join(human)}`);
   if (failed.length > 0) parts.push(failed.length === known.length ? `blocked in ${known.length === 1 ? "this format" : `all ${known.length} checked formats`}` : `blocked at ${join(failed)}`);
   return `${languageName} ${parts.join("; ")}.`;
+}
+
+/* ---------- server notes and the writer's own claim ---------- */
+
+const ROLE_WORD: Record<string, string> = { generator: "writer", verifier: "checker", extractor: "fact reader" };
+
+/**
+ * A server note such as "Precomputed on 2026-12-13T09:04:24.056Z with generator g, verifier v, ..." in the
+ * app's single vocabulary: Eastern Time and one display name per model. The facts in it are unchanged.
+ */
+export function humanizeNote(note: string): string {
+  return note
+    .replace(/\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})\b/g, (iso) => formatEt(iso) || iso)
+    .replace(/\b(generator|verifier|extractor)\s+([^\s,]+)/g, (_m, role: string, id: string) => `${ROLE_WORD[role] ?? role} ${modelLabel(id) ?? id}`)
+    .replace(/\b(\d+) attempt\(s\)/g, (_m, n: string) => `${n} ${n === "1" ? "attempt" : "attempts"}`);
+}
+
+export interface WriterClaim {
+  kept: string[];
+  dropped: string[];
+  /** Items the writer listed as both kept and dropped: its summary contradicts itself. */
+  both: string[];
+  note: string;
+}
+
+/**
+ * The writer model's own summary of what it kept and dropped while fitting the limit. It is a claim, not a
+ * check: the gate decides. Keys become words, and a contradiction in the summary is surfaced, not hidden.
+ */
+export function writerClaim(report: { kept: readonly string[]; dropped: readonly string[]; note: string } | null | undefined): WriterClaim | null {
+  if (!report) return null;
+  const both = report.kept.filter((k) => report.dropped.includes(k));
+  return {
+    kept: report.kept.filter((k) => !both.includes(k)).map(humanizeKey),
+    dropped: report.dropped.filter((k) => !both.includes(k)).map(humanizeKey),
+    both: both.map(humanizeKey),
+    note: report.note.trim(),
+  };
 }

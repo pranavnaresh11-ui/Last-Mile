@@ -11,7 +11,7 @@ import { shortHash } from "@/features/studio/logic";
 import { couldNotRunSummary } from "@/features/verification/logic";
 import { cn } from "cn";
 import { FactCompare } from "./FactCompare";
-import { GATE_STATUS_KIND, LAYER_TAG, detailLines, formatEt, groupGate, groupKeyOf, humanizeText, rowStatus, tally, whyBlocked, type GateGroupKey } from "./logic";
+import { GATE_STATUS_KIND, LAYER_TAG, WHY_COPY, detailLines, formatEt, humanizeText, orderedGroups, rowStatus, shownGroupOf, tally, whyBlocked, type GateGroupKey } from "./logic";
 
 const WORD_TONE = {
   pass: "text-sage",
@@ -84,8 +84,9 @@ export function GatePanel({
 }
 
 function GateResultBody({ gate, edited, languageName, showCompare }: { gate: GateResult; edited: boolean; languageName: string; showCompare: boolean }) {
-  const groups = groupGate(gate.checks);
-  const [open, setOpen] = useState<Set<GateGroupKey>>(() => new Set(groups.filter((g) => g.status === "fail").map((g) => g.key)));
+  // Failures first and open; could-not-run rows in one group (open when they are the reason a person must decide); passed groups collapsed.
+  const groups = orderedGroups(gate.checks);
+  const [open, setOpen] = useState<Set<GateGroupKey>>(() => new Set(groups.filter((g) => g.status === "fail" || (g.key === "not_run" && gate.status === "needs_human")).map((g) => g.key)));
   const t = tally(gate.checks);
   const why = whyBlocked(gate);
   const notRun = couldNotRunSummary(gate.checks);
@@ -99,7 +100,8 @@ function GateResultBody({ gate, edited, languageName, showCompare }: { gate: Gat
     });
 
   const reveal = (id: CheckId) => {
-    const key = groupKeyOf(id);
+    const row = gate.checks.find((c) => c.id === id);
+    const key = row ? shownGroupOf(row) : "other";
     setOpen((prev) => new Set(prev).add(key));
     // After the group has opened.
     requestAnimationFrame(() => {
@@ -176,17 +178,23 @@ function GateResultBody({ gate, edited, languageName, showCompare }: { gate: Gat
             </h3>
             <p className="mt-0.5 text-xs leading-[1.125rem] text-steel">{why.summary}</p>
             <ul className="mt-2 space-y-1.5">
-              {why.reasons.map((r) => (
-                <li key={r.id} className="flex items-start gap-2 text-[0.8125rem] leading-5">
-                  <StatusIcon status={r.kind} className="mt-0.5 size-3.5" />
-                  <span className="min-w-0">
-                    <button type="button" onClick={() => reveal(r.id)} className="rounded text-left font-medium text-ink underline decoration-hairline underline-offset-[3px] hover:decoration-ink">
-                      {r.label}
-                    </button>
-                    <span className="text-steel">: {r.reason}</span>
-                  </span>
-                </li>
-              ))}
+              {why.reasons.map((r) => {
+                const copy = WHY_COPY[r.id];
+                return (
+                  <li key={r.id} data-why={r.id} className="flex items-start gap-2 text-[0.8125rem] leading-5">
+                    <StatusIcon status={r.kind} className="mt-0.5 size-3.5" />
+                    <span className="min-w-0 space-y-0.5">
+                      <button type="button" onClick={() => reveal(r.id)} className="block rounded text-left font-semibold text-ink underline decoration-hairline underline-offset-[3px] hover:decoration-ink">
+                        {copy?.headline ?? r.label}
+                      </button>
+                      <span className="block text-xs leading-[1.125rem] text-steel">
+                        <span className="text-ink/80">{r.label}:</span> {r.reason}
+                      </span>
+                      {copy && r.kind === "fail" ? <span className="block text-xs leading-[1.125rem] text-ink">What to do: {copy.action}</span> : null}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ) : null}
