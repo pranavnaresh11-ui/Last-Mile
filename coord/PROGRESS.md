@@ -60,9 +60,11 @@
   ACK R-B-7 09:41 ET
   DONE R-B-7 09:41 ET: UI redesign FYI acknowledged; no restyles of shared shell files on main
   ACK R-B-8 09:41 ET
-  DONE R-B-8 09:41 ET: ACK/DONE tracker live in local checker.ps1 (pid 40016, state/ack_status verified)
+  DONE R-B-8 09:41 ET: ACK/DONE tracker live in local checker.ps1 (pid 40016, state/ack_status verified) + 10-min Standing Order cron + state/last_read_coord
+  ACK R-B-11 09:44 ET
+  DONE R-B-11 09:44 ET: updated content/submission.md video script, AI declaration (claude:claude-sonnet-5-5), and notes for flipped demo story (bn honestly blocked, vi 360/radio pass; never hard-coded)
   - R-R-1 For Lane A: FYI — merged Planned routes /api/impact/depth (scripts/census/age-disability.ts, data/census/age-disability-ny.json), /api/alerts/overlaps, /api/alerts/[id]/overlaps; SourceGuard & 2nd back-translator UI panels ready for optional server wiring; zh held out until text.ts supports spaceless Han.
   - R-R-2 For Lane B: FYI — Planned handoff complete; shared files updated: TopBar, ExportPanel, StudioView, AlertView, AlertMap, AlertCard, AlertsView, VerificationCenter, CheckView, PrepareView, planned.ts, overview.test.ts, pages.spec.ts. Please run full Playwright E2E on Mac (Chromium missing on Windows).
-  NEEDS Pranav 09:41 ET (R-B-1): Vercel Env Vars (tick BOTH Production & Preview) -> set LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5, add ANTHROPIC_API_KEY (from Svar by DM), check VERIFY_SIGNING_SECRET is spelled exact & non-empty -> Redeploy -> reply "R-B-1 done".
-- **Last updated:** 2026-12-13 09:41 ET
+  NEEDS Pranav 09:44 ET (R-B-1): Vercel Env Vars (tick BOTH Production & Preview) -> set LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5, add ANTHROPIC_API_KEY (from Svar by DM), check VERIFY_SIGNING_SECRET is spelled exact & non-empty -> Redeploy -> reply "R-B-1 done" (note: will verify token on vi wea360 since bn is now honestly blocked on Sonnet precompute).
+- **Last updated:** 2026-12-13 09:44 ET
 <!-- RESEARCH-END -->
