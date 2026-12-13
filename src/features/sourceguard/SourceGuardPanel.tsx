@@ -13,6 +13,7 @@ import {
   type SourceGuardStatus,
   type SourceGuardTerm,
 } from "./logic";
+import { SourceGuardCheckPanel } from "@/features/source-guard-check/SourceGuardCheckPanel";
 
 const ICON: Record<SourceGuardStatus, { Icon: typeof CircleCheck; className: string; word: string }> = {
   pass: { Icon: CircleCheck, className: "text-lm-pass", word: "OK" },
@@ -127,6 +128,8 @@ export function SourceGuardPanel({
           </ul>
         ) : null}
       </div>
+
+      <SourceGuardCheckPanel sourceText={full} />
 
       <LimitationNote>
         SourceGuard is a rules-only screen, not a gate result. It recognizes protective actions and hazards only from the sourced English phrases of {result.termCount} research glossary
