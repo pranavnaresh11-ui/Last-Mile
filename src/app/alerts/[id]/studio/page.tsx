@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { Glossary, LanguageConfig } from "@/contracts";
+import { FCC_LANGUAGE_TO_CODE, loadFccTemplates } from "@/core/fcc";
 import { getGlossary, getLanguageConfig, listLanguageInfos } from "@/core/languages";
 import { resolveMode } from "@/features/alert/labels";
 import { parseFormat } from "@/features/studio/logic";
@@ -21,6 +22,10 @@ export default async function StudioPage({
   const id = decodeURIComponent(raw);
   // Research content is read on the server (fs) and handed to the client; no client fetch of content/.
   const content: Record<string, { config: LanguageConfig | null; glossary: Glossary | null }> = {};
-  for (const info of listLanguageInfos()) content[info.code] = { config: getLanguageConfig(info.code), glossary: getGlossary(info.code) };
-  return <StudioView id={id} mode={resolveMode(id, mode)} lang={lang ?? null} format={parseFormat(format)} content={content} support={loadSupportBadges()} />;
+  const infos = listLanguageInfos();
+  for (const info of infos) content[info.code] = { config: getLanguageConfig(info.code), glossary: getGlossary(info.code) };
+  // Official FCC templates for the supported languages only (B-017); flagged rows are skipped by findTemplate.
+  const codes = new Set(infos.map((i) => i.code));
+  const fccTemplates = loadFccTemplates().filter((t) => codes.has(FCC_LANGUAGE_TO_CODE[t.language] ?? t.language));
+  return <StudioView id={id} mode={resolveMode(id, mode)} lang={lang ?? null} format={parseFormat(format)} content={content} support={loadSupportBadges()} fccTemplates={fccTemplates} />;
 }

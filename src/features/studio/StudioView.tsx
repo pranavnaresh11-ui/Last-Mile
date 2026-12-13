@@ -13,7 +13,9 @@ import { StatusPill } from "@/components/common/StatusPill";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAlert, useCompose, useImpact, useLanguages, useVerify } from "@/hooks/api";
 import { useDataModeStore } from "@/stores/dataMode";
+import type { FccTemplate } from "@/core/fcc/fill";
 import type { SupportBadge } from "@/core/metrics";
+import { Concordance } from "./Concordance";
 import { badgeFor, SupportBadgeText } from "@/features/support/SupportBadgeText";
 import { cn } from "cn";
 import { VerificationCenter } from "@/features/verification/VerificationCenter";
@@ -29,6 +31,7 @@ export function StudioView({
   format,
   content,
   support,
+  fccTemplates,
 }: {
   id: string;
   mode: "live" | "demo";
@@ -38,6 +41,8 @@ export function StudioView({
   content: Record<string, { config: LanguageConfig | null; glossary: Glossary | null }>;
   /** Support badges (15.6) computed on the server from content/ and the real metrics file. */
   support: Record<string, SupportBadge>;
+  /** Official FCC templates for the supported languages (B-017), read on the server. */
+  fccTemplates: FccTemplate[];
 }) {
   const router = useRouter();
   const alertQ = useAlert(id, mode);
@@ -286,6 +291,17 @@ export function StudioView({
         <h2 id="orig-h" className="text-base font-semibold">Original English</h2>
         <p className="text-sm whitespace-pre-wrap">{alert.sourceText.composeSource}</p>
       </section>
+
+      <Concordance
+        templates={fccTemplates}
+        alert={alert}
+        mode={mode}
+        languageCode={language.code}
+        languageName={language.name}
+        config={content[language.code]?.config ?? null}
+        format={format}
+        candidate={state.text}
+      />
 
       <VerificationCenter
         state={state}
