@@ -56,8 +56,8 @@
   --lm-border: #36373e;
   --lm-text: #f2f2f3;
   --lm-muted: #b4b5bc;
-  --lm-accent: #ff4d63; /* red: the Last Mile banner colour (#c8102e) lifted for contrast on dark surfaces */
-  --lm-banner: #c8102e;
+  --lm-accent: #ff4d63; /* red: the Last Mile banner colour (#7a0a1c) lifted for contrast on dark surfaces */
+  --lm-banner: #7a0a1c;
   --lm-severity: #e5484d;
   --lm-warning: #f5a524;
   --lm-pass: #30a46c; /* only for checks that actually passed */
@@ -156,7 +156,7 @@ main header:has(h1):not([class*="border-black"]):not([class*="bg-["]) {
 }
 main header:has(h1):not([class*="border-black"]):not([class*="bg-["]) .text-muted-foreground { color: #ffe3e7; }
 main header:has(h1):not([class*="border-black"]):not([class*="bg-["]) a:not(.bg-primary) { color: #fff; }
-main header:has(h1):not([class*="border-black"]):not([class*="bg-["]) .bg-primary { background: #fff; color: #a50d26; }
+main header:has(h1):not([class*="border-black"]):not([class*="bg-["]) .bg-primary { background: #fff; color: #7a0a1c; }
 main header:has(h1):not([class*="border-black"]):not([class*="bg-["]) [class*="border-border"] { border-color: rgb(255 255 255 / 0.45); }
 main header:has(h1):not([class*="border-black"]):not([class*="bg-["]) :focus-visible { outline-color: #fff; }
-header[class*="c8102e"] :focus-visible { outline-color: #fff; }
+header[class*="7a0a1c"] :focus-visible { outline-color: #fff; }

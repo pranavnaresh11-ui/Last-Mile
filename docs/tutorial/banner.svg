@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Last Mile: one warning, checked and exported">
-  <rect width="1200" height="300" rx="18" fill="#c8102e"/>
+  <rect width="1200" height="300" rx="18" fill="#7a0a1c"/>
   <text x="56" y="110" fill="#ffffff" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="58" font-weight="800">Last Mile</text>
   <text x="56" y="162" fill="#ffffff" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="600">One warning, checked and exported.</text>
   <text x="56" y="212" fill="#ffe3e7" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20">Checks that every "do not" survives translation, inside phone-alert limits,</text>

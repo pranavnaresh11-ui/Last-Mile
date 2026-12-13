@@ -26,7 +26,7 @@ function isActive(pathname: string, href: string): boolean {
 export function TopBar() {
   const pathname = usePathname() ?? "/";
   return (
-    <header className="sticky top-0 z-40 border-b border-black/20 bg-[#c8102e] text-white">
+    <header className="sticky top-0 z-40 border-b border-black/20 bg-[#7a0a1c] text-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
         <Link href="/" className="inline-flex items-center gap-2 text-lg font-semibold tracking-tight">
           {/* eslint-disable-next-line @next/next/no-img-element */}

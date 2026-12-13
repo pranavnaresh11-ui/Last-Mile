@@ -121,7 +121,7 @@ function StepRow({ n, title, img, alt, children }: { n: number; title: string; i
 export default function TutorialPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-2 px-4 py-8">
-      <header className="grid items-center gap-8 rounded-xl bg-[#c8102e] p-6 text-white sm:p-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <header className="grid items-center gap-8 rounded-xl bg-[#7a0a1c] p-6 text-white sm:p-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="space-y-4">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Tutorial: one warning, checked and exported</h1>
           <p className="max-w-2xl text-red-50">
