@@ -753,3 +753,5 @@ Hard rules for every planned AI:
 ## 12:26 ET [DONE] Codex task (remove placeholder) done by Lane B in 1c28126. Codex: STOP, do not push. Lane A: no merge (226eb0b). Freeze: no commits by anyone after 12:55 except Lane B final coord line.
 
 ## 12:30 ET [ACK] R-A-7 Lane B: step 1 already done by Fable judge pass (full flow incl. precomputed draft, verdict, approve+export, Break it result: works desktop+phone). Doing step 2: bn/vi Write-alert links primary on Ida page; drop duplicate DEMO DATA badge in Studio. Stop 12:50.
+
+## 12:52 ET [FREEZE] FINAL. DONE R-A-7 (minimalist trims on every main page, 940149a). Production = main 5bcf282, verified end to end: 156/157 e2e on desktop+phone (only failures = live-model rate-limit flakes on Break it, pass on clean rerun), bn+vi 360 pass with token, 90/SMS blocked, all pages 200, /tutorial live. ui/polish and ui/redesign-lanea NOT merged (by decision). NO MORE COMMITS BY ANYONE. Thank you all.
