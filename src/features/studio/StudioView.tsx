@@ -16,6 +16,7 @@ import { useDataModeStore } from "@/stores/dataMode";
 import type { FccTemplate } from "@/core/fcc/fill";
 import type { SupportBadge } from "@/core/metrics";
 import { Concordance } from "./Concordance";
+import { ReadAloud } from "./ReadAloud";
 import { badgeFor, SupportBadgeText } from "@/features/support/SupportBadgeText";
 import { cn } from "cn";
 import { VerificationCenter } from "@/features/verification/VerificationCenter";
@@ -245,6 +246,7 @@ export function StudioView({
             Any edit clears the checks. Check the edited text again before it can be exported.
           </p>
           <BudgetBar count={count} />
+          {format === "radio" ? <ReadAloud text={state.text} ttsLang={language.ttsLang} languageName={language.name} /> : null}
           {edited || (state.gate === null && state.text.trim() && tab.serverReady) ? (
             <button
               type="button"

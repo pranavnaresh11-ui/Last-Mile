@@ -125,7 +125,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] B-015 Preparedness Mode (done 01:42 ET)
 - [ ] B-016 README (10:00 to 10:30 AM)
 - [x] B-017 Template concordance in the Studio (done 01:48 ET)
-- [ ] B-018 Read-aloud for the radio script (not cut, see O-4)
+- [x] B-018 Read-aloud for the radio script (done 01:55 ET)
 
 ### Research (Pranav)
 - [x] R-001 Fact-check spec 3.2 → `content/facts.md` (done 00:55 ET; synced B-003/B-004 findings 01:09 ET)

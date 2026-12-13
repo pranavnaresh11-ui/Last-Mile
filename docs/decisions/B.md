@@ -137,3 +137,11 @@ B-004 builds on Pranav's pre-scraped `data/fcc/**` (verified 270 templates = 15 
 3. Word overlap (distinct official words that also appear in the draft) uses the gate's own `normalize`/`tokenize` from A-008 (`src/core/gate/text.ts`, isomorphic), so it compares whole tokens, never substrings. It is labeled "A rough reading aid, not a check: different wording can still be correct."
 4. Flagged FCC rows are never used: `findTemplate` skips them, so the Spanish Tornado Warning (missing from the FCC file, see B-004) never appears. Bengali has no FCC template, so nothing is shown for it.
 5. Templates for the supported languages are read on the server and handed to the Studio (no client fetch of data/).
+
+## B-018: Read-aloud for the radio script (2026-12-13)
+
+1. In the Studio's Radio format, "Read the script aloud" uses the browser's `speechSynthesis` with the language's `ttsLang` from `/api/languages` (bn-BD, vi-VN). Voice choice (`src/features/studio/voices.ts`): exact tag first, then the same primary language (bn-IN for bn-BD), on-device voices before network voices. Underscore tags (some browsers report `bn_IN`) are accepted.
+2. No voice for the language → "Your browser has no voice for {language}." No speechSynthesis at all → "Your browser cannot read text aloud." Audio is never faked and the text is never sent to any server for speech; the page names the voice used and says Last Mile sends nothing.
+3. The Radio tab's server checks are still Planned (A-016), so read-aloud works on whatever script is typed or pasted; it will read generated radio scripts once A-016 lands.
+4. Voices are read through `useSyncExternalStore` (they load asynchronously via `voiceschanged`), and speech is cancelled when the Studio unmounts.
+5. Visual check (production build, 1280 and 412, Chrome on macOS): with Vietnamese and Radio, "Voice: Linh (vi-VN). Read by your browser on this device." showed beside the button, and the B-017 official FCC translation, word overlap and B-010 support badges rendered; no console errors. Whether a Bengali voice exists depends on the viewer's device; the honest message covers the case where it does not.
