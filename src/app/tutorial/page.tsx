@@ -13,7 +13,7 @@ const RUN = {
 };
 
 const STATS = [
-  { value: "929,533", label: "people need a language other than English or Spanish", accent: true },
+  { value: "929,533", label: "people with limited English speak a language other than Spanish (estimate)", accent: true },
   { value: "36.7%", label: "of them have no FCC template, even after 2028", accent: true },
   { value: "19 / 21", label: "checks passed on the exported draft", accent: false },
   { value: "2", label: "exports the server refused", accent: false },

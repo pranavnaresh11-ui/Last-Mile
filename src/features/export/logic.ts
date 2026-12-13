@@ -44,7 +44,7 @@ export function currencyBanner(c: AlertCurrency): CurrencyBanner {
     case "current":
       return { tone: "pass", title: "Alert still current", reason, exportable: true };
     case "demo":
-      return { tone: "neutral", title: "Historical replay", reason, exportable: true };
+      return { tone: "neutral", title: "Demo alert", reason, exportable: true };
     case "updated":
       return { tone: "warning", title: "Alert updated: export blocked", reason, exportable: false };
     case "cancelled":

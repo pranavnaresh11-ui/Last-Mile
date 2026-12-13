@@ -8,9 +8,9 @@
 
 > **Safety boundary:** Last Mile **never sends, issues or transmits alerts.** It prepares checked drafts for a human alert originator. Every exported text begins with `UNOFFICIAL DRAFT, prepared with Last Mile. Not an official alert. Verify against the National Weather Service before sharing.`
 
-| **929,533** | **36.8%** | **19 / 21** | **2** |
+| **929,533** | **36.7%** | **19 / 21** | **2** |
 | :---: | :---: | :---: | :---: |
-| people in the Hurricane Ida warning area need a language other than English or Spanish | of them speak a language with no FCC template, even after 2028 | checks passed on the exported Bengali draft | exports the server refused, as designed |
+| people in the Hurricane Ida warning area with limited English who speak a language other than Spanish (Census estimate, ± 22,008) | of them speak a language with no FCC template, even after 2028 | checks passed on the exported Bengali draft | exports the server refused, as designed |
 
 ---
 
@@ -48,7 +48,7 @@ Census tracts inside the warning area are shaded by the share of people with pot
 
 ### Step 3. Write the alert in the Translation Studio
 
-Pick **Phone alert 360** and click **Load precomputed draft and checks**. Gemini wrote this draft. The phone preview shows what the recipient sees, and the budget bar counts characters the way phones do (145 of 360).
+Pick **Phone alert 360** and click **Load precomputed draft and checks**. Gemini wrote this draft in a real run earlier the same day; on the public demo the draft and its AI-check results are stored from that run, and the rule checks re-run on every load (live AI checks run on the **Check** page). The phone preview shows what the recipient sees, and the budget bar counts characters the way phones do (145 of 360).
 
 <img src="docs/tutorial/3-draft.jpg" alt="Translation Studio with the Bengali draft and phone preview" width="100%">
 
@@ -199,7 +199,7 @@ We looked for any free tool that takes a live National Weather Service alert, es
 - **Longer-fuse alerts (Flash Flood, Hurricane, Storm Surge, Wildfire, Boil Water):** Handled through the live alert → impact map → Translation Studio → Verification Center → human review → Relay & Review Pack export workflow.
 - **Character limits & formats:** Phone alerts allow up to **360 characters** (47 CFR § 10.430); some older network parts only carry **90 characters** (which the FCC proposed retiring in June 2026, FCC 26-38). Last Mile tests both — plus **SMS** (2-segment budget, 160 GSM-7 / 70 UCS-2), **30-second radio scripts**, and **600-character printable flyers** — with a live phone cutoff preview showing the exact words a legacy handset would truncate.
 - **Honesty Center (`/honesty`) & Break-It Lab (`/check`):** Publishes full test-lab results (including every missed corruption), rules-only ablation, per-language support badges (`tested` / `partly_tested` / `untested`), prior art comparison, limitations, primary sources, and a live sandbox where judges can plant errors and watch the gate catch or miss them.
-- **Planned features (`/planned`):** Explicitly labeled **Planned** with no dead buttons (SourceGuard, second-vendor back-translator, translation memory, multi-agency roles/approvals, delivery tracking, after-action reports, overlapping-alert comparison, age/disability metrics, tract uncertainty heatmap, coverage matrix, HumanReadback at scale, flyer Design Studio, email/social exports).
+- **Planned features (`/planned`):** Only what is not built is labeled **Planned**, with no dead buttons: hosted accounts, agency roles and a shared database, and age/disability measures beyond New York State. The same page lists what was planned earlier and is now built (coverage matrix, scoreboard, browser-local translation memory, file-based review packages, after-action reports, HumanReadback forms).
 
 ---
 
@@ -216,7 +216,7 @@ We looked for any free tool that takes a live National Weather Service alert, es
 - **Framework:** Next.js `16.5.1` (App Router, `src/` layout, TypeScript strict), React `19.3.1`, pnpm `12.29.0`
 - **UI & Visualization:** Tailwind CSS `4.3.3`, shadcn/ui, MapLibre GL JS (OpenFreeMap / OpenStreetMap fallback), Recharts
 - **Geospatial & Validation:** `@turf/turf`, `zod` `4.6.7`, `@noble/hashes`, `Intl.Segmenter`
-- **Model Layer (`TEAM.md` O-1):** server-only, two model families. Google **Gemini API** writes (`gemini-3.5-flash-lite`). The checker (extractor, back-translation, comparator) is OpenAI's open-weight `gpt-oss-120b` on **Groq** (`groq:openai/gpt-oss-120b`). When a primary model is out of quota, that call falls back to Anthropic's **Claude**: Sonnet 5.5 for the checker, Opus 5.5 for the writer. Each result records the model that actually answered. `LLM_VERIFIER_MODEL` pins one checker with no fallback; the test-lab run pins `claude:claude-sonnet-5-5`.
+- **Model Layer (`TEAM.md` O-1):** server-only, two model families. Google **Gemini API** writes (`gemini-3.5-flash-lite`). On the deployed site the checker (extractor, back-translation, comparator) is pinned to Anthropic's **Claude Sonnet 5.5** (`LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5`, shown by `/api/health`), the same checker as the test-lab run. Without that pin, the code defaults to OpenAI's open-weight `gpt-oss-120b` on **Groq** when a Groq key is set, with Claude as the out-of-quota fallback (Sonnet 5.5 for the checker, Opus 5.5 for the writer). On the deployed site Groq only powers the advisory second reading. Each result records the model that actually answered.
 - **State & Testing:** TanStack Query, Zustand, Vitest, Playwright
 - **Deployment:** Vercel (serverless Node runtime; no database, no auth, no Redis — verification state travels in server-signed HMAC tokens)
 
@@ -256,7 +256,7 @@ pnpm dev -p 3001      # alternate port (Lane A)
 | `GEMINI_MODEL` | For live compose | Generator (composer) Gemini model ID |
 | `GEMINI_VERIFIER_MODEL` | No | Gemini verifier model ID, used only when no Claude or Groq key is set |
 | `ANTHROPIC_API_KEY` | For the Claude fallback | Anthropic API key (server-only). Quota fallback: checker `claude:claude-sonnet-5-5`, writer `claude:claude-opus-5-5`; checker when no Groq key is set |
-| `GROQ_API_KEY` | For the primary checker | Groq API key (server-only). Checker `groq:openai/gpt-oss-120b` |
+| `GROQ_API_KEY` | No | Groq API key (server-only). Default checker `groq:openai/gpt-oss-120b` unless `LLM_VERIFIER_MODEL` pins another (the deployed site pins Claude Sonnet 5.5); also the advisory second reading |
 | `LLM_GENERATOR_MODEL` / `LLM_VERIFIER_MODEL` | No | Provider-neutral model ids: `claude:<id>`, `groq:<id>`, or a bare Gemini id |
 | `LLM_GENERATOR_THINKING` / `LLM_VERIFIER_THINKING` | No | Reasoning level per role (`low`/`medium`/`high`) |
 | `LLM_MIN_INTERVAL_MS` | No | Minimum gap between real model calls for offline batches (default `0`) |
@@ -290,7 +290,7 @@ pnpm dev -p 3001      # alternate port (Lane A)
 | Dataset | Vintage / Snapshot | Files | Notes |
 | --- | --- | --- | --- |
 | **Hurricane Ida NYC Flash Flood Emergency** | Sept 1, 2021 (`202109020128-KOKX-WGUS51-FFWOKX`) | `data/demo/alert.json`, `data/demo/raw/` | Retrieved verbatim from Iowa Environmental Mesonet (IEM) archive on 2026-12-13 |
-| **U.S. Census ACS Language Data** | ACS 2020–2024 5-Year (`C16001` tract + `B16001` PUMA split) | `data/census/tracts-36.geojson`, `data/census/meta.json` | 5,394 NY tracts (3.62 MB); `B16001` is published at PUMA level (`795P200US`) and above, so tract `C16001` groups are disaggregated using exact 2020 Tract-to-PUMA `B16001` shares |
+| **U.S. Census ACS Language Data** | ACS 2020–2024 5-Year (`C16001` tract + `B16001` PUMA split) | `data/census/tracts-36.geojson`, `data/census/meta.json` | 5,394 NY tracts (4.0 MB); `B16001` is published at PUMA level (`795P200US`) and above, so tract `C16001` groups are disaggregated using exact 2020 Tract-to-PUMA `B16001` shares |
 | **FCC Multilingual WEA Templates** | Official FCC Fillable Templates (retrieved 2026-12-13) | `data/fcc/templates.json`, `data/fcc/summary.json`, `data/fcc/raw/` | 270 templates (18 alert types × 15 language variants); 17 of 18 English templates exceed 90 graphemes; 6 exceed 360 graphemes |
 | **Live NWS Alerts** | Real-time (`api.weather.gov/alerts/active`) | `src/core/nws/`, `src/app/api/alerts/` | 60s server cache; `affectedZones` geometry union fallback; `STALE` badge after 10 minutes |
 | **Sourced Linguistic Data & Glossaries** | Verified 2026-12-13 | `content/languages/*.json` (58), `content/glossary/*.json` (13), `content/must-preserve.json` | 13 fully sourced languages from the FCC multilingual templates, Unicode CLDR, NYC Emergency Management Bengali guides, BMD/DDM and Wiktionary; 45 partial languages carry only name, script and digits (see [Supported Languages](#supported-languages)); unconfirmed entries marked `needsReview` and excluded from checks |
@@ -311,9 +311,9 @@ Full citations and access dates are recorded in [`content/SOURCES.md`](content/S
 | Clean texts wrongly blocked, rules only | 8 / 18 = 44.4% (24.6–66.3%) | 0 / 9 = 0% (0–29.9%) |
 
 - **Every miss is listed:** the single Vietnamese miss is a removed negation in the 911-outage alert (`vi:911_outage_alert:remove_negation`); Bengali had no full-gate misses (the rules alone missed one changed location, Queens County to Kings County, which the AI check caught). Details per case are in the cases files.
-- **Why so many Vietnamese false alarms:** 3 of the 12 fail only because the official FCC template is longer than a 360-character phone alert. The other 9 are flagged by other checks (9 of 18 clean texts, 50%), for example a template that leaves out a time or place our rules expect. Each is listed on the Honesty page. Official FCC translations are the answer key, so these are false alarms by our gate, not proof the translations are wrong.
+- **Why so many Vietnamese false alarms:** 3 of the 12 fail only because the official FCC template is longer than a 360-character phone alert. The other 9 are flagged by other checks (9 of 18 clean texts, 50%), mostly the AI meaning checks (hazard, protective action, direction); 5 of those 9 are also over 360 characters. With rules only, all 8 false alarms are texts over 360 characters. Each is listed on the Honesty page. Official FCC translations are the answer key, so these are false alarms by our gate, not proof the translations are wrong.
 - **Gate changed after this run:** B-009 was measured with the model comparator deciding the hazard check. Since 10:27 ET the shipped gate decides hazard equivalence from the sourced glossary when it can (`DETERMINISTIC_HAZARD = true`). This did not change any of the 26 stored demo verdicts, but these numbers describe the gate as it was when measured.
-- **Small samples:** 18 and 9 clean texts give wide intervals; treat these as an honest first measurement, not a guarantee.
+- **Small samples:** 18 and 9 clean texts give wide intervals; treat these as an honest first measurement, not a guarantee. The 9 Bengali clean texts are the AI drafts that passed the gate when composed (9 of 19; 10 were dropped), so 0 of 9 wrongly blocked is by construction, not evidence of a low false-alarm rate.
 - **What the harness measures:** How often the gate blocks 8 classes of seeded errors planted into real alert translations (`remove_negation`, `reverse_direction`, `change_location`, `change_time`, `change_number`, `remove_action`, `change_hazard`, `wrong_hazard_transplant`), and how often it wrongly blocks clean translations. It does not measure how often real translators make mistakes.
 
 ---
