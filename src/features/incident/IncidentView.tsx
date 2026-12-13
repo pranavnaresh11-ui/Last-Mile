@@ -152,7 +152,7 @@ export function IncidentView({ id, mode, support }: { id: string; mode: "live" |
         eyebrow={
           <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span>Incident</span>
-            <span aria-hidden className="text-steel/50">/</span>
+            <span aria-hidden className="text-steel/80">/</span>
             <span className="mono max-w-[16rem] truncate tracking-normal normal-case" title={alert.id}>
               {alert.id}
             </span>

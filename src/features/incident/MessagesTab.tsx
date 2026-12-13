@@ -113,7 +113,7 @@ export function MessagesTab({ data, selected }: { data: IncidentData; selected: 
 
               <div>
                 <p className="eyebrow mb-1.5">Candidate text</p>
-                <div className="rounded-lg border border-hairline bg-well p-3.5 text-sm leading-6 text-ink">
+                <div className="border-l-2 border-hairline pl-3.5 text-sm leading-6 text-ink">
                   <Translated lang={current.languageCode}>{snap.gate.candidateText}</Translated>
                 </div>
               </div>

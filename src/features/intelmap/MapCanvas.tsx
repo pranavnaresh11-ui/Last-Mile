@@ -346,9 +346,9 @@ export default function MapCanvas(props: MapCanvasProps) {
       {roomy && hover ? (
         <div className="pointer-events-none absolute bottom-3 left-1/2 z-map max-w-[min(34rem,60%)] -translate-x-1/2 rounded-lg border border-hairline bg-panel/95 px-3 py-1.5 text-xs text-steel shadow-float backdrop-blur-sm" style={{ marginLeft: -rightInset / 2 }}>
           <span className="font-medium text-ink">{hover.name}</span>
-          <span className="mx-1.5 text-steel/50">·</span>
+          <span className="mx-1.5 text-steel/80">·</span>
           <span className="tabular">{(hover.lepShare * 100).toFixed(1)}% with potential language-access needs</span>
-          <span className="mx-1.5 text-steel/50">·</span>
+          <span className="mx-1.5 text-steel/80">·</span>
           <span className="tabular">{hover.lepOtherThanSpanish < 100 ? "under 100" : `≈ ${formatCount(hover.lepOtherThanSpanish)}`} est. other than English or Spanish</span>
           {hover.isCounty ? <span className="ml-1.5 text-hazard">County estimate</span> : null}
         </div>

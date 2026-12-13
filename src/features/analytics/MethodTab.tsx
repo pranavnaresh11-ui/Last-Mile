@@ -106,7 +106,7 @@ export function MethodTab({ content, measured }: { content: MethodContent; measu
       </Section>
 
       <Section id="cannot-h" title="What this cannot do">
-        <ul className="list-disc space-y-1.5 pl-5 text-[0.8125rem] leading-6 text-steel marker:text-steel/60">
+        <ul className="list-disc space-y-1.5 pl-5 text-[0.8125rem] leading-6 text-steel marker:text-steel/80">
           {COPY.limitations.map((x) => (
             <li key={x}>{x}</li>
           ))}
@@ -144,7 +144,7 @@ export function MethodTab({ content, measured }: { content: MethodContent; measu
           <span className="ml-2 font-normal text-steel">Data tables, counting rules and the two check layers</span>
         </summary>
         <div className="space-y-4 border-t border-hairline px-4 py-4">
-          <p className="rounded-lg border border-hairline bg-well px-3 py-2 text-xs leading-5 text-steel">
+          <p className="border-l-2 border-hairline pl-3 text-xs leading-5 text-steel">
             Models on this server right now: generator <span className="text-ink"><ModelName id={models?.generator} fallback="not configured" /></span>, verifier{" "}
             <span className="text-ink"><ModelName id={models?.verifier} fallback="not configured" /></span>. If the text below names different models, this line and each result&apos;s own record
             are the ones to trust.

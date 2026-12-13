@@ -7,7 +7,6 @@ import { ArrowRight, Map as MapIcon } from "lucide-react";
 import type { AlertDetail, ImpactResult, ImpactUnitsResponse } from "@/contracts";
 import { DemoBadge } from "@/components/common/DemoBadge";
 import { formatCount } from "@/components/common/EstimateText";
-import { Skeleton } from "@/components/ui/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { LEP_SHARE_COLORS, legendItems } from "@/features/map/shading";
 import { percent } from "@/features/alert/labels";
@@ -111,10 +110,12 @@ export function OverviewHero({ alertId, alert, impact, impactPending, impactErro
 
         <div className="mt-5 min-h-[7.5rem] sm:mt-6" aria-busy={impactPending}>
           {impactPending ? (
-            <div role="status" aria-label="Loading the impact estimate" className="space-y-3">
-              <Skeleton className="h-14 w-72 max-w-full" />
-              <Skeleton className="h-4 w-64 max-w-full" />
-              <Skeleton className="h-4 w-full max-w-lg" />
+            <div role="status" className="max-w-lg space-y-1">
+              <p className="text-[0.9375rem] font-medium text-ink">Calculating the Census estimate for the warning area</p>
+              <p className="text-[0.8125rem] leading-5 text-steel">
+                {alert?.areaDesc ? `Warning area: ${alert.areaDesc}. ` : ""}
+                The server is overlaying the warning polygon on Census tracts; the first run can take several seconds.
+              </p>
             </div>
           ) : headline && ready ? (
             <>
@@ -192,7 +193,7 @@ export function OverviewHero({ alertId, alert, impact, impactPending, impactErro
           {alert?.geometry ? (
             <OverviewMap polygon={alert.geometry} units={units?.units ?? null} className="absolute inset-0" onStyleNote={setStyleNote} />
           ) : (
-            <div className="absolute inset-0 animate-pulse bg-well/40 motion-reduce:animate-none" />
+            <div className="absolute inset-0 grid place-items-center bg-well/40 px-4 text-center text-xs text-steel">Loading the warning outline</div>
           )}
           <Link
             href={routes.map({ incident: alertId, mode: "demo" })}

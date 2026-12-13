@@ -394,7 +394,7 @@ export function PrepareView({ templates }: { templates: ScenarioTemplates }) {
                           active ? "bg-well text-ink" : "text-steel hover:text-ink",
                         )}
                       >
-                        <span className={cn("mono text-[0.6875rem]", active ? "text-signal" : "text-steel/70")}>{i + 1}</span>
+                        <span className={cn("mono text-[0.6875rem]", active ? "text-signal" : "text-steel/80")}>{i + 1}</span>
                         {s.label}
                       </button>
                     </li>

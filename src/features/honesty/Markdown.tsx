@@ -54,7 +54,7 @@ function Blk({ b, shift }: { b: Block; shift: number }) {
     case "ol": {
       const L = b.t;
       return (
-        <L className={`${L === "ul" ? "list-disc" : "list-decimal"} space-y-1.5 pl-5 text-[0.8125rem] leading-6 text-steel marker:text-steel/60`}>
+        <L className={`${L === "ul" ? "list-disc" : "list-decimal"} space-y-1.5 pl-5 text-[0.8125rem] leading-6 text-steel marker:text-steel/80`}>
           {b.items.map((it, i) => (
             <li key={i}>
               <Inl nodes={it.c} />

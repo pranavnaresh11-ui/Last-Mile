@@ -30,7 +30,7 @@ function Breadcrumbs() {
           const isLast = i === crumbs.length - 1;
           return (
             <li key={`${c.label}-${i}`} className={cn("flex min-w-0 items-center gap-1", !isLast && "hidden shrink-0 sm:flex")}>
-              {i > 0 ? <ChevronRight aria-hidden className="hidden size-3.5 shrink-0 text-steel/60 sm:block" /> : null}
+              {i > 0 ? <ChevronRight aria-hidden className="hidden size-3.5 shrink-0 text-steel/80 sm:block" /> : null}
               {c.href && !isLast ? (
                 <Link href={c.href} className="rounded px-1 py-0.5 text-steel hover:bg-well hover:text-ink">
                   {c.label}

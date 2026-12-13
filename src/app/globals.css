@@ -62,7 +62,7 @@
   --lm-steel: #a1a1aa; /* Muted Steel: metadata, secondary text */
   /* Semantic accents */
   --lm-crimson: #ef4444; /* Emergency Crimson: danger, failed checks, warning polygons */
-  --lm-crimson-glow: rgba(239, 68, 68, 0.14); /* Blood Glow: critical translucent fill */
+  --lm-crimson-glow: rgba(239, 68, 68, 0.09); /* Blood Glow: critical translucent fill. 0.09 keeps crimson text on it at >= 4.5:1 (WCAG AA) */
   --lm-signal: #f97316; /* Signal Orange: primary actions, DEMO DATA */
   --lm-hazard: #f59e0b; /* Hazard Amber: caution, character limits, UNOFFICIAL DRAFT */
   --lm-sage: #10b981; /* Muted Sage: passed automated checks only. Never implies safety */

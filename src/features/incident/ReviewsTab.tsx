@@ -108,7 +108,7 @@ export function ReviewsTab({ data, selected }: { data: IncidentData; selected: {
             }
           />
           <PanelBody className="space-y-4">
-            <div className="rounded-lg border border-hairline bg-well p-3.5 text-sm leading-6 text-ink">
+            <div className="border-l-2 border-hairline pl-3.5 text-sm leading-6 text-ink">
               <Translated lang={current.languageCode}>{snap.gate.candidateText}</Translated>
               <p className="mt-2 text-xs text-steel">
                 Exact version hash: <Hash value={snap.gate.textHash} />

@@ -38,7 +38,7 @@ export function MetricTile({ label, value, unit, detail, badge, href, state = "r
           <span className="truncate text-xs text-steel">{label}</span>
           {badge}
         </span>
-        {href ? <ArrowUpRight aria-hidden className="size-3.5 shrink-0 text-steel/60 transition-colors group-hover/metric:text-ink" /> : null}
+        {href ? <ArrowUpRight aria-hidden className="size-3.5 shrink-0 text-steel/80 transition-colors group-hover/metric:text-ink" /> : null}
       </div>
       <div className="mt-2 min-h-8">
         {state === "loading" ? (

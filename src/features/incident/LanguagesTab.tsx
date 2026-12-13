@@ -135,7 +135,7 @@ export function LanguagesTab({ data, support }: { data: IncidentData; support: R
                             Draft <ArrowRight aria-hidden className="size-3" />
                           </Link>
                         ) : (
-                          <span className="text-steel/70">—</span>
+                          <span className="text-steel/80">—</span>
                         )}
                       </td>
                     </tr>

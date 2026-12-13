@@ -388,7 +388,7 @@ export function RolesTab() {
                     const allowed = r.permissions[p.key];
                     return (
                       <td key={p.key} className="px-3 py-3 text-center align-top">
-                        <span className={allowed ? "inline-flex items-center gap-1 text-xs text-ink" : "inline-flex items-center gap-1 text-xs text-steel/70"}>
+                        <span className={allowed ? "inline-flex items-center gap-1 text-xs text-ink" : "inline-flex items-center gap-1 text-xs text-steel/80"}>
                           {allowed ? <Check aria-hidden className="size-3.5" strokeWidth={2.5} /> : <Minus aria-hidden className="size-3.5" />}
                           {allowed ? "Yes" : "No"}
                         </span>

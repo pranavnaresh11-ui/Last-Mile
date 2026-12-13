@@ -164,7 +164,7 @@ export function ExportsTab({ data, selected }: { data: IncidentData; selected: {
 
           {lastExport ? (
             lastExport.ok && lastExport.body ? (
-              <div className="space-y-3 rounded-lg border border-hairline bg-well p-4">
+              <div className="space-y-3 border-t border-hairline pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <StatusBadge status="pass">Export package prepared</StatusBadge>
                   <div className="flex items-center gap-2">

@@ -63,7 +63,7 @@ const CASE_COLUMNS = [
   col.accessor((r) => r.failedCheckIds.map(checkLabel).join(", "), {
     id: "failed",
     header: "Checks that failed",
-    cell: (c) => (c.getValue() ? <span className="text-steel">{c.getValue() as string}</span> : <span className="text-steel/70">None recorded</span>),
+    cell: (c) => (c.getValue() ? <span className="text-steel">{c.getValue() as string}</span> : <span className="text-steel/80">None recorded</span>),
   }),
 ];
 
@@ -470,7 +470,7 @@ function RunRecord({ data, langs, name }: { data: LabData; langs: LanguageMetric
         {m.limitations.length > 0 ? (
           <div>
             <h3 className="eyebrow mb-2">Notes recorded by this run</h3>
-            <ul className="list-disc space-y-1 pl-5 text-xs leading-5 text-steel marker:text-steel/60">
+            <ul className="list-disc space-y-1 pl-5 text-xs leading-5 text-steel marker:text-steel/80">
               {m.limitations.map((x) => (
                 <li key={x}>{x}</li>
               ))}

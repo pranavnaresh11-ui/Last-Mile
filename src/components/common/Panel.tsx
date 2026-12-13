@@ -37,7 +37,7 @@ export function PanelHeader({
     <div className={cn("flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-hairline px-4 py-2.5", className)}>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <Tag id={id} className="text-[0.8125rem] leading-5 font-medium text-ink">
+          <Tag id={id} className="text-[0.9375rem] leading-5 font-semibold text-ink">
             {title}
           </Tag>
           {badges}
@@ -79,7 +79,7 @@ export function Section({
     <section aria-labelledby={id} className={cn("space-y-3", className)}>
       <div className="flex flex-wrap items-end justify-between gap-2 border-b border-hairline pb-2">
         <div className="min-w-0">
-          <Tag id={id} className="text-[0.8125rem] leading-5 font-medium text-ink">
+          <Tag id={id} className="text-[0.9375rem] leading-5 font-semibold text-ink">
             {title}
           </Tag>
           {description ? <p className="text-xs leading-4 text-steel">{description}</p> : null}

@@ -60,7 +60,7 @@ export function PageHeader({ title, description, eyebrow, badges, meta, actions,
         <div className="min-w-0 space-y-1.5">
           {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h1 className="text-lg leading-6 font-semibold tracking-[-0.01em] text-ink">{title}</h1>
+            <h1 className="text-xl leading-7 font-semibold tracking-[-0.01em] text-ink">{title}</h1>
             {badges}
           </div>
           {description ? <p className="max-w-reading text-[0.8125rem] leading-5 text-steel">{description}</p> : null}

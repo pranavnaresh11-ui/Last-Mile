@@ -96,7 +96,7 @@ export function IncidentsPanel({ feed, replay, replayId, drafts, now }: { feed: 
                   <span className="block text-[0.6875rem] leading-4 text-steel">{drafts.blocked} blocked</span>
                 </span>
               ) : null}
-              <ChevronRight aria-hidden className="size-4 shrink-0 text-steel/60 group-hover/row:text-ink" />
+              <ChevronRight aria-hidden className="size-4 shrink-0 text-steel/80 group-hover/row:text-ink" />
             </Link>
           </li>
           {live.map((a) => (
@@ -172,7 +172,7 @@ function WarningRow({ alert, now }: { alert: AlertSummary; now: Date }) {
             <span className="text-xs text-steel">No expiry given</span>
           )}
         </span>
-        <ChevronRight aria-hidden className="size-4 shrink-0 text-steel/60 group-hover/row:text-ink" />
+        <ChevronRight aria-hidden className="size-4 shrink-0 text-steel/80 group-hover/row:text-ink" />
       </Link>
     </li>
   );

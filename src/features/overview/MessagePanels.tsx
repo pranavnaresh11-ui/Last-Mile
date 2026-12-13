@@ -99,7 +99,7 @@ export function VerificationPanel({ messages, problem, incidentId, limit = 6 }: 
                         <time className="mono hidden text-[0.6875rem] whitespace-nowrap text-steel sm:block" dateTime={m.checkedAt}>
                           {etDateTime(m.checkedAt)}
                         </time>
-                        <ChevronRight aria-hidden className="size-4 shrink-0 text-steel/60 group-hover/row:text-ink" />
+                        <ChevronRight aria-hidden className="size-4 shrink-0 text-steel/80 group-hover/row:text-ink" />
                       </span>
                     </Link>
                   </li>
@@ -175,7 +175,7 @@ export function ApprovalsPanel({ messages, orgId, incidentId }: { messages: Mess
                         )}
                       </span>
                     </span>
-                    <ChevronRight aria-hidden className="mt-0.5 size-4 shrink-0 text-steel/60 group-hover/row:text-ink" />
+                    <ChevronRight aria-hidden className="mt-0.5 size-4 shrink-0 text-steel/80 group-hover/row:text-ink" />
                   </Link>
                 </li>
               );
