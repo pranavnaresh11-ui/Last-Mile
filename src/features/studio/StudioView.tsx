@@ -222,9 +222,6 @@ export function StudioView({
     <div className="space-y-6">
       {back}
       <header className="space-y-1">
-        {alert.dataMode === "demo" ? (
-          <span className="inline-flex h-5 items-center rounded border border-lm-demo/60 px-1.5 text-xs font-semibold tracking-wide text-lm-demo">DEMO DATA</span>
-        ) : null}
         <h1 className="text-2xl font-semibold">Translation Studio</h1>
         <p className="text-sm text-muted-foreground">
           {alert.event} · {alert.areaDesc}

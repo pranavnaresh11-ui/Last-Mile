@@ -18,6 +18,9 @@ const FLAG_STYLE = {
 
 const INITIAL_ROWS = 12;
 
+/** Languages with precomputed demo drafts (DEMO DATA): only these open with a ready verdict in demo mode. */
+const DEMO_DRAFT_LANGS = new Set(["bn", "vi"]);
+
 export function LanguageTable({
   languages,
   alertId,
@@ -67,12 +70,22 @@ export function LanguageTable({
               </div>
               <div className="shrink-0">
                 {l.supportedByLastMile ? (
+                  <>
                   <Link
                     href={`/alerts/${encodeURIComponent(alertId)}/studio?lang=${encodeURIComponent(l.code)}&format=wea360&mode=${mode}`}
-                    className="inline-flex h-8 items-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/85"
+                    className={cn(
+                      "inline-flex h-8 items-center rounded-md px-3 text-sm font-medium",
+                      mode === "demo" && !DEMO_DRAFT_LANGS.has(l.code)
+                        ? "border border-border bg-background hover:bg-muted"
+                        : "bg-primary text-primary-foreground hover:bg-primary/85",
+                    )}
                   >
                     Write alert in {l.name}
                   </Link>
+                  {mode === "demo" && DEMO_DRAFT_LANGS.has(l.code) ? (
+                    <span className="mt-1 block text-xs text-muted-foreground sm:text-right">Checked demo draft ready</span>
+                  ) : null}
+                  </>
                 ) : (
                   <span className="block max-w-56 text-xs text-muted-foreground sm:text-right">Not yet supported: no sourced word lists</span>
                 )}
