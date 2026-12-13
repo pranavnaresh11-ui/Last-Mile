@@ -36,8 +36,8 @@ export const routes = {
   prepare: () => "/prepare",
   analytics: () => "/analytics",
   breakIt: () => "/analytics/check",
-  organization: () => "/organization",
-  settings: () => "/settings",
+  organization: (q?: { tab?: string }) => withQuery("/organization", q),
+  settings: (q?: { section?: string }) => withQuery("/settings", q),
   planned: () => "/planned",
 } as const;
 
