@@ -17,6 +17,89 @@
 
 ---
 
+## How to Use Last Mile
+
+No account, login or API key is needed to try it: the public site runs in **Demo Mode** with precomputed drafts and real checks.
+
+### 1. Try the guided demo (about 3 minutes)
+
+1. Open **https://lastmile-alerts.vercel.app**. The **Overview** shows who the Hurricane Ida warning missed and the test-lab miss rates.
+2. Click **Open the Hurricane Ida replay**. The alert page shows the archived NWS warning, the warning area on a map, and **Who this warning may not reach**: estimated people with potential language-access needs, by language, with 90% ranges. Click **Show all 42 languages** for the full Census list.
+3. In the language table, click **Write alert in Bengali** (or Vietnamese). This opens the **Translation Studio**.
+4. Pick a format tab: **Phone alert 360** (standard), **Phone alert 90** (legacy stress test), **SMS**, **Radio** or **Flyer**. Then click **Load precomputed draft and checks**.
+5. Read the **Verification Center**: rule checks (no AI) and independent AI checks, each marked Passed, Failed, Warning, Skipped or Could not run. The status pill says **Passed automated checks**, **Failed: export blocked** or **Needs human review**.
+   - Try **Bengali → SMS**: it is blocked because the short draft dropped "turn around" and "do not drive into flood water".
+   - Try **Bengali → Phone alert 360**: every check passes.
+6. Under **Naive vs. verified**, click **Show what a single planted error looks like** to see one removed "do not" get caught.
+7. Under **Review and export**, a human reviewer works through the checklist, chooses **Approve** or **Reject**, and clicks **Prepare export**. Export opens only for an unedited text that passed on the server. Tick **Simulate NWS cancellation** to see the server refuse the export.
+
+Editing the draft in any way clears its checks: click **Check this text** to check the edited version.
+
+### 2. Try to break it
+
+Open **Check** (`/check`, "Break it"). Pick a language and format, then use **Remove a "do not"**, **Flip a direction**, **Change the time**, **Change a number** or **Swap a place** to plant an error, and click **Check it**. Or type your own translation. Nothing you type is stored.
+
+### 3. Prepare fast-onset alerts in advance
+
+Open **Prepare** (`/prepare`) for tornado, extreme wind, earthquake and snow squall alerts, which give no time to translate during the event. Choose an alert type and language and click **Compose and check**. Everything there is labeled **SIMULATION** and is never exportable as a live alert. Generating new drafts needs live generation, which is turned off on the public demo.
+
+### 4. Other pages
+
+| Page | What it shows |
+| --- | --- |
+| **Alerts** (`/alerts`) | Live NWS alerts (60-second cache) plus the pinned Ida replay |
+| **Honesty** (`/honesty`) | Test-lab results with 95% intervals, every miss, rules-only comparison, support badges, limitations and sources |
+| **Coverage** (`/coverage`) | Which alert types have an official FCC template or a sourced glossary in each language |
+| **Scoreboard** (`/scoreboard`) | Official FCC templates vs. the AI translator, scored by the same checks on the same English alerts (95% intervals) |
+| **Report** (`/report`) | Load the verification records you downloaded at export and get a printable after-action report |
+| **Planned** (`/planned`) | Features not built yet, clearly labeled |
+
+### 5. Use it with live alerts (your own deployment)
+
+Follow [Quickstart](#quickstart-local-development), set `GEMINI_API_KEY` plus a checker key (`GROQ_API_KEY` or `ANTHROPIC_API_KEY`), and set `LIVE_GENERATION=on`. Open **Alerts**, pick an active warning, and the Studio button becomes **Generate and check**. Last Mile still never sends anything: a human alert originator copies the approved, exported draft into their own alerting system.
+
+---
+
+## Supported Languages
+
+Last Mile lists **58 languages**. How much the rule checks can verify depends on how much sourced language data a language has. The badge in the Studio (**Tested**, **Partly tested** or **Untested**) always shows this.
+
+Spanish is already covered by current phone alerts (English and Spanish), but it is included so its drafts can be checked too.
+
+### Fully sourced (13): "do not" and approved-term checks run
+
+Every "do not" word and approved term comes from a cited source: the official FCC multilingual templates, Unicode CLDR, Ready.gov, NYC Emergency Management, or Wiktionary/Wikipedia for Bengali. See [`content/SOURCES.md`](content/SOURCES.md).
+
+| Language | Native name | Code | Script | FCC template | "Do not" words | Direction pairs | Glossary terms | Demo drafts | Measured in test lab |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Arabic | العربية | `ar` | Arabic | Yes | 4 | 2 | 20 | No | No |
+| Bengali | বাংলা | `bn` | Bengali | No | 6 | 6 | 14 | Yes | Yes (B-009, AI drafts as answer key) |
+| French | Français | `fr` | Latin | Yes | 5 | 2 | 21 | No | No |
+| German | Deutsch | `de` | Latin | Yes | 3 | – | 18 | No | No |
+| Haitian Creole | Kreyòl ayisyen | `ht` | Latin | Yes | 2 | 2 | 20 | No | No |
+| Hindi | हिन्दी | `hi` | Devanagari | Yes | 2 | – | 16 | No | No |
+| Italian | Italiano | `it` | Latin | Yes | 2 | – | 17 | No | No |
+| Korean | 한국어 | `ko` | Hangul | Yes | 5 | 2 | 20 | No | No |
+| Portuguese | Português | `pt` | Latin | Yes | 2 | – | 18 | No | No |
+| Russian | Русский | `ru` | Cyrillic | Yes | 2 | 2 | 20 | No | No |
+| Spanish | Español | `es` | Latin | Yes | 4 | 2 | 20 | No | No |
+| Tagalog (Filipino) | Tagalog | `tl` | Latin | Yes | 3 | – | 18 | No | No |
+| Vietnamese | Tiếng Việt | `vi` | Latin | Yes | 4 | 6 | 24 | Yes | Yes (B-009, FCC human answer key) |
+
+"–" means direction pairs are not sourced yet, so that rule check is skipped; the AI checks still compare directions.
+
+### Partial (45): untested, name and writing system only
+
+These languages appear in the language pickers, and the impact estimate marks the ones the Census lists by name as supported. They have no sourced "do not" words, direction pairs or glossary yet, so those rule checks are **skipped**. Only the writing-system, number, time and place checks and the independent AI checks run, and the support badge says **Untested**. Treat every draft in these languages as needing human review by a native reader.
+
+Albanian (Shqip, `sq`) · Amharic (አማርኛ, `am`) · Armenian (Հայերեն, `hy`) · Bulgarian (Български, `bg`) · Cebuano (Cebuano, `ceb`) · Czech (Čeština, `cs`) · Dutch (Nederlands, `nl`) · Georgian (ქართული, `ka`) · Greek (Ελληνικά, `el`) · Gujarati (ગુજરાતી, `gu`) · Hausa (Hausa, `ha`) · Hawaiian (ʻŌlelo Hawaiʻi, `haw`) · Hebrew (עברית, `he`) · Hmong (Hmoob, `hmn`) · Hungarian (Magyar, `hu`) · Igbo (Asụsụ Igbo, `ig`) · Ilocano (Ilokano, `ilo`) · Indonesian (Bahasa Indonesia, `id`) · Kannada (ಕನ್ನಡ, `kn`) · Lithuanian (Lietuvių, `lt`) · Malayalam (മലയാളം, `ml`) · Marathi (मराठी, `mr`) · Navajo (Diné bizaad, `nv`) · Nepali (नेपाली, `ne`) · Pashto (پښتو, `ps`) · Persian (Farsi, Dari) (فارسی, `fa`) · Polish (Polski, `pl`) · Punjabi (ਪੰਜਾਬੀ, `pa`) · Romanian (Română, `ro`) · Samoan (Gagana Samoa, `sm`) · Serbo-Croatian (Srpskohrvatski, `hbs`) · Sinhala (සිංහල, `si`) · Somali (Soomaali, `so`) · Swahili (Kiswahili, `sw`) · Tamil (தமிழ், `ta`) · Telugu (తెలుగు, `te`) · Tigrinya (ትግርኛ, `ti`) · Turkish (Türkçe, `tr`) · Twi (Twi, `tw`) · Ukrainian (Українська, `uk`) · Urdu (اردو, `ur`) · Uzbek (Oʻzbekcha, `uz`) · Wolof (Wolof, `wo`) · Yiddish (ייִדיש, `yi`) · Yoruba (Èdè Yorùbá, `yo`)
+
+**Not yet supported:** Chinese, Japanese, Thai, Lao, Khmer and Burmese. They are written without spaces between words, and the rule checks cannot split them into words yet.
+
+To add or upgrade a language, add `content/languages/<code>.json` and `content/glossary/<code>.json` with a source for every item (see [`content/README.md`](content/README.md)); `/api/health` lists any file that fails to load.
+
+---
+
 ## The Problem ("After the headlines")
 
 - **Hurricane Ida (Sept 2021):** National Weather Service (NWS) alerts in New York went out only in English and Spanish. The New York Attorney General reported in March 2022 that *"the storm caused 18 deaths in New York, and the majority of those individuals were of Asian descent and did not speak or had limited proficiency in English or Spanish."* (A 2025 NY AG release separately cites *13 lives in New York City*; state and city counts are never merged.)
@@ -118,7 +201,7 @@ pnpm dev -p 3001      # alternate port (Lane A)
 | **U.S. Census ACS Language Data** | ACS 2020–2024 5-Year (`C16001` tract + `B16001` PUMA split) | `data/census/tracts-36.geojson`, `data/census/meta.json` | 5,394 NY tracts (3.62 MB); `B16001` is published at PUMA level (`795P200US`) and above, so tract `C16001` groups are disaggregated using exact 2020 Tract-to-PUMA `B16001` shares |
 | **FCC Multilingual WEA Templates** | Official FCC Fillable Templates (retrieved 2026-12-13) | `data/fcc/templates.json`, `data/fcc/summary.json`, `data/fcc/raw/` | 270 templates (18 alert types × 15 language variants); 17 of 18 English templates exceed 90 graphemes; 6 exceed 360 graphemes |
 | **Live NWS Alerts** | Real-time (`api.weather.gov/alerts/active`) | `src/core/nws/`, `src/app/api/alerts/` | 60s server cache; `affectedZones` geometry union fallback; `STALE` badge after 10 minutes |
-| **Sourced Linguistic Data & Glossaries** | Verified 2026-12-13 | `content/languages/{bn,vi}.json`, `content/glossary/{bn,vi}.json`, `content/must-preserve.json` | Sourced from FCC Vietnamese templates, Unicode CLDR, NYC Emergency Management Bengali guides, BMD/DDM, and Wiktionary; unconfirmed entries marked `needsReview` and excluded from checks |
+| **Sourced Linguistic Data & Glossaries** | Verified 2026-12-13 | `content/languages/*.json` (58), `content/glossary/*.json` (13), `content/must-preserve.json` | 13 fully sourced languages from the FCC multilingual templates, Unicode CLDR, NYC Emergency Management Bengali guides, BMD/DDM and Wiktionary; 45 partial languages carry only name, script and digits (see [Supported Languages](#supported-languages)); unconfirmed entries marked `needsReview` and excluded from checks |
 
 Full citations and access dates are recorded in [`content/SOURCES.md`](content/SOURCES.md) and [`content/facts.md`](content/facts.md).
 
