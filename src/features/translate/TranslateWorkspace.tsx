@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, FileSearch, Loader2, Sparkles } from "lucide-react";
+import { ArrowUpRight, FileSearch, Loader2 } from "lucide-react";
 import { COPY, type Format, type Glossary, type LanguageConfig, type Translator } from "@/contracts";
 import { countText, getFormatLimit } from "@/core/limits";
 import type { FccTemplate } from "@/core/fcc/fill";
@@ -254,7 +254,7 @@ export function TranslateWorkspace({
         badges={alert.dataMode === "demo" ? <DemoBadge /> : <StatusBadge status="live">Live warning</StatusBadge>}
         description={
           <>
-            {alert.event} for {alert.areaDesc}. {COPY.neverSends}
+            {alert.event}. Checked drafts go to a person; Last Mile never sends alerts.
           </>
         }
         meta={
@@ -299,13 +299,8 @@ export function TranslateWorkspace({
           </StatusBadge>
         </section>
         {story ? (
-          <p data-testid="language-story" className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-5 text-steel">
-            <Sparkles aria-hidden className="size-3.5 text-steel" />
-            <span className="text-steel">Stored replay results:</span>
-            <span>{story}</span>
-            {verdicts.find((v) => v.status !== "passed_automated" && v.reason) ? (
-              <span className="text-xs text-steel">First reason at {FORMAT_LABEL[verdicts.find((v) => v.status !== "passed_automated" && v.reason)!.format].short}: {verdicts.find((v) => v.status !== "passed_automated" && v.reason)!.reason}</span>
-            ) : null}
+          <p data-testid="language-story" className="mb-3 text-xs leading-5 text-steel">
+            {story}
           </p>
         ) : null}
       </PageHeader>
@@ -394,9 +389,12 @@ export function TranslateWorkspace({
                       );
                     })}
                   </div>
-                  <p className="text-[0.6875rem] leading-4 text-steel">
-                    {getFormatLimit(format).note} {format === "wea360" || format === "wea90" ? COPY.charLimitNote : null}
-                  </p>
+                  <details className="text-[0.6875rem] leading-4 text-steel">
+                    <summary className="cursor-pointer select-none hover:text-ink">About this length limit</summary>
+                    <p className="mt-1">
+                      {getFormatLimit(format).note} {format === "wea360" || format === "wea90" ? COPY.charLimitNote : null}
+                    </p>
+                  </details>
                 </div>
 
                 <div id="composer-body" className="space-y-2.5">
@@ -407,7 +405,7 @@ export function TranslateWorkspace({
                         {mode === "demo" ? "Load precomputed draft and checks" : "Generate and check"}
                       </Button>
                       <span className="text-[0.6875rem] text-steel">
-                        {mode === "demo" ? "Stored from real model runs; the rule checks re-run on the server." : "Gemini writes; Claude Sonnet 5.5 checks."}
+                        {mode === "demo" ? "Stored from real model runs." : "Gemini writes; Claude Sonnet 5.5 checks."}
                       </span>
                     </div>
                   ) : (
@@ -430,7 +428,7 @@ export function TranslateWorkspace({
                     className="block w-full resize-y rounded-lg border border-hairline bg-canvas px-3 py-2.5 text-[0.9375rem] leading-[1.6] text-ink placeholder:text-steel"
                   />
                   <p id="draft-help" className="text-[0.6875rem] text-steel">
-                    Any edit clears the checks and the export token. Check the edited text again before it can be reviewed.
+                    Editing clears the checks. Check again before review.
                   </p>
                   <CharCounter used={count.measured} limit={count.limit} unit={unit} encoding={count.encoding === "UCS2" ? "UCS2" : undefined} />
                   {count.encoding === "UCS2" && format === "sms" ? <p className="text-[0.6875rem] text-hazard">Needs Unicode (UCS-2): an SMS segment holds 70 characters instead of 160.</p> : null}

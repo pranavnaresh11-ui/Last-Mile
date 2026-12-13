@@ -61,7 +61,7 @@ export function GatePanel({
       <PanelHeader
         id={headingId}
         title={title}
-        description="Independent checks: rules with no AI, then a separate model that never saw the original."
+        description="Rules first, then a separate model that never saw the original."
         badges={badges}
       />
       {!real ? (
@@ -217,8 +217,7 @@ function GateResultBody({ gate, edited, languageName, showCompare }: { gate: Gat
           </div>
           {gate.status === "passed_automated" && !edited ? (
             <p className="text-xs leading-[1.125rem] text-steel">
-              Every check that ran passed{t.warned > 0 ? `, with ${t.warned} ${t.warned === 1 ? "warning" : "warnings"}` : ""}. Passing automated checks is not a guarantee of safety: a person
-              who reads {languageName} still has to approve this exact text.
+              Passing is not a safety guarantee. A person who reads {languageName} still approves this exact text.
             </p>
           ) : null}
           {gate.status !== "passed_automated" && gate.rulesOnlyStatus !== gate.status ? (
