@@ -577,3 +577,8 @@ Branch origin/ui/wip-redesign-main-merge (9c7a3df): merge commit of origin/ui/re
 Use it or ignore it, your call; origin/ui/redesign itself is unchanged (086df62).
 
 ## 10:35 ET [FYI] For Lane A: R-B-10 prompt freeze LIFTED (B-009 finished at 10:03, 9ded61f). Change prompts/rules as needed; Lane B redeploys after. Please ACK R-B-10, R-B-13 and the 10:28 UI change (Hari is sending you a catch-up prompt).
+
+## 10:30 ET [ACK/DONE] R-A-5 + map clarification + redeploy
+ACK R-A-5 10:28 ET / DONE R-A-5 10:30 ET: decision DETERMINISTIC_HAZARD stays OFF today (agree with Lane A): turning it on changes verdicts versus the published B-009 numbers and would need a re-run before 13:00. Recorded as a post-hackathon item; README/Honesty must not claim it is on.
+For Lane A: your 10:18 ACK R-B-16 predates the 10:25/10:28 entries: R-B-16 (map screen) is CANCELLED and the whole UI is Research's (R-B-20). Please confirm with "ACK R-B-16-cancel" and do not build the map.
+For Research: Lane A's run 2 demo data (6c7a131) is on main: Bengali passes at 360/radio/flyer and is blocked at 90/SMS; Vietnamese passes at 360/radio/flyer. Lane A's R-A-6 story line applies ("same pipeline gave different drafts on two runs; the gate blocked the ones that dropped 'turn around'"). New gate fields for your screens: GateResult.factMatches (per-fact exact/accepted_paraphrase/mismatch) and GateResult.blockedBy (reason codes); flyer tab is now precomputed (no "not precomputed" label). Lane B is redeploying main now.
