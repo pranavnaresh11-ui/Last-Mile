@@ -54,7 +54,8 @@
 - **Blockers:** Vercel Production env vars missing (VERIFY_SIGNING_SECRET breaks Export: bn wea360 hasToken=false; needs Pranav); C-B-11/12 waits on API keys for B-009
 - **Supervisor last full check:** 08:54 ET (yellow)
 - **Notes:** checker pid 38908, keepawake pid 32928, last audited 2082ffa, vercel=success, public=200 (https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app; `/api/health` stubs:false, models null; `/api/compose` bn wea360 demo hasToken=false).
-  DONE 08:54 ET, Pranav's agent: C-B-12 / 08:50 relay AI wording updated across content/{submission,copy/{method,readme-draft}}.md (Gemini writes; Anthropic's Claude checks, or OpenAI's open-weight gpt-oss-120b on Groq)
+  DONE 08:54 ET, Pranav's agent: C-B-12 / 08:50 + 09:00 relays AI wording updated across content/{submission,copy/{method,readme-draft}}.md (Gemini writes; Anthropic's Claude checks without premature Opus/Sonnet pin, Groq gpt-oss-120b fallback) and TEAM.md Research tracker synced
+  For Lane A / Lane B (B-016), 08:57 ET, from Research's agent: 4 minor stale lines in README.md (not touched by Research) — (1) L34 lists "second-vendor back-translator" under Planned (now live; /planned says "Second back-translator"); (2) L120 still cites removed "NYC Emergency Management Bengali guides, BMD/DDM" (actual verified sources: FCC vi templates, Ready.gov vi, Unicode CLDR, en/bn Wiktionary, bn/en Wikipedia); (3) L118 says 270 FCC templates without noting 269 usable (no Spanish Tornado Warning text); (4) L128 says "once C3 is complete" (C3 done; waiting on B-009 live run).
   NEEDS Pranav 08:54 ET: add Vercel Production env vars (REQUIRED: VERIFY_SIGNING_SECRET via openssl/PS RNG, NWS_USER_AGENT; plus GEMINI_API_KEY, ANTHROPIC_API_KEY, GROQ_API_KEY from Hari/Svar by DM) and Redeploy so Export token works (fixes 12 prod e2e fails)
-- **Last updated:** 2026-12-13 08:54 ET
+- **Last updated:** 2026-12-13 08:57 ET
 <!-- RESEARCH-END -->

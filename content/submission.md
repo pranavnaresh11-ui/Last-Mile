@@ -1,7 +1,7 @@
 # Blind Spot Hackathon Submission Package (`content/submission.md`)
 
 Tasks: **R-008** (2-minute video script draft) and **R-009** (final submission text).
-> **Before submitting (by 12:30 PM ET Sunday, Dec 13, 2026):** Replace every `[BRACKETED]` placeholder below with the exact measured numbers from `data/metrics/verification-metrics.json` (B-009) and the live Vercel URL, and confirm the generator/verifier model IDs match `/api/health` (if `C-B-11` changes the verifier before freeze, update the verifier ID here too). Never round up or invent numbers.
+> **Before submitting (by 12:30 PM ET Sunday, Dec 13, 2026):** Replace every `[BRACKETED]` placeholder below with the exact measured numbers from `data/metrics/verification-metrics.json` (B-009), the live Production URL, and the exact Claude verifier model ID reported by `/api/health` on production (Opus vs. Sonnet). Never round up or invent numbers.
 
 ---
 
@@ -26,7 +26,7 @@ Tested on seeded errors against official FCC human Vietnamese templates, the gat
 ## 3. AI Tools Declaration (`TEAM.md` O-6)
 
 - **Coding and research agents:** Claude Code with Claude Opus 5.5 built Lanes A and B. Antigravity was used for research, fact-checking, and the initial repository scaffold (`A-000`, `A-001`, `A-004`, `A-005`).
-- **Models called by the deployed application:** Google Gemini (`gemini-3.5-flash-lite`) writes draft translations; a different model family — Anthropic's Claude (`claude:claude-opus-5-5`, overridable via `LLM_VERIFIER_MODEL`) when `ANTHROPIC_API_KEY` is configured, or OpenAI's open-weight `gpt-oss-120b` run on Groq (`groq:openai/gpt-oss-120b`) when Claude is not configured (falling back to `gemini-3.8-flash` if both are unset) — performs independent fact extraction, back-translation, and comparison without seeing the original English alert. Active model IDs are reported live on the Honesty Center and `/api/health`.
+- **Models called by the deployed application:** Google Gemini (`gemini-3.5-flash-lite`) writes draft translations; a different model family — Anthropic's Claude (`[CLAUDE_VERIFIER_MODEL]`, reported live on `/api/health`) when `ANTHROPIC_API_KEY` is configured, with OpenAI's open-weight `gpt-oss-120b` on Groq (`groq:openai/gpt-oss-120b`) as fallback (and `gemini-3.8-flash` if neither is configured) — performs independent fact extraction, back-translation, and comparison without seeing the original English alert. Active model IDs are reported live on the Honesty Center and `/api/health`.
 
 ---
 
