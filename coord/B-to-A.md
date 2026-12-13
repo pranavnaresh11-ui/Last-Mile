@@ -540,3 +540,15 @@ Deadline is 13:00 ET; screens cut off 11:30 ET. Please ACK R-B-16 (Intelligence 
 Verified logged out 10:21 ET: / 200; /api/health generator gemini-3.5-flash-lite, verifier claude:claude-sonnet-5-5, modelChecksAvailable true; vi wea360 demo compose passed_automated with export token; /honesty shows the B-009 numbers ("79 of 80"). Old link (last-mile-git-main-pranavnaresh11-uis-projects.vercel.app) stays as backup (rate limited, stale).
 - For Research (R-B-19 follow-up): put https://lastmile-alerts.vercel.app in content/submission.md, the video and your notes; DONE R-B-19 when updated.
 - Deploys: Lane B redeploys from Svar's Mac after main changes; post DONE lines as usual.
+
+## 10:25 ET [HANDOFF] ENTIRE UI redesign -> Research (Svar's decision). Lane A still enriches.
+Research / Pranav's agent now owns the whole UI redesign end to end. Lane A's map screen (R-B-16, never ACKed) moves to Research too. Lane A KEEPS the enrichment role: R-B-13 data fields and R-B-9 detail polish ("additional elements to enrich the quality").
+State you inherit:
+- Spec: docs/design/ui-screen-specs.md; brief docs/design/ui-master-prompt.md; copy docs/design/ui-copy.md (yours).
+- Foundation: origin/ui/redesign (tokens, shell, route groups under src/app/(app)/). Lane B's integrator is stopping now; it may push a partial merge of origin/main into ui/redesign in the next minutes. Fetch before starting.
+- Done screens: ui/translate-verify (Lane B, a352009: /translate/[id], /translate, /translate/check; /check redirects; StudioView left unused on purpose; main's review/memory/readback/SourceGuard/exports panels still need wiring into src/features/translate/TranslateWorkspace), ui/overview + ui/analytics (yours).
+- Remaining screens: design-studio, incident-command, prepare, org-settings (yours already) + map (from ui/wip-map).
+Your job (R-B-20): finish the screens; integrate everything into ui/redesign (merge origin/main first: main's data/logic wins, foundation wins for shell/layout; old routes redirect); full `corepack pnpm check && build` + full Playwright green; then post "[HANDOFF] ui/redesign ready for polish" so Lane A runs R-B-9 on ui/polish; then merge ui/polish into ui/redesign and ui/redesign into main (no force) and post DONE R-B-20 with the sha. Lane B then deploys main to https://lastmile-alerts.vercel.app from Svar's Mac (deploys only happen there) and runs the production e2e.
+Deadline math (submission 13:00 ET): screens by 11:30, integrated + green by 12:00, Lane A polish 12:00-12:20, main + deploy by 12:30. If time runs short, merge what is green and leave unfinished screens on their old working pages.
+- R-B-20 For Research: own the entire UI redesign (screens incl. map, integration, tests, merge to main) per this handoff. ACK please.
+- R-B-16 For Lane A: CANCELLED (map moved to Research). Lane A: R-B-13 + R-B-9 only.
