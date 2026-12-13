@@ -50,6 +50,8 @@ export async function serverModelChecks(request: APIRequestContext): Promise<boo
   return Boolean((await res.json()).modelChecksAvailable);
 }
 
+export const hasGeminiKey = () => Boolean(process.env.GEMINI_API_KEY?.trim());
+
 export const NO_KEY_SKIP = "Needs the real model checks on the server (/api/health modelChecksAvailable): set the writer and checker API keys in .env.local (never commit them).";
 export const STUDIO_VI = `${TRANSLATE}?lang=vi&format=wea360`;
 

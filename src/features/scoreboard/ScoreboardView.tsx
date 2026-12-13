@@ -232,8 +232,8 @@ export function ScoreboardView({
           </li>
         </ul>
         <p className="text-sm">
-          <Link href="/honesty" className="text-lm-accent underline underline-offset-2 hover:no-underline">
-            Honesty Center
+          <Link href="/analytics" className="text-lm-accent underline underline-offset-2 hover:no-underline">
+            Analytics &amp; Testing
           </Link>{" "}
           has every miss and the rules-only comparison.{" "}
           <Link href="/coverage" className="text-lm-accent underline underline-offset-2 hover:no-underline">

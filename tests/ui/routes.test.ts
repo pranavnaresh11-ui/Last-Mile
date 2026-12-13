@@ -11,7 +11,7 @@ describe("route builders", () => {
     expect(routes.incident(DEMO_INCIDENT_ID, { mode: "demo" })).toBe("/incidents/demo-ida-nyc-2021?mode=demo");
     expect(routes.incident("urn:oid:2.49.0.1.840.0.abc")).toBe("/incidents/urn%3Aoid%3A2.49.0.1.840.0.abc");
     expect(routes.translate(DEMO_INCIDENT_ID, { lang: "bn", format: "wea360", mode: "demo" })).toBe("/translate/demo-ida-nyc-2021?lang=bn&format=wea360&mode=demo");
-    expect(routes.breakIt()).toBe("/analytics/check");
+    expect(routes.breakIt()).toBe("/translate/check");
     expect(routes.check()).toBe("/translate/check");
   });
   it("leave out empty query values", () => {
@@ -56,7 +56,8 @@ describe("breadcrumbs", () => {
 describe("legacy redirects", () => {
   it("every old path still has a page file that redirects, and every target exists", () => {
     for (const { from, to } of LEGACY_REDIRECTS) {
-      const src = fs.readFileSync(pageFor(from), "utf8");
+      const p = fs.existsSync(pageFor(from)) ? pageFor(from) : pageFor(from, "(app)");
+      const src = fs.readFileSync(p, "utf8");
       expect(src, `${from} must redirect`).toMatch(/redirect\(carryQuery\(/);
       expect(fs.existsSync(pageFor(to, "(app)")), `${to} must exist`).toBe(true);
     }

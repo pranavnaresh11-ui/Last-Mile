@@ -116,8 +116,8 @@ export function ReportView() {
       {records.length === 0 ? (
         <EmptyState title="No records loaded yet">
           Export a checked draft from an alert&rsquo;s studio page, download its verification record, then load it here. Simulation drafts from Preparedness Mode cannot be exported, so they have no records.{" "}
-          <Link href="/alerts" className="text-lm-accent underline underline-offset-2">
-            Go to alerts
+          <Link href="/incidents" className="text-lm-accent underline underline-offset-2">
+            Go to incidents
           </Link>
         </EmptyState>
       ) : (

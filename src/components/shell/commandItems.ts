@@ -53,7 +53,14 @@ export function buildCommandItems({ alerts, languages, incident }: CommandSource
   const items: CommandItem[] = [];
 
   for (const n of NAV_ITEMS) items.push({ id: `nav-${n.key}`, group: "Go to", label: n.label, hint: n.description, href: n.href, icon: n.key, keywords: n.short });
-  items.push({ id: "nav-break-it", group: "Go to", label: "Break it", hint: "Plant an error and watch the checks respond", href: routes.breakIt(), icon: "page", keywords: "check test seeded" });
+  items.push({ id: "nav-break-it", group: "Go to", label: "Break it / Check any translation", hint: "Plant an error and watch the checks respond", href: routes.breakIt(), icon: "page", keywords: "check test seeded" });
+  items.push({ id: "nav-coverage", group: "Go to", label: "Coverage matrix", hint: "Language templates, glossaries, and sourcing status", href: routes.coverage(), icon: "page", keywords: "languages fcc matrix" });
+  items.push({ id: "nav-scoreboard", group: "Go to", label: "Translator scoreboard", hint: "Measured catch rates by language and gate layer", href: routes.scoreboard(), icon: "page", keywords: "metrics benchmark" });
+  items.push({ id: "nav-memory", group: "Go to", label: "Translation memory", hint: "Browser-local saved checked phrases", href: routes.memory(), icon: "page", keywords: "saved phrases" });
+  items.push({ id: "nav-review", group: "Go to", label: "Review packages", hint: "File-based multi-agency review handoff", href: routes.review(), icon: "page", keywords: "approval package" });
+  items.push({ id: "nav-readback", group: "Go to", label: "Human readback", hint: "Printable sheets and reader feedback forms", href: routes.readback(), icon: "page", keywords: "reader verification" });
+  items.push({ id: "nav-report", group: "Go to", label: "After-action report", hint: "Exported verification records timeline", href: routes.report(), icon: "page", keywords: "audit export" });
+  items.push({ id: "nav-library", group: "Go to", label: "FCC template library", hint: "Official multilingual WEA templates and drills", href: routes.library(), icon: "page", keywords: "fcc templates drills" });
   items.push({ id: "nav-planned", group: "Go to", label: "Planned features", hint: "What is not built yet", href: routes.planned(), icon: "page", keywords: "roadmap" });
 
   items.push({

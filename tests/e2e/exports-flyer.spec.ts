@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { COPY } from "../../src/contracts/copy";
-import { demoPass, IDA, NO_KEY_SKIP, serverModelChecks, STUDIO_BN, watchErrors } from "./helpers";
+import { demoPass, NO_KEY_SKIP, serverModelChecks, STUDIO_BN, TRANSLATE, watchErrors } from "./helpers";
 
-const FLYER = `${IDA}/flyer?mode=demo`;
+const FLYER = `${TRANSLATE}/flyer?mode=demo`;
 const HANDOFF_KEY = "lastmile:flyer-handoff";
 
 test.describe("Flyer design studio", () => {
@@ -56,7 +56,7 @@ test.describe("Flyer design studio", () => {
   test("real flyer pass opens the print layout (needs the model key)", async ({ page, request }) => {
     test.skip(!(await serverModelChecks(request)), NO_KEY_SKIP);
     test.setTimeout(180_000);
-    await page.goto(`${IDA}/studio?lang=bn&format=flyer&mode=demo`);
+    await page.goto(`${TRANSLATE}?lang=bn&format=flyer&mode=demo`);
     await page.getByRole("textbox").first().fill("কুইন্সে আকস্মিক বন্যা। এখনই উঁচু স্থানে যান। বন্যার পানিতে গাড়ি চালাবেন না।");
     await page.getByRole("button", { name: "Check this text" }).click();
     const prepare = page.getByRole("button", { name: "Prepare export" });

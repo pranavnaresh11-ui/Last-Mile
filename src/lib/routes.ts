@@ -34,10 +34,19 @@ export const routes = {
     withQuery(`/translate/${encodeURIComponent(id)}`, q),
   /** Translation & verification, "check any translation" mode (absorbs the old /check page). */
   check: (q?: { lang?: string; format?: string }) => withQuery("/translate/check", q),
+  flyer: (id: string, q?: { mode?: string; lang?: string }) => withQuery(`/translate/${encodeURIComponent(id)}/flyer`, q),
   studio: (q?: { incident?: string; lang?: string }) => withQuery("/studio", q),
   prepare: () => "/prepare",
+  library: () => "/prepare/library",
+  drills: () => "/prepare/drills",
   analytics: () => "/analytics",
-  breakIt: () => "/analytics/check",
+  breakIt: () => "/translate/check",
+  coverage: () => "/coverage",
+  scoreboard: () => "/scoreboard",
+  report: () => "/report",
+  review: () => "/review",
+  memory: () => "/memory",
+  readback: () => "/readback",
   organization: (q?: { tab?: string }) => withQuery("/organization", q),
   settings: (q?: { section?: string }) => withQuery("/settings", q),
   planned: () => "/planned",
@@ -49,7 +58,9 @@ export const LEGACY_REDIRECTS: { from: string; to: string }[] = [
   { from: "/alerts", to: "/incidents" },
   { from: "/alerts/[id]", to: "/incidents/[id]" },
   { from: "/alerts/[id]/studio", to: "/translate/[id]" },
+  { from: "/alerts/[id]/flyer", to: "/translate/[id]/flyer" },
   { from: "/check", to: "/translate/check" },
+  { from: "/analytics/check", to: "/translate/check" },
   { from: "/honesty", to: "/analytics" },
 ];
 
@@ -122,6 +133,14 @@ const SUB_LABELS: Record<string, string> = {
   "/analytics/check": "Break it",
   "/translate/check": "Check any translation",
   "/planned": "Planned",
+  "/coverage": "Coverage matrix",
+  "/scoreboard": "Translator scoreboard",
+  "/report": "After-action report",
+  "/review": "Review packages",
+  "/memory": "Translation memory",
+  "/readback": "Human readback",
+  "/prepare/library": "FCC template library",
+  "/prepare/drills": "Preparedness drills",
 };
 
 /** Breadcrumbs from the pathname alone, so every page gets them without wiring. */

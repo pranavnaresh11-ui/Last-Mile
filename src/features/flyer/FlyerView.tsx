@@ -223,7 +223,7 @@ export function FlyerView({
     });
   }, [handoff, mutate]);
 
-  const studioHref = `/alerts/${encodeURIComponent(id)}/studio?${new URLSearchParams({ format: "flyer", mode, ...(handoff ? { lang: handoff.languageCode } : {}) }).toString()}`;
+  const studioHref = `/translate/${encodeURIComponent(id)}?${new URLSearchParams({ format: "flyer", mode, ...(handoff ? { lang: handoff.languageCode } : {}) }).toString()}`;
   const back = (
     <Link href={studioHref} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground print:hidden">
       <ArrowLeft aria-hidden className="size-4" /> Back to the Studio (Flyer format)

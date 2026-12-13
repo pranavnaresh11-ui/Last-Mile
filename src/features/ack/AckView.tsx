@@ -104,7 +104,7 @@ export function AckView({ id }: { id: string }) {
                 <>
                   <dt>Alert</dt>
                   <dd className="break-all">
-                    <Link className="underline" href={`/alerts/${encodeURIComponent(p.a)}${p.a.startsWith("demo-") ? "?mode=demo" : ""}`}>
+                    <Link className="underline" href={`/incidents/${encodeURIComponent(p.a)}${p.a.startsWith("demo-") ? "?mode=demo" : ""}`}>
                       {p.a}
                     </Link>
                   </dd>

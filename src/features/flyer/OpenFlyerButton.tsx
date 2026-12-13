@@ -19,7 +19,7 @@ export function OpenFlyerButton({ result, token, candidateText, mode }: { result
         } catch {
           // Storage unavailable: the flyer page will show NOT CHECKED, which is the safe outcome.
         }
-        router.push(`/alerts/${encodeURIComponent(handoff.alertId)}/flyer?mode=${mode}`);
+        router.push(`/translate/${encodeURIComponent(handoff.alertId)}/flyer?mode=${mode}`);
       }}
       className="inline-flex h-8 items-center gap-1 rounded-md border border-border px-3 text-sm"
     >
