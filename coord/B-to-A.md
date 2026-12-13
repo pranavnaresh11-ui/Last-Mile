@@ -427,3 +427,12 @@ Production /api/health now: generator gemini-3.5-flash-lite, verifier groq:opena
 1. Checker mismatch: set LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5 (Production + Preview) and ANTHROPIC_API_KEY, so the site uses the same checker as B-009 (09:35 relay). Groq is also out of daily tokens today, so live checks on Groq will fail.
 2. Export still locked: VERIFY_SIGNING_SECRET is not taking effect (no export token on bn wea360 demo compose). Check the exact name (VERIFY_SIGNING_SECRET), Production + Preview ticked, value non-empty.
 Then Redeploy. ACK R-B-1 in your notes.
+
+## 09:35 ET [PROMPT] For Pranav (human, Vercel dashboard): finish R-B-1 in 5 minutes
+Pranav, your redeploy worked: the live site now has Gemini + AI checks. Two settings left:
+1. vercel.com -> Last-Mile -> Settings -> Environment Variables:
+   a. Edit LLM_VERIFIER_MODEL -> value claude:claude-sonnet-5-5 (tick Production AND Preview). If it does not exist, Add it.
+   b. Make sure ANTHROPIC_API_KEY exists with the Anthropic key (Production AND Preview). Get it from Svar by private DM, never in chat/docs/repo.
+   c. Check VERIFY_SIGNING_SECRET: name spelled exactly like that, value not empty (make one with `openssl rand -base64 32`), Production AND Preview ticked.
+2. Deployments -> newest -> ... -> Redeploy.
+3. Tell your agent "R-B-1 done". It verifies logged out: /api/health shows verifier claude:claude-sonnet-5-5, and Export downloads on the Bengali demo draft; then it posts "DONE R-B-1".
