@@ -737,3 +737,5 @@ Hard rules for every planned AI:
 | 12:25 | Lane B | README final (B-016), AI-tools declaration includes every tool/model reported |
 | 12:25-12:30 | Humans | final logged-out check (desktop + phone), then SUBMIT the form: https://forms.gle/ZofMSzFUTEctPZ27A (4 members, repo https://github.com/svarpatel-dev/Last-Mile, live link, video link, connection + description + AI tools + sources from content/submission.md) |
 | 12:55 | Lane B | last coord commit. 13:00+: NO COMMITS by anyone. |
+
+## 11:57 ET [UPDATE] R-B-28: Lane B is building P1 (planned2/p1) and P5 (planned2/p5) itself now. Codex / Claude Pro: do NOT start P1 or P5. Only P4 is still open (advisory-only, planned2/p4, push by 12:15). P3 and P2 stay Planned.
