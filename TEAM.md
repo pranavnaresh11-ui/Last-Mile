@@ -116,7 +116,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] B-006 Translation Studio, budget bar, phone preview (done 01:10 ET)
 - [x] B-007 Verification Center and naive-vs-verified (done 01:13 ET)
 - [x] B-008 Export, review and relay pack (done 01:16 ET, against A-011 stub)
-- [ ] B-009 Harness runner (7:20 AM) (part 1 done 02:20 ET: runner + rules-only; live run after C3)
+- [ ] B-009 Harness runner (7:20 AM) (part 1 done 02:20 ET: runner + rules-only; live mode wired 02:40 ET; live run waits on GEMINI_API_KEY on Svar's machine)
 - [x] B-010 Metrics math, ablation, support badges (done 01:33 ET)
 - [x] B-011 Honesty Center (done 01:23 ET; shows 'Not measured yet' until B-009)
 - [x] B-012 Break-it page (done 01:25 ET)

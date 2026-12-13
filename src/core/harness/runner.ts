@@ -3,12 +3,13 @@
 //   rules-only: source + rule layers only (no model calls). Its "status" is the rules-only status; the
 //               full-gate status needs model checks, so rules-only runs never produce a metrics file.
 //   mock-ai:    rules plus a deterministic fake model layer (every model check passes). Tests only.
-//   live:       Lane A's full gate (runGate, A-010) with real Gemini calls. Not available until A-010 lands.
+//   live:       Lane A's full gate (runGate, A-010) with real Gemini calls; the LLM client is passed in.
 import type { AlertFacts, CheckId, CheckResult, Format, GateStatus } from "@/contracts";
-import { decideStatus, rulesOnlyStatus, runRuleChecks, runSourceChecks } from "@/core/gate";
+import { composeLoop, decideStatus, rulesOnlyStatus, runGate, runRuleChecks, runSourceChecks } from "@/core/gate";
+import type { LlmClient } from "@/core/llm/client";
 import type { ContentBundle, GateInput } from "@/core/gate/types";
 import type { HarnessCase } from "@/core/metrics";
-import type { GeneratedCase } from "./cases";
+import type { CleanItem, GeneratedCase } from "./cases";
 
 export type HarnessMode = "rules-only" | "mock-ai" | "live";
 
@@ -93,6 +94,62 @@ export function mockAiRunner(content: ContentBundle): GateRunner {
       return { status: decideStatus(checks), rulesOnlyStatus: rulesOnlyStatus(checks), failedCheckIds: failed(checks) };
     },
   };
+}
+
+/**
+ * Live runner (spec 15.4): Lane A's runGate with runModelChecks true and the model-extracted facts.
+ * `paceMs` waits between gate runs so a free-tier key is not rate-limited (Lane A measured verifier
+ * 429s after a burst); skipped model rows make the case needs_human, never a silent pass.
+ */
+export function liveRunner(content: ContentBundle, llm: LlmClient, opts: { paceMs?: number; sleep?: (ms: number) => Promise<void> } = {}): GateRunner {
+  const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  let first = true;
+  return {
+    mode: "live",
+    modelIds: { generator: llm.generatorModel, verifier: llm.verifierModel },
+    async run(i) {
+      if (!first && opts.paceMs) await sleep(opts.paceMs);
+      first = false;
+      const core = await runGate(gateInput(i, true), { llm, content, now: () => new Date(), clientKey: null });
+      return { status: core.status, rulesOnlyStatus: core.rulesOnlyStatus, failedCheckIds: failed(core.checks) };
+    },
+  };
+}
+
+export interface ComposedClean {
+  items: CleanItem[];
+  dropped: { id: string; status: GateStatus; reason: string }[];
+}
+
+/**
+ * Spec 15.3 demo-language clean set: compose each English source with the LLM translator (wea360) and
+ * keep only outputs whose gate status is passed_automated. Every dropped source is recorded with why.
+ */
+export async function composeCleanItems(
+  sources: { id: string; alertTypeKey: string; sourceText: string; facts: AlertFacts | null }[],
+  languageCode: string,
+  content: ContentBundle,
+  llm: LlmClient,
+  opts: { paceMs?: number; sleep?: (ms: number) => Promise<void>; languageName?: string } = {},
+): Promise<ComposedClean> {
+  const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const items: CleanItem[] = [];
+  const dropped: ComposedClean["dropped"] = [];
+  for (const [n, src] of sources.entries()) {
+    if (n > 0 && opts.paceMs) await sleep(opts.paceMs);
+    const res = await composeLoop(
+      { composeSource: src.sourceText, alertTypeKey: src.alertTypeKey, alertId: null, alertVersion: null, languageCode, format: HARNESS_FORMAT, sourceFacts: src.facts },
+      { llm, content, now: () => new Date(), clientKey: null, languageName: opts.languageName },
+    );
+    const text = res.final.candidateText;
+    if (res.status === "passed_automated" && text.trim()) {
+      items.push({ id: `${languageCode}:${src.id}`, alertTypeKey: src.alertTypeKey, sourceText: src.sourceText, cleanText: text });
+    } else {
+      const failedIds = failed(res.final.checks);
+      dropped.push({ id: src.id, status: res.status, reason: res.note ?? (failedIds.length ? `failed: ${failedIds.join(", ")}` : res.status) });
+    }
+  }
+  return { items, dropped };
 }
 
 /**

@@ -34,13 +34,13 @@
 <!-- LANE-B-START: Only Lane B (Svar) edits between LANE-B-START and LANE-B-END. -->
 ## Lane B (Product & Evaluation — Svar / `svarpatel-dev`)
 
-- **Current task:** none running; B-009 part 1 finished (runner + rules-only)
-- **Done:** B-000, B-001 (00:49), B-002 (00:52), B-003 (00:55), B-004 (00:58), B-005 (01:04 alert page, map, impact panel), B-006 (01:10 Studio), B-007 (01:13 Verification Center, corruptions, naive vs verified), B-008 (01:16 export panel, stub-safe), B-013 (01:19 Overview, Planned), B-011 (01:23 Honesty Center), B-012 (01:25 Break-it), B-010 (01:33 metrics math, support badges), B-015 (01:42 Preparedness Mode), B-017 (01:48 template concordance), B-018 (01:55 read-aloud), B-014 part 1 (01:41 Playwright e2e, 37 cases at 1280/Pixel 7/375), B-009 part 1 (02:20 harness runner, rules-only run: vi 77/80 seeded errors caught by rules alone, 12/18 clean official texts not passed)
+- **Current task:** B-009 part 2 wiring + Honesty false-alarm split + B-014 part 2 tests (C3 tagged)
+- **Done:** B-000, B-001 (00:49), B-002 (00:52), B-003 (00:55), B-004 (00:58), B-005 (01:04 alert page, map, impact panel), B-006 (01:10 Studio), B-007 (01:13 Verification Center, corruptions, naive vs verified), B-008 (01:16 export panel, stub-safe), B-013 (01:19 Overview, Planned), B-011 (01:23 Honesty Center), B-012 (01:25 Break-it), B-010 (01:33 metrics math, support badges), B-015 (01:42 Preparedness Mode), B-017 (01:48 template concordance), B-018 (01:55 read-aloud), B-014 part 1 (01:41 Playwright e2e, 37 cases at 1280/Pixel 7/375), B-009 part 1 (02:20 harness runner, rules-only run: vi 77/80 seeded errors caught by rules alone, 12/18 clean official texts not passed), B-009 live wiring (02:40, not yet run: needs GEMINI_API_KEY on this Mac)
 - **Next:** B-009 part 2 (live run + metrics) after C3 + GEMINI key on this machine; B-014 part 2 (gate-dependent e2e) after C3/A-011; B-016 after freeze. After C3/A-011: re-check Studio, concordance check, naive-vs-verified, export, Break-it and Preparedness compose end to end.
 - **Blockers:** none (B-009 part 2 waits on C3 runGate + GEMINI_API_KEY in this machine's .env.local)
 - **Notes:** Studio, naive-vs-verified, export and Break-it need an end-to-end re-check after C3/A-011. Fixture responses (zero hash, STUB text or stub-* model ids) never show as results. Honesty/Overview show 'Not measured yet' until B-009 writes data/metrics. B-009 should build its metrics with buildLanguageMetrics from src/core/metrics (B-010).
 - **For Research:** 02:20 [AUDIT] in coord/B-to-A.md: vi direction pair misses FCC 'xa' (away from); vi glossary 'emergency' triggers on 'emergency services'.
-- **Last updated:** 2026-12-13 02:20 ET
+- **Last updated:** 2026-12-13 02:40 ET
 <!-- LANE-B-END -->
 
 ---
