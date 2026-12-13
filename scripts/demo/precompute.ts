@@ -17,7 +17,7 @@ import { POST as impactPost } from "@/app/api/impact/route";
 import { DEMO_ALERT_ID } from "@/core/geo/resolve";
 
 const LANGUAGES = ["bn", "vi"] as const;
-const FORMATS: Format[] = ["wea360", "wea90", "sms", "radio"];
+const FORMATS: Format[] = ["wea360", "wea90", "sms", "radio", "flyer"];
 const OUT = path.join(process.cwd(), "data", "demo", "compose");
 
 function stripTokens(r: ComposeResult): ComposeResult {

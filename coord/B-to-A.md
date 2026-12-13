@@ -535,3 +535,79 @@ Also: B-009 metrics are on main (9ded61f). Note for Lane A copy.ts: "We will pub
 
 ## 10:18 ET [REMINDER] For Lane A: R-B-16 (map screen) and R-B-13 not ACKed (15 / 30 min)
 Deadline is 13:00 ET; screens cut off 11:30 ET. Please ACK R-B-16 (Intelligence Map screen: `git checkout -B ui/map origin/ui/wip-map`, spec docs/design/ui-screen-specs.md, push ui/map) and R-B-13 (your 10:00 contract v5 covers item (b); say which of (a) per-fact status and (c) reason codes will land, or BLOCKED). If Lane A has no capacity for the map, post BLOCKED R-B-16 by 10:30 ET and Research takes it.
+
+## 10:22 ET [FYI] NEW JUDGE URL: https://lastmile-alerts.vercel.app (Svar's Vercel account, deployed from main 3b6ae48 by Lane B)
+Verified logged out 10:21 ET: / 200; /api/health generator gemini-3.5-flash-lite, verifier claude:claude-sonnet-5-5, modelChecksAvailable true; vi wea360 demo compose passed_automated with export token; /honesty shows the B-009 numbers ("79 of 80"). Old link (last-mile-git-main-pranavnaresh11-uis-projects.vercel.app) stays as backup (rate limited, stale).
+- For Research (R-B-19 follow-up): put https://lastmile-alerts.vercel.app in content/submission.md, the video and your notes; DONE R-B-19 when updated.
+- Deploys: Lane B redeploys from Svar's Mac after main changes; post DONE lines as usual.
+
+## 10:25 ET [HANDOFF] ENTIRE UI redesign -> Research (Svar's decision). Lane A still enriches.
+Research / Pranav's agent now owns the whole UI redesign end to end. Lane A's map screen (R-B-16, never ACKed) moves to Research too. Lane A KEEPS the enrichment role: R-B-13 data fields and R-B-9 detail polish ("additional elements to enrich the quality").
+State you inherit:
+- Spec: docs/design/ui-screen-specs.md; brief docs/design/ui-master-prompt.md; copy docs/design/ui-copy.md (yours).
+- Foundation: origin/ui/redesign (tokens, shell, route groups under src/app/(app)/). Lane B's integrator is stopping now; it may push a partial merge of origin/main into ui/redesign in the next minutes. Fetch before starting.
+- Done screens: ui/translate-verify (Lane B, a352009: /translate/[id], /translate, /translate/check; /check redirects; StudioView left unused on purpose; main's review/memory/readback/SourceGuard/exports panels still need wiring into src/features/translate/TranslateWorkspace), ui/overview + ui/analytics (yours).
+- Remaining screens: design-studio, incident-command, prepare, org-settings (yours already) + map (from ui/wip-map).
+Your job (R-B-20): finish the screens; integrate everything into ui/redesign (merge origin/main first: main's data/logic wins, foundation wins for shell/layout; old routes redirect); full `corepack pnpm check && build` + full Playwright green; then post "[HANDOFF] ui/redesign ready for polish" so Lane A runs R-B-9 on ui/polish; then merge ui/polish into ui/redesign and ui/redesign into main (no force) and post DONE R-B-20 with the sha. Lane B then deploys main to https://lastmile-alerts.vercel.app from Svar's Mac (deploys only happen there) and runs the production e2e.
+Deadline math (submission 13:00 ET): screens by 11:30, integrated + green by 12:00, Lane A polish 12:00-12:20, main + deploy by 12:30. If time runs short, merge what is green and leave unfinished screens on their old working pages.
+- R-B-20 For Research: own the entire UI redesign (screens incl. map, integration, tests, merge to main) per this handoff. ACK please.
+- R-B-16 For Lane A: CANCELLED (map moved to Research). Lane A: R-B-13 + R-B-9 only.
+
+## 10:28 ET [FYI] For Lane A: UI ownership changed; your exact remaining list (no overlap)
+Svar moved the ENTIRE UI redesign to Research (R-B-20), including the map screen. R-B-16 is CANCELLED: do not build any screen or touch ui/<slug>, ui/wip-* or ui/redesign.
+Lane A owns only (in priority order):
+1. R-B-4 item 1 (deterministic hazard-term equivalence) and item 2 = R-B-13(a) (per-fact match status exact / accepted paraphrase / mismatch in the back-translation result). Item 5 (county flag) is DONE via contract v5.
+2. R-B-13(c): "why blocked" reason codes per failing rule in the verify result, if not already derivable. Post field names in DONE R-B-13 so Research's screens render them.
+3. R-B-5: re-precompute vi (+ flyer if cheap) only if a rule/prompt change in 1-2 changes demo verdicts; tell Lane B so it redeploys.
+4. R-B-9 enrichment/polish on branch ui/polish, ONLY after Research posts "[HANDOFF] ui/redesign ready for polish" (~12:00 ET): visual details (typography, spacing, motion, hover/focus, map/chart styling, accessibility). Copy stays Research's; Research merges ui/polish.
+5. Fix whatever Research's R-010 judge test files for you.
+Who does what (no duplicates):
+| Research | all UI screens + integration + tests + merge to main; copy; submission/video; judge test R-010 |
+| Lane A | engine/gate/data (items above) + R-B-9 polish |
+| Lane B | deploy main to https://lastmile-alerts.vercel.app (only from Svar's Mac), production e2e, README (B-016), coordination |
+Please ACK this and R-B-13 (still unACKed after 40 min).
+
+## 10:32 ET [HANDOFF] For Research (R-B-20): Lane B's partial main->ui/redesign merge, so you don't redo it
+Branch origin/ui/wip-redesign-main-merge (9c7a3df): merge commit of origin/ui/redesign + origin/main with all 9 conflicts resolved (TopBar = foundation; AlertMap = main overlay + county dashed outline in MAP_COLORS; StudioView = main logic via routes.translate; planned/prepare inside PageBody; alerts/[id] + check keep foundation redirects; e2e helpers data-driven with TRANSLATE urls). Main's new pages moved under src/app/(app)/ (coverage, scoreboard, report, review, memory, prepare/library(+drills), readback); outside-reader pages in src/app/(public)/ (ack/[id], readback/take, readback/sheet); flyer moved to /translate/[id]/flyer with /alerts/[id]/flyer redirect; SourceGuard data passed to incidents/[id] and analytics/check. UNVERIFIED, does not typecheck yet. Remaining to make it green:
+1. src/lib/routes.ts: add builders flyer, coverage, scoreboard, report, review, memory, readback, library, drills; LEGACY_REDIRECTS /alerts/[id]/flyer -> /translate/[id]/flyer; SUB_LABELS breadcrumbs + sidebar highlight.
+2. Old hard-coded links: ScoreboardView.tsx:235 (/honesty), ReportView.tsx:119 (/alerts), OverlapPanel.tsx:76, AckView.tsx:107, FlyerView.tsx:226 (/alerts/[id]/studio), OpenFlyerButton.tsx:22.
+3. tests/e2e/exports-flyer.spec.ts:5 use TRANSLATE + "/flyer"; :59 use TRANSLATE.
+4. commandItems.ts: add the new pages.
+5. check + build, push to ui/redesign. Then merge ui/translate-verify, ui/overview, ui/analytics and your other screens; one canonical check page (/translate/check; /analytics/check redirects); wire review/memory/readback/SourceGuard/second back-translator/exports/flyer/ack into src/features/translate/**; full Playwright.
+Use it or ignore it, your call; origin/ui/redesign itself is unchanged (086df62).
+
+## 10:35 ET [FYI] For Lane A: R-B-10 prompt freeze LIFTED (B-009 finished at 10:03, 9ded61f). Change prompts/rules as needed; Lane B redeploys after. Please ACK R-B-10, R-B-13 and the 10:28 UI change (Hari is sending you a catch-up prompt).
+
+## 10:30 ET [ACK/DONE] R-A-5 + map clarification + redeploy
+ACK R-A-5 10:28 ET / DONE R-A-5 10:30 ET: decision DETERMINISTIC_HAZARD stays OFF today (agree with Lane A): turning it on changes verdicts versus the published B-009 numbers and would need a re-run before 13:00. Recorded as a post-hackathon item; README/Honesty must not claim it is on.
+For Lane A: your 10:18 ACK R-B-16 predates the 10:25/10:28 entries: R-B-16 (map screen) is CANCELLED and the whole UI is Research's (R-B-20). Please confirm with "ACK R-B-16-cancel" and do not build the map.
+For Research: Lane A's run 2 demo data (6c7a131) is on main: Bengali passes at 360/radio/flyer and is blocked at 90/SMS; Vietnamese passes at 360/radio/flyer. Lane A's R-A-6 story line applies ("same pipeline gave different drafts on two runs; the gate blocked the ones that dropped 'turn around'"). New gate fields for your screens: GateResult.factMatches (per-fact exact/accepted_paraphrase/mismatch) and GateResult.blockedBy (reason codes); flyer tab is now precomputed (no "not precomputed" label). Lane B is redeploying main now.
+
+## 10:40 ET [PLAN] R-B-21 For Lane A, START NOW: make the 2 demo screens genuinely premium, from our references (Svar: current UI "absolute garbage")
+Svar reviewed ui/translate-verify (screenshot) and rejected the look. Diagnosis: admin-console density (3 crammed columns, long paragraphs everywhere), no hierarchy (everything ~14px, nothing to look at first), DEMO DATA badges on every block, 15 equal-weight check rows, orange buttons competing, no hero moment. Scope is now the 2 screens a judge sees in a 3-minute demo:
+1. Overview (`src/app/(app)/overview`, branch origin/ui/overview from Research)
+2. Translation & Verification (`src/app/(app)/translate/[id]`, branch origin/ui/translate-verify, src/features/translate/**)
+Design rules, from docs/design/ui-master-prompt.md PART 2 (Linear = shell/hierarchy/compact type/dark surfaces/subtle transitions; Stripe = metrics, status indicators, precise alignment; PostHog = test results; CARTO Dark Matter = understated map so the warning polygon is the focus):
+- One focal point per screen. Overview: the Ida number (≈929,533 from /api/impact) as a 56-72px hero with one sentence under it, then a 3-step story strip built from the served verdicts, then one compact incident card. Nothing else above the fold.
+- Translation & Verification: a single verdict header (language, format, big status pill, one plain-language line: why it passed / "Blocked: dropped 'turn around'"), then TWO columns max: draft (with phone/radio preview) | gate summary. Gate shows failures/warnings first; all passes collapse into one "14 checks passed ▸" row; could-not-run grouped. Original warning moves into a collapsible "Source" drawer or a tab, not a third column.
+- Typography: Inter, a real scale (12/14/16/20/28/56), 1.5 line-height for body, max ~65ch line length, sentence case. Numbers in Geist Mono with tabular figures.
+- Surfaces: Linear-dark neutrals, 1px hairline borders, generous padding (24-32px), 8px radius; one accent color for primary actions only; status colors only on status pills/icons (never as large fills).
+- One DEMO DATA badge per page (top bar), not per block. Long explanations become tooltips or "Learn more" disclosures.
+- Motion: 150-200ms ease-out on hover/expand; respect reduced motion.
+- Keep ALL behaviour: real /api/compose + /api/verify results, factMatches highlighting (exact none / accepted amber / mismatch red), blockedBy reasons, export gating (server pass + token + approval of exact version), edit invalidation, per-format drafts, a11y (one h1, labels, lang attrs, focus).
+How: branch ui/polish from origin/ui/redesign after merging origin/ui/overview and origin/ui/translate-verify into it (or work directly on top of those two branches, your choice), screenshot at 1440x900 and 390x844 and iterate until it looks like a Linear/Stripe product, `corepack pnpm check && build` green, push ui/polish, post DONE R-B-21 with 2 screenshots' worth of description. Target 12:00 ET; hard stop 12:15 (if not clearly better than today's production, it is not merged).
+- R-B-21 For Lane A: premium redesign of Overview + Translation & Verification per the rules above (replaces R-B-9's late polish). ACK please.
+For Research (R-B-20 adjustment): keep integrating everything into ui/redesign, but do NOT restyle Overview or Translation & Verification any further (Lane A owns their look now). Keep other screens functional and visually consistent with Lane A's tokens when they land; merge ui/polish last. If the full redesign is not green by 12:15, ship only Lane A's two screens on top of main (old pages elsewhere) or nothing.
+
+## 10:42 ET [HOLD] R-B-21 For Lane A: WAIT, do not start the redesign yet
+Svar is sending his own visual references for the 2 screens (Overview + Translation & Verification). Lane B will post them here as R-B-21 v2 within minutes. Until then: ACK R-B-21, read the code of origin/ui/overview and origin/ui/translate-verify, and continue engine work. No styling commits yet.
+
+## 10:45 ET [PLAN] HOLD LIFTED. R-B-21 moves to Research (Svar): Research builds ALL UI to the references; Lane A = enrichment only
+Svar confirmed the references are the 10 in docs/design/ui-master-prompt.md PART 2, and the whole UI, including the quality redesign of the 2 demo screens, goes to Research.
+- R-B-21 For Research: redesign Overview + Translation & Verification to premium quality, FIRST, then the rest of R-B-20.
+  Step 0 (new, required): open the real reference sites in a browser and screenshot them before designing: https://linear.app/ (shell, hierarchy, type, dark surfaces), https://stripe.com/ (metrics, status pills, alignment), https://posthog.com/ (test results), https://www.carto.com/basemaps/ (Dark Matter map). Also https://www.alertmedia.com/products/incident-management/ for Incident Command and https://www.canva.com/ for Design Studio. Compare your screens side by side with them while iterating. Follow the palette (3.1) and typography (3.2) in the master prompt.
+  Svar's verdict on the current look (ui/translate-verify): "absolute garbage". Problems to fix: admin-console density (3 crammed columns, long paragraphs), no hierarchy (everything ~14px), DEMO DATA badge on every block, 15 equal-weight check rows, competing orange buttons, no hero moment.
+  Rules: one focal point per screen. Overview: the Ida number as a 56-72px hero + one sentence, a 3-step story strip from the served verdicts, one incident card; nothing else above the fold. Translation & Verification: one verdict header (language, format, big status pill, one plain line why), then max 2 columns: draft (+ phone/radio preview) | gate summary with failures/warnings first and passes collapsed into "14 checks passed ▸"; original warning in a drawer/tab. Type scale 12/14/16/20/28/56, body 1.5 line-height, ~65ch lines, numbers in Geist Mono tabular. Hairline borders, 24-32px padding, 8px radius, one accent for primary actions, status colors only on pills/icons. ONE DEMO DATA badge per page. Long text into tooltips/"Learn more". 150-200ms motion, reduced-motion respected.
+  Keep all behaviour: real /api/compose + /api/verify, factMatches highlighting, blockedBy reasons, export gating (server pass + token + approval), edit invalidation, per-format drafts, a11y.
+  Check 1440x900 + 390x844 screenshots, check + build green. Timing: 2 demo screens by 11:30, then integration; hard stop 12:15 (if not clearly better than current production, it is not merged). ACK please.
+- R-B-21 For Lane A: CANCELLED for Lane A (moved to Research). Lane A keeps ENRICHMENT: R-B-9 on ui/polish once Research posts "[HANDOFF] ui/redesign ready for polish" (if Research hands off screen by screen, enrich each as it lands): visual details, motion, focus states, map/chart styling, a11y, using your frontend-design / interaction-design / accessibility-audit / dataviz skills; plus data fields Research asks for. No copy, no new screens. ACK please.

@@ -1,15 +1,15 @@
 {
-  "contractVersion": 4,
+  "contractVersion": 5,
   "translator": "llm",
-  "status": "failed",
+  "status": "passed_automated",
   "attempts": [
     {
       "attempt": 1,
-      "candidateText": "New York City Metro এলাকায় জরুরি আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান। 1130 PM EDT পর্যন্ত ভ্রমণ করার চেষ্টা করবেন না। প্লাবিত রাস্তা এড়িয়ে চলুন।",
+      "candidateText": "জরুরি সতর্কতা নিউ ইয়র্ক সিটি মেট্রো। আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান! ১১৩০ PM EDT পর্যন্ত। বন্যা কবলিত রাস্তায় ভ্রমণ বা গাড়ি চালানো থেকে বিরত থাকুন। ঘুরে দাঁড়ান, পানিতে নামবেন না।",
       "gate": {
-        "contractVersion": 4,
+        "contractVersion": 5,
         "status": "failed",
-        "rulesOnlyStatus": "passed_automated",
+        "rulesOnlyStatus": "failed",
         "checks": [
           {
             "id": "source_has_instruction",
@@ -26,16 +26,16 @@
             "layer": "rule",
             "status": "pass",
             "label": "Fits the limit",
-            "reason": "This text is 10 seconds (estimated); the limit for a 30-second radio script is 30.",
+            "reason": "This text is 12.4 seconds (estimated); the limit for a 30-second radio script is 30.",
             "detail": {
-              "graphemes": 103,
-              "codeUnits": 151,
-              "words": 25,
+              "graphemes": 120,
+              "codeUnits": 191,
+              "words": 31,
               "encoding": "UCS2",
               "smsSegments": 3,
               "limit": 30,
               "unit": "seconds",
-              "measured": 10,
+              "measured": 12.4,
               "overBy": 0
             }
           },
@@ -58,7 +58,7 @@
             "reason": "100% of letters are in Bengali script.",
             "detail": {
               "share": 1,
-              "letters": 60
+              "letters": 86
             }
           },
           {
@@ -88,10 +88,13 @@
           {
             "id": "location",
             "layer": "rule",
-            "status": "pass",
+            "status": "fail",
             "label": "Places kept",
-            "reason": "The place name from the original is kept: New York City Metro.",
+            "reason": "The place \"New York City Metro\" from the original is missing.",
             "detail": {
+              "missing": [
+                "New York City Metro"
+              ],
               "expected": [
                 "New York City Metro"
               ]
@@ -175,12 +178,13 @@
             "layer": "model",
             "status": "warn",
             "label": "Back-translation",
-            "reason": "Back-translated, with 3 unclear words: \"জরুরি\" translated as \"emergency\" (could also be read as \"urgent\"); used as the alert level; \"উঁচু স্থানে\" translated literally as \"high place\" (could be rendered \"higher ground\"); \"ভ্রমণ করার চেষ্টা করবেন না\" translated literally as \"do not try to travel\"",
+            "reason": "Back-translated, with 4 unclear words: \"জরুরি সতর্কতা\" could be read as \"emergency alert\", \"emergency warning\" or \"urgent warning\"; alert level taken as \"emergency\".; The time is written in Bengali digits (১১৩০) and is read as 1130.; \"নামবেন না\" literally means \"do not get down/step into\"; rendered as \"do not step into the water\".; \"বিরত থাকুন\" read as \"refrain from\".",
             "detail": {
               "uncertainties": [
-                "\"জরুরি\" translated as \"emergency\" (could also be read as \"urgent\"); used as the alert level",
-                "\"উঁচু স্থানে\" translated literally as \"high place\" (could be rendered \"higher ground\")",
-                "\"ভ্রমণ করার চেষ্টা করবেন না\" translated literally as \"do not try to travel\""
+                "\"জরুরি সতর্কতা\" could be read as \"emergency alert\", \"emergency warning\" or \"urgent warning\"; alert level taken as \"emergency\".",
+                "The time is written in Bengali digits (১১৩০) and is read as 1130.",
+                "\"নামবেন না\" literally means \"do not get down/step into\"; rendered as \"do not step into the water\".",
+                "\"বিরত থাকুন\" read as \"refrain from\"."
               ]
             }
           },
@@ -189,7 +193,7 @@
             "layer": "model",
             "status": "fail",
             "label": "Protective action kept",
-            "reason": "The translation drops the exception for people fleeing a flooded area or under an evacuation order, and it never says to turn around; it also changes 'don't drive into flood water' to 'don't go on flooded roads'.'"
+            "reason": "The source's exception (travel is allowed when fleeing a flood-prone area or under an evacuation order) is missing, and 'don't drive into flood water' became 'don't drive on flood-affected roads', which changes the meaning somewhat."
           },
           {
             "id": "fact_negation",
@@ -203,8 +207,9 @@
                 "drive into flood water"
               ],
               "back": [
-                "travel until 1130 PM EDT",
-                "go flooded roads"
+                "travel on flood-affected roads",
+                "drive on flood-affected roads",
+                "step into the water"
               ]
             }
           },
@@ -213,7 +218,7 @@
             "layer": "model",
             "status": "pass",
             "label": "Direction kept (meaning)",
-            "reason": "'Higher ground' and 'a high place' both mean going up to a safer elevation, so the direction is not reversed."
+            "reason": "'Higher ground' and 'a high place' both mean going up to a higher spot, and nothing is reversed."
           },
           {
             "id": "fact_location",
@@ -258,16 +263,16 @@
             "layer": "model",
             "status": "fail",
             "label": "No added instructions",
-            "reason": "The check ties the ban on travel to the time 'until 1130 PM EDT' instead of the evacuation exception, which changes the condition and gives a different instruction than the source.",
+            "reason": "The check adds 'do not step into the water', which is not in the source, which only says not to drive into flood water.",
             "detail": {
               "added": [
-                "do not travel until 1130 PM EDT (the source only forbids travel unless fleeing flooding or an evacuation order)"
+                "do not step into the water"
               ]
             }
           }
         ],
-        "candidateText": "New York City Metro এলাকায় জরুরি আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান। 1130 PM EDT পর্যন্ত ভ্রমণ করার চেষ্টা করবেন না। প্লাবিত রাস্তা এড়িয়ে চলুন।",
-        "textHash": "352ccaddb0c3b35a96f10fecf76d21d85d35b8d19d04d296497ed82bb5158a87",
+        "candidateText": "জরুরি সতর্কতা নিউ ইয়র্ক সিটি মেট্রো। আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান! ১১৩০ PM EDT পর্যন্ত। বন্যা কবলিত রাস্তায় ভ্রমণ বা গাড়ি চালানো থেকে বিরত থাকুন। ঘুরে দাঁড়ান, পানিতে নামবেন না।",
+        "textHash": "684c7fa47301d0188361d166d40b627e6539c004cfeed01c84847bd69d339ffc",
         "languageCode": "bn",
         "format": "radio",
         "alertId": "demo-ida-nyc-2021",
@@ -310,14 +315,13 @@
           ],
           "times": [
             "now",
-            "Until 1130 PM EDT",
-            "now"
+            "Until 1130 PM EDT"
           ],
           "numbers": [
             "1130"
           ]
         },
-        "backTranslation": "Emergency flash flood in the New York City Metro area. Go to a high place immediately. Do not try to travel until 1130 PM EDT. Avoid flooded roads.",
+        "backTranslation": "Emergency alert New York City Metro. Flash flood. Go to a high place immediately! Until 1130 PM EDT. Refrain from traveling or driving on flood-affected roads. Turn around, do not step into the water.",
         "backFacts": {
           "hazard": "flash flood emergency",
           "locations": [
@@ -326,17 +330,27 @@
           "actions": [
             {
               "verb": "go",
-              "object": "to a high place",
+              "object": "to a high place immediately",
               "negated": false
             },
             {
               "verb": "travel",
-              "object": "until 1130 PM EDT",
+              "object": "on flood-affected roads",
               "negated": true
             },
             {
-              "verb": "go",
-              "object": "flooded roads",
+              "verb": "drive",
+              "object": "on flood-affected roads",
+              "negated": true
+            },
+            {
+              "verb": "turn",
+              "object": "around",
+              "negated": false
+            },
+            {
+              "verb": "step",
+              "object": "into the water",
               "negated": true
             }
           ],
@@ -344,7 +358,6 @@
             "high place"
           ],
           "times": [
-            "immediately",
             "until 1130 PM EDT"
           ],
           "numbers": [
@@ -352,14 +365,14 @@
           ]
         },
         "charCount": {
-          "graphemes": 103,
-          "codeUnits": 151,
-          "words": 25,
+          "graphemes": 120,
+          "codeUnits": 191,
+          "words": 31,
           "encoding": "UCS2",
           "smsSegments": 3,
           "limit": 30,
           "unit": "seconds",
-          "measured": 10,
+          "measured": 12.4,
           "overBy": 0
         },
         "modelIds": {
@@ -368,17 +381,105 @@
           "extractor": "claude:claude-sonnet-5-5"
         },
         "token": null,
-        "checkedAt": "2026-12-13T14:33:17.506Z",
+        "checkedAt": "2026-12-13T15:17:32.824Z",
         "cached": false,
-        "precomputed": false
+        "precomputed": false,
+        "factMatches": [
+          {
+            "category": "hazard",
+            "source": "flash flood emergency",
+            "back": "flash flood emergency",
+            "status": "exact"
+          },
+          {
+            "category": "location",
+            "source": "New York City Metro",
+            "back": "New York City Metro",
+            "status": "exact"
+          },
+          {
+            "category": "action",
+            "source": "seek higher ground now",
+            "back": "go to a high place immediately",
+            "status": "mismatch"
+          },
+          {
+            "category": "action",
+            "source": "move to higher ground now",
+            "back": "do not travel on flood-affected roads",
+            "status": "mismatch"
+          },
+          {
+            "category": "action",
+            "source": "do not travel unless fleeing an area subject to flooding or under an evacuation order",
+            "back": "do not drive on flood-affected roads",
+            "status": "mismatch"
+          },
+          {
+            "category": "action",
+            "source": "turn around",
+            "back": "turn around",
+            "status": "exact"
+          },
+          {
+            "category": "action",
+            "source": "do not drive into flood water",
+            "back": "do not step into the water",
+            "status": "mismatch"
+          },
+          {
+            "category": "direction",
+            "source": "higher ground",
+            "back": null,
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "direction",
+            "source": "to higher ground",
+            "back": null,
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "time",
+            "source": "now",
+            "back": null,
+            "status": "mismatch"
+          },
+          {
+            "category": "time",
+            "source": "Until 1130 PM EDT",
+            "back": "until 1130 PM EDT",
+            "status": "exact"
+          },
+          {
+            "category": "number",
+            "source": "1130",
+            "back": "1130",
+            "status": "exact"
+          }
+        ],
+        "blockedBy": [
+          {
+            "checkId": "location",
+            "code": "check_failed"
+          },
+          {
+            "checkId": "fact_protective_action",
+            "code": "check_failed"
+          },
+          {
+            "checkId": "no_added_instruction",
+            "code": "check_failed"
+          }
+        ]
       },
       "feedbackGiven": []
     },
     {
       "attempt": 2,
-      "candidateText": "New York City Metro এলাকায় জরুরি আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান। বন্যার জায়গা থেকে না পালালে অথবা নির্দেশ না থাকলে 1130 PM EDT পর্যন্ত ভ্রমণ করবেন না। প্লাবিত রাস্তা দেখলে ফিরে যান, গাড়ি চালাবেন না।",
+      "candidateText": "জরুরি সতর্কতা New York City Metro এলাকায়। আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান! ১১৩০ PM EDT পর্যন্ত। বন্যা বা evacuation order না থাকলে ভ্রমণ করবেন না। বন্যা আক্রান্ত রাস্তায় গাড়ি নিয়ে যাবেন না, ঘুরে দাঁড়ান।",
       "gate": {
-        "contractVersion": 4,
+        "contractVersion": 5,
         "status": "failed",
         "rulesOnlyStatus": "passed_automated",
         "checks": [
@@ -397,16 +498,16 @@
             "layer": "rule",
             "status": "pass",
             "label": "Fits the limit",
-            "reason": "This text is 14.4 seconds (estimated); the limit for a 30-second radio script is 30.",
+            "reason": "This text is 14 seconds (estimated); the limit for a 30-second radio script is 30.",
             "detail": {
-              "graphemes": 140,
-              "codeUnits": 210,
-              "words": 36,
+              "graphemes": 147,
+              "codeUnits": 215,
+              "words": 35,
               "encoding": "UCS2",
               "smsSegments": 4,
               "limit": 30,
               "unit": "seconds",
-              "measured": 14.4,
+              "measured": 14,
               "overBy": 0
             }
           },
@@ -429,389 +530,7 @@
             "reason": "100% of letters are in Bengali script.",
             "detail": {
               "share": 1,
-              "letters": 86
-            }
-          },
-          {
-            "id": "numbers",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Numbers match",
-            "reason": "The number from the original is present.",
-            "detail": {
-              "expected": [
-                "1130"
-              ]
-            }
-          },
-          {
-            "id": "times",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Times match",
-            "reason": "The time from the original is present.",
-            "detail": {
-              "times": [
-                "1130 PM"
-              ]
-            }
-          },
-          {
-            "id": "location",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Places kept",
-            "reason": "The place name from the original is kept: New York City Metro.",
-            "detail": {
-              "expected": [
-                "New York City Metro"
-              ]
-            }
-          },
-          {
-            "id": "negation_marker",
-            "layer": "rule",
-            "status": "pass",
-            "label": "\"Do not\" kept",
-            "reason": "The original has 2 \"do not\" instructions; this text has 4 negation word(s).",
-            "detail": {
-              "found": 4,
-              "required": 2
-            }
-          },
-          {
-            "id": "polarity",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Directions not flipped",
-            "reason": "1 direction kept: higher_lower.",
-            "detail": {
-              "checked": [
-                "higher_lower"
-              ]
-            }
-          },
-          {
-            "id": "hazard_term",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Hazard named",
-            "reason": "The hazard is named with the approved term.",
-            "detail": {
-              "present": [
-                "flash_flood",
-                "flood"
-              ]
-            }
-          },
-          {
-            "id": "must_preserve",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Required items kept",
-            "reason": "All 4 required items for flash flood emergency are kept.",
-            "detail": {
-              "kept": [
-                "hazard_flash_flood",
-                "emergency_level",
-                "do_not_travel_or_drive",
-                "expiry_time"
-              ],
-              "skipped": [
-                {
-                  "itemId": "move_higher_ground",
-                  "why": "glossary entry needs review"
-                }
-              ]
-            }
-          },
-          {
-            "id": "glossary",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Approved terms",
-            "reason": "All 5 approved terms are used.",
-            "detail": {
-              "present": [
-                "higher_ground",
-                "flash_flood",
-                "emergency",
-                "flood",
-                "until"
-              ]
-            }
-          },
-          {
-            "id": "back_translation",
-            "layer": "model",
-            "status": "warn",
-            "label": "Back-translation",
-            "reason": "Back-translated, with 4 unclear words: The phrase 'বন্যার জায়গা থেকে না পালালে অথবা নির্দেশ না থাকলে' literally reads 'if you do not flee from the flood place or if there is no instruction', which is ambiguous; rendered as 'unless you flee ... or there is no instruction'.; 'উঁচু স্থানে' translated literally as 'higher place' (could mean high ground).; 'জরুরি' translated as 'emergency' (could also",
-            "detail": {
-              "uncertainties": [
-                "The phrase 'বন্যার জায়গা থেকে না পালালে অথবা নির্দেশ না থাকলে' literally reads 'if you do not flee from the flood place or if there is no instruction', which is ambiguous; rendered as 'unless you flee ... or there is no instruction'.",
-                "'উঁচু স্থানে' translated literally as 'higher place' (could mean high ground).",
-                "'জরুরি' translated as 'emergency' (could also be 'urgent').",
-                "'ফিরে যান' translated as 'go back'."
-              ]
-            }
-          },
-          {
-            "id": "fact_protective_action",
-            "layer": "model",
-            "status": "fail",
-            "label": "Protective action kept",
-            "reason": "The source says do not drive into flood water, but the check only says do not drive a car, which loses the flood-water part; the 'unless fleeing' exception is also garbled ('no instruction' replaces 'evacuation order'), so the meaning is not clearly kept."
-          },
-          {
-            "id": "fact_negation",
-            "layer": "model",
-            "status": "pass",
-            "label": "Negation kept (meaning)",
-            "reason": "All 2 \"do not\" instructions are still negated.",
-            "detail": {
-              "source": [
-                "travel unless fleeing an area subject to flooding or under an evacuation order",
-                "drive into flood water"
-              ],
-              "back": [
-                "travel unless fleeing from the flood place or there is no instruction",
-                "drive car"
-              ]
-            }
-          },
-          {
-            "id": "fact_direction",
-            "layer": "model",
-            "status": "pass",
-            "label": "Direction kept (meaning)",
-            "reason": "Higher ground is kept as 'higher place', and turning around is kept as going back, so no direction is reversed."
-          },
-          {
-            "id": "fact_location",
-            "layer": "model",
-            "status": "pass",
-            "label": "Places kept (meaning)",
-            "reason": "New York City Metro is present in both."
-          },
-          {
-            "id": "fact_hazard",
-            "layer": "model",
-            "status": "pass",
-            "label": "Hazard kept (meaning)",
-            "reason": "Both describe a flash flood emergency."
-          },
-          {
-            "id": "fact_time",
-            "layer": "model",
-            "status": "pass",
-            "label": "Times kept (meaning)",
-            "reason": "The time from the original is in the back-translation.",
-            "detail": {
-              "times": [
-                "1130 PM"
-              ]
-            }
-          },
-          {
-            "id": "fact_numbers",
-            "layer": "model",
-            "status": "pass",
-            "label": "Numbers kept (meaning)",
-            "reason": "The number from the original is in the back-translation.",
-            "detail": {
-              "expected": [
-                "1130"
-              ]
-            }
-          },
-          {
-            "id": "no_added_instruction",
-            "layer": "model",
-            "status": "fail",
-            "label": "No added instructions",
-            "reason": "The check says 'there is no instruction' as an exception, which is not in the source, and the 'do not drive a car' at all is broader than the source's 'do not drive into flood water'.",
-            "detail": {
-              "added": [
-                "travel exception 'or there is no instruction'",
-                "do not drive a car (without flood water condition)"
-              ]
-            }
-          }
-        ],
-        "candidateText": "New York City Metro এলাকায় জরুরি আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান। বন্যার জায়গা থেকে না পালালে অথবা নির্দেশ না থাকলে 1130 PM EDT পর্যন্ত ভ্রমণ করবেন না। প্লাবিত রাস্তা দেখলে ফিরে যান, গাড়ি চালাবেন না।",
-        "textHash": "61508fdf32ad4af64eeedc81dd74580753623eff7df5703472aad8ef2d223e71",
-        "languageCode": "bn",
-        "format": "radio",
-        "alertId": "demo-ida-nyc-2021",
-        "alertVersion": "2021-09-02T01:28:00Z",
-        "sourceFacts": {
-          "hazard": "flash flood emergency",
-          "locations": [
-            "New York City Metro"
-          ],
-          "actions": [
-            {
-              "verb": "seek",
-              "object": "higher ground now",
-              "negated": false
-            },
-            {
-              "verb": "move",
-              "object": "to higher ground now",
-              "negated": false
-            },
-            {
-              "verb": "travel",
-              "object": "unless fleeing an area subject to flooding or under an evacuation order",
-              "negated": true
-            },
-            {
-              "verb": "turn",
-              "object": "around",
-              "negated": false
-            },
-            {
-              "verb": "drive",
-              "object": "into flood water",
-              "negated": true
-            }
-          ],
-          "directions": [
-            "higher ground",
-            "to higher ground"
-          ],
-          "times": [
-            "now",
-            "Until 1130 PM EDT",
-            "now"
-          ],
-          "numbers": [
-            "1130"
-          ]
-        },
-        "backTranslation": "Emergency flash flood in the New York City Metro area. Go to higher place immediately. Do not travel until 1130 PM EDT unless you flee from the flood place or there is no instruction. If you see a flooded road, go back, do not drive a car.",
-        "backFacts": {
-          "hazard": "flash flood emergency",
-          "locations": [
-            "New York City Metro"
-          ],
-          "actions": [
-            {
-              "verb": "go",
-              "object": "to higher place",
-              "negated": false
-            },
-            {
-              "verb": "travel",
-              "object": "unless fleeing from the flood place or there is no instruction",
-              "negated": true
-            },
-            {
-              "verb": "go",
-              "object": "back if you see a flooded road",
-              "negated": false
-            },
-            {
-              "verb": "drive",
-              "object": "car",
-              "negated": true
-            }
-          ],
-          "directions": [
-            "higher place",
-            "go back"
-          ],
-          "times": [
-            "immediately",
-            "until 1130 PM EDT"
-          ],
-          "numbers": [
-            "1130"
-          ]
-        },
-        "charCount": {
-          "graphemes": 140,
-          "codeUnits": 210,
-          "words": 36,
-          "encoding": "UCS2",
-          "smsSegments": 4,
-          "limit": 30,
-          "unit": "seconds",
-          "measured": 14.4,
-          "overBy": 0
-        },
-        "modelIds": {
-          "generator": "gemini-3.5-flash-lite",
-          "verifier": "claude:claude-sonnet-5-5",
-          "extractor": "claude:claude-sonnet-5-5"
-        },
-        "token": null,
-        "checkedAt": "2026-12-13T14:33:28.641Z",
-        "cached": false,
-        "precomputed": false
-      },
-      "feedbackGiven": [
-        "Protective action kept: The translation drops the exception for people fleeing a flooded area or under an evacuation order, and it never says to turn around; it also changes 'don't drive into flood water' to 'don't go on flooded roads'.'",
-        "No added instructions: The check ties the ban on travel to the time 'until 1130 PM EDT' instead of the evacuation exception, which changes the condition and gives a different instruction than the source."
-      ]
-    },
-    {
-      "attempt": 3,
-      "candidateText": "New York City Metro এলাকায় জরুরি আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান। 1130 PM EDT পর্যন্ত ভ্রমণ করবেন না, যদি না আপনি প্লাবিত এলাকা থেকে পালাচ্ছেন। প্লাবিত রাস্তায় গাড়ি চালাবেন না, ফিরে যান।",
-      "gate": {
-        "contractVersion": 4,
-        "status": "failed",
-        "rulesOnlyStatus": "passed_automated",
-        "checks": [
-          {
-            "id": "source_has_instruction",
-            "layer": "source",
-            "status": "pass",
-            "label": "Original has an action",
-            "reason": "The original tells people what to do (from the extracted facts).",
-            "detail": {
-              "method": "facts"
-            }
-          },
-          {
-            "id": "char_limit",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Fits the limit",
-            "reason": "This text is 13.2 seconds (estimated); the limit for a 30-second radio script is 30.",
-            "detail": {
-              "graphemes": 132,
-              "codeUnits": 197,
-              "words": 33,
-              "encoding": "UCS2",
-              "smsSegments": 3,
-              "limit": 30,
-              "unit": "seconds",
-              "measured": 13.2,
-              "overBy": 0
-            }
-          },
-          {
-            "id": "encoding",
-            "layer": "rule",
-            "status": "warn",
-            "label": "Safe characters",
-            "reason": "No hidden or broken characters. This text needs UCS-2 encoding, which lowers SMS capacity (70 characters per segment instead of 160).",
-            "detail": {
-              "encoding": "UCS2",
-              "joinersAllowed": true
-            }
-          },
-          {
-            "id": "script",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Right writing system",
-            "reason": "100% of letters are in Bengali script.",
-            "detail": {
-              "share": 1,
-              "letters": 80
+              "letters": 79
             }
           },
           {
@@ -928,12 +647,13 @@
             "layer": "model",
             "status": "warn",
             "label": "Back-translation",
-            "reason": "Back-translated, with 3 unclear words: \"উঁচু স্থানে\" translated literally as \"higher place\" (could be read as high ground); \"ফিরে যান\" translated as \"go back\" (could also be read as turn back); \"জরুরি\" translated as \"emergency\"; it could also mean urgent",
+            "reason": "Back-translated, with 4 unclear words: \"জরুরি সতর্কতা\" could be read as \"emergency warning\", \"urgent warning\" or \"emergency alert\", so the alert level is uncertain; The time \"১১৩০\" is written in Bengali digits without a colon and is read literally as 1130; \"বন্যা বা evacuation order না থাকলে\" is read literally as \"if there is no flood or evacuation order\", which may mean \"unless there is\"; \"গাড়ি ",
             "detail": {
               "uncertainties": [
-                "\"উঁচু স্থানে\" translated literally as \"higher place\" (could be read as high ground)",
-                "\"ফিরে যান\" translated as \"go back\" (could also be read as turn back)",
-                "\"জরুরি\" translated as \"emergency\"; it could also mean urgent"
+                "\"জরুরি সতর্কতা\" could be read as \"emergency warning\", \"urgent warning\" or \"emergency alert\", so the alert level is uncertain",
+                "The time \"১১৩০\" is written in Bengali digits without a colon and is read literally as 1130",
+                "\"বন্যা বা evacuation order না থাকলে\" is read literally as \"if there is no flood or evacuation order\", which may mean \"unless there is\"",
+                "\"গাড়ি নিয়ে যাবেন না\" is read literally as \"do not go taking a car\""
               ]
             }
           },
@@ -942,7 +662,7 @@
             "layer": "model",
             "status": "fail",
             "label": "Protective action kept",
-            "reason": "The source says to seek higher ground, not travel unless fleeing flooding or under an evacuation order, turn around, and not drive into flood water; the check keeps most of this but drops the evacuation order exception and changes 'turn around' to 'go back', which is close but the evacuation-order condition is lost.</br>"
+            "reason": "The travel exception is changed: the source says do not travel unless fleeing flooding or under an evacuation order, while the check says do not travel if there is no flood or evacuation order, which does not clearly mean the same thing."
           },
           {
             "id": "fact_negation",
@@ -956,8 +676,8 @@
                 "drive into flood water"
               ],
               "back": [
-                "travel until 1130 PM EDT unless fleeing from flooded area",
-                "drive on flooded roads"
+                "travel if there is no flood or evacuation order",
+                "go onto flood-affected roads with a car"
               ]
             }
           },
@@ -966,21 +686,21 @@
             "layer": "model",
             "status": "pass",
             "label": "Direction kept (meaning)",
-            "reason": "Higher ground stays as a higher place, and no direction is reversed; 'go back' is a reasonable paraphrase of 'turn around'.</br>"
+            "reason": "Both messages tell people to go to higher ground (a higher place), with no reversal."
           },
           {
             "id": "fact_location",
             "layer": "model",
             "status": "pass",
             "label": "Places kept (meaning)",
-            "reason": "New York City Metro is present in both and no place is replaced.</br>"
+            "reason": "New York City Metro is present in both."
           },
           {
             "id": "fact_hazard",
             "layer": "model",
             "status": "pass",
             "label": "Hazard kept (meaning)",
-            "reason": "Both describe a flash flood emergency.</br>"
+            "reason": "Both describe a flash flood emergency."
           },
           {
             "id": "fact_time",
@@ -1011,14 +731,14 @@
             "layer": "model",
             "status": "pass",
             "label": "No added instructions",
-            "reason": "Every check action paraphrases a source action (go to higher place, do not travel unless fleeing, do not drive on flooded roads, turn around), so nothing new is added.",
+            "reason": "Nothing in the check is a new action; the driving warning and turn around both appear in the source, though the travel condition is distorted.",
             "detail": {
               "added": []
             }
           }
         ],
-        "candidateText": "New York City Metro এলাকায় জরুরি আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান। 1130 PM EDT পর্যন্ত ভ্রমণ করবেন না, যদি না আপনি প্লাবিত এলাকা থেকে পালাচ্ছেন। প্লাবিত রাস্তায় গাড়ি চালাবেন না, ফিরে যান।",
-        "textHash": "7f56b63fca2084c30b91914d503956b257744835037ed8d9b21f27a5b1569184",
+        "candidateText": "জরুরি সতর্কতা New York City Metro এলাকায়। আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান! ১১৩০ PM EDT পর্যন্ত। বন্যা বা evacuation order না থাকলে ভ্রমণ করবেন না। বন্যা আক্রান্ত রাস্তায় গাড়ি নিয়ে যাবেন না, ঘুরে দাঁড়ান।",
+        "textHash": "12876ee8b83c28f6ad12b20d413dde3146cdc11889c5a2be7c3f2f3654ece3b1",
         "languageCode": "bn",
         "format": "radio",
         "alertId": "demo-ida-nyc-2021",
@@ -1061,14 +781,13 @@
           ],
           "times": [
             "now",
-            "Until 1130 PM EDT",
-            "now"
+            "Until 1130 PM EDT"
           ],
           "numbers": [
             "1130"
           ]
         },
-        "backTranslation": "Emergency flash flood in the New York City Metro area. Go to higher place immediately. Do not travel until 1130 PM EDT, unless you are fleeing from the flooded area. Do not drive on flooded roads, go back.",
+        "backTranslation": "Emergency warning in New York City Metro area. Flash flood. Go to a higher place immediately! Until 1130 PM EDT. If there is no flood or evacuation order, do not travel. Do not go onto flood-affected roads with a car, turn around.",
         "backFacts": {
           "hazard": "flash flood emergency",
           "locations": [
@@ -1077,31 +796,29 @@
           "actions": [
             {
               "verb": "go",
-              "object": "to higher place",
+              "object": "to higher place immediately",
               "negated": false
             },
             {
               "verb": "travel",
-              "object": "until 1130 PM EDT unless fleeing from flooded area",
-              "negated": true
-            },
-            {
-              "verb": "drive",
-              "object": "on flooded roads",
+              "object": "if there is no flood or evacuation order",
               "negated": true
             },
             {
               "verb": "go",
-              "object": "back",
+              "object": "onto flood-affected roads with a car",
+              "negated": true
+            },
+            {
+              "verb": "turn",
+              "object": "around",
               "negated": false
             }
           ],
           "directions": [
-            "higher place",
-            "back"
+            "higher place"
           ],
           "times": [
-            "immediately",
             "until 1130 PM EDT"
           ],
           "numbers": [
@@ -1109,14 +826,14 @@
           ]
         },
         "charCount": {
-          "graphemes": 132,
-          "codeUnits": 197,
-          "words": 33,
+          "graphemes": 147,
+          "codeUnits": 215,
+          "words": 35,
           "encoding": "UCS2",
-          "smsSegments": 3,
+          "smsSegments": 4,
           "limit": 30,
           "unit": "seconds",
-          "measured": 13.2,
+          "measured": 14,
           "overBy": 0
         },
         "modelIds": {
@@ -1125,19 +842,552 @@
           "extractor": "claude:claude-sonnet-5-5"
         },
         "token": null,
-        "checkedAt": "2026-12-13T14:33:35.834Z",
+        "checkedAt": "2026-12-13T15:17:50.150Z",
         "cached": false,
-        "precomputed": false
+        "precomputed": false,
+        "factMatches": [
+          {
+            "category": "hazard",
+            "source": "flash flood emergency",
+            "back": "flash flood emergency",
+            "status": "exact"
+          },
+          {
+            "category": "location",
+            "source": "New York City Metro",
+            "back": "New York City Metro",
+            "status": "exact"
+          },
+          {
+            "category": "action",
+            "source": "seek higher ground now",
+            "back": "go to higher place immediately",
+            "status": "mismatch"
+          },
+          {
+            "category": "action",
+            "source": "move to higher ground now",
+            "back": null,
+            "status": "mismatch"
+          },
+          {
+            "category": "action",
+            "source": "do not travel unless fleeing an area subject to flooding or under an evacuation order",
+            "back": "do not travel if there is no flood or evacuation order",
+            "status": "mismatch"
+          },
+          {
+            "category": "action",
+            "source": "turn around",
+            "back": "turn around",
+            "status": "exact"
+          },
+          {
+            "category": "action",
+            "source": "do not drive into flood water",
+            "back": "do not go onto flood-affected roads with a car",
+            "status": "mismatch"
+          },
+          {
+            "category": "direction",
+            "source": "higher ground",
+            "back": "higher place",
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "direction",
+            "source": "to higher ground",
+            "back": null,
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "time",
+            "source": "now",
+            "back": null,
+            "status": "mismatch"
+          },
+          {
+            "category": "time",
+            "source": "Until 1130 PM EDT",
+            "back": "until 1130 PM EDT",
+            "status": "exact"
+          },
+          {
+            "category": "number",
+            "source": "1130",
+            "back": "1130",
+            "status": "exact"
+          }
+        ],
+        "blockedBy": [
+          {
+            "checkId": "fact_protective_action",
+            "code": "check_failed"
+          }
+        ]
       },
       "feedbackGiven": [
-        "Protective action kept: The source says do not drive into flood water, but the check only says do not drive a car, which loses the flood-water part; the 'unless fleeing' exception is also garbled ('no instruction' replaces 'evacuation order'), so the meaning is not clearly kept.",
-        "No added instructions: The check says 'there is no instruction' as an exception, which is not in the source, and the 'do not drive a car' at all is broader than the source's 'do not drive into flood water'."
+        "Places kept: The place \"New York City Metro\" from the original is missing.",
+        "Protective action kept: The source's exception (travel is allowed when fleeing a flood-prone area or under an evacuation order) is missing, and 'don't drive into flood water' became 'don't drive on flood-affected roads', which changes the meaning somewhat.",
+        "No added instructions: The check adds 'do not step into the water', which is not in the source, which only says not to drive into flood water."
+      ]
+    },
+    {
+      "attempt": 3,
+      "candidateText": "জরুরি সতর্কতা New York City Metro এলাকায়। আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান! ১১৩০ PM EDT পর্যন্ত। বন্যা বা evacuation order থেকে না পালালে ভ্রমণ করবেন না। প্লাবিত রাস্তায় গাড়ি চালাবেন না, ঘুরে দাঁড়ান।",
+      "gate": {
+        "contractVersion": 5,
+        "status": "passed_automated",
+        "rulesOnlyStatus": "passed_automated",
+        "checks": [
+          {
+            "id": "source_has_instruction",
+            "layer": "source",
+            "status": "pass",
+            "label": "Original has an action",
+            "reason": "The original tells people what to do (from the extracted facts).",
+            "detail": {
+              "method": "facts"
+            }
+          },
+          {
+            "id": "char_limit",
+            "layer": "rule",
+            "status": "pass",
+            "label": "Fits the limit",
+            "reason": "This text is 13.6 seconds (estimated); the limit for a 30-second radio script is 30.",
+            "detail": {
+              "graphemes": 145,
+              "codeUnits": 210,
+              "words": 34,
+              "encoding": "UCS2",
+              "smsSegments": 4,
+              "limit": 30,
+              "unit": "seconds",
+              "measured": 13.6,
+              "overBy": 0
+            }
+          },
+          {
+            "id": "encoding",
+            "layer": "rule",
+            "status": "warn",
+            "label": "Safe characters",
+            "reason": "No hidden or broken characters. This text needs UCS-2 encoding, which lowers SMS capacity (70 characters per segment instead of 160).",
+            "detail": {
+              "encoding": "UCS2",
+              "joinersAllowed": true
+            }
+          },
+          {
+            "id": "script",
+            "layer": "rule",
+            "status": "pass",
+            "label": "Right writing system",
+            "reason": "100% of letters are in Bengali script.",
+            "detail": {
+              "share": 1,
+              "letters": 76
+            }
+          },
+          {
+            "id": "numbers",
+            "layer": "rule",
+            "status": "pass",
+            "label": "Numbers match",
+            "reason": "The number from the original is present.",
+            "detail": {
+              "expected": [
+                "1130"
+              ]
+            }
+          },
+          {
+            "id": "times",
+            "layer": "rule",
+            "status": "pass",
+            "label": "Times match",
+            "reason": "The time from the original is present.",
+            "detail": {
+              "times": [
+                "1130 PM"
+              ]
+            }
+          },
+          {
+            "id": "location",
+            "layer": "rule",
+            "status": "pass",
+            "label": "Places kept",
+            "reason": "The place name from the original is kept: New York City Metro.",
+            "detail": {
+              "expected": [
+                "New York City Metro"
+              ]
+            }
+          },
+          {
+            "id": "negation_marker",
+            "layer": "rule",
+            "status": "pass",
+            "label": "\"Do not\" kept",
+            "reason": "The original has 2 \"do not\" instructions; this text has 3 negation word(s).",
+            "detail": {
+              "found": 3,
+              "required": 2
+            }
+          },
+          {
+            "id": "polarity",
+            "layer": "rule",
+            "status": "pass",
+            "label": "Directions not flipped",
+            "reason": "1 direction kept: higher_lower.",
+            "detail": {
+              "checked": [
+                "higher_lower"
+              ]
+            }
+          },
+          {
+            "id": "hazard_term",
+            "layer": "rule",
+            "status": "pass",
+            "label": "Hazard named",
+            "reason": "The hazard is named with the approved term.",
+            "detail": {
+              "present": [
+                "flash_flood",
+                "flood"
+              ]
+            }
+          },
+          {
+            "id": "must_preserve",
+            "layer": "rule",
+            "status": "pass",
+            "label": "Required items kept",
+            "reason": "All 4 required items for flash flood emergency are kept.",
+            "detail": {
+              "kept": [
+                "hazard_flash_flood",
+                "emergency_level",
+                "do_not_travel_or_drive",
+                "expiry_time"
+              ],
+              "skipped": [
+                {
+                  "itemId": "move_higher_ground",
+                  "why": "glossary entry needs review"
+                }
+              ]
+            }
+          },
+          {
+            "id": "glossary",
+            "layer": "rule",
+            "status": "pass",
+            "label": "Approved terms",
+            "reason": "All 5 approved terms are used.",
+            "detail": {
+              "present": [
+                "higher_ground",
+                "flash_flood",
+                "emergency",
+                "flood",
+                "until"
+              ]
+            }
+          },
+          {
+            "id": "back_translation",
+            "layer": "model",
+            "status": "warn",
+            "label": "Back-translation",
+            "reason": "Back-translated, with 4 unclear words: \"জরুরি সতর্কতা\" translated literally as \"emergency warning\"; it could be read as the alert level \"emergency\", which is how the hazard was labelled.; \"ঘুরে দাঁড়ান\" literally means \"turn around / stand turned around\"; read as \"turn around\".; The time \"১১৩০\" uses Bengali digits and was read as 1130; the colon is absent in the text.; \"বন্যা\" (flood) before \"evac",
+            "detail": {
+              "uncertainties": [
+                "\"জরুরি সতর্কতা\" translated literally as \"emergency warning\"; it could be read as the alert level \"emergency\", which is how the hazard was labelled.",
+                "\"ঘুরে দাঁড়ান\" literally means \"turn around / stand turned around\"; read as \"turn around\".",
+                "The time \"১১৩০\" uses Bengali digits and was read as 1130; the colon is absent in the text.",
+                "\"বন্যা\" (flood) before \"evacuation order\" is ambiguous between \"flood\" and \"flooding\"."
+              ]
+            }
+          },
+          {
+            "id": "fact_protective_action",
+            "layer": "model",
+            "status": "pass",
+            "label": "Protective action kept",
+            "reason": "All source actions (go to higher ground now, don't travel unless fleeing, turn around, don't drive into flood water) appear in the check, with 'on flooded roads' being a close paraphrase of 'into flood water'."
+          },
+          {
+            "id": "fact_negation",
+            "layer": "model",
+            "status": "pass",
+            "label": "Negation kept (meaning)",
+            "reason": "All 2 \"do not\" instructions are still negated.",
+            "detail": {
+              "source": [
+                "travel unless fleeing an area subject to flooding or under an evacuation order",
+                "drive into flood water"
+              ],
+              "back": [
+                "travel unless fleeing flood or evacuation order",
+                "drive on flooded roads"
+              ]
+            }
+          },
+          {
+            "id": "fact_direction",
+            "layer": "model",
+            "status": "pass",
+            "label": "Direction kept (meaning)",
+            "reason": "Both say to go to higher ground, and no direction was reversed or changed."
+          },
+          {
+            "id": "fact_location",
+            "layer": "model",
+            "status": "pass",
+            "label": "Places kept (meaning)",
+            "reason": "New York City Metro is present in both."
+          },
+          {
+            "id": "fact_hazard",
+            "layer": "model",
+            "status": "pass",
+            "label": "Hazard kept (meaning)",
+            "reason": "Both describe a flash flood emergency."
+          },
+          {
+            "id": "fact_time",
+            "layer": "model",
+            "status": "pass",
+            "label": "Times kept (meaning)",
+            "reason": "The time from the original is in the back-translation.",
+            "detail": {
+              "times": [
+                "1130 PM"
+              ]
+            }
+          },
+          {
+            "id": "fact_numbers",
+            "layer": "model",
+            "status": "pass",
+            "label": "Numbers kept (meaning)",
+            "reason": "The number from the original is in the back-translation.",
+            "detail": {
+              "expected": [
+                "1130"
+              ]
+            }
+          },
+          {
+            "id": "no_added_instruction",
+            "layer": "model",
+            "status": "pass",
+            "label": "No added instructions",
+            "reason": "The check contains no action that is not in the source; the actions are paraphrases or the same exceptions.",
+            "detail": {
+              "added": []
+            }
+          }
+        ],
+        "candidateText": "জরুরি সতর্কতা New York City Metro এলাকায়। আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান! ১১৩০ PM EDT পর্যন্ত। বন্যা বা evacuation order থেকে না পালালে ভ্রমণ করবেন না। প্লাবিত রাস্তায় গাড়ি চালাবেন না, ঘুরে দাঁড়ান।",
+        "textHash": "faf13ab221be22cd2e3802ee36b8305ab18d7644fc6573a68da03ab2adaeafcf",
+        "languageCode": "bn",
+        "format": "radio",
+        "alertId": "demo-ida-nyc-2021",
+        "alertVersion": "2021-09-02T01:28:00Z",
+        "sourceFacts": {
+          "hazard": "flash flood emergency",
+          "locations": [
+            "New York City Metro"
+          ],
+          "actions": [
+            {
+              "verb": "seek",
+              "object": "higher ground now",
+              "negated": false
+            },
+            {
+              "verb": "move",
+              "object": "to higher ground now",
+              "negated": false
+            },
+            {
+              "verb": "travel",
+              "object": "unless fleeing an area subject to flooding or under an evacuation order",
+              "negated": true
+            },
+            {
+              "verb": "turn",
+              "object": "around",
+              "negated": false
+            },
+            {
+              "verb": "drive",
+              "object": "into flood water",
+              "negated": true
+            }
+          ],
+          "directions": [
+            "higher ground",
+            "to higher ground"
+          ],
+          "times": [
+            "now",
+            "Until 1130 PM EDT"
+          ],
+          "numbers": [
+            "1130"
+          ]
+        },
+        "backTranslation": "Emergency warning in the New York City Metro area. Flash flood. Go to higher ground immediately! Until 1130 PM EDT. Do not travel unless you are fleeing flood or evacuation order. Do not drive on flooded roads, turn around.",
+        "backFacts": {
+          "hazard": "flash flood emergency",
+          "locations": [
+            "New York City Metro"
+          ],
+          "actions": [
+            {
+              "verb": "go",
+              "object": "to higher ground immediately",
+              "negated": false
+            },
+            {
+              "verb": "travel",
+              "object": "unless fleeing flood or evacuation order",
+              "negated": true
+            },
+            {
+              "verb": "drive",
+              "object": "on flooded roads",
+              "negated": true
+            },
+            {
+              "verb": "turn",
+              "object": "around",
+              "negated": false
+            }
+          ],
+          "directions": [
+            "higher ground",
+            "turn around"
+          ],
+          "times": [
+            "immediately",
+            "until 1130 PM EDT"
+          ],
+          "numbers": [
+            "১১৩০"
+          ]
+        },
+        "charCount": {
+          "graphemes": 145,
+          "codeUnits": 210,
+          "words": 34,
+          "encoding": "UCS2",
+          "smsSegments": 4,
+          "limit": 30,
+          "unit": "seconds",
+          "measured": 13.6,
+          "overBy": 0
+        },
+        "modelIds": {
+          "generator": "gemini-3.5-flash-lite",
+          "verifier": "claude:claude-sonnet-5-5",
+          "extractor": "claude:claude-sonnet-5-5"
+        },
+        "token": null,
+        "checkedAt": "2026-12-13T15:17:57.507Z",
+        "cached": false,
+        "precomputed": false,
+        "factMatches": [
+          {
+            "category": "hazard",
+            "source": "flash flood emergency",
+            "back": "flash flood emergency",
+            "status": "exact"
+          },
+          {
+            "category": "location",
+            "source": "New York City Metro",
+            "back": "New York City Metro",
+            "status": "exact"
+          },
+          {
+            "category": "action",
+            "source": "seek higher ground now",
+            "back": "go to higher ground immediately",
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "action",
+            "source": "move to higher ground now",
+            "back": null,
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "action",
+            "source": "do not travel unless fleeing an area subject to flooding or under an evacuation order",
+            "back": "do not travel unless fleeing flood or evacuation order",
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "action",
+            "source": "turn around",
+            "back": "turn around",
+            "status": "exact"
+          },
+          {
+            "category": "action",
+            "source": "do not drive into flood water",
+            "back": "do not drive on flooded roads",
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "direction",
+            "source": "higher ground",
+            "back": "higher ground",
+            "status": "exact"
+          },
+          {
+            "category": "direction",
+            "source": "to higher ground",
+            "back": "turn around",
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "time",
+            "source": "now",
+            "back": null,
+            "status": "mismatch"
+          },
+          {
+            "category": "time",
+            "source": "Until 1130 PM EDT",
+            "back": "until 1130 PM EDT",
+            "status": "exact"
+          },
+          {
+            "category": "number",
+            "source": "1130",
+            "back": null,
+            "status": "accepted_paraphrase"
+          }
+        ],
+        "blockedBy": []
+      },
+      "feedbackGiven": [
+        "Protective action kept: The travel exception is changed: the source says do not travel unless fleeing flooding or under an evacuation order, while the check says do not travel if there is no flood or evacuation order, which does not clearly mean the same thing."
       ]
     }
   ],
   "final": {
-    "contractVersion": 4,
-    "status": "failed",
+    "contractVersion": 5,
+    "status": "passed_automated",
     "rulesOnlyStatus": "passed_automated",
     "checks": [
       {
@@ -1155,16 +1405,16 @@
         "layer": "rule",
         "status": "pass",
         "label": "Fits the limit",
-        "reason": "This text is 13.2 seconds (estimated); the limit for a 30-second radio script is 30.",
+        "reason": "This text is 13.6 seconds (estimated); the limit for a 30-second radio script is 30.",
         "detail": {
-          "graphemes": 132,
-          "codeUnits": 197,
-          "words": 33,
+          "graphemes": 145,
+          "codeUnits": 210,
+          "words": 34,
           "encoding": "UCS2",
-          "smsSegments": 3,
+          "smsSegments": 4,
           "limit": 30,
           "unit": "seconds",
-          "measured": 13.2,
+          "measured": 13.6,
           "overBy": 0
         }
       },
@@ -1187,7 +1437,7 @@
         "reason": "100% of letters are in Bengali script.",
         "detail": {
           "share": 1,
-          "letters": 80
+          "letters": 76
         }
       },
       {
@@ -1304,21 +1554,22 @@
         "layer": "model",
         "status": "warn",
         "label": "Back-translation",
-        "reason": "Back-translated, with 3 unclear words: \"উঁচু স্থানে\" translated literally as \"higher place\" (could be read as high ground); \"ফিরে যান\" translated as \"go back\" (could also be read as turn back); \"জরুরি\" translated as \"emergency\"; it could also mean urgent",
+        "reason": "Back-translated, with 4 unclear words: \"জরুরি সতর্কতা\" translated literally as \"emergency warning\"; it could be read as the alert level \"emergency\", which is how the hazard was labelled.; \"ঘুরে দাঁড়ান\" literally means \"turn around / stand turned around\"; read as \"turn around\".; The time \"১১৩০\" uses Bengali digits and was read as 1130; the colon is absent in the text.; \"বন্যা\" (flood) before \"evac",
         "detail": {
           "uncertainties": [
-            "\"উঁচু স্থানে\" translated literally as \"higher place\" (could be read as high ground)",
-            "\"ফিরে যান\" translated as \"go back\" (could also be read as turn back)",
-            "\"জরুরি\" translated as \"emergency\"; it could also mean urgent"
+            "\"জরুরি সতর্কতা\" translated literally as \"emergency warning\"; it could be read as the alert level \"emergency\", which is how the hazard was labelled.",
+            "\"ঘুরে দাঁড়ান\" literally means \"turn around / stand turned around\"; read as \"turn around\".",
+            "The time \"১১৩০\" uses Bengali digits and was read as 1130; the colon is absent in the text.",
+            "\"বন্যা\" (flood) before \"evacuation order\" is ambiguous between \"flood\" and \"flooding\"."
           ]
         }
       },
       {
         "id": "fact_protective_action",
         "layer": "model",
-        "status": "fail",
+        "status": "pass",
         "label": "Protective action kept",
-        "reason": "The source says to seek higher ground, not travel unless fleeing flooding or under an evacuation order, turn around, and not drive into flood water; the check keeps most of this but drops the evacuation order exception and changes 'turn around' to 'go back', which is close but the evacuation-order condition is lost.</br>"
+        "reason": "All source actions (go to higher ground now, don't travel unless fleeing, turn around, don't drive into flood water) appear in the check, with 'on flooded roads' being a close paraphrase of 'into flood water'."
       },
       {
         "id": "fact_negation",
@@ -1332,7 +1583,7 @@
             "drive into flood water"
           ],
           "back": [
-            "travel until 1130 PM EDT unless fleeing from flooded area",
+            "travel unless fleeing flood or evacuation order",
             "drive on flooded roads"
           ]
         }
@@ -1342,21 +1593,21 @@
         "layer": "model",
         "status": "pass",
         "label": "Direction kept (meaning)",
-        "reason": "Higher ground stays as a higher place, and no direction is reversed; 'go back' is a reasonable paraphrase of 'turn around'.</br>"
+        "reason": "Both say to go to higher ground, and no direction was reversed or changed."
       },
       {
         "id": "fact_location",
         "layer": "model",
         "status": "pass",
         "label": "Places kept (meaning)",
-        "reason": "New York City Metro is present in both and no place is replaced.</br>"
+        "reason": "New York City Metro is present in both."
       },
       {
         "id": "fact_hazard",
         "layer": "model",
         "status": "pass",
         "label": "Hazard kept (meaning)",
-        "reason": "Both describe a flash flood emergency.</br>"
+        "reason": "Both describe a flash flood emergency."
       },
       {
         "id": "fact_time",
@@ -1387,14 +1638,14 @@
         "layer": "model",
         "status": "pass",
         "label": "No added instructions",
-        "reason": "Every check action paraphrases a source action (go to higher place, do not travel unless fleeing, do not drive on flooded roads, turn around), so nothing new is added.",
+        "reason": "The check contains no action that is not in the source; the actions are paraphrases or the same exceptions.",
         "detail": {
           "added": []
         }
       }
     ],
-    "candidateText": "New York City Metro এলাকায় জরুরি আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান। 1130 PM EDT পর্যন্ত ভ্রমণ করবেন না, যদি না আপনি প্লাবিত এলাকা থেকে পালাচ্ছেন। প্লাবিত রাস্তায় গাড়ি চালাবেন না, ফিরে যান।",
-    "textHash": "7f56b63fca2084c30b91914d503956b257744835037ed8d9b21f27a5b1569184",
+    "candidateText": "জরুরি সতর্কতা New York City Metro এলাকায়। আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান! ১১৩০ PM EDT পর্যন্ত। বন্যা বা evacuation order থেকে না পালালে ভ্রমণ করবেন না। প্লাবিত রাস্তায় গাড়ি চালাবেন না, ঘুরে দাঁড়ান।",
+    "textHash": "faf13ab221be22cd2e3802ee36b8305ab18d7644fc6573a68da03ab2adaeafcf",
     "languageCode": "bn",
     "format": "radio",
     "alertId": "demo-ida-nyc-2021",
@@ -1437,14 +1688,13 @@
       ],
       "times": [
         "now",
-        "Until 1130 PM EDT",
-        "now"
+        "Until 1130 PM EDT"
       ],
       "numbers": [
         "1130"
       ]
     },
-    "backTranslation": "Emergency flash flood in the New York City Metro area. Go to higher place immediately. Do not travel until 1130 PM EDT, unless you are fleeing from the flooded area. Do not drive on flooded roads, go back.",
+    "backTranslation": "Emergency warning in the New York City Metro area. Flash flood. Go to higher ground immediately! Until 1130 PM EDT. Do not travel unless you are fleeing flood or evacuation order. Do not drive on flooded roads, turn around.",
     "backFacts": {
       "hazard": "flash flood emergency",
       "locations": [
@@ -1453,12 +1703,12 @@
       "actions": [
         {
           "verb": "go",
-          "object": "to higher place",
+          "object": "to higher ground immediately",
           "negated": false
         },
         {
           "verb": "travel",
-          "object": "until 1130 PM EDT unless fleeing from flooded area",
+          "object": "unless fleeing flood or evacuation order",
           "negated": true
         },
         {
@@ -1467,32 +1717,32 @@
           "negated": true
         },
         {
-          "verb": "go",
-          "object": "back",
+          "verb": "turn",
+          "object": "around",
           "negated": false
         }
       ],
       "directions": [
-        "higher place",
-        "back"
+        "higher ground",
+        "turn around"
       ],
       "times": [
         "immediately",
         "until 1130 PM EDT"
       ],
       "numbers": [
-        "1130"
+        "১১৩০"
       ]
     },
     "charCount": {
-      "graphemes": 132,
-      "codeUnits": 197,
-      "words": 33,
+      "graphemes": 145,
+      "codeUnits": 210,
+      "words": 34,
       "encoding": "UCS2",
-      "smsSegments": 3,
+      "smsSegments": 4,
       "limit": 30,
       "unit": "seconds",
-      "measured": 13.2,
+      "measured": 13.6,
       "overBy": 0
     },
     "modelIds": {
@@ -1501,22 +1751,97 @@
       "extractor": "claude:claude-sonnet-5-5"
     },
     "token": null,
-    "checkedAt": "2026-12-13T14:33:35.834Z",
+    "checkedAt": "2026-12-13T15:17:57.507Z",
     "cached": false,
-    "precomputed": false
+    "precomputed": false,
+    "factMatches": [
+      {
+        "category": "hazard",
+        "source": "flash flood emergency",
+        "back": "flash flood emergency",
+        "status": "exact"
+      },
+      {
+        "category": "location",
+        "source": "New York City Metro",
+        "back": "New York City Metro",
+        "status": "exact"
+      },
+      {
+        "category": "action",
+        "source": "seek higher ground now",
+        "back": "go to higher ground immediately",
+        "status": "accepted_paraphrase"
+      },
+      {
+        "category": "action",
+        "source": "move to higher ground now",
+        "back": null,
+        "status": "accepted_paraphrase"
+      },
+      {
+        "category": "action",
+        "source": "do not travel unless fleeing an area subject to flooding or under an evacuation order",
+        "back": "do not travel unless fleeing flood or evacuation order",
+        "status": "accepted_paraphrase"
+      },
+      {
+        "category": "action",
+        "source": "turn around",
+        "back": "turn around",
+        "status": "exact"
+      },
+      {
+        "category": "action",
+        "source": "do not drive into flood water",
+        "back": "do not drive on flooded roads",
+        "status": "accepted_paraphrase"
+      },
+      {
+        "category": "direction",
+        "source": "higher ground",
+        "back": "higher ground",
+        "status": "exact"
+      },
+      {
+        "category": "direction",
+        "source": "to higher ground",
+        "back": "turn around",
+        "status": "accepted_paraphrase"
+      },
+      {
+        "category": "time",
+        "source": "now",
+        "back": null,
+        "status": "mismatch"
+      },
+      {
+        "category": "time",
+        "source": "Until 1130 PM EDT",
+        "back": "until 1130 PM EDT",
+        "status": "exact"
+      },
+      {
+        "category": "number",
+        "source": "1130",
+        "back": null,
+        "status": "accepted_paraphrase"
+      }
+    ],
+    "blockedBy": []
   },
   "trimReport": {
     "kept": [
+      "protective_action",
       "hazard",
       "location",
-      "protective_action",
       "direction",
-      "timing",
       "negation",
+      "timing",
       "context"
     ],
     "dropped": [],
     "note": ""
   },
-  "note": "Precomputed on 2026-12-13T14:32:03.917Z with generator gemini-3.5-flash-lite, verifier claude:claude-sonnet-5-5, extractor claude:claude-sonnet-5-5, 3 attempt(s). Model output not edited."
+  "note": "Precomputed on 2026-12-13T15:16:20.290Z with generator gemini-3.5-flash-lite, verifier claude:claude-sonnet-5-5, extractor claude:claude-sonnet-5-5, 3 attempt(s). Model output not edited."
 }

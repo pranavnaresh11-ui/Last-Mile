@@ -11,7 +11,8 @@
 
 ## Live Demo
 
-- **Production URL:** https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app
+- **Production URL:** https://lastmile-alerts.vercel.app
+- **Backup URL:** https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app (may lag behind main)
 - **Demo Mode (no login, no API key required):** Opens directly to a real, labeled **DEMO DATA** historical replay of the **September 1, 2021 Hurricane Ida New York City Flash Flood Emergency** (`demo-ida-nyc-2021`), with real National Weather Service warning polygon, Census ACS 2020–2024 tract impact estimates, and verification checks.
 
 ---
@@ -125,7 +126,19 @@ Full citations and access dates are recorded in [`content/SOURCES.md`](content/S
 
 ## Measured Test-Lab Results
 
-- **Status:** *Not yet measured — the seeded-corruption harness (`B-009`) will populate `data/metrics/verification-metrics.json` once the verification gate (`C3`) is complete. Exact measured numbers, 95% Wilson confidence intervals, rules-only vs. full-gate ablation, false alarms, and every missed case will be copied directly from that file in task `B-016`.*
+- **Run:** `B-009`, 2026-12-13 (run at commit `ee70564`, results in `data/metrics/verification-metrics.json`, cases in `data/harness/cases-{vi,bn}.json`). Writer `gemini-3.5-flash-lite`; checker pinned to `claude:claude-sonnet-5-5`; prompts `p2-2026-12-13`; seed 13; up to 80 planted errors per language. Rates come with 95% Wilson confidence intervals.
+
+| | Vietnamese (answer key: official FCC human translations) | Bengali (answer key: AI drafts that passed, not human-reviewed) |
+|---|---|---|
+| **Planted errors caught, full gate** | **79 / 80 = 98.8%** (93.3–99.8%) | **37 / 37 = 100%** (90.6–100%) |
+| Planted errors caught, rules only | 79 / 80 = 98.8% (93.3–99.8%) | 36 / 37 = 97.3% (86.2–99.5%) |
+| **Clean texts wrongly blocked, full gate** | **12 / 18 = 66.7%** (43.7–83.7%) | **0 / 9 = 0%** (0–29.9%) |
+| Clean texts wrongly blocked, rules only | 8 / 18 = 44.4% (24.6–66.3%) | 0 / 9 = 0% (0–29.9%) |
+
+- **Every miss is listed:** the single Vietnamese miss is a removed negation in the 911-outage alert (`vi:911_outage_alert:remove_negation`); Bengali had no full-gate misses (the rules alone missed one changed location, Queens County to Kings County, which the AI check caught). Details per case are in the cases files.
+- **Why so many Vietnamese false alarms:** most are the character-limit rule. The official FCC Vietnamese templates are longer than a 360-character phone alert, so the gate (correctly, by its rules) refuses them as phone-alert text. That is a finding about the templates, not proof they are wrong translations.
+- **Gate changed after this run:** B-009 was measured with the model comparator deciding the hazard check. Since 10:27 ET the shipped gate decides hazard equivalence from the sourced glossary when it can (`DETERMINISTIC_HAZARD = true`). This did not change any of the 26 stored demo verdicts, but these numbers describe the gate as it was when measured.
+- **Small samples:** 18 and 9 clean texts give wide intervals; treat these as an honest first measurement, not a guarantee.
 - **What the harness measures:** How often the gate blocks 8 classes of seeded errors planted into real alert translations (`remove_negation`, `reverse_direction`, `change_location`, `change_time`, `change_number`, `remove_action`, `change_hazard`, `wrong_hazard_transplant`), and how often it wrongly blocks clean translations. It does not measure how often real translators make mistakes.
 
 ---

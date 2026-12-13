@@ -21,12 +21,12 @@
 ## Lane A (Engine — Hari)
 
 - **Checkpoints (Lane A only):** `c0-scaffold` done | `c1-stubs` done (deploy waits on H-1) | `c2-data` done 01:08 (local) | `c3-gate` done 02:21 | `c4-core` done 09:42 | `c6-freeze` cancelled (Hari 09:25: no freeze)
-- **Current task:** A-013 production deploy (needs Vercel env vars + redeploy), A-018 fixes
+- **Current task:** waiting for the R-B-9 polish handoff (~12:00); R-010 fixes as filed
 - **Done:** A-000, A-001 (Pranav pre-split), A-002, A-004 + A-005 (re-verified), A-006, A-007, A-008 (01:50), A-009 (01:59), install fix (02:12), A-010 (02:21 gate live), A-017 (02:21 FCC translator), A-011 (02:59 export + UpdateLock), A-014 (03:05 county fallback + gap summary; flag flip waits on Lane B test pin), Groq verifier (03:21, C-B-10, contract v4), A-018 coverage warning wording (03:38), A-016 (04:17 channel formats), A-015 (04:17 households), A-012 (04:17 precompute: bn 360+radio pass, 6 honest fails)
-- **Next:** verify production after redeploy -> C4; A-018 judge-test fixes; flip countyFallback after Lane B pins its test
-- **Blockers:** Vercel Production env vars + redeploy (VERIFY_SIGNING_SECRET, NWS_USER_AGENT, GEMINI_API_KEY, ANTHROPIC_API_KEY) for C4.
-- **Notes:** Claude Sonnet 5.5 checker live (09:35 smoke ok). Prompts p2. Demo data re-run on Claude: vi-wea360 + vi-radio pass, 6 honest non-passes. No freeze (Hari).
-- **Last updated:** 2026-12-13 09:42 ET
+- **Next:** R-B-9 polish at Lane B handoff; R-A-5 decision (deterministic hazard); countyFallback flip after Lane B pin
+- **Blockers:** Vercel deploy rate limit (R-B-19, Pranav) blocks new deploys; Lane A batches pushes.
+- **Notes:** Contract v6 (factMatches, blockedBy, units level/countLabel). O-1 provider order + 429 fallback (R-B-3). Demo run 2 served (10:18); run 1 kept.
+- **Last updated:** 2026-12-13 10:27 ET
 <!-- LANE-A-END -->
 
 ---

@@ -244,3 +244,35 @@ DONE R-B-4 items 5 and 6 (Lane A side) 10:00 ET: this push. Items 1, 2 and 3 are
 - R-A-3 For Lane B: src/app/layout.tsx:13 metadata still says "publishes how often its own checks miss". Match copy.ts: "will publish how often its own checks miss (test run pending)". src/features/alert/labels.ts:10 shows "Census table C16001 ..." to users: plain words, e.g. "Census language table (broad language groups only)".
 - R-A-4 For Research: content/copy/method.md:27 "We publish our misses" -> "We will publish every miss; test run pending". method.md:12/31, readme-draft.md and submission.md:29: model wording per O-1 (Gemini writes; gpt-oss-120b on Groq checks; Claude Sonnet 5.5 fallback; test numbers from Claude Sonnet 5.5). method.md:13: HMAC/UpdateLock -> plain words.
 Files involved: src/contracts/version.ts, src/contracts/impact.ts, src/core/geo/impact.ts, src/core/geo/resolve.ts, src/contracts/copy.ts
+
+## 10:18 ET [CONTRACT-CHANGE] v6 + DONE R-B-13, R-B-5; ACKs; R-A-5; story change for Research
+ACK R-B-10 10:18 ET (noted late: see the disclosure below)
+ACK R-B-13 10:18 ET
+ACK R-B-16 10:18 ET (reduced to the map screen per the 10:08 rebalance)
+ACK R-B-19 10:18 ET (Lane A is batching pushes; this is one push for all of the below)
+DONE R-B-13 10:18 ET: this push. Field names (all optional, additive):
+  (a) GateResult.factMatches: Array<{category: "hazard"|"location"|"action"|"direction"|"time"|"number"; source: string; back: string|null; status: "exact"|"accepted_paraphrase"|"mismatch"}>, one entry per source fact in order. Times are exact when the clock time is the same ("1130 PM EDT" = "until 11:30 PM EDT").
+  (b) /api/impact/units: feature properties.level "tract"|"county" (county clipped to the polygon) + ImpactUnitsResponse.countLabel (v5, 9fa5d94).
+  (c) GateResult.blockedBy: Array<{checkId: string|null; code: "source_has_instruction"|"check_failed"|"model_check_not_run"|"needs_human_warning"}>. [] when passed_automated. Also recomputed when demo results are served.
+DONE R-B-5 10:18 ET: this push. Run 2 of the demo precompute, pinned to claude:claude-sonnet-5-5, covers all 8 phone/radio combos + the vi and bn flyers (now served; the flyer tab no longer needs the "not precomputed" label). Served results:
+  vi-wea360 passed, vi-radio passed, vi-flyer passed, vi-wea90 failed (char_limit, glossary), vi-sms failed.
+  bn-wea360 passed, bn-radio passed, bn-flyer passed, bn-wea90 failed, bn-sms failed (negation_marker, must_preserve, fact_protective_action, fact_negation).
+  Run 1 (09:35: bn failed in every format) is kept in data/demo/compose/superseded/p2-run1/ with a comparison table. The writer model is not deterministic. Run 2 was started for R-B-5 and factMatches before its outcome was known. Both runs stay public.
+- R-A-5 For Lane B: decide whether to switch on the deterministic hazard verdict (R-B-4 item 1, merged OFF as src/core/gate/model.ts DETERMINISTIC_HAZARD = false). ON gives the same "sudden flood" verdict on every bn format, but changes verdicts versus the B-009 numbers, so it needs a B-009 re-run. Lane A recommends OFF for today.
+- R-A-6 For Research: the demo story changed again. In the served run 2, Bengali PASSES at 360, radio and flyer, and is blocked at 90 chars and SMS. Vietnamese passes at 360, radio and flyer. The earlier "Bengali blocked in every format" is run 1. Honest video line: "the same pipeline gave different drafts on two runs; the gate blocked the ones that dropped 'turn around'". Never hard-code which language passes (R-B-11).
+Disclosure (R-B-10): R-B-4 item 3 (9fa5d94, about 10:03) changed the gate location rule while B-009 was running. It only affects candidates that list counties instead of the place name (FCC template path), and your run used its own checkout. R-B-3 (same push) changes only the recorded model id and the fallback. Pinned runs are unchanged.
+Files involved: src/contracts/gate.ts, src/contracts/version.ts, src/core/gate/status.ts, src/core/gate/factMatch.ts, src/core/gate/model.ts, data/demo/compose/**, scripts/demo/precompute.ts
+
+## 10:27 ET [ACK/DONE] Lane A catch-up (Hari 10:35)
+ACK R-B-10 10:27 ET
+DONE R-B-10 10:27 ET: the freeze is lifted (B-009 DONE 9ded61f).
+ACK R-B-13 10:27 ET
+DONE R-B-13 10:27 ET: 6c7a131 (field names in my 10:18 entry). (a) GateResult.factMatches, (b) units properties.level + countLabel, (c) GateResult.blockedBy {checkId, code}.
+ACK R-B-20 handoff (10:25/10:28) 10:27 ET: the entire UI is Research's. R-B-16 is CANCELLED for Lane A; my map agent is stopped and nothing was pushed. Lane A will not touch ui/<slug>, ui/wip-* or ui/redesign.
+DONE R-B-4 10:27 ET (Lane A items 1, 2, 3, 5, 6):
+- item 1: the deterministic hazard verdict is ON (this push; src/core/gate/model.ts DETERMINISTIC_HAZARD = true). The sourced glossary/hazard family decides fact_hazard when it can; otherwise the comparator decides. Checked against every served demo attempt (26 attempts, no new model calls): 0 verdict changes, all exact "flash flood emergency". So no re-precompute and no demo change. B-009 was measured before this switch; it affects only cases where glossary data settles the hazard.
+- item 2 (factMatches, 6c7a131), item 3 (FCC county list, 9fa5d94), item 5 (units level/countLabel, 9fa5d94), item 6 (copy per O-1, 9fa5d94).
+- item 4 = R-B-5: DONE 6c7a131 (run 2).
+R-A-5 resolved: Hari decided ON (freeze lifted).
+Lane B: please redeploy main after this push to https://lastmile-alerts.vercel.app (served demo verdicts are unchanged; new optional fields: factMatches, blockedBy, units level, countLabel).
+Next for Lane A: R-B-9 polish after Research's "[HANDOFF] ui/redesign ready for polish"; R-010 fixes as filed.

@@ -1,13 +1,13 @@
 {
-  "contractVersion": 4,
+  "contractVersion": 5,
   "translator": "llm",
   "status": "passed_automated",
   "attempts": [
     {
       "attempt": 1,
-      "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét cho New York City Metro. Di chuyển đến vùng đất cao ngay. Đến 1130 PM EDT. Không di chuyển trừ khi sơ tán. Quay lại, đừng chết đuối.",
+      "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét cho New York City Metro. Lập tức di chuyển đến vùng đất cao! Đến 1130 PM EDT. Không di chuyển trừ khi sơ tán. Quay lại, đừng chết đuối.",
       "gate": {
-        "contractVersion": 4,
+        "contractVersion": 5,
         "status": "failed",
         "rulesOnlyStatus": "failed",
         "checks": [
@@ -26,16 +26,16 @@
             "layer": "rule",
             "status": "pass",
             "label": "Fits the limit",
-            "reason": "This text is 160 characters; the limit for a 360-character phone alert is 360.",
+            "reason": "This text is 163 characters; the limit for a 360-character phone alert is 360.",
             "detail": {
-              "graphemes": 160,
-              "codeUnits": 160,
-              "words": 34,
+              "graphemes": 163,
+              "codeUnits": 163,
+              "words": 35,
               "encoding": "UCS2",
               "smsSegments": 3,
               "limit": 360,
               "unit": "characters",
-              "measured": 160,
+              "measured": 163,
               "overBy": 0
             }
           },
@@ -58,7 +58,7 @@
             "reason": "100% of letters are in Latin script.",
             "detail": {
               "share": 1,
-              "letters": 117
+              "letters": 119
             }
           },
           {
@@ -181,13 +181,13 @@
             "layer": "model",
             "status": "warn",
             "label": "Back-translation",
-            "reason": "Back-translated, with 4 unclear words: \"Di chuyển\" rendered as both \"move\" and \"travel\" depending on context; \"Quay lại\" rendered as \"turn back\"; could also be read as \"go back\"; \"vùng đất cao\" translated literally as \"high ground\" (literally \"high land area\"); The slogan \"đừng chết đuối\" literally means \"do not drown\"; the drive/flood water action is inferred from the slogan rule, not stated in t",
+            "reason": "Back-translated, with 4 unclear words: \"TÌNH TRẠNG KHẨN CẤP\" read literally as 'emergency state/situation'; taken as the alert level 'emergency'; \"vùng đất cao\" read literally as 'high land area'; \"sơ tán\" read as 'evacuate'; \"đừng chết đuối\" is literally 'do not drown'; per slogan rule mapped to a negated drive action, though the message does not mention driving or flood water",
             "detail": {
               "uncertainties": [
-                "\"Di chuyển\" rendered as both \"move\" and \"travel\" depending on context",
-                "\"Quay lại\" rendered as \"turn back\"; could also be read as \"go back\"",
-                "\"vùng đất cao\" translated literally as \"high ground\" (literally \"high land area\")",
-                "The slogan \"đừng chết đuối\" literally means \"do not drown\"; the drive/flood water action is inferred from the slogan rule, not stated in the text"
+                "\"TÌNH TRẠNG KHẨN CẤP\" read literally as 'emergency state/situation'; taken as the alert level 'emergency'",
+                "\"vùng đất cao\" read literally as 'high land area'",
+                "\"sơ tán\" read as 'evacuate'",
+                "\"đừng chết đuối\" is literally 'do not drown'; per slogan rule mapped to a negated drive action, though the message does not mention driving or flood water"
               ]
             }
           },
@@ -196,7 +196,7 @@
             "layer": "model",
             "status": "pass",
             "label": "Protective action kept",
-            "reason": "All source actions (seek/move to higher ground now, don't travel unless fleeing, turn around, don't drive into flood water) appear in the check with the same meaning."
+            "reason": "All source actions (seek/move to higher ground, don't travel unless fleeing flooding or evacuating, turn around, don't drive into flood water) appear in the check with the same meaning.'Travel' became 'move' with a slightly shorter exception, but the meaning is kept.'Seek' and 'move' to higher ground are merged into one.'Turn back' equals 'turn around'.'High land' equals higher ground.'Seek higher ground' is covered by 'move to high land'.'Unless evacuating' covers the evacuation exception, though the 'fleeing flooded area' part is dropped, which is minor."
           },
           {
             "id": "fact_negation",
@@ -210,7 +210,7 @@
                 "drive into flood water"
               ],
               "back": [
-                "travel unless evacuating",
+                "move unless evacuating",
                 "drive into flood water"
               ]
             }
@@ -220,14 +220,14 @@
             "layer": "model",
             "status": "pass",
             "label": "Direction kept (meaning)",
-            "reason": "Both say to go to higher ground; 'high ground' is the same as 'higher ground' and nothing is reversed."
+            "reason": "'High land' means the same as 'higher ground', so the upward direction is not changed."
           },
           {
             "id": "fact_location",
             "layer": "model",
             "status": "pass",
             "label": "Places kept (meaning)",
-            "reason": "New York City Metro is present in both and no place was changed."
+            "reason": "New York City Metro is present in both and nothing is replaced."
           },
           {
             "id": "fact_hazard",
@@ -265,14 +265,14 @@
             "layer": "model",
             "status": "pass",
             "label": "No added instructions",
-            "reason": "The check adds no new action; 'unless evacuating' and 'turn back' are paraphrases of the source exception and 'turn around'.",
+            "reason": "The check contains no action that is not in the source; every instruction is a paraphrase of a source action.",
             "detail": {
               "added": []
             }
           }
         ],
-        "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét cho New York City Metro. Di chuyển đến vùng đất cao ngay. Đến 1130 PM EDT. Không di chuyển trừ khi sơ tán. Quay lại, đừng chết đuối.",
-        "textHash": "9340115d7cc97703c6d3f0d8bb9b6ae80bbd11f692d7cf33c3ab76464f27825b",
+        "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét cho New York City Metro. Lập tức di chuyển đến vùng đất cao! Đến 1130 PM EDT. Không di chuyển trừ khi sơ tán. Quay lại, đừng chết đuối.",
+        "textHash": "586e6c211b49ca6a706268943e604620635211f27d9ac530db0fbd255350e9dd",
         "languageCode": "vi",
         "format": "wea360",
         "alertId": "demo-ida-nyc-2021",
@@ -314,7 +314,6 @@
             "to higher ground"
           ],
           "times": [
-            "now",
             "Until 1130 PM EDT",
             "now"
           ],
@@ -322,7 +321,7 @@
             "1130"
           ]
         },
-        "backTranslation": "FLASH FLOOD EMERGENCY for New York City Metro. Move to high ground immediately. Until 1130 PM EDT. Do not travel unless evacuating. Turn back, do not drown.",
+        "backTranslation": "EMERGENCY STATE flash flood for New York City Metro. Immediately move to high land area! Until 1130 PM EDT. Do not move unless evacuating. Turn back, do not drown.",
         "backFacts": {
           "hazard": "flash flood emergency",
           "locations": [
@@ -331,11 +330,11 @@
           "actions": [
             {
               "verb": "move",
-              "object": "to high ground immediately",
+              "object": "to high land",
               "negated": false
             },
             {
-              "verb": "travel",
+              "verb": "move",
               "object": "unless evacuating",
               "negated": true
             },
@@ -351,7 +350,7 @@
             }
           ],
           "directions": [
-            "high ground"
+            "high land"
           ],
           "times": [
             "Until 1130 PM EDT"
@@ -361,14 +360,14 @@
           ]
         },
         "charCount": {
-          "graphemes": 160,
-          "codeUnits": 160,
-          "words": 34,
+          "graphemes": 163,
+          "codeUnits": 163,
+          "words": 35,
           "encoding": "UCS2",
           "smsSegments": 3,
           "limit": 360,
           "unit": "characters",
-          "measured": 160,
+          "measured": 163,
           "overBy": 0
         },
         "modelIds": {
@@ -377,399 +376,97 @@
           "extractor": "claude:claude-sonnet-5-5"
         },
         "token": null,
-        "checkedAt": "2026-12-13T14:33:42.460Z",
+        "checkedAt": "2026-12-13T15:14:19.888Z",
         "cached": false,
-        "precomputed": false
+        "precomputed": false,
+        "factMatches": [
+          {
+            "category": "hazard",
+            "source": "flash flood emergency",
+            "back": "flash flood emergency",
+            "status": "exact"
+          },
+          {
+            "category": "location",
+            "source": "New York City Metro",
+            "back": "New York City Metro",
+            "status": "exact"
+          },
+          {
+            "category": "action",
+            "source": "seek higher ground now",
+            "back": null,
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "action",
+            "source": "move to higher ground now",
+            "back": "move to high land",
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "action",
+            "source": "do not travel unless fleeing an area subject to flooding or under an evacuation order",
+            "back": "do not move unless evacuating",
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "action",
+            "source": "turn around",
+            "back": "turn back",
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "action",
+            "source": "do not drive into flood water",
+            "back": "do not drive into flood water",
+            "status": "exact"
+          },
+          {
+            "category": "direction",
+            "source": "higher ground",
+            "back": null,
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "direction",
+            "source": "to higher ground",
+            "back": null,
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "time",
+            "source": "Until 1130 PM EDT",
+            "back": "Until 1130 PM EDT",
+            "status": "exact"
+          },
+          {
+            "category": "time",
+            "source": "now",
+            "back": null,
+            "status": "mismatch"
+          },
+          {
+            "category": "number",
+            "source": "1130",
+            "back": "1130",
+            "status": "exact"
+          }
+        ],
+        "blockedBy": [
+          {
+            "checkId": "glossary",
+            "code": "check_failed"
+          }
+        ]
       },
       "feedbackGiven": []
     },
     {
       "attempt": 2,
-      "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét cho New York City Metro. Di chuyển đến vùng đất cao ngay. Đến 1130 PM EDT. Không di chuyển trừ khi rời khỏi vùng ngập. Quay lại, đừng chết đuối.",
+      "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét cho New York City Metro. Di chuyển đến vùng đất cao! Đến 1130 PM EDT. Không di chuyển trừ khi rời khỏi khu vực ngập lụt hoặc sơ tán. Quay lại, đừng chết đuối.",
       "gate": {
-        "contractVersion": 4,
-        "status": "failed",
-        "rulesOnlyStatus": "failed",
-        "checks": [
-          {
-            "id": "source_has_instruction",
-            "layer": "source",
-            "status": "pass",
-            "label": "Original has an action",
-            "reason": "The original tells people what to do (from the extracted facts).",
-            "detail": {
-              "method": "facts"
-            }
-          },
-          {
-            "id": "char_limit",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Fits the limit",
-            "reason": "This text is 172 characters; the limit for a 360-character phone alert is 360.",
-            "detail": {
-              "graphemes": 172,
-              "codeUnits": 172,
-              "words": 36,
-              "encoding": "UCS2",
-              "smsSegments": 3,
-              "limit": 360,
-              "unit": "characters",
-              "measured": 172,
-              "overBy": 0
-            }
-          },
-          {
-            "id": "encoding",
-            "layer": "rule",
-            "status": "warn",
-            "label": "Safe characters",
-            "reason": "No hidden or broken characters. This text needs UCS-2 encoding, which lowers SMS capacity (70 characters per segment instead of 160).",
-            "detail": {
-              "encoding": "UCS2",
-              "joinersAllowed": false
-            }
-          },
-          {
-            "id": "script",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Right writing system",
-            "reason": "100% of letters are in Latin script.",
-            "detail": {
-              "share": 1,
-              "letters": 127
-            }
-          },
-          {
-            "id": "numbers",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Numbers match",
-            "reason": "The number from the original is present.",
-            "detail": {
-              "expected": [
-                "1130"
-              ]
-            }
-          },
-          {
-            "id": "times",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Times match",
-            "reason": "The time from the original is present.",
-            "detail": {
-              "times": [
-                "1130 PM"
-              ]
-            }
-          },
-          {
-            "id": "location",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Places kept",
-            "reason": "The place name from the original is kept: New York City Metro.",
-            "detail": {
-              "expected": [
-                "New York City Metro"
-              ]
-            }
-          },
-          {
-            "id": "negation_marker",
-            "layer": "rule",
-            "status": "pass",
-            "label": "\"Do not\" kept",
-            "reason": "The original has 2 \"do not\" instructions; this text has 2 negation word(s).",
-            "detail": {
-              "found": 2,
-              "required": 2
-            }
-          },
-          {
-            "id": "polarity",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Directions not flipped",
-            "reason": "1 direction kept: higher_lower.",
-            "detail": {
-              "checked": [
-                "higher_lower"
-              ]
-            }
-          },
-          {
-            "id": "hazard_term",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Hazard named",
-            "reason": "The hazard is named with the approved term.",
-            "detail": {
-              "present": [
-                "flash_flood",
-                "flood"
-              ]
-            }
-          },
-          {
-            "id": "must_preserve",
-            "layer": "rule",
-            "status": "pass",
-            "label": "Required items kept",
-            "reason": "All 5 required items for flash flood emergency are kept.",
-            "detail": {
-              "kept": [
-                "hazard_flash_flood",
-                "emergency_level",
-                "do_not_travel_or_drive",
-                "move_higher_ground",
-                "expiry_time"
-              ],
-              "skipped": []
-            }
-          },
-          {
-            "id": "glossary",
-            "layer": "rule",
-            "status": "fail",
-            "label": "Approved terms",
-            "reason": "Expected the approved term \"di tản\" for \"evacuation order\". (8 of 9 terms used.)",
-            "detail": {
-              "missing": [
-                {
-                  "key": "evacuate",
-                  "en": "evacuation order",
-                  "target": "di tản"
-                }
-              ],
-              "present": [
-                "do_not_travel",
-                "turn_around",
-                "move_higher_ground",
-                "leave_area",
-                "flash_flood",
-                "emergency",
-                "until",
-                "flood"
-              ]
-            }
-          },
-          {
-            "id": "back_translation",
-            "layer": "model",
-            "status": "warn",
-            "label": "Back-translation",
-            "reason": "Back-translated, with 3 unclear words: \"Di chuyển\" rendered as \"move\" in the first sentence and \"travel\" in the third; could be either; \"Quay lại\" rendered as \"turn back\"; \"đừng chết đuối\" literally \"do not drown\" (no mention of driving or flood water in the text); \"vùng ngập\" rendered as \"flooded area\"",
-            "detail": {
-              "uncertainties": [
-                "\"Di chuyển\" rendered as \"move\" in the first sentence and \"travel\" in the third; could be either",
-                "\"Quay lại\" rendered as \"turn back\"; \"đừng chết đuối\" literally \"do not drown\" (no mention of driving or flood water in the text)",
-                "\"vùng ngập\" rendered as \"flooded area\""
-              ]
-            }
-          },
-          {
-            "id": "fact_protective_action",
-            "layer": "model",
-            "status": "pass",
-            "label": "Protective action kept",
-            "reason": "Moving to higher ground, not traveling except to flee flooding, turning around, and not driving into flood water all appear in the check, and 'seek higher ground' is the same as 'move to high ground'."
-          },
-          {
-            "id": "fact_negation",
-            "layer": "model",
-            "status": "pass",
-            "label": "Negation kept (meaning)",
-            "reason": "All 2 \"do not\" instructions are still negated.",
-            "detail": {
-              "source": [
-                "travel unless fleeing an area subject to flooding or under an evacuation order",
-                "drive into flood water"
-              ],
-              "back": [
-                "travel unless leaving flooded area",
-                "drive into flood water"
-              ]
-            }
-          },
-          {
-            "id": "fact_direction",
-            "layer": "model",
-            "status": "pass",
-            "label": "Direction kept (meaning)",
-            "reason": "'High ground' means the same as 'higher ground', so the direction was not changed."
-          },
-          {
-            "id": "fact_location",
-            "layer": "model",
-            "status": "pass",
-            "label": "Places kept (meaning)",
-            "reason": "New York City Metro appears in both the source and the check."
-          },
-          {
-            "id": "fact_hazard",
-            "layer": "model",
-            "status": "pass",
-            "label": "Hazard kept (meaning)",
-            "reason": "Both describe a flash flood emergency."
-          },
-          {
-            "id": "fact_time",
-            "layer": "model",
-            "status": "pass",
-            "label": "Times kept (meaning)",
-            "reason": "The time from the original is in the back-translation.",
-            "detail": {
-              "times": [
-                "1130 PM"
-              ]
-            }
-          },
-          {
-            "id": "fact_numbers",
-            "layer": "model",
-            "status": "pass",
-            "label": "Numbers kept (meaning)",
-            "reason": "The number from the original is in the back-translation.",
-            "detail": {
-              "expected": [
-                "1130"
-              ]
-            }
-          },
-          {
-            "id": "no_added_instruction",
-            "layer": "model",
-            "status": "pass",
-            "label": "No added instructions",
-            "reason": "The check adds no new actions; 'turn back' paraphrases 'turn around' and the leaving-flooded-area exception is also in the source.",
-            "detail": {
-              "added": []
-            }
-          }
-        ],
-        "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét cho New York City Metro. Di chuyển đến vùng đất cao ngay. Đến 1130 PM EDT. Không di chuyển trừ khi rời khỏi vùng ngập. Quay lại, đừng chết đuối.",
-        "textHash": "43f3da4ee7d0cf19f9f0fbdf95947c52e7150fd679a44eada85061a0f6e79628",
-        "languageCode": "vi",
-        "format": "wea360",
-        "alertId": "demo-ida-nyc-2021",
-        "alertVersion": "2021-09-02T01:28:00Z",
-        "sourceFacts": {
-          "hazard": "flash flood emergency",
-          "locations": [
-            "New York City Metro"
-          ],
-          "actions": [
-            {
-              "verb": "seek",
-              "object": "higher ground now",
-              "negated": false
-            },
-            {
-              "verb": "move",
-              "object": "to higher ground now",
-              "negated": false
-            },
-            {
-              "verb": "travel",
-              "object": "unless fleeing an area subject to flooding or under an evacuation order",
-              "negated": true
-            },
-            {
-              "verb": "turn",
-              "object": "around",
-              "negated": false
-            },
-            {
-              "verb": "drive",
-              "object": "into flood water",
-              "negated": true
-            }
-          ],
-          "directions": [
-            "higher ground",
-            "to higher ground"
-          ],
-          "times": [
-            "now",
-            "Until 1130 PM EDT",
-            "now"
-          ],
-          "numbers": [
-            "1130"
-          ]
-        },
-        "backTranslation": "EMERGENCY flash flood for New York City Metro. Move to high ground now. Until 1130 PM EDT. Do not travel unless leaving the flooded area. Turn back, do not drown.",
-        "backFacts": {
-          "hazard": "flash flood emergency",
-          "locations": [
-            "New York City Metro"
-          ],
-          "actions": [
-            {
-              "verb": "move",
-              "object": "to high ground",
-              "negated": false
-            },
-            {
-              "verb": "travel",
-              "object": "unless leaving flooded area",
-              "negated": true
-            },
-            {
-              "verb": "turn",
-              "object": "back",
-              "negated": false
-            },
-            {
-              "verb": "drive",
-              "object": "into flood water",
-              "negated": true
-            }
-          ],
-          "directions": [
-            "high ground"
-          ],
-          "times": [
-            "now",
-            "Until 1130 PM EDT"
-          ],
-          "numbers": [
-            "1130"
-          ]
-        },
-        "charCount": {
-          "graphemes": 172,
-          "codeUnits": 172,
-          "words": 36,
-          "encoding": "UCS2",
-          "smsSegments": 3,
-          "limit": 360,
-          "unit": "characters",
-          "measured": 172,
-          "overBy": 0
-        },
-        "modelIds": {
-          "generator": "gemini-3.5-flash-lite",
-          "verifier": "claude:claude-sonnet-5-5",
-          "extractor": "claude:claude-sonnet-5-5"
-        },
-        "token": null,
-        "checkedAt": "2026-12-13T14:33:48.897Z",
-        "cached": false,
-        "precomputed": false
-      },
-      "feedbackGiven": [
-        "Approved terms: Expected the approved term \"rời khỏi\" for \"fleeing an area\". (8 of 9 terms used.)"
-      ]
-    },
-    {
-      "attempt": 3,
-      "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét cho New York City Metro. Di chuyển đến vùng đất cao. Đến 1130 PM EDT. Không di chuyển trừ khi bạn đang sơ tán hoặc rời khỏi vùng ngập. Quay lại, đừng chết đuối.",
-      "gate": {
-        "contractVersion": 4,
+        "contractVersion": 5,
         "status": "passed_automated",
         "rulesOnlyStatus": "passed_automated",
         "checks": [
@@ -788,16 +485,16 @@
             "layer": "rule",
             "status": "pass",
             "label": "Fits the limit",
-            "reason": "This text is 188 characters; the limit for a 360-character phone alert is 360.",
+            "reason": "This text is 186 characters; the limit for a 360-character phone alert is 360.",
             "detail": {
-              "graphemes": 188,
-              "codeUnits": 188,
+              "graphemes": 186,
+              "codeUnits": 186,
               "words": 40,
               "encoding": "UCS2",
               "smsSegments": 3,
               "limit": 360,
               "unit": "characters",
-              "measured": 188,
+              "measured": 186,
               "overBy": 0
             }
           },
@@ -820,7 +517,7 @@
             "reason": "100% of letters are in Latin script.",
             "detail": {
               "share": 1,
-              "letters": 139
+              "letters": 137
             }
           },
           {
@@ -927,8 +624,8 @@
                 "leave_area",
                 "flash_flood",
                 "emergency",
-                "until",
-                "flood"
+                "flood",
+                "until"
               ]
             }
           },
@@ -937,12 +634,12 @@
             "layer": "model",
             "status": "warn",
             "label": "Back-translation",
-            "reason": "Back-translated, with 3 unclear words: \"Quay lại, đừng chết đuối\" translated literally as \"Turn back, do not drown\"; \"drown\" is not an action, so the slogan's second action was derived per the slogan rule (drive into flood water, negated).; \"vùng ngập\" translated as \"flood area\"; could also be \"inundated area\".; \"Di chuyển\" is rendered as \"move\" and \"travel\" depending on context.",
+            "reason": "Back-translated, with 3 unclear words: \"Di chuyển\" translated literally as \"move\" (could also mean travel); \"vùng đất cao\" translated as \"high ground\"; \"Quay lại, đừng chết đuối\" literally \"Turn back, do not drown\"; the drown slogan was mapped to the driving action per the slogan rule; \"Đến 1130 PM EDT\" translated as \"Until 1130 PM EDT\" (\"Đến\" could also be \"to/by\")",
             "detail": {
               "uncertainties": [
-                "\"Quay lại, đừng chết đuối\" translated literally as \"Turn back, do not drown\"; \"drown\" is not an action, so the slogan's second action was derived per the slogan rule (drive into flood water, negated).",
-                "\"vùng ngập\" translated as \"flood area\"; could also be \"inundated area\".",
-                "\"Di chuyển\" is rendered as \"move\" and \"travel\" depending on context."
+                "\"Di chuyển\" translated literally as \"move\" (could also mean travel); \"vùng đất cao\" translated as \"high ground\"",
+                "\"Quay lại, đừng chết đuối\" literally \"Turn back, do not drown\"; the drown slogan was mapped to the driving action per the slogan rule",
+                "\"Đến 1130 PM EDT\" translated as \"Until 1130 PM EDT\" (\"Đến\" could also be \"to/by\")"
               ]
             }
           },
@@ -951,7 +648,7 @@
             "layer": "model",
             "status": "pass",
             "label": "Protective action kept",
-            "reason": "Seeking and moving to higher ground, not traveling except when evacuating, turning around, and not driving into flood water are all present in the check, with only minor wording differences."
+            "reason": "Moving to high ground, not traveling unless fleeing or evacuating, turning around, and not driving into flood water are all present in the check, with only wording differences."
           },
           {
             "id": "fact_negation",
@@ -965,7 +662,7 @@
                 "drive into flood water"
               ],
               "back": [
-                "travel unless evacuating or leaving the flood area",
+                "move unless leaving the flooded area or evacuating",
                 "drive into flood water"
               ]
             }
@@ -975,7 +672,7 @@
             "layer": "model",
             "status": "pass",
             "label": "Direction kept (meaning)",
-            "reason": "Both point to higher ground; 'high ground' is the same meaning as 'higher ground' and nothing is reversed."
+            "reason": "Higher ground and high ground mean the same thing, and nothing is reversed."
           },
           {
             "id": "fact_location",
@@ -1020,14 +717,14 @@
             "layer": "model",
             "status": "pass",
             "label": "No added instructions",
-            "reason": "The check adds no new actions; the exception for evacuating or leaving the flood area paraphrases the source's exception for fleeing flooded areas or evacuation orders.",
+            "reason": "The check contains no action absent from the source; the exception for leaving a flooded area or evacuating is also in the source.",
             "detail": {
               "added": []
             }
           }
         ],
-        "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét cho New York City Metro. Di chuyển đến vùng đất cao. Đến 1130 PM EDT. Không di chuyển trừ khi bạn đang sơ tán hoặc rời khỏi vùng ngập. Quay lại, đừng chết đuối.",
-        "textHash": "5996a3be9f1b3d383c103c30370a309823c29d7a0ba8d6f49cbb07bc7990eaa0",
+        "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét cho New York City Metro. Di chuyển đến vùng đất cao! Đến 1130 PM EDT. Không di chuyển trừ khi rời khỏi khu vực ngập lụt hoặc sơ tán. Quay lại, đừng chết đuối.",
+        "textHash": "bced3fde77161cc61bc458269701cc4ddaa8314e02bca49985dacdaeafa84dac",
         "languageCode": "vi",
         "format": "wea360",
         "alertId": "demo-ida-nyc-2021",
@@ -1069,7 +766,6 @@
             "to higher ground"
           ],
           "times": [
-            "now",
             "Until 1130 PM EDT",
             "now"
           ],
@@ -1077,7 +773,7 @@
             "1130"
           ]
         },
-        "backTranslation": "FLASH FLOOD EMERGENCY for New York City Metro. Move to high ground. Until 1130 PM EDT. Do not travel unless you are evacuating or leaving the flood area. Turn back, do not drown.",
+        "backTranslation": "FLASH FLOOD EMERGENCY for New York City Metro. Move to high ground! Until 1130 PM EDT. Do not move unless leaving the flooded area or evacuating. Turn back, do not drown.",
         "backFacts": {
           "hazard": "flash flood emergency",
           "locations": [
@@ -1090,8 +786,8 @@
               "negated": false
             },
             {
-              "verb": "travel",
-              "object": "unless evacuating or leaving the flood area",
+              "verb": "move",
+              "object": "unless leaving the flooded area or evacuating",
               "negated": true
             },
             {
@@ -1116,14 +812,14 @@
           ]
         },
         "charCount": {
-          "graphemes": 188,
-          "codeUnits": 188,
+          "graphemes": 186,
+          "codeUnits": 186,
           "words": 40,
           "encoding": "UCS2",
           "smsSegments": 3,
           "limit": 360,
           "unit": "characters",
-          "measured": 188,
+          "measured": 186,
           "overBy": 0
         },
         "modelIds": {
@@ -1132,17 +828,92 @@
           "extractor": "claude:claude-sonnet-5-5"
         },
         "token": null,
-        "checkedAt": "2026-12-13T14:33:55.660Z",
+        "checkedAt": "2026-12-13T15:14:31.065Z",
         "cached": false,
-        "precomputed": false
+        "precomputed": false,
+        "factMatches": [
+          {
+            "category": "hazard",
+            "source": "flash flood emergency",
+            "back": "flash flood emergency",
+            "status": "exact"
+          },
+          {
+            "category": "location",
+            "source": "New York City Metro",
+            "back": "New York City Metro",
+            "status": "exact"
+          },
+          {
+            "category": "action",
+            "source": "seek higher ground now",
+            "back": "move to high ground",
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "action",
+            "source": "move to higher ground now",
+            "back": "do not move unless leaving the flooded area or evacuating",
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "action",
+            "source": "do not travel unless fleeing an area subject to flooding or under an evacuation order",
+            "back": null,
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "action",
+            "source": "turn around",
+            "back": "turn back",
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "action",
+            "source": "do not drive into flood water",
+            "back": "do not drive into flood water",
+            "status": "exact"
+          },
+          {
+            "category": "direction",
+            "source": "higher ground",
+            "back": "high ground",
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "direction",
+            "source": "to higher ground",
+            "back": null,
+            "status": "accepted_paraphrase"
+          },
+          {
+            "category": "time",
+            "source": "Until 1130 PM EDT",
+            "back": "Until 1130 PM EDT",
+            "status": "exact"
+          },
+          {
+            "category": "time",
+            "source": "now",
+            "back": null,
+            "status": "mismatch"
+          },
+          {
+            "category": "number",
+            "source": "1130",
+            "back": "1130",
+            "status": "exact"
+          }
+        ],
+        "blockedBy": []
       },
       "feedbackGiven": [
-        "Approved terms: Expected the approved term \"di tản\" for \"evacuation order\". (8 of 9 terms used.)"
+        "Approved terms: Expected the approved term \"rời khỏi\" for \"fleeing an area\". (8 of 9 terms used.)"
       ]
     }
   ],
   "final": {
-    "contractVersion": 4,
+    "contractVersion": 5,
     "status": "passed_automated",
     "rulesOnlyStatus": "passed_automated",
     "checks": [
@@ -1161,16 +932,16 @@
         "layer": "rule",
         "status": "pass",
         "label": "Fits the limit",
-        "reason": "This text is 188 characters; the limit for a 360-character phone alert is 360.",
+        "reason": "This text is 186 characters; the limit for a 360-character phone alert is 360.",
         "detail": {
-          "graphemes": 188,
-          "codeUnits": 188,
+          "graphemes": 186,
+          "codeUnits": 186,
           "words": 40,
           "encoding": "UCS2",
           "smsSegments": 3,
           "limit": 360,
           "unit": "characters",
-          "measured": 188,
+          "measured": 186,
           "overBy": 0
         }
       },
@@ -1193,7 +964,7 @@
         "reason": "100% of letters are in Latin script.",
         "detail": {
           "share": 1,
-          "letters": 139
+          "letters": 137
         }
       },
       {
@@ -1300,8 +1071,8 @@
             "leave_area",
             "flash_flood",
             "emergency",
-            "until",
-            "flood"
+            "flood",
+            "until"
           ]
         }
       },
@@ -1310,12 +1081,12 @@
         "layer": "model",
         "status": "warn",
         "label": "Back-translation",
-        "reason": "Back-translated, with 3 unclear words: \"Quay lại, đừng chết đuối\" translated literally as \"Turn back, do not drown\"; \"drown\" is not an action, so the slogan's second action was derived per the slogan rule (drive into flood water, negated).; \"vùng ngập\" translated as \"flood area\"; could also be \"inundated area\".; \"Di chuyển\" is rendered as \"move\" and \"travel\" depending on context.",
+        "reason": "Back-translated, with 3 unclear words: \"Di chuyển\" translated literally as \"move\" (could also mean travel); \"vùng đất cao\" translated as \"high ground\"; \"Quay lại, đừng chết đuối\" literally \"Turn back, do not drown\"; the drown slogan was mapped to the driving action per the slogan rule; \"Đến 1130 PM EDT\" translated as \"Until 1130 PM EDT\" (\"Đến\" could also be \"to/by\")",
         "detail": {
           "uncertainties": [
-            "\"Quay lại, đừng chết đuối\" translated literally as \"Turn back, do not drown\"; \"drown\" is not an action, so the slogan's second action was derived per the slogan rule (drive into flood water, negated).",
-            "\"vùng ngập\" translated as \"flood area\"; could also be \"inundated area\".",
-            "\"Di chuyển\" is rendered as \"move\" and \"travel\" depending on context."
+            "\"Di chuyển\" translated literally as \"move\" (could also mean travel); \"vùng đất cao\" translated as \"high ground\"",
+            "\"Quay lại, đừng chết đuối\" literally \"Turn back, do not drown\"; the drown slogan was mapped to the driving action per the slogan rule",
+            "\"Đến 1130 PM EDT\" translated as \"Until 1130 PM EDT\" (\"Đến\" could also be \"to/by\")"
           ]
         }
       },
@@ -1324,7 +1095,7 @@
         "layer": "model",
         "status": "pass",
         "label": "Protective action kept",
-        "reason": "Seeking and moving to higher ground, not traveling except when evacuating, turning around, and not driving into flood water are all present in the check, with only minor wording differences."
+        "reason": "Moving to high ground, not traveling unless fleeing or evacuating, turning around, and not driving into flood water are all present in the check, with only wording differences."
       },
       {
         "id": "fact_negation",
@@ -1338,7 +1109,7 @@
             "drive into flood water"
           ],
           "back": [
-            "travel unless evacuating or leaving the flood area",
+            "move unless leaving the flooded area or evacuating",
             "drive into flood water"
           ]
         }
@@ -1348,7 +1119,7 @@
         "layer": "model",
         "status": "pass",
         "label": "Direction kept (meaning)",
-        "reason": "Both point to higher ground; 'high ground' is the same meaning as 'higher ground' and nothing is reversed."
+        "reason": "Higher ground and high ground mean the same thing, and nothing is reversed."
       },
       {
         "id": "fact_location",
@@ -1393,14 +1164,14 @@
         "layer": "model",
         "status": "pass",
         "label": "No added instructions",
-        "reason": "The check adds no new actions; the exception for evacuating or leaving the flood area paraphrases the source's exception for fleeing flooded areas or evacuation orders.",
+        "reason": "The check contains no action absent from the source; the exception for leaving a flooded area or evacuating is also in the source.",
         "detail": {
           "added": []
         }
       }
     ],
-    "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét cho New York City Metro. Di chuyển đến vùng đất cao. Đến 1130 PM EDT. Không di chuyển trừ khi bạn đang sơ tán hoặc rời khỏi vùng ngập. Quay lại, đừng chết đuối.",
-    "textHash": "5996a3be9f1b3d383c103c30370a309823c29d7a0ba8d6f49cbb07bc7990eaa0",
+    "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét cho New York City Metro. Di chuyển đến vùng đất cao! Đến 1130 PM EDT. Không di chuyển trừ khi rời khỏi khu vực ngập lụt hoặc sơ tán. Quay lại, đừng chết đuối.",
+    "textHash": "bced3fde77161cc61bc458269701cc4ddaa8314e02bca49985dacdaeafa84dac",
     "languageCode": "vi",
     "format": "wea360",
     "alertId": "demo-ida-nyc-2021",
@@ -1442,7 +1213,6 @@
         "to higher ground"
       ],
       "times": [
-        "now",
         "Until 1130 PM EDT",
         "now"
       ],
@@ -1450,7 +1220,7 @@
         "1130"
       ]
     },
-    "backTranslation": "FLASH FLOOD EMERGENCY for New York City Metro. Move to high ground. Until 1130 PM EDT. Do not travel unless you are evacuating or leaving the flood area. Turn back, do not drown.",
+    "backTranslation": "FLASH FLOOD EMERGENCY for New York City Metro. Move to high ground! Until 1130 PM EDT. Do not move unless leaving the flooded area or evacuating. Turn back, do not drown.",
     "backFacts": {
       "hazard": "flash flood emergency",
       "locations": [
@@ -1463,8 +1233,8 @@
           "negated": false
         },
         {
-          "verb": "travel",
-          "object": "unless evacuating or leaving the flood area",
+          "verb": "move",
+          "object": "unless leaving the flooded area or evacuating",
           "negated": true
         },
         {
@@ -1489,14 +1259,14 @@
       ]
     },
     "charCount": {
-      "graphemes": 188,
-      "codeUnits": 188,
+      "graphemes": 186,
+      "codeUnits": 186,
       "words": 40,
       "encoding": "UCS2",
       "smsSegments": 3,
       "limit": 360,
       "unit": "characters",
-      "measured": 188,
+      "measured": 186,
       "overBy": 0
     },
     "modelIds": {
@@ -1505,22 +1275,98 @@
       "extractor": "claude:claude-sonnet-5-5"
     },
     "token": null,
-    "checkedAt": "2026-12-13T14:33:55.660Z",
+    "checkedAt": "2026-12-13T15:14:31.065Z",
     "cached": false,
-    "precomputed": false
+    "precomputed": false,
+    "factMatches": [
+      {
+        "category": "hazard",
+        "source": "flash flood emergency",
+        "back": "flash flood emergency",
+        "status": "exact"
+      },
+      {
+        "category": "location",
+        "source": "New York City Metro",
+        "back": "New York City Metro",
+        "status": "exact"
+      },
+      {
+        "category": "action",
+        "source": "seek higher ground now",
+        "back": "move to high ground",
+        "status": "accepted_paraphrase"
+      },
+      {
+        "category": "action",
+        "source": "move to higher ground now",
+        "back": "do not move unless leaving the flooded area or evacuating",
+        "status": "accepted_paraphrase"
+      },
+      {
+        "category": "action",
+        "source": "do not travel unless fleeing an area subject to flooding or under an evacuation order",
+        "back": null,
+        "status": "accepted_paraphrase"
+      },
+      {
+        "category": "action",
+        "source": "turn around",
+        "back": "turn back",
+        "status": "accepted_paraphrase"
+      },
+      {
+        "category": "action",
+        "source": "do not drive into flood water",
+        "back": "do not drive into flood water",
+        "status": "exact"
+      },
+      {
+        "category": "direction",
+        "source": "higher ground",
+        "back": "high ground",
+        "status": "accepted_paraphrase"
+      },
+      {
+        "category": "direction",
+        "source": "to higher ground",
+        "back": null,
+        "status": "accepted_paraphrase"
+      },
+      {
+        "category": "time",
+        "source": "Until 1130 PM EDT",
+        "back": "Until 1130 PM EDT",
+        "status": "exact"
+      },
+      {
+        "category": "time",
+        "source": "now",
+        "back": null,
+        "status": "mismatch"
+      },
+      {
+        "category": "number",
+        "source": "1130",
+        "back": "1130",
+        "status": "exact"
+      }
+    ],
+    "blockedBy": []
   },
   "trimReport": {
     "kept": [
       "protective_action",
       "hazard",
       "location",
-      "direction",
       "negation",
-      "timing",
-      "context"
+      "timing"
     ],
-    "dropped": [],
+    "dropped": [
+      "context",
+      "direction"
+    ],
     "note": ""
   },
-  "note": "Precomputed on 2026-12-13T14:32:03.917Z with generator gemini-3.5-flash-lite, verifier claude:claude-sonnet-5-5, extractor claude:claude-sonnet-5-5, 3 attempt(s). Model output not edited."
+  "note": "Precomputed on 2026-12-13T15:13:44.847Z with generator gemini-3.5-flash-lite, verifier claude:claude-sonnet-5-5, extractor claude:claude-sonnet-5-5, 2 attempt(s). Model output not edited."
 }

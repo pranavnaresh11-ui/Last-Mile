@@ -99,3 +99,25 @@ describe("A-012 precompute finding: hazard family", () => {
     expect(at("TÌNH TRẠNG KHẨN CẤP cho New York City Metro. Di chuyển đến vùng đất cao ngay!", "hazard_term").status).toBe("fail");
   });
 });
+
+// ---------- R-B-13c: blockedBy ----------
+import { blockedBy as blockedByFn } from "@/core/gate";
+describe("blockedBy (R-B-13c)", () => {
+  const c = (id: string, layer: "source" | "rule" | "model", status: "pass" | "fail" | "warn" | "skip") => ({ id, layer, status, label: id, reason: "r" }) as never;
+  it("is empty when everything passes and model checks ran", () => {
+    expect(blockedByFn([c("char_limit", "rule", "pass"), c("back_translation", "model", "pass")])).toEqual([]);
+  });
+  it("lists failed rules, skipped model rows and needs-human warnings, in check order", () => {
+    expect(
+      blockedByFn([c("source_has_instruction", "source", "fail"), c("char_limit", "rule", "fail"), c("times", "rule", "warn"), c("glossary", "rule", "warn"), c("fact_hazard", "model", "skip")]),
+    ).toEqual([
+      { checkId: "source_has_instruction", code: "source_has_instruction" },
+      { checkId: "char_limit", code: "check_failed" },
+      { checkId: "times", code: "needs_human_warning" },
+      { checkId: "fact_hazard", code: "model_check_not_run" },
+    ]);
+  });
+  it("flags missing model checks with checkId null", () => {
+    expect(blockedByFn([c("char_limit", "rule", "pass")])).toEqual([{ checkId: null, code: "model_check_not_run" }]);
+  });
+});

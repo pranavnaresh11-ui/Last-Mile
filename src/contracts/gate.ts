@@ -62,6 +62,41 @@ export const CharCountSchema = z.object({
 });
 export type CharCount = z.infer<typeof CharCountSchema>;
 
+/**
+ * Per-fact match status between the source facts and the back-translation facts (R-B-4 item 2), so the UI can
+ * colour the back-translation diff honestly.
+ * - "exact": normalised string equality (lowercase, trimmed, whitespace collapsed, punctuation dropped). Times are
+ *   exact when they carry the same clock time (times.ts parsing: "1130 PM EDT" = "11:30 PM EDT"); numbers when
+ *   their digits are equal ("1130" = "11:30").
+ * - "accepted_paraphrase": not exact, but the check for that category passed: the comparator item matched, the
+ *   deterministic hazard rule accepted it (fact_hazard), or the deterministic fact_time / fact_numbers check found
+ *   the value in the back-translation text.
+ * - "mismatch": everything else, including "not confirmed" when the comparator could not run.
+ * `back` is the matching back-translation fact text, or null when no single back fact corresponds.
+ */
+export const FactMatchStatusSchema = z.enum(["exact", "accepted_paraphrase", "mismatch"]);
+export type FactMatchStatus = z.infer<typeof FactMatchStatusSchema>;
+
+export const FactMatchSchema = z.object({
+  category: z.enum(["hazard", "location", "action", "direction", "time", "number"]),
+  source: z.string(), // the source fact as text; a negated action reads "do not <verb> <object>"
+  back: z.string().nullable(),
+  status: FactMatchStatusSchema,
+});
+export type FactMatch = z.infer<typeof FactMatchSchema>;
+
+/**
+ * Why a result is not passed_automated (R-B-13c), one entry per blocking check, in check order.
+ * code: source_has_instruction (the source gives no instruction: needs a human), check_failed,
+ * model_check_not_run (a model row is skip, or no model rows at all: checkId null), needs_human_warning
+ * (a warn on a check that needs a human look: script, times).
+ */
+export const BlockReasonSchema = z.object({
+  checkId: z.string().nullable(),
+  code: z.enum(["source_has_instruction", "check_failed", "model_check_not_run", "needs_human_warning"]),
+});
+export type BlockReason = z.infer<typeof BlockReasonSchema>;
+
 export const GateResultSchema = z.object({
   contractVersion: z.number(),
   status: GateStatusSchema,
@@ -86,5 +121,13 @@ export const GateResultSchema = z.object({
   checkedAt: z.string(),
   cached: z.boolean(),
   precomputed: z.boolean(), // true when served from data/demo precomputed results
+  /**
+   * Optional (additive, R-B-4 item 2). One entry per source fact in order: hazard, each location, each action,
+   * each direction, each time, each number. Present only when the back-translation ran and its language was
+   * readable; absent on older/precomputed results. See FactMatchSchema for the status rules.
+   */
+  factMatches: z.array(FactMatchSchema).optional(),
+  /** Optional (additive, R-B-13c): empty when passed_automated; absent on older/precomputed results. */
+  blockedBy: z.array(BlockReasonSchema).optional(),
 });
 export type GateResult = z.infer<typeof GateResultSchema>;
