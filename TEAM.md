@@ -117,7 +117,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] B-007 Verification Center and naive-vs-verified (done 01:13 ET)
 - [x] B-008 Export, review and relay pack (done 01:16 ET, against A-011 stub)
 - [ ] B-009 Harness runner (7:20 AM)
-- [ ] B-010 Metrics math, ablation, support badges (7:40 AM)
+- [x] B-010 Metrics math, ablation, support badges (done 01:33 ET)
 - [x] B-011 Honesty Center (done 01:23 ET; shows 'Not measured yet' until B-009)
 - [x] B-012 Break-it page (done 01:25 ET)
 - [x] B-013 Overview and Planned pages (done 01:19 ET)

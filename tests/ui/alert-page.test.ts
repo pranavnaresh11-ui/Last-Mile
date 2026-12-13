@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { languageFlag, percent, provisionalSupport, resolveMode, splitMethodLabel, tableUsedLabel } from "@/features/alert/labels";
+import { languageFlag, percent, resolveMode, splitMethodLabel, tableUsedLabel } from "@/features/alert/labels";
+import { badgeTooltip, supportBadge } from "@/core/metrics";
+import { badgeFor } from "@/features/support/SupportBadgeText";
 import { geometryBounds, legendItems, shareBucket, stepExpression, LEP_SHARE_COLORS } from "@/features/map/shading";
 
 describe("alert page labels", () => {
@@ -22,7 +24,15 @@ describe("alert page labels", () => {
     expect(languageFlag({ coveredByCurrentPhoneAlerts: false, fccTemplateLanguage: false })).toBe("no_template");
   });
   it("never claims a language is tested before the test lab runs", () => {
-    for (const s of [true, false]) expect(provisionalSupport(s).label.toLowerCase()).not.toMatch(/\btested\b|passed|verified/);
+    // Without a real harness run, no language can reach "tested", and the tooltip says it was not measured.
+    for (const gloss of [0, 5, 30]) {
+      const b = supportBadge({ negationMarkers: { count: 3, sourced: 3 }, glossary: { total: gloss, sourced: gloss, needsReview: 0 } }, null);
+      expect(b.level).not.toBe("tested");
+      expect(b.measured).toBe(false);
+      expect(badgeTooltip(b)).toMatch(/^Not yet measured/);
+    }
+    // Languages with no config are untested.
+    expect(badgeFor({}, "zh").level).toBe("untested");
   });
   it("forces demo mode for demo ids", () => {
     expect(resolveMode("demo-ida-nyc-2021", undefined)).toBe("demo");

@@ -3,7 +3,8 @@
 import { COPY, type Format, type Glossary, type LanguageConfig } from "@/contracts";
 import { LimitationNote } from "@/components/common/LimitationNote";
 import { StatusPill } from "@/components/common/StatusPill";
-import { provisionalSupport } from "@/features/alert/labels";
+import type { SupportBadge } from "@/core/metrics";
+import { SupportBadgeText } from "@/features/support/SupportBadgeText";
 import { isEdited, isPlaceholderGate, pillStatus, shortHash, type StudioState } from "@/features/studio/logic";
 import { cn } from "cn";
 import { CheckRows } from "./CheckRows";
@@ -14,6 +15,7 @@ export function VerificationCenter({
   state,
   sourceText,
   languageName,
+  badge,
   config,
   glossary,
   mode,
@@ -23,6 +25,7 @@ export function VerificationCenter({
   state: StudioState;
   sourceText: string;
   languageName: string;
+  badge: SupportBadge;
   config: LanguageConfig | null;
   glossary: Glossary | null;
   mode: "live" | "demo";
@@ -32,7 +35,6 @@ export function VerificationCenter({
   const gate = state.gate;
   const real = gate !== null && !isPlaceholderGate(gate);
   const edited = isEdited(state);
-  const support = provisionalSupport(true);
   const mismatched = real ? mismatchedBackFacts(gate.sourceFacts, gate.backFacts) : [];
   const attempts = state.compose?.attempts ?? [];
 
@@ -40,9 +42,7 @@ export function VerificationCenter({
     <section aria-labelledby="vc-h" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="vc-h" className="text-lg font-semibold">Verification Center</h2>
-        <span className="text-xs text-muted-foreground" title={support.detail}>
-          {languageName} support: {support.label}
-        </span>
+        <SupportBadgeText badge={badge} prefix={`${languageName} support:`} />
       </div>
 
       {!real ? (

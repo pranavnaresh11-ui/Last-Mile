@@ -43,16 +43,6 @@ export const FLAG_TEXT: Record<LanguageFlag, string> = {
   no_template: "No FCC template",
 };
 
-/**
- * Support status until the test lab (B-009/B-010) measures it. Honest by construction:
- * a sourced word list is not a test result, so nothing here says "tested".
- */
-export function provisionalSupport(supported: boolean): { label: string; detail: string } {
-  return supported
-    ? { label: "Word lists sourced, not yet measured", detail: "Sourced negation words, directions and glossary exist. The test lab has not measured this language yet." }
-    : { label: "Not supported yet", detail: "No sourced word lists for this language, so Last Mile cannot check it." };
-}
-
 /** Modes accepted from the URL; demo ids always use demo data. */
 export function resolveMode(id: string, raw: string | undefined): "live" | "demo" {
   if (id.startsWith("demo-")) return "demo";

@@ -6,7 +6,9 @@ import { CircleCheck, Clock, TriangleAlert } from "lucide-react";
 import { estimateLabel } from "@/components/common/EstimateText";
 import type { LanguageEstimate } from "@/contracts";
 import { cn } from "cn";
-import { FLAG_TEXT, languageFlag, provisionalSupport, splitMethodLabel } from "./labels";
+import type { SupportBadge } from "@/core/metrics";
+import { badgeFor, SupportBadgeText } from "@/features/support/SupportBadgeText";
+import { FLAG_TEXT, languageFlag, splitMethodLabel } from "./labels";
 
 const FLAG_STYLE = {
   phone_alerts: { Icon: CircleCheck, className: "text-muted-foreground" },
@@ -16,7 +18,17 @@ const FLAG_STYLE = {
 
 const INITIAL_ROWS = 12;
 
-export function LanguageTable({ languages, alertId, mode }: { languages: LanguageEstimate[]; alertId: string; mode: "live" | "demo" }) {
+export function LanguageTable({
+  languages,
+  alertId,
+  mode,
+  support,
+}: {
+  languages: LanguageEstimate[];
+  alertId: string;
+  mode: "live" | "demo";
+  support: Record<string, SupportBadge>;
+}) {
   const [showAll, setShowAll] = useState(false);
   if (languages.length === 0) return <p className="text-sm text-muted-foreground">No language data for this area.</p>;
   return (
@@ -29,7 +41,6 @@ export function LanguageTable({ languages, alertId, mode }: { languages: Languag
         {(showAll ? languages : languages.slice(0, INITIAL_ROWS)).map((l, i) => {
           const flag = languageFlag(l);
           const { Icon, className } = FLAG_STYLE[flag];
-          const support = provisionalSupport(l.supportedByLastMile);
           const split = splitMethodLabel(l.splitMethod);
           return (
             <li
@@ -50,11 +61,9 @@ export function LanguageTable({ languages, alertId, mode }: { languages: Languag
                   <Icon aria-hidden className="size-3.5" />
                   {FLAG_TEXT[flag]}
                 </p>
-                {l.supportedByLastMile ? (
-                  <p className="text-xs text-muted-foreground" title={support.detail}>
-                    Support: {support.label}
-                  </p>
-                ) : null}
+                <p className="mt-1">
+                  <SupportBadgeText badge={badgeFor(support, l.code)} prefix="Support:" />
+                </p>
               </div>
               <div className="shrink-0">
                 {l.supportedByLastMile ? (

@@ -1,5 +1,6 @@
 import { COPY, type HarnessMetrics } from "@/contracts";
 import { LimitationNote } from "@/components/common/LimitationNote";
+import { ablationNarrative } from "@/core/metrics";
 import { CatchRateChart } from "./CatchRateChart";
 import { Markdown } from "./Markdown";
 import { ANSWER_KEY_TEXT, chartRows, CORRUPTION_LABEL, measuredLanguages, rateSentence } from "./metricsView";
@@ -70,6 +71,7 @@ export function HonestyView({
                     <li>Needs human review: {l.needsHumanCount}.</li>
                     <li className="text-muted-foreground">Answer key: {ANSWER_KEY_TEXT[l.answerKey]}.</li>
                   </ul>
+                  {ablationNarrative(l) ? <p className="text-sm">{ablationNarrative(l)}</p> : null}
                   <CatchRateChart rows={chartRows(l)} title={`${name}: catch rate by error type, full gate vs rules only (95% intervals)`} />
                   {misses.length ? (
                     <details className="text-sm">

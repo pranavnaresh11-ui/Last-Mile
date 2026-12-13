@@ -11,6 +11,7 @@ import { useAlert, useImpact, useImpactUnits } from "@/hooks/api";
 import { useDataModeStore } from "@/stores/dataMode";
 import { absoluteTime } from "@/features/alerts/filter";
 import { ImpactPanel } from "./ImpactPanel";
+import type { SupportBadge } from "@/core/metrics";
 import { LanguageTable } from "./LanguageTable";
 import { SourceTextPanel } from "./SourceTextPanel";
 
@@ -19,7 +20,7 @@ const AlertMap = dynamic(() => import("@/features/map/AlertMap"), {
   loading: () => <Skeleton className="h-[360px] w-full sm:h-[460px]" />,
 });
 
-export function AlertView({ id, mode }: { id: string; mode: "live" | "demo" }) {
+export function AlertView({ id, mode, support }: { id: string; mode: "live" | "demo"; support: Record<string, SupportBadge> }) {
   const alertQ = useAlert(id, mode);
   const setMode = useDataModeStore((s) => s.setMode);
   const alert = alertQ.data?.alert;
@@ -101,7 +102,7 @@ export function AlertView({ id, mode }: { id: string; mode: "live" | "demo" }) {
       </div>
 
       {impactQ.data && impactQ.data.languages.length > 0 ? (
-        <LanguageTable languages={impactQ.data.languages} alertId={alert.id} mode={mode} />
+        <LanguageTable languages={impactQ.data.languages} alertId={alert.id} mode={mode} support={support} />
       ) : null}
     </div>
   );

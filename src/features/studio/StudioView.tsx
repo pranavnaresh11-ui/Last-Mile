@@ -13,7 +13,8 @@ import { StatusPill } from "@/components/common/StatusPill";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAlert, useCompose, useImpact, useLanguages, useVerify } from "@/hooks/api";
 import { useDataModeStore } from "@/stores/dataMode";
-import { provisionalSupport } from "@/features/alert/labels";
+import type { SupportBadge } from "@/core/metrics";
+import { badgeFor, SupportBadgeText } from "@/features/support/SupportBadgeText";
 import { cn } from "cn";
 import { VerificationCenter } from "@/features/verification/VerificationCenter";
 import { ExportPanel } from "@/features/export/ExportPanel";
@@ -27,6 +28,7 @@ export function StudioView({
   lang,
   format,
   content,
+  support,
 }: {
   id: string;
   mode: "live" | "demo";
@@ -34,6 +36,8 @@ export function StudioView({
   format: Format;
   /** Sourced language configs and glossaries, loaded on the server from content/ (for the naive-vs-verified seed). */
   content: Record<string, { config: LanguageConfig | null; glossary: Glossary | null }>;
+  /** Support badges (15.6) computed on the server from content/ and the real metrics file. */
+  support: Record<string, SupportBadge>;
 }) {
   const router = useRouter();
   const alertQ = useAlert(id, mode);
@@ -120,7 +124,7 @@ export function StudioView({
     );
   }
 
-  const support = provisionalSupport(true);
+  const badge = badgeFor(support, language.code);
   const busy = compose.isPending || verify.isPending;
 
   return (
@@ -167,8 +171,8 @@ export function StudioView({
               </option>
             </select>
           </label>
-          <p className="pb-2 text-xs text-muted-foreground" title={support.detail}>
-            Support: {support.label}
+          <p className="pb-2">
+            <SupportBadgeText badge={badge} prefix="Support:" />
           </p>
         </div>
 
@@ -287,6 +291,7 @@ export function StudioView({
         state={state}
         sourceText={alert.sourceText.composeSource}
         languageName={language.name}
+        badge={badge}
         config={content[language.code]?.config ?? null}
         glossary={content[language.code]?.glossary ?? null}
         mode={mode}

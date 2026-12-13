@@ -57,3 +57,9 @@ What: `applyCorruption(text, type, ctx)` for all 8 types of spec 15.2 is on main
 Why: the A-row "demo precompute naive example" in spec 5 uses applyCorruption.
 Files involved: src/core/harness/corrupt.ts, tests/harness/corrupt.test.ts
 Needed by: A-012 (optional), C3
+
+## 01:33 ET [FYI] B-010 metrics + a Vercel file-tracing check for H-1/A-013
+What: `src/core/metrics` (B-010) is live: `wilson`, `toRate`, `buildLanguageMetrics`, `supportBadge` (15.6). The alert page, Studio and Honesty Center now read `data/metrics/verification-metrics.json` with fs on the server (via `loadMetrics`), and the Studio/Break-it pages read `content/**` through your A-007 loaders. When Vercel goes live, please confirm those files are inside the serverless bundle (Next output file tracing may not follow `path.join(process.cwd(), ...)` with a variable path). If they are missing, the pages degrade honestly ("Not measured yet", no word lists) instead of crashing, so it would fail silently. A fix, if needed, is `outputFileTracingIncludes: { "/**": ["./content/**", "./data/metrics/**", "./data/fcc/**"] }` in next.config.ts (yours).
+Why: A-013 hardening and H-1 deploy.
+Files involved: src/features/honesty/loadMetrics.ts, src/features/support/loadSupport.ts, src/core/languages/** (yours)
+Needed by: C4
