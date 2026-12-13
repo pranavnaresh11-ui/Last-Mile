@@ -1,7 +1,7 @@
-import { CircleCheck, CircleMinus, CircleX, TriangleAlert } from "lucide-react";
+import { CircleCheck, CircleMinus, CircleSlash, CircleX, TriangleAlert } from "lucide-react";
 import type { CheckResult, CheckStatus } from "@/contracts";
 import { cn } from "cn";
-import { groupChecks, STATUS_WORD } from "./logic";
+import { couldNotRun, groupChecks, rowWord } from "./logic";
 
 const ICON: Record<CheckStatus, { Icon: typeof CircleCheck; className: string }> = {
   pass: { Icon: CircleCheck, className: "text-lm-pass" },
@@ -9,6 +9,8 @@ const ICON: Record<CheckStatus, { Icon: typeof CircleCheck; className: string }>
   warn: { Icon: TriangleAlert, className: "text-lm-warning" },
   skip: { Icon: CircleMinus, className: "text-muted-foreground" },
 };
+/** Skips that should have run (429, timeout, no key): distinct from passes, fails and "not requested". */
+const COULD_NOT_RUN_ICON = { Icon: CircleSlash, className: "text-lm-warning" };
 
 export function CheckRows({ checks, compact = false }: { checks: CheckResult[]; compact?: boolean }) {
   return (
@@ -18,16 +20,21 @@ export function CheckRows({ checks, compact = false }: { checks: CheckResult[]; 
           <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{g.label}</h4>
           <ul className="divide-y divide-border rounded-md border border-border">
             {g.checks.map((c) => {
-              const { Icon, className } = ICON[c.status];
+              const notRun = couldNotRun(c);
+              const { Icon, className } = notRun ? COULD_NOT_RUN_ICON : ICON[c.status];
               const hasDetail = !compact && c.detail && Object.keys(c.detail).length > 0;
               return (
-                <li key={c.id} className={cn("px-3 py-2 text-sm", c.status === "fail" && "bg-lm-severity/5")}>
+                <li
+                  key={c.id}
+                  data-row-status={notRun ? "could_not_run" : c.status}
+                  className={cn("px-3 py-2 text-sm", c.status === "fail" && "bg-lm-severity/5", notRun && "bg-lm-warning/5")}
+                >
                   <div className="flex items-start gap-2">
                     <Icon aria-hidden className={cn("mt-0.5 size-4 shrink-0", className)} />
                     <div className="min-w-0 flex-1">
                       <p>
                         <span className="font-medium">{c.label}</span>{" "}
-                        <span className={cn("text-xs font-semibold", className)}>{STATUS_WORD[c.status]}</span>
+                        <span className={cn("text-xs font-semibold", className)}>{rowWord(c)}</span>
                       </p>
                       <p className="text-muted-foreground">{c.reason}</p>
                       {hasDetail ? (

@@ -10,14 +10,17 @@
  *
  * Live options:
  *   --generator-pace-ms N   minimum gap between real generator (Gemini) calls; default 4000
- *   --verifier-pace-ms N    minimum gap between real verifier (Groq) calls; default 13000 (~4.6/min, under
+ *   --verifier-pace-ms N    minimum gap between real verifier (Groq) calls; default 15000 (4/min, under
  *                           Groq's 8,000 tokens/min); cache hits are never paced
+ * Recommended B-009 command (LLM_MIN_INTERVAL_MS also spaces calls inside Lane A's client):
+ *   LLM_MIN_INTERVAL_MS=15000 DAILY_MODEL_CALL_CAP=650 pnpm harness --lang vi,bn --limit 80 --seed 13 --mode live --write-metrics
  *   --allow-gemini-verifier run without GROQ_API_KEY (the verifier falls back to Gemini: slower, rate-limited)
  *   --estimate-only         print the upfront estimate and exit (no key needed, no model calls)
  * Before starting it prints the expected and worst-case Gemini calls, Groq calls and minutes, and refuses
  * to start if the worst case is over DAILY_MODEL_CALL_CAP (default 300; set it for the run) or over
  * 900 Groq requests. A 429 that survives Lane A's retry is waited out (retry-after, else 30-60 s) and
- * resumed. Finished cases are saved to data/harness/cache/live-progress.json, so re-running the same
+ * resumed, except a Groq 429 of type "tokens" with retry-after over 90 s (the daily token cap): the run
+ * stops cleanly with that message instead of looping. Finished cases are saved to data/harness/cache/live-progress.json, so re-running the same
  * command after a stop skips them.
  * API keys are never printed or written anywhere.
  */
@@ -77,6 +80,12 @@ function loadEnvLocal(): void {
   }
 }
 
+/** Lane A's optional LLM_MIN_INTERVAL_MS (read by createLlmClientFromEnv; it spaces every real call of the client). */
+function clientMinIntervalMs(): number {
+  const n = Number.parseInt(process.env.LLM_MIN_INTERVAL_MS ?? "", 10);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
 /** Model ids the live run would use, resolved like Lane A's createLlmClientFromEnv (works without keys, for --estimate-only). */
 function plannedModels(): { generator: string; verifier: string } {
   const env = process.env;
@@ -106,7 +115,7 @@ function liveClient(): PacedClient {
   const llm = createLlmClientFromEnv(process.env, { cache: harnessCache, fetch: tap.fetch });
   if (!llm) throw new Error("Live mode could not build the model client (a key for the chosen models is missing). Nothing was run.");
   const pacer = new Pacer(paceMs, realClock);
-  return pacedLlmClient(llm, { pacer, clock: realClock, cache: harnessCache, retryAfter: () => tap.take(), log: (l) => console.log(l) });
+  return pacedLlmClient(llm, { pacer, clock: realClock, cache: harnessCache, retryAfter: () => tap.take(), limitType: () => tap.takeType(), log: (l) => console.log(l) });
 }
 
 // ---------- resumable progress (gitignored) ----------
@@ -182,7 +191,7 @@ function planAndEstimate(
     }
   }
   const sourcesToExtract = [...sources].filter((t) => !progress.facts[textKey(t)]).length;
-  const input = { languages: plans, sourcesToExtract, generatorModel: models.generator, verifierModel: models.verifier, paceMs, dailyCap: dailyCap(process.env) };
+  const input = { languages: plans, sourcesToExtract, generatorModel: models.generator, verifierModel: models.verifier, paceMs, dailyCap: dailyCap(process.env), clientMinIntervalMs: clientMinIntervalMs() };
   const est = estimateLiveRun(input);
   console.log(formatEstimate(est, input));
   for (const p of plans) console.log(`  ${p.code}: ${p.kind === "fcc" ? `${p.items} FCC clean texts` : `${p.items} sources to compose${p.composeDone ? " (saved)" : ""}`}, ${p.corrupted} corrupted, ${p.completedCases} cases already done`);

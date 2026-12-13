@@ -17,6 +17,37 @@ export const STATUS_WORD: Record<CheckStatus, string> = {
   skip: "Skipped",
 };
 
+/**
+ * A skipped row whose check was supposed to run but could not: the model checks after a 429, a timeout or
+ * an empty answer (Lane A's MODEL_RATE_LIMITED_REASON / MODEL_FAILED_REASON, and the old short
+ * "Model check could not run." stored in demo rows), no API key, missing source facts, or the daily budget.
+ * Shown as "Could not run", never as a pass. "Not requested" skips stay plain "Skipped".
+ */
+export function couldNotRun(c: Pick<CheckResult, "status" | "layer" | "reason">): boolean {
+  if (c.status !== "skip") return false;
+  if (/could not run|unavailable|budget reached|rate-limit|HTTP 429/i.test(c.reason)) return true;
+  return c.layer === "model" && !/not requested/i.test(c.reason);
+}
+
+/** True when the reason says the provider rate-limited the checker (HTTP 429). */
+export const rateLimited = (c: Pick<CheckResult, "reason">): boolean => /rate-limit|HTTP 429/i.test(c.reason);
+
+export const COULD_NOT_RUN_WORD = "Could not run";
+
+/** The status word shown on a row. */
+export function rowWord(c: Pick<CheckResult, "status" | "layer" | "reason">): string {
+  return couldNotRun(c) ? COULD_NOT_RUN_WORD : STATUS_WORD[c.status];
+}
+
+/** Summary under the pill when some checks could not run; null when every check ran or was not requested. */
+export function couldNotRunSummary(checks: Pick<CheckResult, "status" | "layer" | "reason">[]): string | null {
+  const n = checks.filter(couldNotRun).length;
+  if (n === 0) return null;
+  const rl = checks.filter((c) => couldNotRun(c) && rateLimited(c)).length;
+  const why = rl === n ? " (the checker's provider was rate-limiting requests)" : rl > 0 ? ` (${rl} because the checker's provider was rate-limiting requests)` : "";
+  return `${n} ${n === 1 ? "check" : "checks"} could not run${why}. ${n === 1 ? "It is not counted as a pass." : "They are not counted as passes."}`;
+}
+
 export function groupChecks(checks: CheckResult[]): { layer: CheckLayer; label: string; checks: CheckResult[] }[] {
   return LAYER_ORDER.map((layer) => ({ layer, label: LAYER_LABEL[layer], checks: checks.filter((c) => c.layer === layer) })).filter(
     (g) => g.checks.length > 0,

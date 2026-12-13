@@ -4,6 +4,7 @@ import {
   backoffMs,
   DEFAULT_PACE_MS,
   estimateLiveRun,
+  looksLikeDailyCap,
   Pacer,
   pacedLlmClient,
   RetryAfterTap,
@@ -68,8 +69,9 @@ describe("Pacer (per-role minimum gap, fake clock)", () => {
     expect(clock.t).toBe(13000);
     expect(await p.wait("generator")).toBe(0); // 13 s since the last generator call > 4 s
   });
-  it("defaults stay under 5 verifier calls per minute", () => {
-    expect(60_000 / DEFAULT_PACE_MS.verifier).toBeLessThan(5);
+  it("defaults to one verifier call per 15 s (4 per minute)", () => {
+    expect(DEFAULT_PACE_MS.verifier).toBe(15_000);
+    expect(60_000 / DEFAULT_PACE_MS.verifier).toBe(4);
   });
 });
 
@@ -126,7 +128,63 @@ describe("pacedLlmClient", () => {
   });
 });
 
+describe("daily token cap (Groq 429 type tokens, long retry-after)", () => {
+  it("looksLikeDailyCap needs type tokens and retry-after over 90 s", () => {
+    expect(looksLikeDailyCap("tokens", 105_000)).toBe(true);
+    expect(looksLikeDailyCap("tokens", 90_000)).toBe(false);
+    expect(looksLikeDailyCap("tokens", 9_000)).toBe(false);
+    expect(looksLikeDailyCap("requests", 105_000)).toBe(false);
+    expect(looksLikeDailyCap(undefined, 105_000)).toBe(false);
+    expect(looksLikeDailyCap("tokens", undefined)).toBe(false);
+  });
+
+  it("stops at once with a clear message instead of waiting and looping", async () => {
+    const clock = fakeClock();
+    const rl = () => new LlmError("api", "t: rate limited", 429);
+    const { llm, calls } = fakeLlm(clock, [rl(), rl(), rl()]);
+    const lines: string[] = [];
+    const paced = pacedLlmClient(llm, {
+      pacer: new Pacer({ generator: 0, verifier: 15000 }, clock),
+      clock,
+      retryAfter: () => 105_000,
+      limitType: () => "tokens",
+      log: (l) => lines.push(l),
+    });
+    await expect(paced.callJsonDetailed(args(VER, "x"))).rejects.toThrow(/rate limited/);
+    expect(calls).toHaveLength(1);
+    expect(clock.sleeps).toEqual([]);
+    expect(paced.stats.rateLimitWaits).toBe(0);
+    expect(paced.stats.exhausted).toMatch(/daily cap likely reached/);
+    expect(paced.stats.exhausted).toMatch(/retry-after 105 s/);
+    expect(lines).toEqual([]);
+  });
+
+  it("a per-minute tokens 429 (short retry-after) is still waited out", async () => {
+    const clock = fakeClock();
+    const { llm } = fakeLlm(clock, [new LlmError("api", "t: rate limited", 429), "ok"]);
+    const paced = pacedLlmClient(llm, { pacer: new Pacer({ generator: 0, verifier: 0 }, clock), clock, retryAfter: () => 8_000, limitType: () => "tokens" });
+    await expect(paced.callJsonDetailed(args(VER, "x"))).resolves.toMatchObject({ value: { ok: true } });
+    expect(paced.stats.exhausted).toBeNull();
+    expect(clock.sleeps).toEqual([8_000]);
+  });
+
+  it("the stop message for the daily cap says finished cases are saved and how to resume", async () => {
+    const stopped = new HarnessStoppedError("daily cap likely reached: x.", 3);
+    expect(stopped.message).toMatch(/^Stopped: daily cap likely reached: x\. Finished cases are saved; re-run the same command to resume\.$/);
+  });
+});
+
 describe("RetryAfterTap", () => {
+  it("records the 429 error type from the body without consuming the response", async () => {
+    const body = JSON.stringify({ error: { message: "Rate limit reached ... tokens per day", type: "tokens", code: "rate_limit_exceeded" } });
+    const tap = new RetryAfterTap(async () => new Response(body, { status: 429, headers: { "retry-after": "105" } }));
+    const res = await tap.fetch("https://example.invalid", {});
+    expect(tap.take()).toBe(105_000);
+    expect(tap.takeType()).toBe("tokens");
+    expect(tap.takeType()).toBeUndefined();
+    expect(((await res.json()) as { error: { type: string } }).error.type).toBe("tokens");
+  });
+
   it("records the retry-after seconds of a 429 and clears it once read", async () => {
     const tap = new RetryAfterTap(async () => new Response("{}", { status: 429, headers: { "retry-after": "7.5" } }));
     await tap.fetch("https://example.invalid", {});
@@ -153,7 +211,21 @@ describe("estimateLiveRun", () => {
     // Groq: 19 extractions + bn compose 19x2 + vi gates 98x2 + bn corrupted 80x2 (bn clean gates are cache hits).
     expect(e.gemini).toEqual({ expected: 19, worst: 57 });
     expect(e.groq).toEqual({ expected: 19 + 38 + 196 + 160, worst: 19 + 114 + 196 + 198 });
-    expect(e.minutes.expected).toBe(Math.ceil((19 * 4_000 + 413 * 13_000) / 60_000));
+    expect(e.minutes.expected).toBe(Math.ceil((19 * 4_000 + 413 * 15_000) / 60_000));
+    expect(e.refusals).toEqual([]);
+  });
+
+  it("LLM_MIN_INTERVAL_MS=15000 also spaces generator calls (one client for both roles)", () => {
+    const e = estimateLiveRun({ ...base, clientMinIntervalMs: 15_000 });
+    expect(e.minutes.expected).toBe(Math.ceil((19 + 413) * 15_000 / 60_000));
+    expect(e.minutes.worst).toBe(Math.ceil((57 + 527) * 15_000 / 60_000));
+    expect(e.groq.expected).toBe(413);
+  });
+
+  it("the documented B-009 command fits DAILY_MODEL_CALL_CAP=650", () => {
+    const e = estimateLiveRun({ ...base, dailyCap: 650, clientMinIntervalMs: 15_000 });
+    expect(e.expected.generator + e.expected.verifier).toBe(432);
+    expect(e.worst.generator + e.worst.verifier).toBe(584);
     expect(e.refusals).toEqual([]);
   });
 

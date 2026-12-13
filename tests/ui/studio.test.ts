@@ -7,11 +7,13 @@ import templates from "../../data/fcc/templates.json";
 import {
   budgetLabel,
   budgetTone,
+  canCompose,
   canExport,
   EMPTY_STUDIO,
   isEdited,
   isPlaceholderGate,
   FORMAT_TABS,
+  NOT_PRECOMPUTED_NOTE,
   parseFormat,
   passedWithoutToken,
   pillStatus,
@@ -145,5 +147,13 @@ describe("per-format tokens and units (A-016)", () => {
   it("all five formats are server-ready and the flyer limit is labelled our choice", () => {
     expect(FORMAT_TABS.every((t) => t.serverReady)).toBe(true);
     expect(FORMAT_TABS.find((t) => t.format === "flyer")!.hint).toMatch(/our choice/i);
+  });
+  it("demo mode offers no compose for the flyer (not precomputed); live mode offers it for every tab", () => {
+    const flyer = FORMAT_TABS.find((t) => t.format === "flyer")!;
+    expect(canCompose(flyer, "demo")).toBe(false);
+    expect(canCompose(flyer, "live")).toBe(true);
+    for (const t of FORMAT_TABS.filter((t) => t.format !== "flyer")) expect(canCompose(t, "demo")).toBe(true);
+    expect(NOT_PRECOMPUTED_NOTE).toMatch(/not precomputed for this demo/);
+    expect(NOT_PRECOMPUTED_NOTE).not.toMatch(/error|failed/i);
   });
 });

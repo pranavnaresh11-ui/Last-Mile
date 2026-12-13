@@ -21,12 +21,24 @@ export const realClock: Clock = {
 
 export const vendorOf = (model: string): Vendor => (isGroqModel(model) ? "groq" : "gemini");
 
-/** Defaults: ~4.6 verifier calls/min (Groq: 8,000 tokens/min per model), Gemini flash-lite well under 15/min. */
-export const DEFAULT_PACE_MS: Record<Role, number> = { generator: 4_000, verifier: 13_000 };
+/** Defaults: 4 verifier calls/min (Groq: 8,000 tokens/min per model; matches Lane A's LLM_MIN_INTERVAL_MS=15000 re-runs),
+ *  Gemini flash-lite well under 15/min. */
+export const DEFAULT_PACE_MS: Record<Role, number> = { generator: 4_000, verifier: 15_000 };
 /** Groq requests/day on this key is 1,000; refuse a run whose worst case exceeds this. */
 export const GROQ_DAILY_REQUEST_LIMIT = 900;
 /** Rate-limit waits after Lane A's own retry gave up: give up (and stop the run, resumable) after this many. */
 export const MAX_RATE_LIMIT_WAITS = 6;
+/**
+ * A Groq 429 of type "tokens" whose retry-after is longer than this is the free tier's daily token cap,
+ * not the per-minute limit (A-to-B 04:51: retry-after ~105 s with a full per-minute budget). Waiting it
+ * out only loops, so the run stops cleanly instead (progress is kept for a resume).
+ */
+export const DAILY_CAP_RETRY_AFTER_MS = 90_000;
+
+/** True when a 429 looks like the daily token cap rather than a per-minute limit. */
+export function looksLikeDailyCap(limitType: string | undefined, retryAfterMs: number | undefined): boolean {
+  return limitType === "tokens" && retryAfterMs !== undefined && retryAfterMs > DAILY_CAP_RETRY_AFTER_MS;
+}
 
 /** Minimum gap between the starts of two real calls of the same role. */
 export class Pacer {
@@ -57,23 +69,41 @@ export function backoffMs(attempt: number, retryAfterMs?: number): number {
 
 export const isRateLimited = (err: unknown): boolean => err instanceof LlmError && err.kind === "api" && (err.status === 429 || err.status === 503);
 
-/** Records the retry-after header of Groq 429s (Lane A's client keeps it private). Pass as the client's fetch. */
+/**
+ * Records the retry-after header and the error type ("tokens", "requests", ...) of Groq 429s (Lane A's
+ * client keeps both private). Pass `tap.fetch` as the client's fetch. The body is read from a clone, so
+ * Lane A's client still sees the original response.
+ */
 export class RetryAfterTap {
   private hint: number | undefined;
+  private type: string | undefined;
   constructor(private readonly inner: (url: string, init: RequestInit) => Promise<Response> = (u, i) => fetch(u, i)) {}
   readonly fetch = async (url: string, init: RequestInit): Promise<Response> => {
     const res = await this.inner(url, init);
     if (res.status === 429) {
       const s = Number.parseFloat(res.headers.get("retry-after") ?? "");
       this.hint = Number.isFinite(s) ? s * 1000 : undefined;
+      this.type = undefined;
+      try {
+        const body = (await res.clone().json()) as { error?: { type?: unknown } } | null;
+        if (typeof body?.error?.type === "string") this.type = body.error.type;
+      } catch {
+        // Not JSON: no type.
+      }
     }
     return res;
   };
-  /** The last hint, cleared once read. */
+  /** The last retry-after hint (ms), cleared once read. */
   take(): number | undefined {
     const h = this.hint;
     this.hint = undefined;
     return h;
+  }
+  /** The last 429 error type, cleared once read. */
+  takeType(): string | undefined {
+    const t = this.type;
+    this.type = undefined;
+    return t;
   }
 }
 
@@ -95,7 +125,16 @@ export interface PacedClient extends LlmClient {
  */
 export function pacedLlmClient(
   inner: LlmClient,
-  opts: { pacer: Pacer; clock: Clock; cache?: JsonCache; retryAfter?: () => number | undefined; maxWaits?: number; log?: (line: string) => void },
+  opts: {
+    pacer: Pacer;
+    clock: Clock;
+    cache?: JsonCache;
+    retryAfter?: () => number | undefined;
+    /** Error type of the last 429 ("tokens" = token limit); with a long retry-after it means the daily cap. */
+    limitType?: () => string | undefined;
+    maxWaits?: number;
+    log?: (line: string) => void;
+  },
 ): PacedClient {
   const maxWaits = opts.maxWaits ?? MAX_RATE_LIMIT_WAITS;
   const stats: PacedStats = { calls: { gemini: 0, groq: 0 }, cached: 0, rateLimitWaits: 0, exhausted: null };
@@ -114,11 +153,19 @@ export function pacedLlmClient(
       } catch (err) {
         if (!isRateLimited(err)) throw err;
         stats.calls[vendorOf(args.model)]++;
+        const hint = opts.retryAfter?.();
+        const type = opts.limitType?.();
+        if (looksLikeDailyCap(type, hint)) {
+          stats.exhausted =
+            `daily cap likely reached: ${vendorOf(args.model)} answered 429 (type "${type}") with retry-after ${Math.round((hint ?? 0) / 1000)} s for ${args.toolName} on ${args.model}. ` +
+            "This is the provider's daily token limit, not the per-minute one, so waiting will not help today. Re-run the same command after the limit resets, or after a paid tier / another verifier model is chosen.";
+          throw err;
+        }
         if (wait >= maxWaits) {
           stats.exhausted = `${args.toolName} on ${args.model} was still rate-limited after ${maxWaits} waits.`;
           throw err;
         }
-        const ms = backoffMs(wait + 1, opts.retryAfter?.());
+        const ms = backoffMs(wait + 1, hint);
         stats.rateLimitWaits++;
         opts.log?.(`  rate-limited (${vendorOf(args.model)}, ${args.toolName}); waiting ${Math.round(ms / 1000)} s and resuming`);
         await opts.clock.sleep(ms);
@@ -159,6 +206,8 @@ export interface EstimateInput {
   verifierModel: string;
   paceMs: Record<Role, number>;
   dailyCap: number;
+  /** Lane A's LLM_MIN_INTERVAL_MS: a gap between ALL real calls of the client (both roles). Default 0. */
+  clientMinIntervalMs?: number;
 }
 
 export interface CallCount {
@@ -204,8 +253,9 @@ export function estimateLiveRun(input: EstimateInput): Estimate {
   const gv = vendorOf(input.generatorModel);
   const vv = vendorOf(input.verifierModel);
   const per = (c: CallCount, v: Vendor) => (gv === v ? c.generator : 0) + (vv === v ? c.verifier : 0);
+  const floor = Math.max(0, input.clientMinIntervalMs ?? 0);
   const ms = (c: CallCount) =>
-    c.generator * Math.max(input.paceMs.generator, LATENCY_MS[gv].generator) + c.verifier * Math.max(input.paceMs.verifier, LATENCY_MS[vv].verifier);
+    c.generator * Math.max(input.paceMs.generator, LATENCY_MS[gv].generator, floor) + c.verifier * Math.max(input.paceMs.verifier, LATENCY_MS[vv].verifier, floor);
   const minutes = (c: CallCount) => Math.ceil(ms(c) / 60_000);
 
   const est: Estimate = {
@@ -228,9 +278,10 @@ export function estimateLiveRun(input: EstimateInput): Estimate {
   return est;
 }
 
-export function formatEstimate(e: Estimate, input: Pick<EstimateInput, "generatorModel" | "verifierModel" | "paceMs">): string {
+export function formatEstimate(e: Estimate, input: Pick<EstimateInput, "generatorModel" | "verifierModel" | "paceMs" | "clientMinIntervalMs">): string {
+  const floor = input.clientMinIntervalMs ? `; LLM_MIN_INTERVAL_MS ${input.clientMinIntervalMs / 1000} s` : "";
   return [
-    `Live run estimate (generator ${input.generatorModel}, verifier ${input.verifierModel}; pace ${input.paceMs.generator / 1000} s / ${input.paceMs.verifier / 1000} s):`,
+    `Live run estimate (generator ${input.generatorModel}, verifier ${input.verifierModel}; pace ${input.paceMs.generator / 1000} s / ${input.paceMs.verifier / 1000} s${floor}):`,
     `  Gemini calls: ${e.gemini.expected} expected, ${e.gemini.worst} worst case`,
     `  Groq calls:   ${e.groq.expected} expected, ${e.groq.worst} worst case`,
     `  Wall clock:   about ${e.minutes.expected} min expected, ${e.minutes.worst} min worst case`,

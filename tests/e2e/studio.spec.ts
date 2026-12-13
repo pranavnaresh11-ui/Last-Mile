@@ -108,6 +108,23 @@ test("Studio: every format tab is server-ready and the flyer limit says Our choi
   await expect(page.getByText(/^0 of 600 characters$/)).toBeVisible();
 });
 
+test("Studio flyer in demo mode: a neutral not-precomputed note (no 403 error), and pasted text can still be checked", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(`${IDA}/studio?lang=bn&format=flyer&mode=demo`);
+  await expect(page.getByRole("tab", { name: /Flyer/ })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("not-precomputed")).toHaveText(/Flyer drafts are not precomputed for this demo\./);
+  await expect(page.getByRole("button", { name: /Load precomputed draft and checks/ })).toHaveCount(0);
+  await expect(page.getByText(/Live generation is turned off/)).toHaveCount(0);
+  await expect(page.getByText("The draft could not be prepared")).toHaveCount(0);
+  await page.getByRole("textbox").first().fill("কুইন্সে আকস্মিক বন্যা। এখনই উঁচু স্থানে যান। বন্যার পানিতে গাড়ি চালাবেন না।");
+  const res = page.waitForResponse((r) => r.url().endsWith("/api/verify"));
+  await page.getByRole("button", { name: "Check this text" }).click();
+  expect((await res).status()).toBe(200);
+  await expect(page.getByText("No checks have run on this text yet.")).toHaveCount(0, { timeout: 30_000 });
+  await expect(page.getByText(/^\d+ of 600 characters$/)).toBeVisible();
+  expect(errors()).toEqual([]);
+});
+
 test("Verification Center and naive-vs-verified wait for a real server pass", async ({ page }) => {
   await page.goto(STUDIO_BN);
   await expect(page.getByRole("heading", { name: "Verification Center" })).toBeVisible();

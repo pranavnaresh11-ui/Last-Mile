@@ -22,7 +22,7 @@ import { VerificationCenter } from "@/features/verification/VerificationCenter";
 import { ExportPanel } from "@/features/export/ExportPanel";
 import { BudgetBar } from "./BudgetBar";
 import { PhonePreview } from "./PhonePreview";
-import { canExport, EMPTY_STUDIO, FORMAT_TABS, isEdited, isPlaceholderGate, passedWithoutToken, pillStatus, shortHash, studioReducer } from "./logic";
+import { canCompose, canExport, EMPTY_STUDIO, FORMAT_TABS, NOT_PRECOMPUTED_NOTE, isEdited, isPlaceholderGate, passedWithoutToken, pillStatus, shortHash, studioReducer } from "./logic";
 
 export function StudioView({
   id,
@@ -221,7 +221,7 @@ export function StudioView({
         <p className="text-xs text-muted-foreground">{COPY.charLimitNote}</p>
         <p className="text-xs text-muted-foreground">{getFormatLimit(format).note}</p>
 
-        {tab.serverReady ? (
+        {canCompose(tab, mode) ? (
           <button
             type="button"
             onClick={generate}
@@ -231,6 +231,10 @@ export function StudioView({
             {compose.isPending ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}
             {mode === "demo" ? "Load precomputed draft and checks" : "Generate and check"}
           </button>
+        ) : tab.serverReady ? (
+          <p data-testid="not-precomputed" className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+            {NOT_PRECOMPUTED_NOTE}
+          </p>
         ) : (
           <p className="text-sm text-muted-foreground">
             Server checks for this format are planned. You can still paste or type text below to see the length budget and the phone cut-off.

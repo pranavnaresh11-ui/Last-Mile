@@ -9,15 +9,26 @@ export interface FormatTab {
   hint: string;
   /** Server compose/verify handles this format (all five since A-016). */
   serverReady: boolean;
+  /** Demo mode serves a precomputed draft for this format (A-012: not the flyer, by Lane A's choice). */
+  demoPrecomputed: boolean;
 }
 
 export const FORMAT_TABS: FormatTab[] = [
-  { format: "wea360", label: "Phone alert 360", hint: "standard", serverReady: true },
-  { format: "wea90", label: "Phone alert 90", hint: "stress test", serverReady: true },
-  { format: "sms", label: "SMS", hint: "2 segments", serverReady: true },
-  { format: "radio", label: "Radio", hint: "about 30 s", serverReady: true },
-  { format: "flyer", label: "Flyer", hint: "600 characters (our choice)", serverReady: true },
+  { format: "wea360", label: "Phone alert 360", hint: "standard", serverReady: true, demoPrecomputed: true },
+  { format: "wea90", label: "Phone alert 90", hint: "stress test", serverReady: true, demoPrecomputed: true },
+  { format: "sms", label: "SMS", hint: "2 segments", serverReady: true, demoPrecomputed: true },
+  { format: "radio", label: "Radio", hint: "about 30 s", serverReady: true, demoPrecomputed: true },
+  { format: "flyer", label: "Flyer", hint: "600 characters (our choice)", serverReady: true, demoPrecomputed: false },
 ];
+
+/** Shown in demo mode on a format with no precomputed draft, instead of the compose button (and its 403). */
+export const NOT_PRECOMPUTED_NOTE =
+  "Flyer drafts are not precomputed for this demo. Paste your own text and press \"Check this text\", or use live mode with generation on.";
+
+/** Whether the Studio offers "Load precomputed draft and checks" / "Generate and check" for this tab. */
+export function canCompose(tab: FormatTab, mode: "live" | "demo"): boolean {
+  return tab.serverReady && (mode === "live" || tab.demoPrecomputed);
+}
 
 export function parseFormat(raw: string | undefined): Format {
   return FORMAT_TABS.some((t) => t.format === raw) ? (raw as Format) : "wea360";

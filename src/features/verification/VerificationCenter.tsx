@@ -8,7 +8,7 @@ import { SupportBadgeText } from "@/features/support/SupportBadgeText";
 import { isEdited, isPlaceholderGate, pillStatus, shortHash, type StudioState } from "@/features/studio/logic";
 import { cn } from "cn";
 import { CheckRows } from "./CheckRows";
-import { highlight, mismatchedBackFacts } from "./logic";
+import { couldNotRunSummary, highlight, mismatchedBackFacts } from "./logic";
 import { NaiveVsVerified } from "./NaiveVsVerified";
 import { ModelName } from "@/components/common/ModelName";
 
@@ -69,6 +69,11 @@ export function VerificationCenter({
             <p className="text-xs text-muted-foreground">Rules alone said: {COPY.statusLabels[gate.rulesOnlyStatus]}.</p>
           ) : null}
 
+          {couldNotRunSummary(gate.checks) ? (
+            <p data-testid="could-not-run-summary" className="rounded-md border border-lm-warning/50 bg-lm-warning/5 px-3 py-2 text-sm">
+              {couldNotRunSummary(gate.checks)}
+            </p>
+          ) : null}
           <CheckRows checks={gate.checks} />
 
           <div className="grid gap-3 md:grid-cols-3">
