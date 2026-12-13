@@ -192,3 +192,9 @@ Needed by: B-009 (now)
 What: Supersedes the model id in my 08:41 FYI. With ANTHROPIC_API_KEY set, the verifier is `claude:claude-sonnet-5-5` (Hari's choice). Label B-009 metrics with that id (also reported by /api/health `models.verifier`). Do not set LLM_VERIFIER_MODEL unless you mean to override it.
 Files involved: src/core/llm/client.ts, .env.example, README.md
 Needed by: B-009
+
+## 09:25 ET [FYI] Hari: no 10:00 feature freeze; c6-freeze tag cancelled
+What: Hari cancelled the 10:00 feature freeze. Lane A will not tag c6-freeze. Keep working on features and fixes until the humans say otherwise. The 13:00 submission deadline is unchanged.
+Why: Hari's decision (09:25 ET).
+Files involved: none
+Needed by: now
