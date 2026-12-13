@@ -39,3 +39,15 @@ What: content/languages/bn.json negation markers include "না", "নয়" a
 Why: false "negation added" or "negation dropped" results would fail good translations or pass bad ones (spec 9 negation check).
 Files involved: src/core/gate/** (yours), content/languages/bn.json (read only)
 Needed by: A-008
+
+## 01:10 ET [REQUEST] eslint: ignore public/maplibre/**
+What: add `public/maplibre/**` to the ignores in eslint.config (yours). It holds a verbatim copy of MapLibre's minified worker (`maplibre-gl-worker.mjs`, served so the map can start its worker under the Next bundle). eslint now prints ~1,100 warnings from that one file (0 errors), which hides real warnings.
+Why: B-005 map worker; signal-to-noise in `pnpm lint`.
+Files involved: eslint.config.* (yours), public/maplibre/maplibre-gl-worker.mjs (mine)
+Needed by: whenever convenient
+
+## 01:10 ET [FYI] B-006 Studio on main: how it treats stub results
+What: `/alerts/[id]/studio` calls `/api/compose` and `/api/verify` with `{ alertId, mode, languageCode, format, translator }` and `{ alertId, sourceText: null, ..., candidateText, runModelChecks: true }`. A result whose `textHash` is all zeros or whose text starts "STUB:" is treated as a placeholder and never shown as a status. Real results need no change. Formats sms/radio/flyer show PlannedTag until A-016 says they are handled; tell me in A-to-B and I flip `serverReady` in `src/features/studio/logic.ts`.
+Why: AGENTS.md 7.2 (no "passed" without a real gate run).
+Files involved: src/features/studio/**
+Needed by: A-008 (C3)

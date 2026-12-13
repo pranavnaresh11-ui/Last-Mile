@@ -1,0 +1,139 @@
+import type { CharCount, ComposeResult, Format, GateResult } from "@/contracts";
+import type { PillStatus } from "@/components/common/StatusPill";
+
+/* ---------- formats ---------- */
+
+export interface FormatTab {
+  format: Format;
+  label: string;
+  hint: string;
+  /** Server compose/verify handles this format today. Others show PlannedTag until A-016. */
+  serverReady: boolean;
+}
+
+export const FORMAT_TABS: FormatTab[] = [
+  { format: "wea360", label: "Phone alert 360", hint: "standard", serverReady: true },
+  { format: "wea90", label: "Phone alert 90", hint: "stress test", serverReady: true },
+  { format: "sms", label: "SMS", hint: "2 segments", serverReady: false },
+  { format: "radio", label: "Radio", hint: "about 30 s", serverReady: false },
+  { format: "flyer", label: "Flyer", hint: "600 characters", serverReady: false },
+];
+
+export function parseFormat(raw: string | undefined): Format {
+  return FORMAT_TABS.some((t) => t.format === raw) ? (raw as Format) : "wea360";
+}
+
+/* ---------- budget ---------- */
+
+export type BudgetTone = "ok" | "near" | "over";
+
+/** Orange above 90% of the limit, red when over (spec 16.5.2). */
+export function budgetTone(count: Pick<CharCount, "measured" | "limit">): BudgetTone {
+  if (count.limit === null || count.limit <= 0) return "ok";
+  if (count.measured > count.limit) return "over";
+  if (count.measured > 0.9 * count.limit) return "near";
+  return "ok";
+}
+
+export function budgetRatio(count: Pick<CharCount, "measured" | "limit">): number {
+  if (count.limit === null || count.limit <= 0) return 0;
+  return Math.min(1, count.measured / count.limit);
+}
+
+const UNIT_WORD: Record<CharCount["unit"], [string, string]> = {
+  characters: ["character", "characters"],
+  segments: ["SMS segment", "SMS segments"],
+  seconds: ["second", "seconds"],
+};
+
+export function budgetLabel(count: CharCount): string {
+  const [one, many] = UNIT_WORD[count.unit];
+  const est = count.unit === "seconds" ? " (estimated read-aloud time)" : "";
+  if (count.limit === null) return `${count.measured} ${count.measured === 1 ? one : many}${est}`;
+  const over = count.overBy > 0 ? `, ${count.overBy} over` : "";
+  return `${count.measured} of ${count.limit} ${many}${over}${est}`;
+}
+
+export const UCS2_NOTE = "Needs Unicode (UCS-2): SMS holds 70 characters per segment instead of 160.";
+
+/* ---------- placeholder detection ---------- */
+
+/**
+ * The API stubs (A-001) answer with fixtures whose textHash is all zeros and whose text starts "STUB:".
+ * Those are not real gate runs, so the UI must never show their status as a result (AGENTS.md 7.2).
+ */
+export function isPlaceholderGate(g: Pick<GateResult, "textHash" | "candidateText">): boolean {
+  return /^0+$/.test(g.textHash) || g.candidateText.startsWith("STUB:");
+}
+
+/* ---------- studio state ---------- */
+
+export interface StudioState {
+  text: string;
+  /** Last gate result received from the server for `checkedText`. */
+  gate: GateResult | null;
+  /** The exact text that `gate` checked. */
+  checkedText: string | null;
+  compose: Pick<ComposeResult, "attempts" | "trimReport" | "note" | "translator"> | null;
+}
+
+export type StudioAction =
+  | { type: "composed"; result: ComposeResult }
+  | { type: "verified"; result: GateResult }
+  | { type: "edit"; text: string }
+  | { type: "reset" };
+
+export const EMPTY_STUDIO: StudioState = { text: "", gate: null, checkedText: null, compose: null };
+
+export function studioReducer(state: StudioState, action: StudioAction): StudioState {
+  switch (action.type) {
+    case "composed":
+      return {
+        text: action.result.final.candidateText,
+        gate: action.result.final,
+        checkedText: action.result.final.candidateText,
+        compose: {
+          attempts: action.result.attempts,
+          trimReport: action.result.trimReport,
+          note: action.result.note,
+          translator: action.result.translator,
+        },
+      };
+    case "verified":
+      // The user may have typed while the check ran: the result only covers the text it checked.
+      return { ...state, gate: action.result, checkedText: action.result.candidateText };
+    case "edit":
+      if (action.text === state.text) return state;
+      // Any edit discards the token at once; the old result stays only as context for what changed.
+      return { ...state, text: action.text, gate: state.gate ? { ...state.gate, token: null } : null };
+    case "reset":
+      return EMPTY_STUDIO;
+  }
+}
+
+/** True when the shown text is not exactly the text the server checked. */
+export function isEdited(s: StudioState): boolean {
+  return s.gate !== null && s.checkedText !== s.text;
+}
+
+export function pillStatus(s: StudioState): PillStatus {
+  if (!s.gate || isPlaceholderGate(s.gate)) return "not_checked";
+  if (isEdited(s)) return "not_checked_edited";
+  return s.gate.status;
+}
+
+/** Export needs a real, unedited pass with a server-signed token. The server re-checks anyway. */
+export function canExport(s: StudioState): boolean {
+  return (
+    s.gate !== null &&
+    !isPlaceholderGate(s.gate) &&
+    !isEdited(s) &&
+    s.gate.status === "passed_automated" &&
+    typeof s.gate.token === "string" &&
+    s.gate.token.length > 0
+  );
+}
+
+export function shortHash(hash: string): string {
+  return hash.slice(0, 12);
+}

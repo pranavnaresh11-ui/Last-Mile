@@ -1,0 +1,282 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useReducer, useState } from "react";
+import { ArrowLeft, Loader2 } from "lucide-react";
+import { COPY, type Format, type Translator } from "@/contracts";
+import { countText, getFormatLimit } from "@/core/limits";
+import { ErrorState } from "@/components/common/ErrorState";
+import { LimitationNote } from "@/components/common/LimitationNote";
+import { PlannedTag } from "@/components/common/PlannedTag";
+import { StatusPill } from "@/components/common/StatusPill";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAlert, useCompose, useImpact, useLanguages, useVerify } from "@/hooks/api";
+import { useDataModeStore } from "@/stores/dataMode";
+import { provisionalSupport } from "@/features/alert/labels";
+import { cn } from "cn";
+import { BudgetBar } from "./BudgetBar";
+import { PhonePreview } from "./PhonePreview";
+import { canExport, EMPTY_STUDIO, FORMAT_TABS, isEdited, isPlaceholderGate, pillStatus, shortHash, studioReducer } from "./logic";
+
+export function StudioView({
+  id,
+  mode,
+  lang,
+  format,
+}: {
+  id: string;
+  mode: "live" | "demo";
+  lang: string | null;
+  format: Format;
+}) {
+  const router = useRouter();
+  const alertQ = useAlert(id, mode);
+  const langsQ = useLanguages();
+  const alert = alertQ.data?.alert;
+  const impactQ = useImpact(alert && alert.impactAvailable !== "none" ? { alertId: alert.id, mode } : null);
+  const setMode = useDataModeStore((s) => s.setMode);
+  const compose = useCompose();
+  const verify = useVerify();
+  const [state, dispatch] = useReducer(studioReducer, EMPTY_STUDIO);
+  const [translator, setTranslator] = useState<Translator>("llm");
+
+  useEffect(() => {
+    if (alert) setMode(alert.dataMode, alert.sent);
+  }, [alert, setMode]);
+
+  // Supported languages, sorted by estimate inside this polygon (16.5.1).
+  const languages = useMemo(() => {
+    const all = langsQ.data?.languages ?? [];
+    const est = new Map((impactQ.data?.languages ?? []).map((l) => [l.code, l.estimate.estimate]));
+    return [...all].sort((a, b) => (est.get(b.code) ?? -1) - (est.get(a.code) ?? -1));
+  }, [langsQ.data, impactQ.data]);
+  const language = languages.find((l) => l.code === lang) ?? languages[0] ?? null;
+  const tab = FORMAT_TABS.find((t) => t.format === format) ?? FORMAT_TABS[0]!;
+  const fccAvailable = Boolean(language?.fccTemplateLanguage && alert?.alertTypeKey);
+  const effectiveTranslator: Translator = translator === "fcc_template" && !fccAvailable ? "llm" : translator;
+
+  const count = useMemo(() => countText(state.text, format), [state.text, format]);
+  const status = pillStatus(state);
+  const edited = isEdited(state);
+  const placeholder = state.gate !== null && isPlaceholderGate(state.gate);
+
+  const setQuery = (next: { lang?: string; format?: Format }) => {
+    const p = new URLSearchParams({ lang: next.lang ?? language?.code ?? "", format: next.format ?? format, mode });
+    router.replace(`/alerts/${encodeURIComponent(id)}/studio?${p.toString()}`, { scroll: false });
+  };
+
+  // A new language or format starts a fresh draft: the old result is for different text rules.
+  useEffect(() => {
+    dispatch({ type: "reset" });
+    compose.reset();
+    verify.reset();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when the target changes
+  }, [language?.code, format]);
+
+  const generate = () => {
+    if (!language || !alert) return;
+    compose.mutate(
+      { alertId: alert.id, mode, languageCode: language.code, format, translator: effectiveTranslator },
+      { onSuccess: (result) => dispatch({ type: "composed", result }) },
+    );
+  };
+  const check = () => {
+    if (!language || !alert || !state.text.trim()) return;
+    verify.mutate(
+      { alertId: alert.id, sourceText: null, mode, languageCode: language.code, format, candidateText: state.text, runModelChecks: true },
+      { onSuccess: (result) => dispatch({ type: "verified", result }) },
+    );
+  };
+
+  const back = (
+    <Link href={`/alerts/${encodeURIComponent(id)}?mode=${mode}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <ArrowLeft aria-hidden className="size-4" /> Back to the alert
+    </Link>
+  );
+
+  if (alertQ.isPending || langsQ.isPending) {
+    return (
+      <div className="space-y-4" aria-busy="true">
+        {back}
+        <Skeleton className="h-10 w-1/2" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
+  if (alertQ.isError || !alert) return <div className="space-y-4">{back}<ErrorState error={alertQ.error} title="This alert could not be loaded" /></div>;
+  if (langsQ.isError) return <div className="space-y-4">{back}<ErrorState error={langsQ.error} title="Supported languages could not be loaded" /></div>;
+  if (!language) {
+    return (
+      <div className="space-y-4">
+        {back}
+        <LimitationNote>No language has sourced word lists yet, so nothing can be checked.</LimitationNote>
+      </div>
+    );
+  }
+
+  const support = provisionalSupport(true);
+  const busy = compose.isPending || verify.isPending;
+
+  return (
+    <div className="space-y-6">
+      {back}
+      <header className="space-y-1">
+        {alert.dataMode === "demo" ? (
+          <span className="inline-flex h-5 items-center rounded border border-lm-demo/60 px-1.5 text-xs font-semibold tracking-wide text-lm-demo">DEMO DATA</span>
+        ) : null}
+        <h1 className="text-2xl font-semibold">Translation Studio</h1>
+        <p className="text-sm text-muted-foreground">
+          {alert.event} · {alert.areaDesc}
+        </p>
+        <p className="text-xs text-muted-foreground">{COPY.neverSends}</p>
+      </header>
+
+      {/* Controls (16.5.1) */}
+      <section aria-label="Draft settings" className="space-y-3 rounded-lg border border-border bg-card p-4">
+        <div className="flex flex-wrap items-end gap-4">
+          <label className="space-y-1 text-sm">
+            <span className="block font-medium">Language</span>
+            <select
+              value={language.code}
+              onChange={(e) => setQuery({ lang: e.target.value })}
+              className="h-9 rounded-md border border-border bg-background px-2 text-sm"
+            >
+              {languages.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.name} ({l.nativeName})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1 text-sm">
+            <span className="block font-medium">Translator</span>
+            <select
+              value={effectiveTranslator}
+              onChange={(e) => setTranslator(e.target.value as Translator)}
+              className="h-9 rounded-md border border-border bg-background px-2 text-sm"
+            >
+              <option value="llm">AI translator</option>
+              <option value="fcc_template" disabled={!fccAvailable}>
+                FCC official template{fccAvailable ? "" : " (none for this language or alert type)"}
+              </option>
+            </select>
+          </label>
+          <p className="pb-2 text-xs text-muted-foreground" title={support.detail}>
+            Support: {support.label}
+          </p>
+        </div>
+
+        <div role="tablist" aria-label="Format" className="flex flex-wrap gap-1">
+          {FORMAT_TABS.map((t) => (
+            <button
+              key={t.format}
+              type="button"
+              role="tab"
+              aria-selected={t.format === format}
+              onClick={() => setQuery({ format: t.format })}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm",
+                t.format === format ? "border-lm-accent bg-lm-accent/15 font-medium" : "border-border text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {t.label}
+              <span className="text-xs text-muted-foreground">{t.hint}</span>
+              {t.serverReady ? null : <PlannedTag />}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">{COPY.charLimitNote}</p>
+        <p className="text-xs text-muted-foreground">{getFormatLimit(format).note}</p>
+
+        {tab.serverReady ? (
+          <button
+            type="button"
+            onClick={generate}
+            disabled={busy}
+            className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/85 disabled:opacity-60"
+          >
+            {compose.isPending ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}
+            {mode === "demo" ? "Load precomputed draft and checks" : "Generate and check"}
+          </button>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Server checks for this format are planned. You can still paste or type text below to see the length budget and the phone cut-off.
+          </p>
+        )}
+        {compose.isError ? <ErrorState error={compose.error} title="The draft could not be prepared" /> : null}
+      </section>
+
+      {/* Editor, budget bar and phone preview (16.5.2) */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <section aria-labelledby="cand-h" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="cand-h" className="text-base font-semibold">
+              Draft in {language.name}
+            </h2>
+            <div aria-live="polite">
+              <StatusPill status={status} />
+            </div>
+          </div>
+          <textarea
+            value={state.text}
+            onChange={(e) => dispatch({ type: "edit", text: e.target.value })}
+            lang={language.code}
+            rows={7}
+            aria-describedby="cand-help"
+            placeholder={tab.serverReady ? "Generate a draft, or type or paste one to check." : "Type or paste text to measure it."}
+            className="w-full rounded-md border border-border bg-background p-3 text-base leading-relaxed"
+          />
+          <p id="cand-help" className="text-xs text-muted-foreground">
+            Any edit clears the checks. Check the edited text again before it can be exported.
+          </p>
+          <BudgetBar count={count} />
+          {edited || (state.gate === null && state.text.trim() && tab.serverReady) ? (
+            <button
+              type="button"
+              onClick={check}
+              disabled={busy || !state.text.trim()}
+              className="inline-flex h-9 items-center gap-2 rounded-md border border-lm-accent px-4 text-sm font-medium text-foreground hover:bg-lm-accent/15 disabled:opacity-60"
+            >
+              {verify.isPending ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}
+              Check this text
+            </button>
+          ) : null}
+          {verify.isError ? <ErrorState error={verify.error} title="The check could not run" /> : null}
+
+          {placeholder ? (
+            <LimitationNote>
+              Placeholder response: the server&apos;s checks are not built yet, so this text was not checked. No result is shown.
+            </LimitationNote>
+          ) : null}
+          {!placeholder && state.compose?.note ? <LimitationNote>{state.compose.note}</LimitationNote> : null}
+          {state.gate?.precomputed && state.compose?.note === null ? (
+            <LimitationNote>Precomputed result (demo mode).</LimitationNote>
+          ) : null}
+          {!placeholder && state.compose?.trimReport ? (
+            <p className="text-sm">
+              <span className="font-medium">Kept:</span> {state.compose.trimReport.kept.join(", ").replaceAll("_", " ") || "nothing"}.{" "}
+              <span className="font-medium">Dropped:</span> {state.compose.trimReport.dropped.join(", ").replaceAll("_", " ") || "nothing"}.
+              <span className="block text-xs text-muted-foreground">{state.compose.trimReport.note}</span>
+            </p>
+          ) : null}
+          {state.gate && !placeholder ? (
+            <p className="tabular text-xs text-muted-foreground">
+              Text hash {shortHash(state.gate.textHash)} · checked {new Date(state.gate.checkedAt).toLocaleString()}
+              {state.gate.cached ? " · cached" : ""}
+              {canExport(state) ? " · ready for review and export" : ""}
+            </p>
+          ) : null}
+        </section>
+        <aside aria-label="Phone preview">
+          <PhonePreview text={state.text} format={format} />
+        </aside>
+      </div>
+
+      <section aria-labelledby="orig-h" className="space-y-2 rounded-lg border border-border bg-card p-4">
+        <h2 id="orig-h" className="text-base font-semibold">Original English</h2>
+        <p className="text-sm whitespace-pre-wrap">{alert.sourceText.composeSource}</p>
+      </section>
+    </div>
+  );
+}
