@@ -14,6 +14,12 @@ test("Break it: plant buttons wait for text, check shows only the server's answe
   await page.goto("/check");
   await expect(page.getByRole("heading", { level: 1, name: "Break it" })).toBeVisible();
   const box = page.getByRole("textbox", { name: "Translated alert text" });
+  // The planted error uses the selected language's sourced negation words, so pick the language of the text.
+  // Choosing it prefills that language's demo draft (if any); wait for that before typing over it.
+  const prefill = page.waitForResponse((r) => r.url().endsWith("/api/compose") && r.request().postDataJSON()?.languageCode === "bn");
+  await page.getByRole("combobox", { name: "Language" }).selectOption("bn");
+  await prefill;
+  await box.fill("");
   await expect(page.getByRole("button", { name: 'Remove a "do not"' })).toBeDisabled();
   await box.fill("প্লাবিত রাস্তায় গাড়ি চালাবেন না।");
   await expect(page.getByRole("button", { name: 'Remove a "do not"' })).toBeEnabled();

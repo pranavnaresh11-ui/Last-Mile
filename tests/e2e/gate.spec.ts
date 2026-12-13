@@ -1,14 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
-import { NO_KEY_SKIP, STUDIO_BN, STUDIO_VI, expectNoGreenPass, hasGeminiKey } from "./helpers";
+import { NO_KEY_SKIP, STUDIO_BN, STUDIO_VI, demoPass, expectNoGreenPass, serverModelChecks } from "./helpers";
 
 // B-014 part 2: flows that need the real gate (C3) and, for a pass, the real model checks.
 // A text Lane B could check against the Ida source would have to be invented, so a pass comes only from
-// the server: the demo draft (A-012 precompute: bn wea360 passed, so the export flows run with no key).
+// the server: a precomputed demo draft that passed (A-012). Which language and format passed is read from
+// data/demo/compose (demoPass), never hard-coded, so the export flows run with no key whatever the re-run gave.
 
 const TEXT = "Queens County-এ 11:45 PM EDT পর্যন্ত আকস্মিক বন্যা সতর্কতা। এখনই উঁচু স্থানে যান। প্লাবিত রাস্তায় গাড়ি চালাবেন না।";
 
-test("no key: the real check runs the rules and says plainly that the AI check did not run", async ({ page }) => {
-  test.skip(hasGeminiKey(), "Only meaningful without GEMINI_API_KEY.");
+test("no key: the real check runs the rules and says plainly that the AI check did not run", async ({ page, request }) => {
+  test.skip(await serverModelChecks(request), "Only meaningful when the server has no model keys.");
   await page.goto(STUDIO_BN);
   await page.getByRole("textbox").first().fill(TEXT);
   await page.getByRole("button", { name: "Check this text" }).click();
@@ -18,9 +19,9 @@ test("no key: the real check runs the rules and says plainly that the AI check d
   await expect(page.getByRole("button", { name: "Prepare export" })).toHaveCount(0);
 });
 
-/** Loads the server's demo draft and returns true only if the server passed it. */
+/** Loads a precomputed demo draft that passed and returns true only if the server passed it too. */
 async function serverPass(page: Page): Promise<boolean> {
-  await page.goto(STUDIO_BN);
+  await page.goto(demoPass().url);
   await page.getByRole("button", { name: /Load precomputed draft and checks/ }).click();
   const pass = page.getByText("Passed automated checks", { exact: true }).first();
   const other = page.getByText(/The draft could not be prepared|Failed: export blocked|Needs human review/).first();
@@ -28,7 +29,7 @@ async function serverPass(page: Page): Promise<boolean> {
   return pass.isVisible();
 }
 
-// A-012: the precomputed bn wea360 result passed (real models, stored), so these run with no key.
+// A-012: a precomputed result passed (real models, stored), so these run with no key.
 test.describe("with the precomputed demo pass (no key needed)", () => {
   test.describe.configure({ timeout: 120_000 });
 
@@ -71,7 +72,7 @@ test.describe("with the precomputed demo pass (no key needed)", () => {
 });
 
 test.describe("with the real model checks", () => {
-  test.skip(!hasGeminiKey(), NO_KEY_SKIP);
+  test.beforeEach(async ({ request }) => test.skip(!(await serverModelChecks(request)), NO_KEY_SKIP));
   test.describe.configure({ timeout: 120_000 });
 
   test("template concordance shows the server's real verdict for the official translation", async ({ page }) => {

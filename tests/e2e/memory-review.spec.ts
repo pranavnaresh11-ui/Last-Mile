@@ -1,11 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { STUDIO_BN, watchErrors } from "./helpers";
+import { demoPass, watchErrors } from "./helpers";
 
-// Translation memory and multi-agency review: browser-only features. The pass they build on is the demo's
-// precomputed bn wea360 result (real model runs stored earlier); no key is needed.
+// Translation memory and multi-agency review: browser-only features. The pass they build on is a precomputed
+// demo pass (real model runs stored earlier), picked from data/demo/compose rather than a fixed language; no key is needed.
+
+const PASS = demoPass();
 
 async function loadDemoPass(page: Page) {
-  await page.goto(`${STUDIO_BN}&mode=demo`);
+  await page.goto(PASS.url);
   await page.getByRole("button", { name: /Load precomputed draft and checks/ }).click();
   await expect(page.getByText(/^Precomputed on /).first()).toBeVisible({ timeout: 30_000 });
 }
@@ -26,7 +28,7 @@ test("a real pass is remembered; the suggestion is labelled and reused unchecked
   const tm = page.locator("section[aria-labelledby=tm-h]");
   await expect(tm.getByTestId("tm-status")).toHaveText("This passed text is saved in translation memory.");
   // Fresh visit: the saved pass is offered for the same alert, never as a pass.
-  await page.goto(`${STUDIO_BN}&mode=demo`);
+  await page.goto(PASS.url);
   await expect(tm.getByText(/^Previously passed on /).first()).toBeVisible();
   await expect(tm.getByText("Same English source").first()).toBeVisible();
   await tm.getByRole("button", { name: "Use as draft (not checked)" }).first().click();
@@ -61,7 +63,7 @@ test("review: comment on a check row, approve, and the file opens on the Review 
   const dl = page.waitForEvent("download");
   await rv.getByRole("button", { name: /Download review file/ }).click();
   const download = await dl;
-  expect(download.suggestedFilename()).toBe("lastmile-review-demo-ida-nyc-2021-bn-wea360.json");
+  expect(download.suggestedFilename()).toBe(`lastmile-review-demo-ida-nyc-2021-${PASS.lang}-${PASS.format}.json`);
   const path = await download.path();
 
   await page.goto("/review");

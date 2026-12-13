@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { COPY } from "../../src/contracts/copy";
-import { hasGeminiKey, IDA, NO_KEY_SKIP, STUDIO_BN, watchErrors } from "./helpers";
+import { demoPass, IDA, NO_KEY_SKIP, serverModelChecks, STUDIO_BN, watchErrors } from "./helpers";
 
 const FLYER = `${IDA}/flyer?mode=demo`;
 const HANDOFF_KEY = "lastmile:flyer-handoff";
@@ -53,8 +53,8 @@ test.describe("Flyer design studio", () => {
     await expect(page.getByRole("button", { name: /Print/ })).toHaveCount(0);
   });
 
-  test("real flyer pass opens the print layout (needs the model key)", async ({ page }) => {
-    test.skip(!hasGeminiKey(), NO_KEY_SKIP);
+  test("real flyer pass opens the print layout (needs the model key)", async ({ page, request }) => {
+    test.skip(!(await serverModelChecks(request)), NO_KEY_SKIP);
     test.setTimeout(180_000);
     await page.goto(`${IDA}/studio?lang=bn&format=flyer&mode=demo`);
     await page.getByRole("textbox").first().fill("কুইন্সে আকস্মিক বন্যা। এখনই উঁচু স্থানে যান। বন্যার পানিতে গাড়ি চালাবেন না।");
@@ -72,7 +72,8 @@ test.describe("Flyer design studio", () => {
 
 test.describe("More exports", () => {
   test("after a real server export: email, web banner and social post with the header and source link; an edit closes them", async ({ page }) => {
-    await page.goto(`${STUDIO_BN}&mode=demo`);
+    const pass = demoPass();
+    await page.goto(pass.url);
     await page.getByRole("button", { name: /Load precomputed draft and checks/ }).click();
     const prepare = page.getByRole("button", { name: "Prepare export" });
     const open = await prepare.waitFor({ timeout: 30_000 }).then(() => true, () => false);
@@ -89,10 +90,10 @@ test.describe("More exports", () => {
       await expect(page.getByTestId(id)).toContainText(text);
       await expect(page.getByTestId(id)).toContainText("https://");
     }
-    await expect(page.getByTestId("export-banner")).toContainText(`lang="bn"`);
+    await expect(page.getByTestId("export-banner")).toContainText(`lang="${pass.lang}"`);
     await expect(page.getByTitle("Web banner preview")).toBeVisible();
     await expect(more.getByText(/Our choice/).first()).toBeVisible();
-    // A wea360 export does not offer the flyer layout.
+    // A phone-alert, SMS or radio export does not offer the flyer layout.
     await expect(page.getByRole("button", { name: "Open flyer print layout" })).toHaveCount(0);
     // Any edit clears the checks: the export panel and every extra format close.
     await page.getByRole("textbox").first().fill(`${text} `);
