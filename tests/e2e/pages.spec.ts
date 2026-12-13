@@ -25,6 +25,8 @@ test("Honesty Center shows only the metrics file's numbers, or Not measured yet 
 });
 
 test("Break it: plant buttons wait for text, check shows only the server's answer", async ({ page }) => {
+  // The "Failed: export blocked" wait below allows 60s, so the default 30s per-test limit is too short.
+  test.setTimeout(90_000);
   await page.goto("/analytics/check");
   await expect(page).toHaveURL(/\/translate\/check/);
   await expect(page.getByRole("heading", { level: 1, name: "Check any translation" })).toBeVisible();
@@ -34,8 +36,13 @@ test("Break it: plant buttons wait for text, check shows only the server's answe
   const prefill = page.waitForResponse((r) => r.url().endsWith("/api/compose") && r.request().postDataJSON()?.languageCode === "bn");
   await page.getByRole("combobox", { name: "Language" }).selectOption("bn");
   await prefill;
-  await box.fill("");
-  await expect(page.getByRole("button", { name: 'Remove a "do not"' })).toBeDisabled();
+  // The prefill response can be applied to the textbox after it arrives, overwriting an early clear
+  // (seen on mobile). Retry clear + disabled check until the UI settles to the empty, disabled state.
+  await expect(async () => {
+    await box.fill("");
+    await expect(box).toHaveValue("", { timeout: 1_000 });
+    await expect(page.getByRole("button", { name: 'Remove a "do not"' })).toBeDisabled({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await box.fill("প্লাবিত রাস্তায় গাড়ি চালাবেন না।");
   await expect(page.getByRole("button", { name: 'Remove a "do not"' })).toBeEnabled();
   await page.getByRole("button", { name: 'Remove a "do not"' }).click();
