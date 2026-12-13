@@ -107,7 +107,7 @@ export const DEFAULT_TIMEOUT_MS = 40_000;
 export const GROQ_PREFIX = "groq:";
 export const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
 export const CLAUDE_PREFIX = "claude:";
-/** Output budget for Claude calls: thinking is always on for Opus/Sonnet 5.5 and counts against max_tokens. */
+/** Output budget for Claude calls: thinking counts against max_tokens. */
 const CLAUDE_MIN_MAX_TOKENS = 16_000;
 /** Upper bound for honouring a 429 retry-after header before the single retry. */
 const MAX_RETRY_WAIT_MS = 20_000;
@@ -423,8 +423,9 @@ export const DEFAULT_GENERATOR_MODEL = "gemini-3.5-flash-lite";
 export const DEFAULT_VERIFIER_MODEL = "gemini-3.8-flash";
 /** Verifier when GROQ_API_KEY is set (A-009 follow-up: same catches on the eval set, ~1-2 s vs 20-60 s, no 429 bursts). */
 export const DEFAULT_GROQ_VERIFIER_MODEL = "groq:openai/gpt-oss-120b";
-/** Verifier when ANTHROPIC_API_KEY is set (wins over Groq): a third model family, no free-tier daily token cap. */
-export const DEFAULT_CLAUDE_VERIFIER_MODEL = "claude:claude-opus-5-5";
+/** Verifier when ANTHROPIC_API_KEY is set (wins over Groq): a third model family, no free-tier daily token cap.
+ *  Sonnet 5.5 by team choice (half the Opus 5.5 price); LLM_VERIFIER_MODEL=claude:claude-opus-5-5 switches. */
+export const DEFAULT_CLAUDE_VERIFIER_MODEL = "claude:claude-sonnet-5-5";
 
 /**
  * Model choice: LLM_*_MODEL, else for the verifier the Claude default when ANTHROPIC_API_KEY is set,
