@@ -269,7 +269,7 @@ export default function MapCanvas(props: MapCanvasProps) {
   const warningBounds = useMemo(() => (selected ? boundsOf(selected.geometry.coordinates) : null), [selected]);
   const allBounds = useMemo(() => (warnings.length > 1 ? boundsOf(warnings.map((w) => w.geometry.coordinates)) : null), [warnings]);
   const labelAt = useMemo(() => (selected ? topVertex(selected.geometry.coordinates) : null), [selected]);
-  const padding = useMemo(() => ({ top: roomy ? 56 : 24, bottom: roomy ? 56 : 24, left: roomy ? Math.min(48, topInset) : 24, right: rightInset + (roomy ? 72 : 24) }), [roomy, rightInset, topInset]);
+  const padding = useMemo(() => ({ top: roomy ? 56 : 24, bottom: roomy ? 56 : 24, left: roomy ? topInset + 128 : 24, right: rightInset + (roomy ? 72 : 24) }), [roomy, rightInset, topInset]);
 
   const scale = shading === "none" ? null : SHADING_SCALES[shading];
   const tractLayers = useMemo<GeoJsonLayerSpec[]>(
