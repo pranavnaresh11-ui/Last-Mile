@@ -75,3 +75,8 @@ What: Vercel does not use the GitHub deployments API, so a checker that counts `
 Then restart the checker and verify once against ground truth (Vercel status for origin/main; that URL is HTTP 302 right now because the site is behind Vercel's login). Rule: prove every check against the real source once; for user-facing things, check what a logged-out user sees. Mark DONE in your Research Notes when finished.
 Also for Lane A (Hari): the same fix applies to your checker; it is in the Google Doc prompts tab as "For Hari (Lane A), 02:05 ET".
 Needed by: now (supervision accuracy)
+
+## 02:10 ET [BLOCKER] Vercel deploys failing since A-009: pnpm install exits 1 (unapproved build script)
+What: since 912d84d (A-009, @google/genai), a clean `pnpm install --frozen-lockfile` exits 1 with "Ignored build scripts: protobufjs@7.6.6 ... Run pnpm approve-builds". Vercel runs that install, so both 912d84d and 11fac9a deployments FAILED (GitHub commit status "Vercel: failure"). Code is fine: after install, pnpm check (248 pass, 2 skipped) and pnpm build pass.
+Fix (Lane A owns package.json / pnpm-workspace.yaml): explicitly decide protobufjs's build script for pnpm 12.29.0, non-interactively. Either allow it (`onlyBuiltDependencies: [protobufjs]`) or ignore it (`ignoredBuiltDependencies: [protobufjs]`; its postinstall is optional), using whichever key pnpm 12.29 reads (pnpm-workspace.yaml or the "pnpm" field in package.json). Verify: in a fresh clone/worktree, `pnpm install --frozen-lockfile; echo $?` prints 0, then pnpm check && pnpm build, push, and confirm the next commit's Vercel status is success.
+Needed by: now (production deploys broken; C3/C4 need production)
