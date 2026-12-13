@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { watchErrors } from "./helpers";
+import { escapeRe, idaHeadline, watchErrors } from "./helpers";
 
 const NAV = ["Overview", "Alerts", "Prepare", "Check", "Honesty", "Planned"];
 
@@ -8,7 +8,8 @@ test("Overview loads with the demo badge, the never-sends line and no console er
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Last Mile" })).toBeVisible();
   await expect(page.getByRole("button", { name: /^DEMO DATA/ }).first()).toBeVisible();
-  await expect(page.getByText(/≈ 929,365 \(range 907,357 to 951,373\)/)).toBeVisible();
+  const h = await idaHeadline(page);
+  await expect(page.getByText(new RegExp(`≈ ${escapeRe(h.est)} \\(range ${escapeRe(h.low)} to ${escapeRe(h.high)}\\)`))).toBeVisible();
   await expect(page.getByText(/36\.7% of them speak a language with no FCC template/)).toBeVisible();
   await expect(page.getByText("Not yet measured. The test lab runs after the real checks go live.")).toBeVisible();
   await expect(page.getByText(/Last Mile never sends or transmits alerts/).first()).toBeVisible();

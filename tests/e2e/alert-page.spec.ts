@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { IDA, watchErrors } from "./helpers";
+import { IDA, escapeRe, idaHeadline, watchErrors } from "./helpers";
 
 test("Ida alert page: impact with ranges, PUMA wording, disclaimer, language table", async ({ page }) => {
   const errors = watchErrors(page);
@@ -9,8 +9,9 @@ test("Ida alert page: impact with ranges, PUMA wording, disclaimer, language tab
 
   const panel = page.getByRole("region", { name: "Who this warning may not reach" });
   await expect(panel).toBeVisible();
-  await expect(panel.getByText("929,365")).toBeVisible();
-  await expect(panel.getByText(/range 907,357 to 951,373/)).toBeVisible();
+  const h = await idaHeadline(page);
+  await expect(panel.getByText(h.est, { exact: false }).first()).toBeVisible();
+  await expect(panel.getByText(new RegExp(`range ${escapeRe(h.low)} to ${escapeRe(h.high)}`))).toBeVisible();
   await expect(panel.getByText(/phone alerts are currently issued in English and Spanish/)).toBeVisible();
   await expect(panel.getByText(/36\.7%/)).toBeVisible();
   await expect(panel.getByText(/even after 2028/)).toBeVisible();

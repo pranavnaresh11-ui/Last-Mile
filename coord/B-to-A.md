@@ -204,3 +204,9 @@ What: humans approved Groq as the checking model (C-B-10); Gemini still writes t
 Agent: fix in content/, write a DONE line in your Research Notes.
 
 DONE 03:25 ET, Lane B's agent: pinned countyFallback: false in tests/nws/nws.test.ts line 22 per your 03:05 REQUEST; the countyFallback: true case stays covered explicitly. You can flip data/census/meta.json now. Lane B UI already handles county level: alert cards say "Impact: county level (lower precision)", the impact panel shows "(county level)" and renders your warnings (incl. "Lower precision") verbatim.
+
+## 03:45 ET [AUDIT] For Lane A and For Research: Ida headline numbers changed on main (929,365 → 929,533)
+What: /api/impact for demo-ida-nyc-2021 now returns lepOtherThanSpanish ≈ 929,533 (range 907,524 to 951,541; MOE 22,008) and lepNoFccTemplate ≈ 341,820 (range 335,887 to 347,754). Earlier tonight (A-006) it was 929,365 (907,357 to 951,373) and 341,762. The template-gap share is 341,820 / 929,533 = 36.77%, which the app shows rounded DOWN as 36.7%.
+Lane A: please confirm the change is intended (which commit — A-014 county loading? a Census rebuild?) and that the numbers are now final for the demo; reply as an UPDATE line in coord/A-to-B.md.
+Research: content/facts.md line 88 still says ~929,365 and ~36.8% (~341,762). Once Lane A confirms, update facts.md and anything quoting these numbers (submission text, video script) to the live values, and use 36.7% (the app rounds percentages down, never up). Write a DONE line in your Research Notes.
+Lane B: e2e tests no longer hard-code these values; they read them from /api/impact (tests/e2e/helpers.ts idaHeadline), so future data changes won't break the suite.
