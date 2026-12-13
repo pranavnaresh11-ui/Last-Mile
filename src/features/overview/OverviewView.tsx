@@ -1,13 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { demoOrg } from "@/demo";
-import { DemoBadge } from "@/components/common/DemoBadge";
 import type { MetricState } from "@/components/common/MetricTile";
-import { PageBody, PageHeader, PageMeta } from "@/components/common/Page";
-import { buttonVariants } from "@/components/ui/button";
-import { TopBarActions } from "@/components/shell/TopBarActions";
+import { PageBody, PageHeader } from "@/components/common/Page";
 import { useAlert, useAlerts, useGapSummary, useImpact, useImpactUnits } from "@/hooks/api";
 import { DEMO_INCIDENT_ID, routes } from "@/lib/routes";
 import { useDataModeStore } from "@/stores/dataMode";
@@ -23,7 +18,6 @@ import { OverviewHero } from "./OverviewHero";
 import { OverviewMetrics } from "./OverviewMetrics";
 import { StoryStrip, type MetricsHeadline } from "./StoryStrip";
 import { TeamActivityPanel } from "./TeamActivityPanel";
-import { etClock, etDay } from "./time";
 
 export type { MetricsHeadline } from "./StoryStrip";
 
@@ -60,7 +54,6 @@ export function OverviewView({ messages, messagesProblem, metrics, operations }:
   const gapQ = useGapSummary();
   const orgId = useShellStore((s) => s.orgId);
   const setMode = useDataModeStore((s) => s.setMode);
-  const org = demoOrg(orgId);
 
   // The headline on this screen is the replay, so the top-bar badge says DEMO DATA; live panels carry their own label.
   useEffect(() => setMode("demo"), [setMode]);
@@ -84,32 +77,13 @@ export function OverviewView({ messages, messagesProblem, metrics, operations }:
     <>
       <PageHeader
         title="Operations overview"
-        description={<span className="hidden sm:inline">Who active warnings may not reach in their language, and where each translated draft stands.</span>}
-        meta={
-          <>
-            <PageMeta label="Organization">
-              <span className="inline-flex items-center gap-1.5">
-                {org.shortName} <DemoBadge size="xs" />
-              </span>
-            </PageMeta>
-            <PageMeta label="Now" mono>
-              <time dateTime={now.toISOString()} suppressHydrationWarning>
-                {etDay(now)} · {etClock(now)}
-              </time>
-            </PageMeta>
-          </>
-        }
+        description={<span className="hidden sm:inline">Who the warning may not reach.</span>}
         actions={
           <>
             <NewIncidentMenu incidentId={DEMO_INCIDENT_ID} />
           </>
         }
       />
-      <TopBarActions>
-        <Link href={routes.breakIt()} className={buttonVariants({ variant: "ghost", size: "sm" })}>
-          Break a translation
-        </Link>
-      </TopBarActions>
 
       <PageBody className="space-y-6">
         <OverviewHero

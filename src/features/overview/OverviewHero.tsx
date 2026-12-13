@@ -3,13 +3,12 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Map as MapIcon } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { AlertDetail, ImpactResult, ImpactUnitsResponse } from "@/contracts";
 import { DemoBadge } from "@/components/common/DemoBadge";
 import { formatCount } from "@/components/common/EstimateText";
 import { Skeleton } from "@/components/ui/skeleton";
 import { buttonVariants } from "@/components/ui/button";
-import { LEP_SHARE_COLORS, legendItems } from "@/features/map/shading";
 import { percent } from "@/features/alert/labels";
 import { describeError } from "@/lib/client/api";
 import { routes } from "@/lib/routes";
@@ -32,40 +31,6 @@ export interface OverviewHeroProps {
   gaps: Gaps | null;
 }
 
-function Legend({ hasCounties }: { hasCounties: boolean }) {
-  const items = legendItems();
-  return (
-    <div className="space-y-1.5 text-[0.6875rem] leading-4 text-steel">
-      <p className="text-ink">Share of residents with potential language-access needs</p>
-      <div className="flex items-center gap-2">
-        <span className="mono text-[0.625rem]">{items[0]?.label}</span>
-        <span className="flex h-2 w-28 overflow-hidden rounded-sm" aria-hidden>
-          {LEP_SHARE_COLORS.map((c) => (
-            <span key={c} className="flex-1" style={{ background: c }} />
-          ))}
-        </span>
-        <span className="mono text-[0.625rem]">{items[items.length - 1]?.label}</span>
-      </div>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1">
-        <li className="flex items-center gap-1.5">
-          <span aria-hidden className="inline-block h-2.5 w-4 rounded-[2px] border-2 border-crimson bg-glow" />
-          Warning area
-        </li>
-        {hasCounties ? (
-          <li className="flex items-center gap-1.5">
-            <span
-              aria-hidden
-              className="inline-block h-2.5 w-4 rounded-[2px] border border-dashed border-steel"
-              style={{ backgroundImage: "repeating-linear-gradient(135deg, transparent 0 2px, color-mix(in oklab, var(--lm-offwhite) 55%, transparent) 2px 3px)" }}
-            />
-            County estimate (lower precision)
-          </li>
-        ) : null}
-      </ul>
-    </div>
-  );
-}
-
 /**
  * The headline: how many people in the Hurricane Ida warning area the phone alert may not have reached
  * in a language they read well. Every figure comes from /api/impact; nothing here is typed in.
@@ -75,7 +40,6 @@ export function OverviewHero({ alertId, alert, impact, impactPending, impactErro
   const ready = impact && impact.level !== "none" ? impact : null;
   const headline = ready?.totals.lepOtherThanSpanish ?? null;
   const gapShare = ready ? percent(ready.templateGapShare) : null;
-  const hasCounties = Boolean(units?.units.features.some((f) => String(f.properties.geoid ?? "").length <= 5));
   const sent = alert ? etDateTime(alert.sent) : null;
   const incidentHref = routes.incident(alertId, { mode: "demo" });
 
@@ -126,13 +90,9 @@ export function OverviewHero({ alertId, alert, impact, impactPending, impactErro
                   <span className="sr-only">about </span>
                   {formatCount(headline.estimate)}
                 </span>
-                <span className="mono text-xs text-steel">
-                  range {formatCount(headline.low)} to {formatCount(headline.high)}
-                </span>
               </p>
               <p className="mt-3 max-w-[38rem] text-[0.9375rem] leading-6 text-ink">
-                estimated people in the warning area with potential language-access needs (speak English less than &ldquo;very well&rdquo;) who speak a
-                language other than Spanish. <span className="text-steel">Phone alerts are currently issued in English and Spanish.</span>
+                estimated people in the warning area who may not understand English or Spanish alerts
               </p>
             </>
           ) : (
@@ -144,7 +104,7 @@ export function OverviewHero({ alertId, alert, impact, impactPending, impactErro
         </div>
 
         {ready ? (
-          <dl className="mt-5 grid gap-px overflow-hidden rounded-lg border border-hairline bg-hairline sm:grid-cols-2">
+          <dl className="mt-5 grid gap-px overflow-hidden rounded-lg border border-hairline bg-hairline">
             <div className="bg-panel px-3.5 py-3">
               <dt className="text-xs leading-4 text-steel">No FCC template, even after June 2028</dt>
               <dd className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
@@ -160,13 +120,6 @@ export function OverviewHero({ alertId, alert, impact, impactPending, impactErro
                 )}
               </dd>
             </div>
-            <div className="bg-panel px-3.5 py-3">
-              <dt className="text-xs leading-4 text-steel">Languages and Census language groups phone alerts do not carry</dt>
-              <dd className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
-                <span className="tabular text-2xl leading-7 font-semibold tracking-[-0.02em] text-ink">{gaps ? gaps.notCarried : "–"}</span>
-                {gaps ? <span className="text-xs text-steel">{gaps.noTemplate} with no FCC template</span> : null}
-              </dd>
-            </div>
           </dl>
         ) : null}
 
@@ -174,16 +127,20 @@ export function OverviewHero({ alertId, alert, impact, impactPending, impactErro
           <Link href={incidentHref} className={cn(buttonVariants({ size: "lg" }), "px-3.5")}>
             Open the replay <ArrowRight aria-hidden />
           </Link>
-          <Link href={routes.map({ incident: alertId, mode: "demo" })} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "px-3.5")}>
-            <MapIcon aria-hidden /> Explore the map
-          </Link>
         </div>
 
-        {ready ? (
-          <p className="mt-4 text-xs leading-5 text-steel">
-            Census estimates with 90% ranges, {ready.dataVintage}.{ready.level === "county" ? " Part of the area uses county-level estimates (lower precision)." : ""} Census data
-            measures spoken English ability, not reading ability.
-          </p>
+        {ready && headline ? (
+          <details className="mt-4 text-xs leading-5 text-steel">
+            <summary className="cursor-pointer font-medium hover:text-ink">How we estimated this</summary>
+            <p className="mt-1.5">
+              <span className="mono">
+                Range {formatCount(headline.low)} to {formatCount(headline.high)}.
+              </span>{" "}
+              Counts people who speak English less than &ldquo;very well&rdquo; and speak a language other than Spanish; phone alerts are currently issued in English and Spanish.
+              {gaps ? ` ${gaps.notCarried} languages and Census language groups are not carried by phone alerts.` : ""} Census estimates with 90% ranges, {ready.dataVintage}.
+              {ready.level === "county" ? " Part of the area uses county-level estimates (lower precision)." : ""} Census data measures spoken English ability, not reading ability.
+            </p>
+          </details>
         ) : null}
       </div>
 
@@ -202,7 +159,6 @@ export function OverviewHero({ alertId, alert, impact, impactPending, impactErro
           </Link>
         </div>
         <figcaption className="border-t border-hairline bg-panel px-4 py-3">
-          <Legend hasCounties={hasCounties} />
           {styleNote ? <p className="mt-1.5 text-[0.6875rem] leading-4 text-steel">{styleNote}</p> : null}
         </figcaption>
       </figure>
