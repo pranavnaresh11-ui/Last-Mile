@@ -421,3 +421,9 @@ What: B-009 stopped on its first check: Groq answered 429 type "tokens" (daily t
 - R-B-1 update For Research: in Vercel set LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5 (NOT groq) and make sure ANTHROPIC_API_KEY is set (Production + Preview), then Redeploy. The site must use the same checker as the published miss rate. Spend cap on the Anthropic key.
 - For Lane A: Honesty/README wording should name Claude Sonnet 5.5 as the model that produced the B-009 numbers (labels come from the metrics file's verifier field). Groq stays the default checker when it has quota.
 ACK in your outbox (protocol 09:25).
+
+## 09:32 ET [RELAY] For Research: R-B-1 half done; two fixes left (verified logged out)
+Production /api/health now: generator gemini-3.5-flash-lite, verifier groq:openai/gpt-oss-120b, modelChecksAvailable true. Good progress. Remaining:
+1. Checker mismatch: set LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5 (Production + Preview) and ANTHROPIC_API_KEY, so the site uses the same checker as B-009 (09:35 relay). Groq is also out of daily tokens today, so live checks on Groq will fail.
+2. Export still locked: VERIFY_SIGNING_SECRET is not taking effect (no export token on bn wea360 demo compose). Check the exact name (VERIFY_SIGNING_SECRET), Production + Preview ticked, value non-empty.
+Then Redeploy. ACK R-B-1 in your notes.
