@@ -77,6 +77,7 @@ export function NaiveVsVerified({
             <p className="text-xs font-semibold text-lm-severity">{COPY.seededLabel}</p>
             <p className="text-xs text-muted-foreground">{seeded.description}</p>
             <p lang={passed.languageCode} className="rounded bg-lm-raised p-2 text-sm whitespace-pre-wrap">{seeded.text}</p>
+            <div aria-live="polite" className="space-y-2">
             {verify.isPending ? (
               <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
                 <Loader2 aria-hidden className="size-4 animate-spin" /> Running the real checks on the seeded text…
@@ -91,6 +92,7 @@ export function NaiveVsVerified({
                 <CheckRows checks={seededGate.checks.filter((c) => c.status === "fail" || c.status === "warn")} compact />
               </>
             ) : null}
+            </div>
           </div>
           <div className="space-y-2 rounded-md border border-lm-pass/50 p-3">
             <p className="text-xs font-semibold text-lm-pass">Verified text</p>

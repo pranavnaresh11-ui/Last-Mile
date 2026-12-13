@@ -238,6 +238,7 @@ export function StudioView({
             onChange={(e) => dispatch({ type: "edit", text: e.target.value })}
             lang={language.code}
             rows={7}
+            aria-labelledby="cand-h"
             aria-describedby="cand-help"
             placeholder={tab.serverReady ? "Generate a draft, or type or paste one to check." : "Type or paste text to measure it."}
             className="w-full rounded-md border border-border bg-background p-3 text-base leading-relaxed"
@@ -285,7 +286,7 @@ export function StudioView({
           ) : null}
         </section>
         <aside aria-label="Phone preview">
-          <PhonePreview text={state.text} format={format} />
+          <PhonePreview text={state.text} format={format} lang={language.code} />
         </aside>
       </div>
 

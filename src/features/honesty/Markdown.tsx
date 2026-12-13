@@ -1,6 +1,16 @@
 import { Fragment } from "react";
 import { parseMarkdown, type Block, type Inline } from "./mdParse";
 
+/** Script-based language guess so screen readers switch voice for Bengali or Vietnamese words in content/ docs. */
+const BENGALI = /[\u0980-\u09FF]/;
+const VIETNAMESE = /[ăâđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i;
+function scriptLang(s: string): string | undefined {
+  if (/^https?:\/\//.test(s)) return undefined;
+  if (BENGALI.test(s)) return "bn";
+  if (VIETNAMESE.test(s)) return "vi";
+  return undefined;
+}
+
 function Inl({ nodes }: { nodes: Inline[] }) {
   return (
     <>
@@ -13,7 +23,7 @@ function Inl({ nodes }: { nodes: Inline[] }) {
           case "em":
             return <em key={i}><Inl nodes={n.c} /></em>;
           case "code":
-            return <code key={i} className="rounded bg-muted px-1 font-mono text-[0.85em]">{n.v}</code>;
+            return <code key={i} lang={scriptLang(n.v)} className="rounded bg-muted px-1 font-mono text-[0.85em] [overflow-wrap:anywhere]">{n.v}</code>;
           case "link":
             return (
               <a key={i} href={n.href} className="break-words text-lm-accent underline-offset-2 hover:underline" rel="noreferrer noopener" target={n.href.startsWith("http") ? "_blank" : undefined}>

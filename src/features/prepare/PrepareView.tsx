@@ -194,8 +194,9 @@ export function PrepareView({ templates }: { templates: Record<SampleAlertTypeKe
         {result && placeholder ? (
           <LimitationNote>Placeholder response: the server returned sample data, not a real check, so no draft or result is shown.</LimitationNote>
         ) : null}
+        <div aria-live="polite">
         {result && !placeholder ? (
-          <div className="space-y-3" aria-live="polite">
+          <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3">
               <StatusPill status={result.status} />
               <span className="tabular text-xs text-muted-foreground">Text hash {shortHash(result.final.textHash)}</span>
@@ -207,6 +208,7 @@ export function PrepareView({ templates }: { templates: Record<SampleAlertTypeKe
             <CheckRows checks={result.final.checks} compact />
           </div>
         ) : null}
+        </div>
       </section>
     </div>
   );

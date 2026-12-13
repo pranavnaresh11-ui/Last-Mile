@@ -83,8 +83,9 @@ export function Concordance({
       {result && placeholder ? (
         <LimitationNote>Placeholder response: the server returned sample data, not a real check. No result is shown.</LimitationNote>
       ) : null}
+      <div aria-live="polite">
       {result && !placeholder ? (
-        <div className="space-y-2" aria-live="polite">
+        <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-3">
             <StatusPill status={result.status} />
             <span className="tabular text-xs text-muted-foreground">Text hash {shortHash(result.textHash)}</span>
@@ -92,6 +93,7 @@ export function Concordance({
           <CheckRows checks={result.checks} compact />
         </div>
       ) : null}
+      </div>
     </section>
   );
 }

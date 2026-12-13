@@ -2,7 +2,7 @@ import type { Format } from "@/contracts";
 import { truncateToLimit } from "@/core/limits";
 
 /** Shows exactly what fits; the rest after a red line, struck through (spec 16.5.2). */
-export function PhonePreview({ text, format }: { text: string; format: Format }) {
+export function PhonePreview({ text, format, lang }: { text: string; format: Format; lang?: string }) {
   const { kept, cut } = truncateToLimit(text, format);
   return (
     <figure aria-label="Phone preview" className="mx-auto w-full max-w-[300px]">
@@ -10,11 +10,15 @@ export function PhonePreview({ text, format }: { text: string; format: Format })
         <div className="mx-auto mb-3 h-1.5 w-16 rounded-full bg-zinc-700" aria-hidden />
         <div className="min-h-48 rounded-xl bg-zinc-100 p-3 text-zinc-900">
           <p className="text-[0.7rem] font-bold tracking-wide text-zinc-600 uppercase">Emergency alert</p>
-          <p className="mt-1 text-sm leading-snug break-words whitespace-pre-wrap">{kept || <span className="text-zinc-500">No text yet.</span>}</p>
+          {kept ? (
+            <p lang={lang} className="mt-1 text-sm leading-snug break-words whitespace-pre-wrap">{kept}</p>
+          ) : (
+            <p className="mt-1 text-sm leading-snug text-zinc-600">No text yet.</p>
+          )}
           {cut ? (
             <>
               <div className="my-2 border-t-2 border-red-600" role="separator" />
-              <p className="text-sm leading-snug break-words whitespace-pre-wrap text-zinc-500 line-through decoration-red-600">{cut}</p>
+              <p lang={lang} className="text-sm leading-snug break-words whitespace-pre-wrap text-zinc-600 line-through decoration-red-600">{cut}</p>
             </>
           ) : null}
         </div>
