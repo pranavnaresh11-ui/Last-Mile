@@ -28,7 +28,7 @@ Tested on seeded errors against official FCC human Vietnamese templates, the gat
 
 ## 3. AI Tools Declaration (`TEAM.md` O-6)
 
-- **Coding and research agents:** Claude Code with Claude Opus 5.5 built Lanes A and B. Antigravity was used for research, fact-checking, and the initial repository scaffold (`A-000`, `A-001`, `A-004`, `A-005`).
+- **Coding and research agents:** Claude Code (Claude Opus 5.5, plus Claude Fable 5.2 for one end-to-end bug-fix pass) built Lanes A and B, including the UI. OpenAI Codex assisted with some UI work. Antigravity was used for research, fact-checking, content, and the initial repository scaffold (`A-000`, `A-001`, `A-004`, `A-005`).
 - **Models called by the deployed application:** Google Gemini (`gemini-3.5-flash-lite`) writes draft translations; Anthropic's Claude Sonnet 5.5 (`claude:claude-sonnet-5-5`) checks them on the deployed site, the same checker that produced our test-lab numbers. The code also supports OpenAI's open-weight `gpt-oss-120b` on Groq as the checker, with Claude as the quota fallback; writer and checker are never the same model. The model that actually answered is shown in the UI, export record, Honesty Center, and `/api/health`.
 
 ---

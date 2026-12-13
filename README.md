@@ -235,7 +235,7 @@ Full citations and access dates are recorded in [`content/SOURCES.md`](content/S
 - Catch rates measure detection of seeded errors in real alerts, not naturally occurring mistranslations.
 - Population figures are area-weighted Census ACS estimates with 90% margins of error and assume uniform distribution within tracts.
 - Census data measures **spoken** English ability, not reading ability.
-- Writing and checking use different model families (Gemini writes; OpenAI's open-weight gpt-oss-120b on Groq checks, with Anthropic's Claude Sonnet 5.5 as the fallback when Groq is out of quota; each result records the model that answered). That reduces shared blind spots but does not remove them; the checks are still models, not a human reader.
+- Writing and checking use different model families (Gemini writes; Anthropic's Claude Sonnet 5.5 checks on this site, the same checker that produced our test-lab numbers; the code also supports OpenAI's open-weight gpt-oss-120b on Groq as the checker; each result records the model that answered). That reduces shared blind spots but does not remove them; the checks are still models, not a human reader.
 - United States NWS alerts only.
 - `"Passed automated checks"` is not a guarantee of safety.
 
@@ -257,9 +257,9 @@ This repository is built in parallel across three strictly disjoint ownership la
 
 ## AI Tools Declaration (`TEAM.md` O-6)
 
-- **Coding (Lanes A & B):** Claude Code with Claude Opus 5.5.
+- **Coding (Lanes A & B, including the UI):** Claude Code with Claude Opus 5.5 (plus Claude Fable 5.2 for one end-to-end bug-fix pass); OpenAI Codex assisted with some UI work.
 - **Research, fact-checking, & initial scaffold (`A-000`, `A-001`, `A-004`, `A-005`):** Antigravity.
-- **Runtime model calls:** Google Gemini API writes the drafts; OpenAI's open-weight gpt-oss-120b on Groq checks them; Anthropic's Claude API is the quota fallback (Sonnet 5.5 checks, Opus 5.5 writes) and the pinned checker for the test-lab numbers. The model that answered is shown in each result.
+- **Runtime model calls:** Google Gemini (`gemini-3.5-flash-lite`) writes the drafts; Anthropic's Claude Sonnet 5.5 checks them on the deployed site, the same checker that produced our test-lab numbers. The code also supports OpenAI's open-weight gpt-oss-120b on Groq as the checker. The model that answered is shown in each result.
 
 ---
 
