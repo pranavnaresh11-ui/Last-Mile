@@ -23,10 +23,10 @@
 - **Checkpoints (Lane A only):** `c0-scaffold` done | `c1-stubs` done (deploy waits on H-1) | `c2-data` done 01:08 (local) | `c3-gate` done 02:21 | `c4-core` done 09:42 | `c6-freeze` cancelled (Hari 09:25: no freeze)
 - **Current task:** waiting for the R-B-9 polish handoff (~12:00); R-010 fixes as filed
 - **Done:** A-000, A-001 (Pranav pre-split), A-002, A-004 + A-005 (re-verified), A-006, A-007, A-008 (01:50), A-009 (01:59), install fix (02:12), A-010 (02:21 gate live), A-017 (02:21 FCC translator), A-011 (02:59 export + UpdateLock), A-014 (03:05 county fallback + gap summary; flag flip waits on Lane B test pin), Groq verifier (03:21, C-B-10, contract v4), A-018 coverage warning wording (03:38), A-016 (04:17 channel formats), A-015 (04:17 households), A-012 (04:17 precompute: bn 360+radio pass, 6 honest fails)
-- **Next:** R-B-9 polish at Lane B handoff; R-A-5 decision (deterministic hazard); countyFallback flip after Lane B pin
+- **Next:** R-B-9 polish at Research's handoff (~12:00); R-010 fixes as filed
 - **Blockers:** Vercel deploy rate limit (R-B-19, Pranav) blocks new deploys; Lane A batches pushes.
 - **Notes:** Contract v6 (factMatches, blockedBy, units level/countLabel). O-1 provider order + 429 fallback (R-B-3). Demo run 2 served (10:18); run 1 kept.
-- **Last updated:** 2026-12-13 10:27 ET
+- **Last updated:** 2026-12-13 10:34 ET
 <!-- LANE-A-END -->
 
 ---
@@ -48,12 +48,12 @@
 <!-- RESEARCH-START: Only Research (Pranav) edits between RESEARCH-START and RESEARCH-END. Plain markdown, commit to main. -->
 ## Research (Content — Pranav / `pranavnaresh11-ui`)
 
-- **Current task:** R-B-19 (NEEDS Pranav: Vercel Pro trial + Ignored Build Step + Redeploy) + R-B-17 & R-B-18 (6 UI screens: overview, design-studio, incident-command, analytics, prepare, org-settings)
-- **Done:** R-001..R-007 (8 languages: bn, vi, es, fr, ht, ru, ko, ar; 0 contentWarnings); R-B-1 (Vercel verified); R-B-2 (all 9 Planned items merged); R-B-7; R-B-8; R-B-11; R-B-12 (docs/design/ui-copy.md)
-- **Next:** verify R-B-19 after Pranav's clicks; finish & push 6 UI branches (overview -> design-studio -> incident-command -> analytics [real B-009] -> prepare -> org-settings); R-009 submission metrics; R-B-14 polish; R-008 video
-- **Blockers:** R-B-19 Vercel 24h deploy rate limit (needs Pranav to activate Pro trial + Ignored Build Step; batching coord commits and holding extra branch pushes until resolved)
-- **Supervisor last full check:** 10:09 ET (yellow — Vercel deploy rate limit R-B-19)
-- **Notes:** checker pid 40016 (ACK tracker live), keepawake pid 32928, vercel=rate-limited since f63aea5 (live prod still serving last good deploy; B-009 9ded61f pending redeploy).
+- **Current task (10:58 ET):** Research now runs on Claude Code (Antigravity out of usage). No UI work (R-B-22: all UI is Lane A's). Doing R-009, R-010 bug fixes, minor content fixes.
+- **Done:** R-001..R-007 (8 languages: bn, vi, es, fr, ht, ru, ko, ar; 0 contentWarnings); R-B-1 (Vercel verified); R-B-2 (all 9 Planned items merged); R-B-7; R-B-8; R-B-11; R-B-12 (docs/design/ui-copy.md); R-B-19 resolved (obsolete, prod now https://lastmile-alerts.vercel.app); R-009 submission text final (desc 1,971 chars < 2,000; run-2 story in video script)
+- **R-010 judge test (prod, logged out, 10:52 ET):** all pages 200, no console errors. Fixed on main: Studio in demo opened on Spanish (no precomputed draft, so the first "Load precomputed draft" click gave 403 "Live generation is turned off"); now opens on Bengali, and languages without drafts show a plain note. Flyer tab said "not precomputed" though bn/vi flyers are served; now loads. COPY.tagline/limitations still said "test run pending" and "Groq checks"; fixed in src/contracts/copy.ts.
+- **For Lane A (not fixed, files changed on ui/redesign):** src/app/layout.tsx:13 metadata still "(test run pending)"; Overview "Right now, inside active NWS warnings: about 0 people ... (estimate, none level)" shows when no warnings are active: hide it when the estimate is 0 / level none. Site shows floored rates (98.7%, CI 93.2-99.7) while README/submission round (98.8%, 93.3-99.8): pick one.
+- **Next:** R-008 video recording (human); R-011 Bengali reader check (human, optional)
+- **Blockers:** none
   ACK R-B-1 09:41 ET
   DONE R-B-1 09:48 ET: verified logged-out on https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app — /api/health modelChecksAvailable=true, generator=gemini-3.5-flash-lite, verifier=claude:claude-sonnet-5-5, stubs=false; /api/compose (vi wea360 demo) passed_automated with token; /api/export ok=true with body & record.
   ACK R-B-2 09:41 ET

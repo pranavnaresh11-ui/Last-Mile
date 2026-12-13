@@ -18,16 +18,27 @@ export const FORMAT_TABS: FormatTab[] = [
   { format: "wea90", label: "Phone alert 90", hint: "stress test", serverReady: true, demoPrecomputed: true },
   { format: "sms", label: "SMS", hint: "2 segments", serverReady: true, demoPrecomputed: true },
   { format: "radio", label: "Radio", hint: "about 30 s", serverReady: true, demoPrecomputed: true },
-  { format: "flyer", label: "Flyer", hint: "600 characters (our choice)", serverReady: true, demoPrecomputed: false },
+  { format: "flyer", label: "Flyer", hint: "600 characters (our choice)", serverReady: true, demoPrecomputed: true },
 ];
 
-/** Shown in demo mode on a format with no precomputed draft, instead of the compose button (and its 403). */
-export const NOT_PRECOMPUTED_NOTE =
-  "Flyer drafts are not precomputed for this demo. Paste your own text and press \"Check this text\", or use live mode with generation on.";
+/** Languages with AI drafts precomputed for the demo replay (data/demo/compose/{lang}-{format}.json). */
+export const DEMO_PRECOMPUTED_LANGUAGES: readonly string[] = ["bn", "vi"];
 
-/** Whether the Studio offers "Load precomputed draft and checks" / "Generate and check" for this tab. */
-export function canCompose(tab: FormatTab, mode: "live" | "demo"): boolean {
-  return tab.serverReady && (mode === "live" || tab.demoPrecomputed);
+/** Shown in demo mode where no precomputed draft exists, instead of the compose button (and its 403). */
+export const NOT_PRECOMPUTED_NOTE =
+  "AI drafts are not precomputed for this language in the demo (only Bengali and Vietnamese are). Choose the FCC official template if offered, paste your own text and press \"Check this text\", or use live mode with generation on.";
+
+/**
+ * Whether the Studio offers "Load precomputed draft and checks" / "Generate and check" for this tab.
+ * In demo mode, AI drafts exist only for DEMO_PRECOMPUTED_LANGUAGES; the FCC template translator needs no model.
+ * `languageCode` and `translator` are optional so a format-only call keeps its old meaning.
+ */
+export function canCompose(tab: FormatTab, mode: "live" | "demo", languageCode?: string | null, translator?: "llm" | "fcc_template"): boolean {
+  if (!tab.serverReady) return false;
+  if (mode === "live") return true;
+  if (!tab.demoPrecomputed) return false;
+  if (translator === "fcc_template") return true;
+  return languageCode == null || DEMO_PRECOMPUTED_LANGUAGES.includes(languageCode);
 }
 
 export function parseFormat(raw: string | undefined): Format {

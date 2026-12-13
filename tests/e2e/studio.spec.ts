@@ -136,13 +136,29 @@ test("90-character stress test shows the phone cut-off", async ({ page }) => {
   await expect(page.getByText("A phone would cut this off.")).toBeVisible();
 });
 
-test("flyer in demo mode: a neutral not-precomputed note, and pasted text can still be checked", async ({ page }) => {
+test("Studio: every format tab is server-ready and the flyer limit says Our choice", async ({ page }) => {
+  await page.goto(`${TRANSLATE}?lang=bn&format=flyer`);
+  for (const name of [/SMS/, /Radio/, /Flyer/]) await expect(page.getByRole("tab", { name })).not.toContainText(/planned/i);
+  await expect(page.getByText(/^Our choice:/).first()).toBeVisible();
+  await expect(page.getByText(/^0 of 600 characters$/)).toBeVisible();
+});
+
+test("Studio in demo mode opens on a precomputed language when none is given", async ({ page }) => {
+  await page.goto(`${TRANSLATE}?mode=demo`);
+  await expect(page.getByRole("combobox").first()).toHaveValue(/^(bn|vi)$/);
+  await expect(page.getByRole("button", { name: /Load precomputed draft and checks/ })).toBeVisible();
+  await expect(page.getByTestId("not-precomputed")).toHaveCount(0);
+});
+
+test("Studio in demo mode: a language with no precomputed draft shows a neutral note (no 403 error), and pasted text can still be checked", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto(`${TRANSLATE}?lang=bn&format=flyer&mode=demo`);
+  await page.goto(`${TRANSLATE}?lang=es&format=flyer&mode=demo`);
   await expect(page.getByRole("tab", { name: /Flyer/ })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByTestId("not-precomputed")).toHaveText(/Flyer drafts are not precomputed for this demo\./);
+  await expect(page.getByTestId("not-precomputed")).toHaveText(/not precomputed for this language in the demo/);
   await expect(page.getByRole("button", { name: /Load precomputed draft and checks/ })).toHaveCount(0);
-  await draft(page).fill("কুইন্সে আকস্মিক বন্যা। এখনই উঁচু স্থানে যান। বন্যার পানিতে গাড়ি চালাবেন না।");
+  await expect(page.getByText(/Live generation is turned off/)).toHaveCount(0);
+  await expect(page.getByText("The draft could not be prepared")).toHaveCount(0);
+  await draft(page).fill("Inundación repentina en Queens. Vaya a un lugar alto ahora. No conduzca en agua de inundación.");
   const res = page.waitForResponse((r) => r.url().endsWith("/api/verify"));
   await page.getByRole("button", { name: "Check this text" }).click();
   expect((await res).status()).toBe(200);

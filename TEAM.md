@@ -135,8 +135,8 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] R-007 Sources list → `content/SOURCES.md` (done 00:55 ET; verified links updated 01:09 ET)
 - [ ] R-008 Video script (8:00 AM), recorded and uploaded unlisted (11:15 AM) (IN PROGRESS since 00:55 ET: script synced 08:54 ET in `content/submission.md`; recording waits on C6)
 - [ ] R-011 Optional Bengali reader check → `content/human-review/bn.json` (8:00 AM; waits on B-009)
-- [ ] R-010 Judge test on two devices, logged out (8:15 to 8:45 AM; waits on Vercel env vars + C4)
-- [ ] R-009 Submission text → `content/submission.md` (11:30 AM) (IN PROGRESS since 00:55 ET: 1,915 chars < 2,000; waits on B-009 metrics & prod Claude model ID)
+- [ ] R-010 Judge test on two devices, logged out (IN PROGRESS: desktop pass done 10:52 ET on production; 2 Studio bugs + stale copy fixed on main, rest filed for Lane A in coord/PROGRESS.md; phone pass not done)
+- [x] R-009 Submission text → `content/submission.md` (done 10:58 ET: real B-009 numbers, 1,971 chars < 2,000, prod URL, run-2 video story)
 
 ### Task moves between lanes (append only)
 - (none yet)

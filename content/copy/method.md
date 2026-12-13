@@ -9,8 +9,8 @@ Last Mile prepares checked multilingual emergency alert drafts for a human alert
 3. **Character-constrained composition:** Phone alerts allow up to 360 characters; some older network parts only carry 90 (which the FCC proposed retiring in June 2026). We test both, plus SMS segment budgets, 30-second radio scripts, and printable flyer text, counting Unicode grapheme clusters (`Intl.Segmenter`) rather than UTF-16 string length. Meaning is prioritized in strict order: protective action > hazard > location > direction > negation > timing > context. A negation ("do not") is never dropped while its action is kept.
 4. **Two-layer verification gate:**
    - **Deterministic rule checks (no AI):** character limit, encoding safety, Unicode script match, exact numbers and times (with native-digit normalization), verbatim Latin-script place names, sourced negation word lists, direction opposite-pair polarity guard, hazard terms, per-alert-type must-preserve checklists, and approved emergency glossary terms.
-   - **Independent model checks (separate context, different model families):** Google Gemini (`gemini-3.5-flash-lite`) writes draft translations; OpenAI's open-weight `gpt-oss-120b`, run on Groq (`groq:openai/gpt-oss-120b`), checks them; Anthropic's Claude (`ANTHROPIC_API_KEY`) takes over as fallback for either role if a primary quota runs out (writer and checker are never the same model, and the UI, export record, and `/api/health` show which model actually answered). The verifier translates the candidate back into English **without ever seeing the original English alert**, extracts structured facts, and compares them in a fresh context against the source facts — including a `no_added_instruction` check.
-   - Any edit clears verification immediately. Export re-verifies the server-signed HMAC token, text hash, and live NWS alert currency (**UpdateLock**) before generating an unofficial relay and review pack.
+   - **Independent model checks (separate context, different model families):** Google Gemini (`gemini-3.5-flash-lite`) writes draft translations; Anthropic's Claude Sonnet 5.5 (`claude:claude-sonnet-5-5`) checks them on the deployed site, the same checker that produced our test-lab numbers. The code also supports OpenAI's open-weight `gpt-oss-120b` on Groq as the checker, with Claude as the quota fallback; writer and checker are never the same model (the UI, export record, and `/api/health` show which model actually answered). The verifier translates the candidate back into English **without ever seeing the original English alert**, extracts structured facts, and compares them in a fresh context against the source facts — including a `no_added_instruction` check.
+   - Any edit clears verification immediately. Before export, the server re-checks its signed pass for that exact text and confirms the weather service has not updated, cancelled or expired the alert; only then does it produce an unofficial relay and review pack.
 
 ## What Our Test Lab Measures
 
@@ -24,10 +24,10 @@ Last Mile prepares checked multilingual emergency alert drafts for a human alert
 
 - Not a replacement for certified translators or official alert systems.
 - Machine translation in lower-resource languages can be unreliable.
-- Fluent text can hide subtle errors, and the checks can miss them. We publish our misses.
+- Fluent text can hide subtle errors, and the checks can miss them. We publish our misses: in our test run the gate missed 1 of 80 planted Vietnamese errors (a removed "not") and 0 of 37 Bengali ones; every miss is listed.
 - Our catch rate is measured on seeded errors in real alerts, not on naturally occurring mistranslations.
 - Population figures are estimates from Census data with margins of error, using area-weighted tract interpolation that assumes people are spread evenly within each tract.
 - Census data measures **spoken** English ability, not reading ability.
-- Writing and checking use different model families by default (Gemini writes; OpenAI's open-weight `gpt-oss-120b`, run on Groq, checks; Anthropic's Claude takes over if a quota runs out, using different Claude models if both roles fall back, with the actual model shown in the UI and `/api/health`). That reduces shared blind spots but does not remove them; the checks are still models, not a human reader.
+- Writing and checking use different model families by default (Gemini writes; Claude Sonnet 5.5 checks on the deployed site; the code also supports `gpt-oss-120b` on Groq as the checker; the actual model is shown in the UI and `/api/health`). That reduces shared blind spots but does not remove them; the checks are still models, not a human reader.
 - United States alerts only.
 - Passing automated checks is not a guarantee of safety.
