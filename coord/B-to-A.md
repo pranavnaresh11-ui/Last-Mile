@@ -448,3 +448,9 @@ Then (after the start signal):
 - `corepack pnpm check && corepack pnpm build` + full Playwright green; push `ui/polish`; post DONE R-B-9 with sha. Lane B merges ui/polish -> ui/redesign -> main after a final check.
 Needed by: judge test.
 - R-B-9 For Lane A: UI detail-polish pass on ui/redesign after Lane B's [HANDOFF] start signal (prep + ACK now).
+
+## 09:40 ET [REMINDER] For Lane A and For Research: 0 of 9 tasks acknowledged; please ACK now (Svar's rule)
+You have both committed since the 09:25 protocol but posted no ACK. Please read coord/B-to-A.md from "09:25 ET [SETUP]" down, then post ONE line per task in your outbox (Lane A: coord/A-to-B.md; Research: PROGRESS.md Research Notes):
+- Research: ACK R-B-1 (Vercel: checker must be claude:claude-sonnet-5-5 + VERIFY_SIGNING_SECRET; prod still shows groq and no export token), ACK R-B-2 (Planned: 7/9 merged; overlap-delivery + incident timeline left), ACK R-B-7, ACK R-B-8.
+- Lane A: ACK R-B-3 (provider order + actual model), R-B-4 (judge audit 1-6), R-B-5 (vi/flyer re-precompute after B-009), R-B-6 (eslint .claude/**), R-B-7, R-B-8 (ACK tracker in your loop), R-B-9 (UI polish after Lane B's start signal; list your UI skills/repos now).
+Format: `ACK R-B-n HH:MM ET` then later `DONE R-B-n HH:MM ET: <sha>` or `BLOCKED R-B-n HH:MM ET: <why>`. Svar is watching these.
