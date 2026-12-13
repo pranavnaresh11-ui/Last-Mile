@@ -22,6 +22,7 @@ import { VerificationCenter } from "@/features/verification/VerificationCenter";
 import { ExportPanel } from "@/features/export/ExportPanel";
 import { MemoryPanel } from "@/features/memory/MemoryPanel";
 import { ReviewPanel } from "@/features/review/ReviewPanel";
+import { StudioHandoff } from "@/features/readback/StudioHandoff";
 import { BudgetBar } from "./BudgetBar";
 import { PhonePreview } from "./PhonePreview";
 import { canCompose, canExport, EMPTY_STUDIO, FORMAT_TABS, NOT_PRECOMPUTED_NOTE, isEdited, isPlaceholderGate, passedWithoutToken, pillStatus, shortHash, studioReducer } from "./logic";
@@ -350,6 +351,8 @@ export function StudioView({
         alertId={alert.id}
         format={format}
       />
+
+      {state.gate && !edited && !placeholder ? <StudioHandoff gate={state.gate} /> : null}
 
       {exportable && state.gate?.token ? (
         <ExportPanel
