@@ -34,12 +34,12 @@
 <!-- LANE-B-START: Only Lane B (Svar) edits between LANE-B-START and LANE-B-END. -->
 ## Lane B (Product & Evaluation — Svar / `svarpatel-dev`)
 
-- **Current task:** B-002 (alerts list)
-- **Done:** B-000, B-001 (00:49, app shell + typed API client, 43 tests green)
-- **Next:** B-002, B-003, B-004
+- **Current task:** B-003 (live NWS feed)
+- **Done:** B-000, B-001 (00:49), B-002 (00:52, alerts list)
+- **Next:** B-003, B-004, B-005
 - **Blockers:** none
 - **Notes:** H-6 decided: B-004 builds on pre-scraped `data/fcc/**`; B-003 recaptures a WEA-type NWS sample. Owns `src/core/nws/**` and `src/app/api/alerts/**` as of `c1-stubs`.
-- **Last updated:** 2026-12-13 00:49 ET
+- **Last updated:** 2026-12-13 00:52 ET
 <!-- LANE-B-END -->
 
 ---

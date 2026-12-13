@@ -1,5 +1,9 @@
-import { PageStub } from "@/components/common/PageStub";
+import type { Metadata } from "next";
+import { AlertsView } from "@/features/alerts/AlertsView";
 
-export default function AlertsPage() {
-  return <PageStub title="Alerts" task="B-002" description="Active National Weather Service alerts and the Hurricane Ida replay will be listed here." />;
+export const metadata: Metadata = { title: "Alerts · Last Mile" };
+
+export default async function AlertsPage({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
+  const { mode } = await searchParams;
+  return <AlertsView mode={mode === "demo" ? "demo" : "live"} />;
 }

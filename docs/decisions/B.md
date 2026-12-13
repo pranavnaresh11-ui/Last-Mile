@@ -10,3 +10,12 @@
 ## H-6 decision (2026-12-13)
 
 B-004 builds on Pranav's pre-scraped `data/fcc/**` (verified 270 templates = 15 languages x 18 alert types, same shape as the B-004 `FccTemplate` interface; the Spanish Tornado Warning / Tornado Emergency labels are swapped in the FCC source per Lane A's FYI, to be verified in B-004). B-003 recaptures a WEA-type NWS sample because the saved `scripts/nws/sample-active.json` (10 Flood/Marine alerts) has no CMAMtext/CMAMlongtext fields and no null-geometry alerts.
+
+## B-002: Alerts list (2026-12-13)
+
+1. **Live is the default on /alerts** (`?mode=live`), with a "Live alerts / Sample data" switch. The Overview's demo button links straight to the Ida replay, so judges never depend on the live feed.
+2. **Pinned Ida card is always first** and the demo id is filtered out of the list below it, so it never appears twice.
+3. **Severity filter is "this severity or worse"** (Extreme, Severe, Moderate, Minor order from spec 8.1), not an exact match: an emergency manager wants "Severe or worse".
+4. **Native form controls** (checkbox, select) for the filters: keyboard and screen-reader behaviour for free, no custom widget risk.
+5. **Times** show relative ("in 2 h 5 min") plus absolute in Eastern Time, because the demo and the team are in ET; the zone abbreviation is always shown.
+6. **Smoke check:** `pnpm build && pnpm start -p 3000`; /, /alerts, /alerts?mode=demo, /prepare, /check, /honesty, /planned, /api/health, /api/alerts?mode=demo all return 200 with the expected text.
