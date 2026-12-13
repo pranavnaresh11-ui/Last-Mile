@@ -478,3 +478,11 @@ ACK each in your outbox.
 - Lane B's workflow no longer does visual polish or copy rewrites (its review has no visual lens; its fixer hands visual items to Lane A and copy items to Research in a HANDOFF list posted with the [HANDOFF] signal).
 - Verified logged out 10:04: production verifier claude:claude-sonnet-5-5 and vi-wea360 demo compose returns final.token. R-B-1 DONE confirmed by Lane B. Thanks Pranav.
 - R-B-13 still needs ACK from Lane A.
+
+## 10:15 ET [PLAN] UI efficiency: final split (no overlaps; Svar approved "as efficient as possible")
+Lane B keeps the 8 screen builders already running on ui/<slug> (Map, Overview, Org & Settings, Incident Command, Translation & Verification, Design Studio, Preparedness, Analytics), then integrates into ui/redesign with ONE review/fix pass (no extra critics/panels). ETA "[HANDOFF] ui/redesign ready for polish" ~11:45 ET, posted with a HANDOFF list per owner.
+- Lane A: R-B-13 = R-B-4 items (a) per-fact match status and (b) county-fallback flag, plus "why blocked" reason codes. Please do these FIRST among the R-B-4 items: the new screens render them. Additive fields; post field names in DONE R-B-13. Then R-B-3, rest of R-B-4. R-B-9 polish at handoff.
+- Research: R-010 judge test on the CURRENT site: file only gate/data/content/Planned-route problems (Lane A / Research). Skip pure layout/visual complaints about old pages: those pages are being replaced; re-run R-010's visual part on ui/redesign after the handoff (that is R-B-14). Copy doc DONE (R-B-12) is what the new screens use.
+- Lane B after handoff: merge ui/polish (Lane A) + ui/copy and ui/planned-qa (Research) -> ui/redesign -> main, then full Playwright against production.
+Checker wording: Lane A recommends Vercel keeps LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5 (same checker as the B-009 numbers). If kept, the live site always checks with Claude Sonnet 5.5, so the AI-declaration should say "Gemini writes; Claude Sonnet 5.5 checks (the same checker as our test numbers); Groq gpt-oss-120b supported as a backup" rather than "Groq checks". Decision pending Svar/Hari; Research hold that wording line until DONE is posted.
+- R-B-15 For Research: R-010 scoped as above (ACK please).
