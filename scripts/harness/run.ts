@@ -67,6 +67,7 @@ import {
 import { cacheKey, createLlmClientFromEnv, dailyCap, FileCache } from "@/core/llm";
 import { getGlossary, getLanguageConfig, getMustPreserve, fccAnswerKeyLanguages } from "@/core/languages";
 import { buildLanguageMetrics, isCaught } from "@/core/metrics";
+import { PROMPT_VERSION } from "@/core/llm/prompts";
 
 function arg(name: string, fallback: string): string {
   const i = process.argv.indexOf(`--${name}`);
@@ -152,6 +153,8 @@ function liveClient(models: ResolvedModels): PacedClient {
 interface Progress {
   progressVersion: 1;
   modelIds: { generator: string; verifier: string };
+  /** Prompt version the saved answers were made with; a different version starts fresh. */
+  promptVersion?: string;
   /** Extracted source facts by hash of the English source text. */
   facts: Record<string, AlertFacts>;
   composed: Record<string, ComposedClean>;
@@ -164,12 +167,12 @@ const textKey = (t: string) => cacheKey([t]);
 const caseKey = (c: { id: string; text: string; sourceText: string }) => `${c.id}|${cacheKey([c.text, c.sourceText])}`;
 
 function loadProgress(models: { generator: string; verifier: string }): Progress {
-  const fresh: Progress = { progressVersion: 1, modelIds: models, facts: {}, composed: {}, cases: {} };
+  const fresh: Progress = { progressVersion: 1, modelIds: models, promptVersion: PROMPT_VERSION, facts: {}, composed: {}, cases: {} };
   if (!fs.existsSync(progressFile)) return fresh;
   try {
     const p = JSON.parse(fs.readFileSync(progressFile, "utf8")) as Progress;
-    if (p.progressVersion === 1 && p.modelIds?.generator === models.generator && p.modelIds?.verifier === models.verifier) return p;
-    console.log("Saved progress was made with other models; starting fresh.");
+    if (p.progressVersion === 1 && p.modelIds?.generator === models.generator && p.modelIds?.verifier === models.verifier && p.promptVersion === PROMPT_VERSION) return p;
+    console.log(p.promptVersion !== PROMPT_VERSION ? `Saved progress was made with prompts ${p.promptVersion ?? "(unrecorded)"}, now ${PROMPT_VERSION}; starting fresh.` : "Saved progress was made with other models; starting fresh.");
   } catch {
     console.log("Saved progress could not be read; starting fresh.");
   }
