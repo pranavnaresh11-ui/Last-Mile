@@ -1,0 +1,89 @@
+# Fact-Check Log & Demo Language Decision (`content/facts.md`)
+
+Tasks: **R-001** (fact-check of `docs/BUILD_SPEC.md` §3.2) and **R-002** (demo language confirmation).
+Verified on **2026-12-13** against primary government, academic, and dataset sources.
+
+---
+
+## R-001: Verification of Section 3.2 Unverified Claims
+
+### 1. U.S. Limited English Proficiency (LEP) Population & Per-Language Shares
+- **Original unverified claim in §3.2:** "27.4 million Americans speak English less than 'very well,' and the per-language percentages (Vietnamese 55.6%, Khmer 50.6%, Korean 48.7%, Chinese 48.3%, Haitian Creole 44.3%)."
+- **Verdict:** **DO NOT USE the old secondary-blog figures (27.4M / 55.6% / etc.).** Replace with exact primary U.S. Census Bureau figures pulled directly on 2026-12-13 from official ACS summary files:
+  - **ACS 2020–2024 5-Year Detailed Table `B16001`** (U.S. total row `0100000US`, population age 5+):
+    - Total population 5 years and over: **316,142,548**
+    - Speak English only: **245,767,039**
+    - Speak a language other than English and speak English **less than "very well"**: **27,139,643** (**8.58%**)
+    - Per-language shares speaking English less than "very well" (among speakers of that language age 5+):
+      - **Vietnamese:** 901,832 of 1,562,558 (**57.7%**)
+      - **Khmer:** 105,362 of 197,452 (**53.4%**)
+      - **Chinese (incl. Mandarin, Cantonese):** 1,815,921 of 3,549,780 (**51.2%**)
+      - **Korean:** 555,923 of 1,101,846 (**50.5%**)
+      - **Bengali:** 178,570 of 430,106 (**41.5%**)
+      - **Spanish:** 17,218,782 of 42,869,908 (**40.2%**)
+      - **Haitian:** 374,166 of 937,751 (**39.9%**)
+    - Primary source: `https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b16001.dat` (metadata: `https://api.census.gov/data/2024/acs/acs5/groups/B16001.json`)
+  - **ACS 2024 1-Year Table `C16001`** (U.S. total row `0100000US`, population age 5+):
+    - Total population 5 years and over: **321,745,943**
+    - Speak English **less than "very well"**: **28,918,748** (**8.99%**)
+    - Primary source: `https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/1YRData/acsdt1y2024-c16001.dat` (metadata: `https://api.census.gov/data/2024/acs/acs1/groups/C16001.json`)
+- **Required wording reminder:** Always describe this population as *"estimated people with potential language-access needs (speak English less than 'very well')"* — Census measures **spoken** English ability, not reading ability.
+
+### 2. 1987 Saragosa, Texas F4 Tornado
+- **Original unverified claim in §3.2:** "1987 Saragosa, Texas ... deaths linked to missing Spanish warnings."
+- **Verdict:** **CONFIRMED** with exact primary attribution.
+  - On May 22, 1987, an F4 tornado struck the predominantly Mexican-descent, Spanish-speaking unincorporated community of Saragosa, Texas, killing **30 people** and injuring over 100.
+  - Disaster sociologist Benigno E. Aguirre (1988) documented the warning breakdown — including the lack of timely translated Spanish warnings reaching residents watching Spanish-language television without local severe-weather crawls. Shinya Uekusa (2019) cites Aguirre's Saragosa study as a foundational example of "disaster linguicism."
+  - Primary sources:
+    - Aguirre, B. E. (1988). "The lack of warnings before the Saragosa tornado." *International Journal of Mass Emergencies and Disasters*, 6(1), 65–74.
+    - Uekusa, S. (2019). "Disaster linguicism: Linguistic minorities in disasters." *Language in Society*, 48(3), 353–375: `https://www.cambridge.org/core/journals/language-in-society/article/disaster-linguicism-linguistic-minorities-in-disasters/64F90D7B92E953BC719B0080986DD821`
+
+### 3. 2013 Oklahoma Flash Floods (May 31, 2013)
+- **Original unverified claim in §3.2:** "2013 Oklahoma deaths linked to missing Spanish warnings."
+- **Verdict:** **CONFIRMED (use exact NOAA/NWS wording; do not overstate causality).**
+  - In the official **NOAA / National Weather Service Service Assessment: *May 2013 Oklahoma Tornadoes and Flash Flooding*** (March 2014), Section 4.5 ("Crisis Communication: Non-English Speaking Public") documents that among those killed in the May 31, 2013 tornado and flash flooding was a Spanish-speaking family of Guatemalan immigrants, notes that local NWS warning products (including NOAA Weather Radio) were primarily available only in English, and highlights systemic gaps and reliance on one-way translation by third-party Spanish-language media outlets.
+  - Primary source: `https://www.weather.gov/media/publications/assessments/13oklahoma_tornadoes.pdf`
+  - **Safe wording:** "In its May 2013 Oklahoma Tornadoes and Flash Flooding Service Assessment (Section 4.5), NOAA/NWS documented fatal impacts on Spanish-speaking Guatemalan residents and identified major gaps in non-English warning products."
+
+### 4. GAO-26-107680 & Claim That NWS Skips AI for WEA "Because of Character Limits"
+- **Original unverified claim in §3.2:** "Any claim that GAO says NWS skips AI translation for phone alerts 'because of character limits.'"
+- **Verdict:** **DROPPED — DO NOT CLAIM THIS.**
+  - **GAO-26-107680** (*Weather Safety: Agencies Face Challenges Related to Multilingual Weather Alerts, and AI Project Needs Better Planning*, Jan 26, 2026) confirms that:
+    1. NWS provides cell phone WEAs in English and Spanish and **does not use AI translation** to generate Spanish WEAs.
+    2. NWS uses AI translation (LILT) for other products (forecasts, watches, warnings on websites/radio across select offices).
+    3. State and local alerting authorities issued the vast majority of their WEAs (2019–2024) in English only, and TV/radio EAS alerts remain predominantly English-only.
+    4. NWS's AI translation project lacked a formal long-term strategic plan.
+  - However, we did **not** confirm that GAO attributes NWS skipping AI translation for WEAs specifically to carrier character limits. Do not state that causal link.
+  - Primary source: `https://www.gao.gov/products/GAO-26-107680`
+
+### 5. Hurricane Ida Victims' Specific Languages Beyond AG Wording
+- **Verdict:** **KEEP STRICTLY TO NY AG EXACT WORDING (DO NOT SPECULATE).**
+  - State count (NY AG March 2022): *"The storm caused 18 deaths in New York, and the majority of those individuals were of Asian descent and did not speak or had limited proficiency in English or Spanish."* (`https://ag.ny.gov/press-release/2022/attorney-general-james-calls-national-weather-service-increase-language`)
+  - City count (NY AG 2025): *"13 lives in New York City"* — never merge with the state count of 18. (`https://ag.ny.gov/press-release/2025/attorney-general-james-demands-fcc-expand-multilingual-emergency-alerts`)
+
+### 6. Technical Data-Structure Checks (§3.2 Items Resolved by Data Builds)
+- **ACS B16001 at Census tract level (checked in A-005 & A-006):** **NOT published at tract level.** In ACS 2020–2024 5-year, detailed table `B16001` is published at **PUMA level (`795P200US`) and above** (not tract or county level). Last Mile splits tract-level `C16001` broad language groups using exact 2020 Tract-to-PUMA `B16001` shares (`tableUsed: "C16001+B16001_puma_split"`, Contract v2), disclosed on screen as an approximation.
+- **NWS API fields (checked in `scripts/nws/sample-active.json`, commit `93c790c`):** Confirmed `properties.messageType` (`"Alert"` / `"Update"`), `properties.references` (array of objects `{ "@id", "identifier", "sender", "sent" }`, not bare strings), and `properties.parameters` structure.
+- **FCC Template Lengths (checked in `data/fcc/summary.json`, commit `93c790c`):** 17 of 18 official FCC English templates exceed 90 graphemes (only `earthquake_warning` at 83 graphemes fits under 90); 6 of 18 even exceed 360 graphemes before slot expansion (`tornado_emergency` 392, `dust_storm` 366, `boil_water_advisory` 561, `avalanche_warning` 392, `fire_warning` 467, `hazardous_materials_warning` 392).
+
+---
+
+## R-002: Demo Language Confirmation
+
+- **Rule (`docs/BUILD_SPEC.md` §4.2):** Primary demo language must be **outside** the 13 FCC multilingual WEA template languages and have a large estimated limited-English population inside the Hurricane Ida NYC Flash Flood Emergency warning polygon (`demo-ida-nyc-2021`). Second language must be **Vietnamese (`vi`)** because it has an official FCC human answer key for the test lab.
+- **Census Data inside the Ida NYC Polygon** (from A-005 & A-006 `data/census/tracts-36.geojson`, 2,383 intersected NY tracts, ACS 2020–2024 5-year `C16001+B16001_puma_split`, logged in `coord/A-to-B.md`):
+  - Total limited-English (`lepAll`): **~1,819,122**
+  1. Spanish (`es`) — ~889,757 (currently carried by phone alerts)
+  2. Chinese (`zh`) — ~306,584 (FCC template language)
+  3. Russian (`ru`) — ~101,368 (FCC template language)
+  4. **Bengali (`bn`) — ~73,098 (NO FCC template — #1 non-FCC single language in the warning polygon)**
+  5. Yiddish / West Germanic group — ~56,245 (no FCC template; multi-language Census group)
+  6. Haitian Creole (`ht`) — ~40,267 (FCC template language)
+  7. Korean (`ko`) — ~31,746 (FCC template language)
+  8. Arabic (`ar`) — ~30,138 (FCC template language)
+  9. West African group — ~24,082 (no FCC template; multi-language Census group)
+  10. French (`fr`) — ~23,406 (FCC template language)
+  - Non-Spanish LEP gap inside polygon: **~929,365**; no-FCC-template share: **~36.8% (~341,762 people)**.
+- **Decision (confirmed 2026-12-13):**
+  - **Primary demo language:** **Bengali (`bn`)** — #1 single language without an FCC template inside the Hurricane Ida NYC warning polygon (~73,098 estimated residents with potential language-access needs).
+  - **Secondary / benchmark language:** **Vietnamese (`vi`)** — covered by all 18 official FCC human WEA templates (`data/fcc/templates.json`), enabling ground-truth testing in the seeded-corruption harness.

@@ -1,0 +1,121 @@
+{
+  "code": "bn",
+  "name": "Bengali",
+  "nativeName": "বাংলা",
+  "script": "Bengali",
+  "ttsLang": "bn-BD",
+  "fccTemplateLanguage": false,
+  "negationMarkers": [
+    {
+      "text": "না",
+      "note": "Primary Bengali post-verbal negation and prohibitive particle (e.g., NYC Notify NYC flood alert: 'রাস্তা দিয়ে জল যাচ্ছে এমন এলাকা দিয়ে গাড়ী নিয়ে বা হেঁটে যাবেন না').",
+      "source": "https://en.wiktionary.org/wiki/%E0%A6%A8%E0%A6%BE"
+    },
+    {
+      "text": "নয়",
+      "note": "Negative copula ('is not', 'are not').",
+      "source": "https://en.wiktionary.org/wiki/%E0%A6%A8%E0%A6%AF%E0%A6%BC"
+    },
+    {
+      "text": "নি",
+      "note": "Perfective negative particle attached to verb stems ('have/did not').",
+      "source": "https://en.wiktionary.org/wiki/%E0%A6%A8%E0%A6%BE"
+    },
+    {
+      "text": "নেই",
+      "note": "Negative existential verb ('there is not', 'no').",
+      "source": "https://en.wiktionary.org/wiki/%E0%A6%A8%E0%A7%87%E0%A6%87"
+    },
+    {
+      "text": "বিরত",
+      "note": "Prohibitive participle ('refrain from', 'abstain from', e.g., 'গাড়ি চালানো থেকে বিরত থাকুন').",
+      "source": "https://en.wiktionary.org/wiki/%E0%A6%AC%E0%A6%BF%E0%A6%B0%E0%A6%A4"
+    },
+    {
+      "text": "এড়িয়ে",
+      "note": "Conjunctive participle of এড়ানো ('avoid', 'stay away from').",
+      "source": "https://en.wiktionary.org/wiki/avoid"
+    }
+  ],
+  "directionPairs": [
+    {
+      "id": "higher_lower",
+      "a": {
+        "en": ["higher", "high", "higher ground", "high ground"],
+        "target": ["উঁচু স্থানে", "উঁচু", "উচ্চ"]
+      },
+      "b": {
+        "en": ["lower", "low", "lower ground", "lowest"],
+        "target": ["নিচু স্থানে", "নিচু", "নিম্ন"]
+      },
+      "source": "https://en.wiktionary.org/wiki/%E0%A6%89%E0%A6%81%E0%A6%9A%E0%A7%81"
+    },
+    {
+      "id": "north_south",
+      "a": {
+        "en": ["north", "northward", "northern"],
+        "target": ["উত্তর"]
+      },
+      "b": {
+        "en": ["south", "southward", "southern"],
+        "target": ["দক্ষিণ"]
+      },
+      "source": "https://en.wiktionary.org/wiki/%E0%A6%89%E0%A6%A4%E0%A7%8D%E0%A6%A4%E0%A6%B0"
+    },
+    {
+      "id": "east_west",
+      "a": {
+        "en": ["east", "eastward", "eastern"],
+        "target": ["পূর্ব"]
+      },
+      "b": {
+        "en": ["west", "westward", "western"],
+        "target": ["পশ্চিম"]
+      },
+      "source": "https://en.wiktionary.org/wiki/%E0%A6%AA%E0%A7%82%E0%A6%B0%E0%A7%8D%E0%A6%AC"
+    },
+    {
+      "id": "inside_outside",
+      "a": {
+        "en": ["inside", "indoors", "interior"],
+        "target": ["ভিতরে", "ভেতরে"]
+      },
+      "b": {
+        "en": ["outside", "outdoors"],
+        "target": ["বাইরে"]
+      },
+      "source": "https://en.wiktionary.org/wiki/%E0%A6%AD%E0%A6%BF%E0%A6%A4%E0%A6%B0%E0%A7%87"
+    },
+    {
+      "id": "upstairs_downstairs",
+      "a": {
+        "en": ["upstairs", "upper floor", "upper"],
+        "target": ["উপরে", "উপরের তলায়"]
+      },
+      "b": {
+        "en": ["downstairs", "lower floor", "basement", "lowest floor"],
+        "target": ["নিচে", "নিচতলায়", "বেসমেন্ট"]
+      },
+      "source": "https://en.wiktionary.org/wiki/%E0%A6%89%E0%A6%AA%E0%A6%B0%E0%A7%87"
+    },
+    {
+      "id": "toward_away",
+      "a": {
+        "en": ["toward", "towards"],
+        "target": ["দিকে"]
+      },
+      "b": {
+        "en": ["away", "away from"],
+        "target": ["দূরে"]
+      },
+      "source": "https://en.wiktionary.org/wiki/%E0%A6%A6%E0%A6%BF%E0%A6%95%E0%A7%87"
+    }
+  ],
+  "amPm": {
+    "am": ["AM", "সকাল", "ভোর", "পূর্বাহ্ণ"],
+    "pm": ["PM", "দুপুর", "বিকাল", "বিকেল", "সন্ধ্যা", "রাত", "রাত্রি", "অপরাহ্ণ"],
+    "source": "https://raw.githubusercontent.com/unicode-org/cldr/main/common/main/bn.xml"
+  },
+  "nativeDigits": "০১২৩৪৫৬৭৮৯",
+  "notes": "Native name, Bengali digits (beng numberingSystem), and day periods verified from Unicode CLDR (bn.xml and numberingSystems.xml); negation and directional pairs verified from English Wiktionary and NYC Emergency Management Bengali Notify NYC alerts. Bengali has no FCC multilingual WEA template (fccTemplateLanguage: false)."
+}

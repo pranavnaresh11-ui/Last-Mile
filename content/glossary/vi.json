@@ -1,0 +1,203 @@
+{
+  "code": "vi",
+  "entries": [
+    {
+      "key": "flash_flood",
+      "category": "hazard",
+      "en": ["flash flood", "flash flooding"],
+      "target": "lũ quét",
+      "variants": ["LŨ QUÉT"],
+      "source": "FCC template: Flash Flood Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "flood",
+      "category": "hazard",
+      "en": ["flood", "flooding", "flooded"],
+      "target": "ngập lụt",
+      "variants": ["lũ lụt", "ngập nước"],
+      "source": "FCC template: Flash Flood Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "tornado",
+      "category": "hazard",
+      "en": ["tornado"],
+      "target": "lốc xoáy",
+      "variants": ["LỐC XOÁY"],
+      "source": "FCC template: Tornado Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "hurricane",
+      "category": "hazard",
+      "en": ["hurricane"],
+      "target": "cuồng phong",
+      "variants": ["CUỒNG PHONG", "bão lớn"],
+      "source": "FCC template: Hurricane Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "storm_surge",
+      "category": "hazard",
+      "en": ["storm surge"],
+      "target": "triều cường do bão",
+      "variants": ["TRIỀU CƯỜNG DO BÃO", "triều cường"],
+      "source": "FCC template: Storm Surge Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "thunderstorm",
+      "category": "hazard",
+      "en": ["severe thunderstorm", "thunderstorm"],
+      "target": "giông bão",
+      "variants": ["GIÔNG BÃO", "giông bão nghiêm trọng"],
+      "source": "FCC template: Severe Thunderstorm Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "extreme_wind",
+      "category": "hazard",
+      "en": ["extreme wind", "destructive winds", "life-threatening winds"],
+      "target": "gió cực mạnh",
+      "variants": ["GIÓ CỰC MẠNH", "gió mạnh"],
+      "source": "FCC template: Extreme Wind Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "tsunami",
+      "category": "hazard",
+      "en": ["tsunami"],
+      "target": "sóng thần",
+      "variants": ["SÓNG THẦN"],
+      "source": "FCC template: Tsunami Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "move_higher_ground",
+      "category": "action",
+      "en": ["move to higher ground", "seek higher ground", "move to high ground"],
+      "target": "di chuyển đến vùng đất cao",
+      "variants": ["lên vùng đất cao", "đến nơi cao hơn"],
+      "source": "FCC template: Tsunami Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "do_not_travel",
+      "category": "action",
+      "en": ["do not attempt to travel", "do not travel"],
+      "target": "không nên di chuyển",
+      "variants": ["không di chuyển", "không đi lại"],
+      "source": "FCC template: Flash Flood Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "do_not_drive_flooded",
+      "category": "action",
+      "en": ["do not drive through flooded roads", "do not drive into flood water", "turn around, don't drown"],
+      "target": "không lái xe qua đường ngập lụt",
+      "variants": ["đừng lái xe qua đường ngập", "không lái xe vào vùng ngập nước"],
+      "source": "https://en.wiktionary.org/wiki/kh%C3%B4ng",
+      "status": "needsReview"
+    },
+    {
+      "key": "take_shelter",
+      "category": "action",
+      "en": ["take shelter", "take cover", "move to the closest sturdy shelter"],
+      "target": "tìm ngay nơi trú ẩn",
+      "variants": ["hãy trú ẩn ngay", "trú ẩn", "ẩn ngay"],
+      "source": "FCC template: Tornado Emergency (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "evacuate",
+      "category": "action",
+      "en": ["evacuate", "evacuation", "evacuation order"],
+      "target": "di tản",
+      "variants": ["lệnh di tản", "sơ tán"],
+      "source": "FCC template: Flash Flood Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "leave_area",
+      "category": "action",
+      "en": ["leave areas", "get away from", "fleeing an area"],
+      "target": "rời khỏi",
+      "variants": ["rời xa", "thoát ra khỏi"],
+      "source": "FCC template: Fire Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "stay_inside",
+      "category": "action",
+      "en": ["stay inside", "do not go outside", "shelter inside"],
+      "target": "bên trong một tòa nhà kiên cố",
+      "variants": ["không ra khỏi nhà", "ở bên trong"],
+      "source": "FCC template: Severe Thunderstorm Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "interior_room",
+      "category": "action",
+      "en": ["interior room", "basement", "lowest floor"],
+      "target": "tầng hầm hoặc trong phòng ở tầng thấp nhất",
+      "variants": ["trong phòng ở tầng thấp nhất", "một căn phòng của tòa nhà kiên cố"],
+      "source": "FCC template: Tornado Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "avoid",
+      "category": "action",
+      "en": ["avoid", "away from", "keep away from"],
+      "target": "tránh xa",
+      "variants": ["tránh", "lánh xa"],
+      "source": "FCC template: Severe Thunderstorm Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "higher_ground",
+      "category": "direction",
+      "en": ["higher ground", "high ground"],
+      "target": "vùng đất cao",
+      "variants": ["nơi cao hơn"],
+      "source": "FCC template: Tsunami Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "until",
+      "category": "time",
+      "en": ["until"],
+      "target": "cho đến",
+      "variants": ["đến"],
+      "source": "FCC template: Flash Flood Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "in_effect",
+      "category": "time",
+      "en": ["in effect", "expires"],
+      "target": "có hiệu lực",
+      "variants": ["hết hiệu lực"],
+      "source": "FCC template: Flash Flood Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "warning",
+      "category": "other",
+      "en": ["warning"],
+      "target": "cảnh báo",
+      "variants": ["CẢNH BÁO"],
+      "source": "FCC template: Flash Flood Warning (vi)",
+      "status": "sourced"
+    },
+    {
+      "key": "emergency",
+      "category": "other",
+      "en": ["emergency"],
+      "target": "tình trạng khẩn cấp",
+      "variants": ["TÌNH TRẠNG KHẨN CẤP", "khẩn cấp"],
+      "source": "FCC template: Flash Flood Emergency (vi)",
+      "status": "sourced"
+    }
+  ]
+}

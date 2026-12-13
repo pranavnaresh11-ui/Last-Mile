@@ -1,0 +1,245 @@
+{
+  "source": "Derived from FCC Multilingual WEA Fillable Alert Templates (https://www.fcc.gov/sites/default/files/FillableAlertTemplates-WEA-MultilingualOrder.docx, retrieved 2026-12-13) using canonical alertTypeKey values from data/fcc/summary.json.",
+  "alertTypes": {
+    "flash_flood_warning": [
+      {
+        "itemId": "hazard_flash_flood",
+        "kind": "glossary",
+        "glossaryKey": "flash_flood",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "do_not_travel_or_drive",
+        "kind": "negation",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["do not attempt to travel", "do not drive", "don't drown", "do not travel", "avoid"]
+      },
+      {
+        "itemId": "move_higher_ground",
+        "kind": "glossary",
+        "glossaryKey": "move_higher_ground",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["higher ground", "high ground"]
+      },
+      {
+        "itemId": "expiry_time",
+        "kind": "time",
+        "requiredWhen": "always"
+      }
+    ],
+    "flash_flood_emergency": [
+      {
+        "itemId": "hazard_flash_flood",
+        "kind": "glossary",
+        "glossaryKey": "flash_flood",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "emergency_level",
+        "kind": "glossary",
+        "glossaryKey": "emergency",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "do_not_travel_or_drive",
+        "kind": "negation",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["do not attempt to travel", "do not drive", "don't drown", "do not travel", "avoid"]
+      },
+      {
+        "itemId": "move_higher_ground",
+        "kind": "glossary",
+        "glossaryKey": "move_higher_ground",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["higher ground", "high ground"]
+      },
+      {
+        "itemId": "expiry_time",
+        "kind": "time",
+        "requiredWhen": "always"
+      }
+    ],
+    "tornado_warning": [
+      {
+        "itemId": "hazard_tornado",
+        "kind": "glossary",
+        "glossaryKey": "tornado",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "take_shelter",
+        "kind": "glossary",
+        "glossaryKey": "take_shelter",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "interior_room_or_basement",
+        "kind": "glossary",
+        "glossaryKey": "interior_room",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["interior room", "basement", "lowest floor"]
+      },
+      {
+        "itemId": "expiry_time",
+        "kind": "time",
+        "requiredWhen": "always"
+      }
+    ],
+    "tornado_emergency": [
+      {
+        "itemId": "hazard_tornado",
+        "kind": "glossary",
+        "glossaryKey": "tornado",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "emergency_level",
+        "kind": "glossary",
+        "glossaryKey": "emergency",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "take_shelter",
+        "kind": "glossary",
+        "glossaryKey": "take_shelter",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "interior_room_or_basement",
+        "kind": "glossary",
+        "glossaryKey": "interior_room",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["interior room", "basement", "lowest floor"]
+      },
+      {
+        "itemId": "expiry_time",
+        "kind": "time",
+        "requiredWhen": "always"
+      }
+    ],
+    "severe_thunderstorm": [
+      {
+        "itemId": "hazard_thunderstorm",
+        "kind": "glossary",
+        "glossaryKey": "thunderstorm",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "take_shelter",
+        "kind": "glossary",
+        "glossaryKey": "take_shelter",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "stay_away_from_windows",
+        "kind": "glossary",
+        "glossaryKey": "avoid",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["away from windows", "away from"]
+      },
+      {
+        "itemId": "expiry_time",
+        "kind": "time",
+        "requiredWhen": "always"
+      }
+    ],
+    "hurricane": [
+      {
+        "itemId": "hazard_hurricane",
+        "kind": "glossary",
+        "glossaryKey": "hurricane",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "warning_label",
+        "kind": "glossary",
+        "glossaryKey": "warning",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "expiry_time",
+        "kind": "time",
+        "requiredWhen": "always"
+      }
+    ],
+    "storm_surge": [
+      {
+        "itemId": "hazard_storm_surge",
+        "kind": "glossary",
+        "glossaryKey": "storm_surge",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "follow_evacuation",
+        "kind": "glossary",
+        "glossaryKey": "evacuate",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["evacuation", "evacuate"]
+      },
+      {
+        "itemId": "expiry_time",
+        "kind": "time",
+        "requiredWhen": "always"
+      }
+    ],
+    "extreme_wind": [
+      {
+        "itemId": "take_shelter",
+        "kind": "glossary",
+        "glossaryKey": "take_shelter",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "do_not_go_outside",
+        "kind": "negation",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["do not go outside", "do not"]
+      },
+      {
+        "itemId": "expiry_time",
+        "kind": "time",
+        "requiredWhen": "always"
+      }
+    ],
+    "tsunami_warning": [
+      {
+        "itemId": "move_higher_ground",
+        "kind": "glossary",
+        "glossaryKey": "move_higher_ground",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["high ground", "higher ground"]
+      },
+      {
+        "itemId": "keep_away_from_coast",
+        "kind": "glossary",
+        "glossaryKey": "avoid",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["keep away", "get away"]
+      },
+      {
+        "itemId": "expiry_time",
+        "kind": "time",
+        "requiredWhen": "always"
+      }
+    ],
+    "fire_warning": [
+      {
+        "itemId": "evacuate_now",
+        "kind": "glossary",
+        "glossaryKey": "evacuate",
+        "requiredWhen": "always"
+      },
+      {
+        "itemId": "do_not_delay",
+        "kind": "negation",
+        "requiredWhen": "sourceMentions",
+        "enTriggers": ["do not delay", "do not leave"]
+      },
+      {
+        "itemId": "expiry_time",
+        "kind": "time",
+        "requiredWhen": "always"
+      }
+    ]
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "code": "vi",
+  "name": "Vietnamese",
+  "nativeName": "Tiếng Việt",
+  "script": "Latin",
+  "ttsLang": "vi-VN",
+  "fccTemplateLanguage": true,
+  "negationMarkers": [
+    {
+      "text": "không",
+      "note": "Primary Vietnamese general negator and prohibitive marker used across official FCC templates ('Không nên di chuyển', 'KHÔNG ra khỏi nhà', 'KHÔNG quay lại', 'Không uống').",
+      "source": "FCC template: Flash Flood Warning (vi)"
+    },
+    {
+      "text": "đừng",
+      "note": "Standard prohibitive marker ('do not', 'don't') used in direct imperative prohibitions.",
+      "source": "https://en.wiktionary.org/wiki/%C4%91%E1%BB%ABng"
+    },
+    {
+      "text": "chớ",
+      "note": "Formal/literary prohibitive marker ('do not', 'don't'), synonymous with 'đừng'.",
+      "source": "https://en.wiktionary.org/wiki/ch%E1%BB%9B"
+    },
+    {
+      "text": "tránh",
+      "note": "Prohibitive verb ('avoid', 'stay away from') used in FCC templates ('tránh xa cửa sổ', 'tránh bị chết đuối').",
+      "source": "FCC template: Severe Thunderstorm Warning (vi)"
+    }
+  ],
+  "directionPairs": [
+    {
+      "id": "higher_lower",
+      "a": {
+        "en": ["higher", "high", "higher ground", "high ground"],
+        "target": ["vùng đất cao", "cao hơn", "cao"]
+      },
+      "b": {
+        "en": ["lower", "low", "lower ground", "lowest"],
+        "target": ["vùng đất thấp", "thấp hơn", "thấp nhất", "thấp"]
+      },
+      "source": "FCC template: Tsunami Warning (vi)"
+    },
+    {
+      "id": "north_south",
+      "a": {
+        "en": ["north", "northward", "northern"],
+        "target": ["phía bắc", "hướng bắc", "bắc"]
+      },
+      "b": {
+        "en": ["south", "southward", "southern"],
+        "target": ["phía nam", "hướng nam", "nam"]
+      },
+      "source": "https://en.wiktionary.org/wiki/b%E1%BA%AFc"
+    },
+    {
+      "id": "east_west",
+      "a": {
+        "en": ["east", "eastward", "eastern"],
+        "target": ["phía đông", "hướng đông", "đông"]
+      },
+      "b": {
+        "en": ["west", "westward", "western"],
+        "target": ["phía tây", "hướng tây", "tây"]
+      },
+      "source": "https://en.wiktionary.org/wiki/%C4%91%C3%B4ng"
+    },
+    {
+      "id": "inside_outside",
+      "a": {
+        "en": ["inside", "indoors", "interior"],
+        "target": ["bên trong", "trong nhà", "trong phòng"]
+      },
+      "b": {
+        "en": ["outside", "outdoors"],
+        "target": ["bên ngoài", "ngoài trời", "ra khỏi nhà"]
+      },
+      "source": "FCC template: Severe Thunderstorm Warning (vi)"
+    },
+    {
+      "id": "upstairs_downstairs",
+      "a": {
+        "en": ["upstairs", "upper floor", "upper"],
+        "target": ["tầng trên", "lầu trên", "phía trên"]
+      },
+      "b": {
+        "en": ["downstairs", "lower floor", "basement", "lowest floor"],
+        "target": ["tầng dưới", "lầu dưới", "tầng hầm", "tầng thấp nhất"]
+      },
+      "source": "https://en.wiktionary.org/wiki/tr%C3%AAn"
+    },
+    {
+      "id": "toward_away",
+      "a": {
+        "en": ["toward", "towards"],
+        "target": ["hướng về", "về phía"]
+      },
+      "b": {
+        "en": ["away", "away from"],
+        "target": ["tránh xa", "rời xa", "lánh xa", "ra xa"]
+      },
+      "source": "FCC template: Tsunami Warning (vi)"
+    }
+  ],
+  "amPm": {
+    "am": ["SA", "sáng", "AM"],
+    "pm": ["CH", "chiều", "tối", "đêm", "PM"],
+    "source": "https://raw.githubusercontent.com/unicode-org/cldr/main/common/main/vi.xml"
+  },
+  "nativeDigits": null,
+  "notes": "Native name and day-period markers verified from Unicode CLDR vi.xml; primary emergency negation and directional phrasing verified from official FCC Multilingual WEA Templates (data/fcc/templates.json) and English Wiktionary."
+}
