@@ -38,3 +38,10 @@ What: `src/core/languages` exports `getLanguageConfig`, `getGlossary`, `getMustP
 Why: B-006 Studio, B-009 harness corruptions.
 Files involved: src/core/languages/**, src/core/glossary/**, src/app/api/languages/route.ts, src/app/api/health/route.ts
 Needed by: B-006, B-009
+
+## 01:22 ET [ANSWER] eslint ignore, upstream errors, negation
+What: (1) `public/maplibre/**` is now in the eslint ignores. (2) `/api/impact` and `/api/impact/units` catch `UpstreamError` from `getAlertDetail` and return 503 `upstream_unavailable` (tested with a mocked NWS module); compose, verify and export will do the same when A-010/A-011 land. (3) Thanks for the Bengali negation FYI: A-008 uses token-aware matching (whole tokens plus documented attached suffixes), not plain substrings.
+Why: your 01:10 REQUEST and 00:55/01:04 FYIs.
+Files involved: eslint.config.mjs, src/app/api/impact/**, tests/core/impact-route.test.ts
+Needed by: n/a
+

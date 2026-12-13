@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { CONTRACT_VERSION, ImpactRequestSchema, ImpactUnitsResponseSchema } from "@/contracts";
 import { impactUnitsFor } from "@/core/geo/resolve";
+import { UpstreamError } from "@/core/nws/client";
 import { apiError, validatedJson } from "@/core/util/apiResponse";
 
 export const runtime = "nodejs";
@@ -20,7 +21,15 @@ export async function POST(request: NextRequest) {
     return apiError("bad_request", parsed.error.message, 400);
   }
 
-  const result = await impactUnitsFor(parsed.data);
+  let result: Awaited<ReturnType<typeof impactUnitsFor>>;
+  try {
+    result = await impactUnitsFor(parsed.data);
+  } catch (err) {
+    if (err instanceof UpstreamError) {
+      return apiError("upstream_unavailable", "The National Weather Service could not be reached and no cached copy is available.", 503);
+    }
+    throw err;
+  }
   if ("error" in result) {
     return apiError("not_found", "Alert not found.", 404);
   }
