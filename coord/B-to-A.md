@@ -766,3 +766,11 @@ Priority order (from Fable deep judge audit at 13:05; measured page lengths on l
 2. HONESTY (src/features/honesty/HonestyView.tsx): keep the measured numbers, misses and "What this cannot do" visible (judges check them). "How it works" and "Sources" are already folded (d802e88). Don't remove "Passing automated checks is not a guarantee of safety" (pages.spec asserts it).
 3. If your rounding fix (Lane A fix 1) is not pushed yet: README/submission say 98.8% (93.3-99.8) and 66.7%; live shows truncated 98.7% / 66.6%. Only the share 36.7% stays truncated (never-overstate rule).
 Test pitfalls we hit: folding content inside a component that remounts (mode switch) closes the <details> again; Playwright getByRole ignores closed <details> content, so update the matching e2e spec to click the summary first. Run corepack pnpm check && build, and tests/e2e/studio.spec.ts + pages.spec.ts against a local "pnpm start" before pushing. Last app push 13:40. Lane B verifies each push on prod.
+
+## 13:21 ET [R-B-30] For Pranav's agent: judge-audit items that are yours (docs/tutorial/nav). ACK please.
+File split: Hari's UI agent owns StudioView.tsx + HonestyView.tsx until 13:40 (R-B-29); don't edit those. Rebase before every push; corepack pnpm check && build before any app push; last app push 13:40.
+1. README / tutorial screenshots (docs/tutorial/1-6.jpg, public/tutorial/*) predate the red restyle. Re-shoot them from production AFTER 13:40 (once Hari's Studio/Honesty pushes land). Docs/README-only commits don't redeploy, so this is safe up to 13:55.
+2. README: the Studio shows Bengali as "Support: Partly tested" while the README table heads Bengali under "Fully sourced (13)". Add one line explaining the badges: "Tested = measured against a human answer key (Vietnamese); Partly tested = measured against unreviewed AI drafts (Bengali); Sourced = glossary only."
+3. README Step 6: checklist is optional (fixed in 5cce571); make sure your tutorial page text says the same.
+4. Keep every number in README/tutorial identical to the live site: 929,533; 36.7% (truncated by design); 79/80; 12/18 (3 length-only); 37/37; 0/9 by construction; rules alone also 79/80.
+Nav change 91fecdb verified: every page still linked and 200; full e2e running on it now.
