@@ -27,7 +27,7 @@ import { cn } from "cn";
 import { Attempts, CompareOriginal, OfficialTranslation, SeededTest } from "./DraftTools";
 import { FormatPreview } from "./FormatPreview";
 import { GatePanel } from "./GatePanel";
-import { FORMAT_LABEL, GATE_STATUS_KIND, formatEt, humanizeNote, storyLine, tally, whyBlocked, writerClaim } from "./logic";
+import { FORMAT_LABEL, GATE_STATUS_KIND, WHY_COPY, formatEt, humanizeNote, storyLine, tally, whyBlocked, writerClaim } from "./logic";
 import { ReviewPanel } from "./ReviewPanel";
 import { SourceColumn } from "./SourceColumn";
 import { DEMO_FORMATS, useDemoResults, verdictOf } from "./useDemoResults";
@@ -57,7 +57,8 @@ function verdictSentence(gate: GateResultLike | null, edited: boolean, placehold
   const lead = gate.status === "failed" ? "Blocked" : "Needs a person";
   if (!first) return `${lead}.`;
   const more = (why?.reasons.length ?? 1) - 1;
-  return `${lead}: ${first.label.toLowerCase()}. ${first.reason}${more > 0 ? ` (+${more} more)` : ""}`;
+  const headline = WHY_COPY[first.id]?.headline ?? first.label;
+  return `${lead}: ${headline.charAt(0).toLowerCase()}${headline.slice(1).replace(/\.$/, "")}${more > 0 ? ` (+${more} more ${more === 1 ? "reason" : "reasons"})` : ""}.`;
 }
 type GateResultLike = Parameters<typeof whyBlocked>[0];
 

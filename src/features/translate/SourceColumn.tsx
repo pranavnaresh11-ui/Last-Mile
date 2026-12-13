@@ -2,7 +2,6 @@
 
 import { ChevronRight, ExternalLink } from "lucide-react";
 import type { AlertDetail, GateResult } from "@/contracts";
-import { DemoBadge } from "@/components/common/DemoBadge";
 import { Panel, PanelBody, PanelHeader } from "@/components/common/Panel";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { cn } from "cn";
@@ -44,7 +43,7 @@ export function SourceColumn({
   sourceText,
   gate,
   factsFrom,
-  demo,
+  demo: _demo,
   className,
 }: {
   alert: Pick<AlertDetail, "event" | "areaDesc" | "senderName" | "sent" | "expires" | "sourceUrl" | "sourceTextOrigin" | "demoNote" | "headline" | "isEmergencyTag"> | null;

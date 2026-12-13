@@ -92,8 +92,8 @@ export function OverviewHero({ alertId, alert, impact, impactPending, impactErro
           ) : headline && ready ? (
             <>
               <p data-testid="headline-number" className="font-mono text-ink tabular-nums">
-                <span className="text-[3.5rem] leading-none font-semibold tracking-[-0.04em] sm:text-[4.5rem]">
-                  <span className="mr-2 font-normal text-steel">≈</span> {formatCount(headline.estimate)}
+                <span className="text-[3.5rem] leading-none font-semibold tracking-[-0.06em] sm:text-[4.5rem]">
+                  <span className="mr-1 align-[0.12em] text-[0.6em] font-normal text-steel">≈</span> {formatCount(headline.estimate)}
                 </span>{" "}
                 <span className="ml-1 align-middle text-xs whitespace-nowrap text-steel">
                   (range {formatCount(headline.low)} to {formatCount(headline.high)})
