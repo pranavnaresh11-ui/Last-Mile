@@ -1,7 +1,22 @@
 import { describe, expect, it } from "vitest";
-import type { LanguageEstimate } from "@/contracts";
+import type { GateResult, LanguageEstimate } from "@/contracts";
 import { PREPARE_GAP_THRESHOLD, SAMPLE_ALERT_TYPES, SAMPLE_AREA } from "@/features/prepare/config";
-import { addVertex, closePolygon, gapFlag, hasPlaceholders, sampleWarningText, topNoTemplateLanguage } from "@/features/prepare/logic";
+import {
+  EMPTY_DRAFT,
+  SIMULATION_HEADER,
+  addVertex,
+  closePolygon,
+  defaultDraftSource,
+  draftSources,
+  draftStatus,
+  draftsReducer,
+  gapFlag,
+  hasPlaceholders,
+  sampleWarningText,
+  scenarioBrief,
+  stripToken,
+  topNoTemplateLanguage,
+} from "@/features/prepare/logic";
 import { findTemplate, loadFccTemplates } from "@/core/fcc";
 
 const lang = (name: string, estimate: number, fcc: boolean, phone = false): LanguageEstimate => ({
@@ -61,5 +76,56 @@ describe("sample warnings", () => {
     expect(text).toContain("Drawn area");
     expect(text).not.toMatch(/\[\s*LOCATION\s*\]|\[\s*URL\s*\]/);
     expect(hasPlaceholders(text)).toBe(/\[\s*(SENDING AGENCY|TIME)\s*\]/.test(text));
+  });
+});
+
+describe("simulation honesty & never-dead-end draft sources", () => {
+  it("never dead-ends when live generation is off and falls back to available sources", () => {
+    const opts = draftSources({
+      liveGenerationEnabled: false,
+      generatorLabel: "Gemini",
+      languageName: "Bengali",
+      hasOfficialText: false,
+      hazard: "flash_flood_warning",
+      format: "wea360",
+      examplePrecomputed: true,
+      demoAlertId: "demo-ida-nyc-2021",
+    });
+    expect(opts.find((o) => o.kind === "ai")?.available).toBe(false);
+    expect(opts.find((o) => o.kind === "ai")?.reason).toMatch(/turned off/i);
+    expect(defaultDraftSource(opts)).toBe("example");
+    expect(opts.find((o) => o.kind === "own")?.available).toBe(true);
+  });
+
+  it("strips export tokens and invalidates verification on edit", () => {
+    const gate = {
+      status: "passed_automated",
+      token: "signed-secret-token",
+      checks: [],
+      candidateText: "draft text",
+      textHash: "abc123",
+      checkedAt: "2026-12-13T15:00:00Z",
+      modelIds: { generator: "gemini", verifier: "claude:claude-sonnet-5-5" },
+      precomputed: false,
+    } as unknown as GateResult;
+    expect(stripToken(gate).token).toBeNull();
+
+    const s0 = draftsReducer({}, { type: "loaded", key: "bn|wea360", text: "draft text", kind: "own", basis: "scenario" });
+    const s1 = draftsReducer(s0, { type: "verified", key: "bn|wea360", result: gate, source: "Flash Flood Warning" });
+    expect(s1["bn|wea360"]?.gate?.token).toBeNull();
+    expect(draftStatus(s1["bn|wea360"] ?? EMPTY_DRAFT, "Flash Flood Warning")).toBe("passed_automated");
+
+    const s2 = draftsReducer(s1, { type: "edit", key: "bn|wea360", text: "edited text" });
+    expect(draftStatus(s2["bn|wea360"] ?? EMPTY_DRAFT, "Flash Flood Warning")).toBe("edited");
+  });
+
+  it("prefixes every downloaded simulation brief with the SIMULATION_HEADER", () => {
+    const brief = scenarioBrief(
+      { name: "Queens drill", hazard: "flash_flood_warning", areaName: "Western Queens", until: "9:00 PM", corners: 4, closed: true },
+      null,
+      [],
+      "2026-12-13T15:00:00Z",
+    );
+    expect(brief.startsWith(SIMULATION_HEADER)).toBe(true);
   });
 });
