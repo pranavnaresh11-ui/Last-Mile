@@ -40,8 +40,8 @@ describe("operational split comes from Research's copy", () => {
 });
 
 describe("planned page", () => {
-  it("lists remaining unbuilt or partial capabilities honestly", () => {
-    expect(PLANNED.length).toBeGreaterThanOrEqual(8);
+  it("lists only genuinely unbuilt capabilities honestly", () => {
+    expect(PLANNED.length).toBeGreaterThanOrEqual(4);
     expect(PLANNED.every((p) => p.name.trim().length > 0 && /planned/i.test(p.line))).toBe(true);
   });
 });

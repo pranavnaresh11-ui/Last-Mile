@@ -53,7 +53,11 @@ export function OverviewView({ metrics, operations }: { metrics: MetricsHeadline
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8 py-6">
       <header className="space-y-4">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{COPY.productName}</h1>
+        <div className="flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.svg" alt="" width={40} height={40} aria-hidden className="size-10 rounded-lg" />
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{COPY.productName}</h1>
+        </div>
         <p className="max-w-3xl text-lg text-muted-foreground">{COPY.tagline}</p>
         <div className="flex flex-wrap gap-3">
           <Link
