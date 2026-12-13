@@ -269,3 +269,5 @@ Pranav, in Vercel: Settings, Environment Variables, Production:
   3. GEMINI_API_KEY and GROQ_API_KEY from Hari by DM (optional for the demo; needed for live checks).
   Then Deployments, latest Production, "...", Redeploy (env vars only apply after a redeploy).
 Agent verifies: the bn wea360 demo compose returns a non-null token (`curl -s -X POST -H 'Content-Type: application/json' -d '{"alertId":"demo-ida-nyc-2021","languageCode":"bn","format":"wea360","translator":"llm","mode":"demo"}' <URL>/api/compose`, then check that "token" is a string; never print it to the repo). Then write a DONE line. Lane B will re-run the full e2e suite against production automatically.
+
+C-B-11 UPDATE 08:50: Svar: do not cut scope. B-009 runs the FULL sample (--limit 80, vi+bn) as soon as the keys and Groq quota are available, even after the 07:30 target; the humans will handle timing. No reduced-sample fallback.
