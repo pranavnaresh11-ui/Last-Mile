@@ -1,0 +1,13 @@
+{
+  "code": "ml",
+  "name": "Malayalam",
+  "nativeName": "മലയാളം",
+  "script": "Malayalam",
+  "ttsLang": "ml-IN",
+  "fccTemplateLanguage": false,
+  "negationMarkers": [],
+  "directionPairs": [],
+  "amPm": null,
+  "nativeDigits": "൦൧൨൩൪൫൬൭൮൯",
+  "notes": "PARTIAL (untested): name, native name, writing system and native digits only (following Unicode CLDR names; not yet re-checked by a person). No sourced \"do not\" words, direction pairs or glossary yet, so those rule checks are skipped and only the independent model checks compare meaning. Add sourced words before relying on this language."
+}

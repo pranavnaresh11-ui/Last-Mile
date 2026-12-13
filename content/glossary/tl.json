@@ -1,0 +1,226 @@
+{
+  "code": "tl",
+  "entries": [
+    {
+      "key": "flash_flood",
+      "category": "hazard",
+      "en": [
+        "flash flood",
+        "flash flooding"
+      ],
+      "target": "flash flood",
+      "variants": [],
+      "source": "FCC templates: Flash Flood Emergency (tl), Flash Flood Warning (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "flood",
+      "category": "hazard",
+      "en": [
+        "flood",
+        "flooding",
+        "flooded"
+      ],
+      "target": "pagbaha",
+      "variants": [
+        "bumaha"
+      ],
+      "source": "FCC templates: Storm Surge Warning (tl), Flash Flood Emergency (tl), Flash Flood Warning (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "tornado",
+      "category": "hazard",
+      "en": [
+        "tornado"
+      ],
+      "target": "buhawi",
+      "variants": [],
+      "source": "FCC templates: Tornado Emergency (tl), Tornado Warning (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "hurricane",
+      "category": "hazard",
+      "en": [
+        "hurricane"
+      ],
+      "target": "hurricane",
+      "variants": [],
+      "source": "FCC template: Hurricane Warning (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "storm_surge",
+      "category": "hazard",
+      "en": [
+        "storm surge"
+      ],
+      "target": "storm surge",
+      "variants": [],
+      "source": "FCC template: Storm Surge Warning (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "thunderstorm",
+      "category": "hazard",
+      "en": [
+        "severe thunderstorm",
+        "thunderstorm"
+      ],
+      "target": "bagyo na may kulog at kidlat",
+      "variants": [],
+      "source": "FCC template: Severe Thunderstorm Warning (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "extreme_wind",
+      "category": "hazard",
+      "en": [
+        "extreme wind"
+      ],
+      "target": "matinding hangin",
+      "variants": [],
+      "source": "FCC template: Extreme Wind Warning (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "tsunami",
+      "category": "hazard",
+      "en": [
+        "tsunami"
+      ],
+      "target": "tsunami",
+      "variants": [],
+      "source": "FCC template: Tsunami Warning (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "move_higher_ground",
+      "category": "action",
+      "en": [
+        "move to higher ground",
+        "seek higher ground",
+        "move to high ground"
+      ],
+      "target": "mataas na lupa",
+      "variants": [],
+      "source": "FCC template: Tsunami Warning (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "do_not_travel",
+      "category": "action",
+      "en": [
+        "do not attempt to travel",
+        "do not travel"
+      ],
+      "target": "huwag subukang maglakbay",
+      "variants": [],
+      "source": "FCC templates: Flash Flood Emergency (tl), Flash Flood Warning (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "take_shelter",
+      "category": "action",
+      "en": [
+        "take shelter",
+        "take cover",
+        "move to the closest sturdy shelter"
+      ],
+      "target": "sumilong",
+      "variants": [
+        "magtago",
+        "silungan"
+      ],
+      "source": "FCC templates: Severe Thunderstorm Warning (tl), Extreme Wind Warning (tl), Tornado Emergency (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "evacuate",
+      "category": "action",
+      "en": [
+        "evacuate",
+        "evacuation",
+        "evacuation order"
+      ],
+      "target": "paglikas",
+      "variants": [
+        "ilikas"
+      ],
+      "source": "FCC templates: Flash Flood Emergency (tl), Flash Flood Warning (tl), Storm Surge Warning (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "interior_room",
+      "category": "action",
+      "en": [
+        "interior room",
+        "basement",
+        "lowest floor"
+      ],
+      "target": "panloob na kuwarto",
+      "variants": [
+        "silong",
+        "pinakamababang palapag"
+      ],
+      "source": "FCC templates: Tornado Emergency (tl), Tornado Warning (tl), Extreme Wind Warning (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "until",
+      "category": "time",
+      "en": [
+        "until"
+      ],
+      "target": "hanggang",
+      "variants": [],
+      "source": "FCC templates: Tornado Emergency (tl), Tornado Warning (tl), Flash Flood Emergency (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "in_effect",
+      "category": "time",
+      "en": [
+        "in effect"
+      ],
+      "target": "may bisa",
+      "variants": [],
+      "source": "FCC templates: Tornado Emergency (tl), Tornado Warning (tl), Flash Flood Emergency (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "emergency_services",
+      "category": "other",
+      "en": [
+        "emergency services"
+      ],
+      "target": "serbisyong pang-emergency",
+      "variants": [],
+      "source": "FCC templates: Storm Surge Warning (tl), 911 Outage Alert (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "emergency",
+      "category": "other",
+      "en": [
+        "emergency"
+      ],
+      "target": "emergency",
+      "variants": [],
+      "source": "FCC templates: Tornado Emergency (tl), Flash Flood Emergency (tl), Storm Surge Warning (tl)",
+      "status": "sourced"
+    },
+    {
+      "key": "warning",
+      "category": "other",
+      "en": [
+        "warning"
+      ],
+      "target": "babala",
+      "variants": [],
+      "source": "FCC templates: Tornado Warning (tl), Flash Flood Warning (tl), Severe Thunderstorm Warning (tl)",
+      "status": "sourced"
+    }
+  ]
+}

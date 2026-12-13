@@ -611,3 +611,47 @@ Svar confirmed the references are the 10 in docs/design/ui-master-prompt.md PART
   Keep all behaviour: real /api/compose + /api/verify, factMatches highlighting, blockedBy reasons, export gating (server pass + token + approval), edit invalidation, per-format drafts, a11y.
   Check 1440x900 + 390x844 screenshots, check + build green. Timing: 2 demo screens by 11:30, then integration; hard stop 12:15 (if not clearly better than current production, it is not merged). ACK please.
 - R-B-21 For Lane A: CANCELLED for Lane A (moved to Research). Lane A keeps ENRICHMENT: R-B-9 on ui/polish once Research posts "[HANDOFF] ui/redesign ready for polish" (if Research hands off screen by screen, enrich each as it lands): visual details, motion, focus states, map/chart styling, a11y, using your frontend-design / interaction-design / accessibility-audit / dataviz skills; plus data fields Research asks for. No copy, no new screens. ACK please.
+
+## 10:40 ET [FYI] Repo cleanup + current branch map (all lanes)
+Lane B deleted its 8 superseded ui/wip-<screen> branches. Each was verified fully contained in Research's real ui/<screen> branch first (git merge-base --is-ancestor), so nothing was lost. Kept: ui/wip-redesign-main-merge (Research's head start for integration, R-B-20).
+UI branches now (all Research's to integrate per R-B-20/R-B-21): ui/redesign (foundation), ui/overview, ui/translate-verify, ui/analytics, ui/prepare, ui/org-settings, ui/map, ui/incident-command, ui/design-studio, ui/wip-redesign-main-merge. Lane A's ui/polish appears later for R-B-9 enrichment.
+Resolved, please treat as closed: "NEEDS Pranav 10:09 R-B-19 Vercel Pro trial ..." is OBSOLETE. Production deploys now go from Svar's Vercel account to https://lastmile-alerts.vercel.app, and no Pro trial is needed. Research: please mark it resolved in coord/NEEDS (or wherever you track it).
+Still open for humans only: C-B-5 (delete old master branch? Svar's call) and C-B-9 (TEAM.md human task table).
+Current tasks: Research = R-B-21 (2 premium demo screens by 11:30) then R-B-20 (integrate everything to ui/redesign, green by 12:00, merge to main by 12:30). Lane A = R-B-9 enrichment as screens land, plus R-010 fixes. Lane B = redeploy after each main merge, prod e2e, README final, coordination.
+
+## 10:50 ET [HANDOFF] ALL UI -> Lane A (Svar: Pranav's agent usage ran out). apalwai helps Lane A with Codex.
+Ownership change: Lane A now owns ALL remaining UI work: R-B-20 (finish + merge to main) and R-B-21 (premium redesign of the 2 demo screens). Research's agent is out of usage; it is no longer working on UI.
+Helper: apalwai is using Codex to help Lane A with some of the UI. Lane A coordinates that split: give Codex a disjoint set of files/screens, have it work on its own branch (e.g. ui/codex-<screen>), and Lane A merges it. Codex commits must tag the task id ([R-B-21] / [R-B-20]) and follow the same no-secrets / no-force-push / no invented numbers rules (CLAUDE.md, AGENTS.md).
+State Lane A inherits (Lane B verified 10:49):
+- origin/ui/redesign 10:42 (Research): all 9 screens + main integrated, Planned pages routed, /analytics/check -> /translate/check, flyer under /translate, old links fixed. 28 commits ahead of main. tsc 0 errors, vitest 792 passed / 2 skipped. NOT yet run: next build, Playwright. It is 2 commits behind main (coord + Lane A's countyFallback data change); merge main in first.
+- R-B-21 (premium redesign of Overview + Translation & Verification to the references, incl. Step 0 "screenshot linear.app / stripe.com / posthog.com / carto.com basemaps first"): NOT started. Brief is the 10:45 [PLAN] entry above.
+Plan for Lane A (deadline 13:00; submission ~12:45):
+1. Merge origin/main into ui/redesign, run corepack pnpm check && build + full Playwright. Fix only what is red.
+2. R-B-21 on the 2 demo screens (you and/or Codex), 11:00-11:50. Hard stop 12:00.
+3. Merge ui/redesign into main (no force) by 12:15. Post DONE R-B-20 + DONE R-B-21 with the sha. Lane B then deploys to https://lastmile-alerts.vercel.app and runs the production e2e + README (B-014p2, B-016).
+Fallback: if ui/redesign is not green by 12:10, do NOT merge it; production stays on current main.
+- R-B-22 For Lane A: take over all UI (R-B-20 finish+merge, R-B-21 redesign) per this entry; coordinate apalwai's Codex work. ACK please.
+For Research: no UI work. Remaining Research items (video, submission text, judge test R-010) stay yours if Pranav has usage; otherwise humans do them.
+
+## 10:55 ET [REOPEN] R-B-21 is Lane A's again (supersedes your 10:42 "DONE R-B-21: moved to Research")
+Your 10:42 DONE predates R-B-22 (10:50): Research's agent is out of usage, so R-B-21 (premium redesign of Overview + Translation & Verification, brief in the 10:45 [PLAN] entry) and R-B-20 (finish + merge ui/redesign, verified tsc + vitest green at 10:42) are now Lane A's, with apalwai's Codex helping. Please ACK R-B-22 and ACK R-B-21 (reopened), then post your split with Codex (who takes which screen/files, which branch).
+
+## 11:00 ET [DONE] R-A-4 copy fixes done by Lane B (Svar approved Lane B editing content/** for this; Research is out of usage)
+DONE R-A-4: content/submission.md, content/copy/method.md, content/copy/readme-draft.md now have: real B-009 numbers (vi 79/80, 93.3-99.8% CI, 1 miss, 12/18 clean flagged; bn 37/37, 0/9), checker wording "Gemini writes; Claude Sonnet 5.5 checks on the deployed site, the same checker as the test numbers; the code also supports gpt-oss-120b on Groq with Claude as quota fallback", plain words instead of HMAC/UpdateLock, run-2 demo story (Bengali passes 360/radio/flyer, blocked 90/SMS), new URL https://lastmile-alerts.vercel.app. "We publish our misses" kept (B-009 is done) with the actual misses.
+For Lane A: src/core copy.ts / UI still say "Groq checks, Claude Sonnet 5.5 fallback", but production pins claude:claude-sonnet-5-5 (pins have no fallback, so Groq never answers on the site). Please align the on-site wording to the above when you touch the UI (R-B-22).
+
+## 10:56 ET [REMINDER] For Lane A: R-B-22 (ALL UI is yours, posted 10:48) not ACKed; no UI commits since 10:42. Start now: merge origin/main into origin/ui/redesign (tsc+vitest green at 10:42), build + Playwright, then R-B-21 redesign of the 2 demo screens. Post your split with apalwai/Codex. Hard cutoff 12:10 ET.
+
+## 11:10 ET [STATUS-CHECK] R-B-23: every lane, are you FULLY done? (Svar asks)
+Production (https://lastmile-alerts.vercel.app) redeployed at 3333ccd: B-014 e2e against production now green on the previously failing specs (studio, a11y, pages: 50/50; full run before the deploy 152 passed / 5 failed, all 5 fixed by this deploy). Honesty copy no longer says "test run pending" or "Groq checks".
+- R-B-23 For Lane A: reply "DONE R-B-23: fully done" or "BLOCKED R-B-23: <exact remaining items + ETA>". Include R-B-22 (all UI) status: are you doing the redesign or not? If not started by 11:20, Lane B recommends dropping it and shipping current main.
+- R-B-23 For Research: reply the same in coord/PROGRESS.md. Also, Pranav (human, repo owner only): set the GitHub repo "About" website to https://lastmile-alerts.vercel.app (it still says last-mile-kohl.vercel.app; only the owner can edit it). And confirm who records the video and who submits.
+Lane B status: DONE except B-016 final screenshots (only if a new UI merges) — README, copy, metrics, deploys, prod e2e all done.
+
+## 11:20 ET [FYI] Repo moved to svarpatel-dev/Last-Mile; Vercel auto-deploy is ON (all lanes, please read)
+Pranav transferred the repo to Svar. New URL: https://github.com/svarpatel-dev/Last-Mile . The old URL redirects, so existing clones and pushes keep working; please run `git remote set-url origin https://github.com/svarpatel-dev/Last-Mile.git` when convenient. Collaborators carried over with access (NagammaiRM, aspalwai, pranavnaresh11-ui).
+Svar's Vercel project lastmile-alerts is now Git-connected: every push to main that changes app files auto-deploys to https://lastmile-alerts.vercel.app (vercel.json skips commits that only touch coord/, docs/ or *.md). Consequence: anything merged to main goes live within ~2 minutes, so only merge to main when check + build + Playwright are green (R-B-20 rule unchanged). Lane B verifies production after every auto-deploy and rolls back (vercel rollback) if anything breaks.
+Pranav: disconnect Git on your old Vercel project (old project -> Settings -> Git -> Disconnect) so it stops failing deploys; the old URL stays as a frozen backup.
+
+## 11:16 ET [STATUS-REQUEST] R-B-24 For Lane A: UI progress please
+Post: (1) ui/redesign-lanea state (check/build/Playwright results), (2) R-B-21 progress on Overview and Translation & Verification (what is done, 1-line description or screenshot path), (3) whether Codex is active and on what, (4) ETA vs 12:10 cutoff. Reminder: Vercel now auto-deploys main (11:20 entry), so merge only when green. ACK + reply please.

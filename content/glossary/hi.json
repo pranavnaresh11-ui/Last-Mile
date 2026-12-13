@@ -1,0 +1,207 @@
+{
+  "code": "hi",
+  "entries": [
+    {
+      "key": "flash_flood",
+      "category": "hazard",
+      "en": [
+        "flash flood",
+        "flash flooding"
+      ],
+      "target": "आकस्मिक बाढ़",
+      "variants": [],
+      "source": "FCC templates: Flash Flood Emergency (hi), Flash Flood Warning (hi)",
+      "status": "sourced"
+    },
+    {
+      "key": "flood",
+      "category": "hazard",
+      "en": [
+        "flood",
+        "flooding",
+        "flooded"
+      ],
+      "target": "बाढ़",
+      "variants": [
+        "बाढ़ग्रस्त"
+      ],
+      "source": "FCC templates: Flash Flood Emergency (hi), Flash Flood Warning (hi), Storm Surge Warning (hi)",
+      "status": "sourced"
+    },
+    {
+      "key": "hurricane",
+      "category": "hazard",
+      "en": [
+        "hurricane"
+      ],
+      "target": "हरिकेन",
+      "variants": [],
+      "source": "FCC template: Hurricane Warning (hi)",
+      "status": "sourced"
+    },
+    {
+      "key": "storm_surge",
+      "category": "hazard",
+      "en": [
+        "storm surge"
+      ],
+      "target": "तूफान में तेज़ी",
+      "variants": [],
+      "source": "FCC template: Storm Surge Warning (hi)",
+      "status": "sourced"
+    },
+    {
+      "key": "thunderstorm",
+      "category": "hazard",
+      "en": [
+        "severe thunderstorm",
+        "thunderstorm"
+      ],
+      "target": "आँधी",
+      "variants": [
+        "बादल के गरजने"
+      ],
+      "source": "FCC template: Severe Thunderstorm Warning (hi)",
+      "status": "sourced"
+    },
+    {
+      "key": "extreme_wind",
+      "category": "hazard",
+      "en": [
+        "extreme wind"
+      ],
+      "target": "अत्यधिक तेज़ हवा",
+      "variants": [],
+      "source": "FCC template: Extreme Wind Warning (hi)",
+      "status": "sourced"
+    },
+    {
+      "key": "tsunami",
+      "category": "hazard",
+      "en": [
+        "tsunami"
+      ],
+      "target": "सुनामी",
+      "variants": [],
+      "source": "FCC template: Tsunami Warning (hi)",
+      "status": "sourced"
+    },
+    {
+      "key": "move_higher_ground",
+      "category": "action",
+      "en": [
+        "move to higher ground",
+        "seek higher ground",
+        "move to high ground"
+      ],
+      "target": "ऊँचे स्थान",
+      "variants": [],
+      "source": "FCC template: Tsunami Warning (hi)",
+      "status": "sourced"
+    },
+    {
+      "key": "do_not_travel",
+      "category": "action",
+      "en": [
+        "do not attempt to travel",
+        "do not travel"
+      ],
+      "target": "यात्रा करने की कोशिश न करें",
+      "variants": [],
+      "source": "FCC templates: Flash Flood Emergency (hi), Flash Flood Warning (hi)",
+      "status": "sourced"
+    },
+    {
+      "key": "take_shelter",
+      "category": "action",
+      "en": [
+        "take shelter",
+        "take cover",
+        "move to the closest sturdy shelter"
+      ],
+      "target": "आश्रय लें",
+      "variants": [
+        "आश्रय स्थान"
+      ],
+      "source": "FCC templates: Tornado Emergency (hi), Tornado Warning (hi), Severe Thunderstorm Warning (hi)",
+      "status": "sourced"
+    },
+    {
+      "key": "evacuate",
+      "category": "action",
+      "en": [
+        "evacuate",
+        "evacuation",
+        "evacuation order"
+      ],
+      "target": "खाली करने के आदेश",
+      "variants": [
+        "इलाके को खाली करने",
+        "खाली करने",
+        "किसी और स्थान पर ले जाएं"
+      ],
+      "source": "FCC templates: Flash Flood Emergency (hi), Flash Flood Warning (hi), Storm Surge Warning (hi)",
+      "status": "sourced"
+    },
+    {
+      "key": "interior_room",
+      "category": "action",
+      "en": [
+        "interior room",
+        "basement",
+        "lowest floor"
+      ],
+      "target": "अंदरूनी कमरे",
+      "variants": [
+        "तहखाने",
+        "सबसे नीचे वाली मंज़िल"
+      ],
+      "source": "FCC templates: Tornado Emergency (hi), Tornado Warning (hi), Extreme Wind Warning (hi)",
+      "status": "sourced"
+    },
+    {
+      "key": "until",
+      "category": "time",
+      "en": [
+        "until"
+      ],
+      "target": "तक",
+      "variants": [],
+      "source": "FCC templates: Tornado Emergency (hi), Tornado Warning (hi), Flash Flood Emergency (hi)",
+      "status": "sourced"
+    },
+    {
+      "key": "emergency_services",
+      "category": "other",
+      "en": [
+        "emergency services"
+      ],
+      "target": "आपात सेवाओं",
+      "variants": [],
+      "source": "FCC templates: Storm Surge Warning (hi), 911 Outage Alert (hi)",
+      "status": "sourced"
+    },
+    {
+      "key": "emergency",
+      "category": "other",
+      "en": [
+        "emergency"
+      ],
+      "target": "आपात",
+      "variants": [],
+      "source": "FCC templates: Tornado Emergency (hi), Flash Flood Emergency (hi), Storm Surge Warning (hi)",
+      "status": "sourced"
+    },
+    {
+      "key": "warning",
+      "category": "other",
+      "en": [
+        "warning"
+      ],
+      "target": "चेतावनी",
+      "variants": [],
+      "source": "FCC templates: Tornado Warning (hi), Flash Flood Warning (hi), Severe Thunderstorm Warning (hi)",
+      "status": "sourced"
+    }
+  ]
+}

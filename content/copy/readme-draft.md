@@ -13,7 +13,7 @@
 
 ## Live Demo
 
-- **Production URL:** https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app
+- **Production URL:** https://lastmile-alerts.vercel.app
 - **Demo Mode (no login, no API key required):** Opens directly to a real, labeled **DEMO DATA** historical replay of the **September 1, 2021 Hurricane Ida New York City Flash Flood Emergency** (`demo-ida-nyc-2021`), with real National Weather Service warning polygon, Census ACS 2020–2024 tract impact estimates, and verification checks.
 
 ---
@@ -31,9 +31,9 @@
 
 1. **Pure geospatial Census math (no AI):** Intersects warning polygons against Census tract geometries joined to ACS 2020–2024 5-year language data (`src/core/geo/`) to estimate residents with potential language-access needs, separate Spanish, rank non-English/Spanish languages, and compute the **template gap** (% speaking a language with no FCC template even after 2028) with 90% margins of error.
 2. **Deterministic rule-based verification gate first (no AI):** Grapheme-cluster length (`Intl.Segmenter`), GSM-7 vs. UCS-2 encoding, Unicode script verification, exact numbers and times (with native-digit normalization), verbatim Latin place names, sourced per-language negation word lists, opposite-direction polarity guard, per-alert-type must-preserve checklists, and sourced emergency glossaries.
-3. **Independent verifier architecture (different model families):** The model that writes a draft **never** grades it. Google Gemini (`gemini-3.5-flash-lite`) writes draft translations; OpenAI's open-weight `gpt-oss-120b`, run on Groq (`groq:openai/gpt-oss-120b`), checks them; Anthropic's Claude takes over for either role if a primary quota runs out (writer and checker are never the same model). The checker receives **only** the target-language text (never the English source), back-translates it literally, extracts structured facts, and compares them in a fresh context — including a `no_added_instruction` check. The UI and `/api/health` show which model actually answered.
-4. **Tamper-proof server enforcement & UpdateLock:** Any edit clears verification in the UI and invalidates the server-signed HMAC-SHA256 verification token (`src/core/security/`). Export re-checks the token, text hash, deterministic rules, and live NWS alert currency (**UpdateLock**), blocking export if NWS updated, cancelled, or expired the alert.
-5. **Measured against an official human answer key:** Our seeded-corruption test lab evaluates the gate on official FCC human Vietnamese templates (and Bengali drafts), publishing exact catches, misses, false alarms, 95% Wilson confidence intervals, and **rules-only vs. full-gate ablation**.
+3. **Independent verifier architecture (different model families):** The model that writes a draft **never** grades it. Google Gemini (`gemini-3.5-flash-lite`) writes draft translations; Anthropic's Claude Sonnet 5.5 (`claude:claude-sonnet-5-5`) checks them on the deployed site, the same checker that produced our test-lab numbers. The code also supports OpenAI's open-weight `gpt-oss-120b` on Groq as the checker, with Claude as the quota fallback; writer and checker are never the same model. The checker receives **only** the target-language text (never the English source), back-translates it literally, extracts structured facts, and compares them in a fresh context — including a `no_added_instruction` check. The UI and `/api/health` show which model actually answered.
+4. **The server, not the browser, decides what can be exported:** Any edit clears the checks. When a draft passes, the server issues a signed pass for that exact text (`src/core/security/`). Export re-checks that pass, that the text is unchanged, the rules, and that the weather service has not updated, cancelled or expired the alert.
+5. **Measured against an official human answer key:** Our seeded-corruption test lab evaluates the gate on official FCC human Vietnamese templates (and Bengali drafts), publishing exact catches, misses, false alarms, 95% Wilson confidence intervals, and **rules-only vs. full-gate ablation**: 79 of 80 planted Vietnamese errors caught (1 miss, 12 of 18 clean texts flagged) and 37 of 37 Bengali errors caught (0 of 9 flagged).
 
 ---
 
@@ -74,5 +74,5 @@
 ## Limitations, AI Tools & License
 
 - **Limitations:** See `COPY.limitations` (`src/contracts/copy.ts`) and `content/copy/method.md`.
-- **AI Tools (`TEAM.md` O-6):** Coding/research agents: Claude Code with Claude Opus 5.5 built Lanes A and B; Antigravity was used for research and the initial scaffold (`A-000`, `A-001`, `A-004`, `A-005`). Deployed app models: Google Gemini (`gemini-3.5-flash-lite`) writes draft translations; OpenAI's open-weight `gpt-oss-120b` on Groq (`groq:openai/gpt-oss-120b`) checks; Anthropic's Claude takes over for either role if a primary quota runs out (the UI and `/api/health` show which model actually answered).
+- **AI Tools (`TEAM.md` O-6):** Coding/research agents: Claude Code with Claude Opus 5.5 built Lanes A and B; Antigravity was used for research and the initial scaffold (`A-000`, `A-001`, `A-004`, `A-005`). Deployed app models: Google Gemini (`gemini-3.5-flash-lite`) writes draft translations; Anthropic's Claude Sonnet 5.5 (`claude:claude-sonnet-5-5`) checks them on the deployed site, the same checker that produced our test-lab numbers. The code also supports OpenAI's open-weight `gpt-oss-120b` on Groq as the checker, with Claude as the quota fallback; writer and checker are never the same model (the UI and `/api/health` show which model actually answered).
 - **License & Event:** Built during the Blind Spot Hackathon, Dec 12 to 13, 2026.

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { IDA, IDA_ID, escapeRe, idaHeadline, watchErrors } from "./helpers";
+import { measuredCatches } from "./metrics";
 
 /** The nine screens of the application, in sidebar order, with the path each opens. */
 const NAV: [string, string][] = [
@@ -31,7 +32,10 @@ test("Overview loads with the demo badge, the never-sends line and no console er
   const h = await idaHeadline(page);
   await expect(page.getByText(new RegExp(`≈ ${escapeRe(h.est)} \\(range ${escapeRe(h.low)} to ${escapeRe(h.high)}\\)`))).toBeVisible();
   await expect(page.getByText(/36\.7% of them speak a language with no FCC template/)).toBeVisible();
-  await expect(page.getByText("Not yet measured. The test lab runs after the real checks go live.")).toBeVisible();
+  // Catch rates come only from the metrics file; without one the page says so instead of showing numbers.
+  const measured = measuredCatches();
+  if (measured.length === 0) await expect(page.getByText("Not yet measured. The test lab runs after the real checks go live.")).toBeVisible();
+  for (const m of measured) await expect(page.getByText(new RegExp(`Caught ${m.k} of ${m.n} seeded errors \\(`)).first()).toBeVisible();
   await expect(page.getByText(/Last Mile never sends or transmits alerts/).first()).toBeVisible();
   expect(errors()).toEqual([]);
 });

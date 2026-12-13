@@ -14,6 +14,7 @@ import {
   isPlaceholderGate,
   FORMAT_TABS,
   NOT_PRECOMPUTED_NOTE,
+  DEMO_PRECOMPUTED_LANGUAGES,
   parseFormat,
   passedWithoutToken,
   pillStatus,
@@ -148,12 +149,17 @@ describe("per-format tokens and units (A-016)", () => {
     expect(FORMAT_TABS.every((t) => t.serverReady)).toBe(true);
     expect(FORMAT_TABS.find((t) => t.format === "flyer")!.hint).toMatch(/our choice/i);
   });
-  it("demo mode offers no compose for the flyer (not precomputed); live mode offers it for every tab", () => {
-    const flyer = FORMAT_TABS.find((t) => t.format === "flyer")!;
-    expect(canCompose(flyer, "demo")).toBe(false);
-    expect(canCompose(flyer, "live")).toBe(true);
-    for (const t of FORMAT_TABS.filter((t) => t.format !== "flyer")) expect(canCompose(t, "demo")).toBe(true);
-    expect(NOT_PRECOMPUTED_NOTE).toMatch(/not precomputed for this demo/);
+  it("demo mode offers compose on every tab (flyer included) only for precomputed languages or the FCC template; live mode always", () => {
+    for (const t of FORMAT_TABS) {
+      expect(canCompose(t, "demo")).toBe(true);
+      expect(canCompose(t, "live")).toBe(true);
+      for (const code of DEMO_PRECOMPUTED_LANGUAGES) expect(canCompose(t, "demo", code, "llm")).toBe(true);
+      expect(canCompose(t, "demo", "es", "llm")).toBe(false);
+      expect(canCompose(t, "demo", "es", "fcc_template")).toBe(true);
+      expect(canCompose(t, "live", "es", "llm")).toBe(true);
+    }
+    expect([...DEMO_PRECOMPUTED_LANGUAGES].sort()).toEqual(["bn", "vi"]);
+    expect(NOT_PRECOMPUTED_NOTE).toMatch(/not precomputed for this language in the demo/);
     expect(NOT_PRECOMPUTED_NOTE).not.toMatch(/error|failed/i);
   });
 });

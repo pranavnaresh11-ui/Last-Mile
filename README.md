@@ -54,7 +54,7 @@
 
 ### Install & Run
 ```bash
-git clone https://github.com/pranavnaresh11-ui/Last-Mile.git
+git clone https://github.com/svarpatel-dev/Last-Mile.git
 cd Last-Mile
 pnpm install
 cp .env.example .env.local

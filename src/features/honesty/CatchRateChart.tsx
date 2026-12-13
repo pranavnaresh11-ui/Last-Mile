@@ -29,11 +29,14 @@ export function CatchRateChart({ rows, title }: { rows: ChartRow[]; title: strin
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <table className="sr-only">
+      {/* The wrapper is what is visually hidden: a table ignores sr-only's 1px width and would widen the page on phones. */}
+      <div className="sr-only">
+      <table>
         <caption>{title}</caption>
         <thead><tr><th>Error type</th><th>Full gate</th><th>Rules only</th><th>Cases</th></tr></thead>
         <tbody>{rows.map((r) => <tr key={r.type}><td>{r.label}</td><td>{r.full.toFixed(1)}%</td><td>{r.rules.toFixed(1)}%</td><td>{r.n}</td></tr>)}</tbody>
       </table>
+      </div>
     </figure>
   );
 }

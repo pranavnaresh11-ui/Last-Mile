@@ -1,0 +1,29 @@
+{
+  "code": "tl",
+  "name": "Tagalog (Filipino)",
+  "nativeName": "Tagalog",
+  "script": "Latin",
+  "ttsLang": "fil-PH",
+  "fccTemplateLanguage": true,
+  "negationMarkers": [
+    {
+      "text": "huwag",
+      "note": "Prohibitive 'do not' ('Huwag subukang maglakbay', 'HUWAG lumabas').",
+      "source": "FCC templates: Flash Flood Emergency (tl), Flash Flood Warning (tl), Extreme Wind Warning (tl)"
+    },
+    {
+      "text": "hindi",
+      "note": "General negator ('maaaring hindi ka makakuha ng tulong', 'Kung hindi ka aalis').",
+      "source": "FCC templates: Boil Water Advisory (tl), 911 Outage Alert (tl), Avalanche Warning (tl)"
+    },
+    {
+      "text": "walang",
+      "note": "Existential negator 'there is no' ('Walang kinakailangang aksyon').",
+      "source": "FCC template: Test Alert (tl)"
+    }
+  ],
+  "directionPairs": [],
+  "amPm": null,
+  "nativeDigits": null,
+  "notes": "Extracted verbatim from the official FCC Tagalog (tl) Multilingual WEA Templates, which keep several hazard names in English (flash flood, hurricane, storm surge, tsunami). amPm and direction pairs not yet sourced."
+}
