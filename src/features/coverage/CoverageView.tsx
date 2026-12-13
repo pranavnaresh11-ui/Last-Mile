@@ -123,7 +123,7 @@ export function CoverageView({ data, uncovered }: { data: CoverageData; uncovere
                       <td key={l.id} className="p-1.5 align-top">
                         <Link
                           href={`/coverage/${a.alertTypeKey}#lang-${l.id}`}
-                          className="block rounded p-1 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+                          className="relative block rounded p-1 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
                         >
                           <span className="sr-only">{a.fccTitle}, {l.name}: </span>
                           <StatusChip status={cell.status} />
