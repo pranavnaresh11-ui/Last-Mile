@@ -222,7 +222,7 @@ export function groupByLanguage(messages: MessageSummary[]): LanguageGroup[] {
 
 export interface Story {
   /** The language with the most drafts that passed and were signed; null when none passed. */
-  pass: { language: LanguageGroup; formats: MessageSummary[]; lead: MessageSummary } | null;
+  pass: { language: LanguageGroup; formats: MessageSummary[]; lead: MessageSummary; signed: boolean } | null;
   /** A blocked draft to explain; prefers a language with no pass at all. Null when nothing is blocked. */
   blocked: { language: LanguageGroup; lead: MessageSummary; reason: MessageFailure | null; formats: MessageSummary[] } | null;
 }
@@ -233,8 +233,13 @@ export interface Story {
  */
 export function buildStory(messages: MessageSummary[]): Story {
   const groups = groupByLanguage(messages);
-  const passGroup = [...groups].sort((a, b) => b.ready.length - a.ready.length).find((g) => g.ready.length > 0) ?? null;
-  const pass = passGroup ? { language: passGroup, formats: passGroup.ready, lead: passGroup.ready[0] as MessageSummary } : null;
+  // A draft that passed every check is a pass whether or not this server could sign an export token
+  // (a local build has no signing key). Signed passes are preferred; "signed" says which one we show.
+  const passedOf = (g: LanguageGroup) => g.messages.filter((m) => m.status === "passed_automated");
+  const signedGroup = [...groups].sort((a, b) => b.ready.length - a.ready.length).find((g) => g.ready.length > 0) ?? null;
+  const passGroup = signedGroup ?? [...groups].sort((a, b) => passedOf(b).length - passedOf(a).length).find((g) => passedOf(g).length > 0) ?? null;
+  const passFormats = signedGroup ? signedGroup.ready : passGroup ? passedOf(passGroup) : [];
+  const pass = passGroup ? { language: passGroup, formats: passFormats, lead: passFormats[0] as MessageSummary, signed: signedGroup !== null } : null;
 
   const withBlocks = groups.filter((g) => g.blocked.length > 0);
   const blockedGroup =

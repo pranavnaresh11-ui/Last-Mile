@@ -91,8 +91,8 @@ export function StoryStrip({ story, problem, metrics, incidentId, className }: {
             }
             action={`Open the ${pass.language.name} draft`}
           >
-            {pass.formats.length === 1 ? `The ${FORMAT_LABEL[pass.lead.format].toLowerCase()} draft` : `${pass.formats.length} drafts (${joinFormats(pass.formats)})`} passed every check that ran, and
-            the server signed an export token. A person still reads it before it is shared.
+            {pass.formats.length === 1 ? `The ${FORMAT_LABEL[pass.lead.format].toLowerCase()} draft` : `${joinFormats(pass.formats)} drafts`} passed every check.{" "}
+            {pass.signed ? "A person still reads it before it goes out." : "Export is off on this server (no signing key)."}
           </Step>
         ) : (
           <Step
@@ -104,7 +104,7 @@ export function StoryStrip({ story, problem, metrics, incidentId, className }: {
             title="No draft has passed"
             action="Open Translation & Verification"
           >
-            {problem ?? "None of the replay drafts passed the automated checks, so none can be exported."}
+            {problem ?? "No replay draft passed the checks."}
           </Step>
         )}
 
