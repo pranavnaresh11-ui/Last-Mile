@@ -6,6 +6,8 @@ import { COPY, type Format } from "@/contracts";
 import { ErrorState } from "@/components/common/ErrorState";
 import { useAlertStatus, useExport } from "@/hooks/api";
 import { currencyBanner, exportFilename, exportView, NOTE_MAX, type CurrencyTone } from "./logic";
+import { MoreExports } from "@/features/exports/MoreExports";
+import { OpenFlyerButton } from "@/features/flyer/OpenFlyerButton";
 
 const TONE: Record<CurrencyTone, string> = {
   pass: "border-lm-pass/60 text-lm-pass",
@@ -184,7 +186,9 @@ export function ExportPanel({
                   <Download aria-hidden className="size-4" /> Download verification record (.json)
                 </button>
               ) : null}
+              {format === "flyer" ? <OpenFlyerButton result={exp.data} token={token} candidateText={candidateText} mode={demo ? "demo" : "live"} /> : null}
             </div>
+            <MoreExports result={exp.data} candidateText={candidateText} mode={demo ? "demo" : "live"} />
           </div>
         ) : null}
       </div>
