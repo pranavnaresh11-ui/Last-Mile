@@ -121,7 +121,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] B-011 Honesty Center (done 01:23 ET; shows 'Not measured yet' until B-009)
 - [x] B-012 Break-it page (done 01:25 ET)
 - [x] B-013 Overview and Planned pages (done 01:19 ET)
-- [ ] B-014 End-to-end tests (9:35 AM) (part 1 done 01:41 ET; part 2 after C3)
+- [ ] B-014 End-to-end tests (9:35 AM) (part 1 done 01:41 ET; part 2 tests written 02:29 ET, run once GEMINI_API_KEY is on Svar's machine)
 - [x] B-015 Preparedness Mode (done 01:42 ET)
 - [ ] B-016 README (10:00 to 10:30 AM)
 - [x] B-017 Template concordance in the Studio (done 01:48 ET)

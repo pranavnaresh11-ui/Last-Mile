@@ -1,0 +1,88 @@
+import { expect, test, type Page } from "@playwright/test";
+import { NO_KEY_SKIP, STUDIO_BN, STUDIO_VI, expectNoGreenPass, hasGeminiKey } from "./helpers";
+
+// B-014 part 2: flows that need the real gate (C3) and, for a pass, the real model checks.
+// A text Lane B could check against the Ida source would have to be invented, so a pass comes only from
+// the server: the demo draft (A-012 precompute, or live generation when it is on).
+
+const TEXT = "Queens County-এ 11:45 PM EDT পর্যন্ত আকস্মিক বন্যা সতর্কতা। এখনই উঁচু স্থানে যান। প্লাবিত রাস্তায় গাড়ি চালাবেন না।";
+
+test("no key: the real check runs the rules and says plainly that the AI check did not run", async ({ page }) => {
+  test.skip(hasGeminiKey(), "Only meaningful without GEMINI_API_KEY.");
+  await page.goto(STUDIO_BN);
+  await page.getByRole("textbox").first().fill(TEXT);
+  await page.getByRole("button", { name: "Check this text" }).click();
+  await expect(page.getByText("model check unavailable (no API key)").first()).toBeVisible();
+  await expect(page.getByText("No back-translation (the AI check did not run).")).toBeVisible();
+  await expectNoGreenPass(page);
+  await expect(page.getByRole("button", { name: "Prepare export" })).toHaveCount(0);
+});
+
+/** Loads the server's demo draft and returns true only if the server passed it. */
+async function serverPass(page: Page): Promise<boolean> {
+  await page.goto(STUDIO_BN);
+  await page.getByRole("button", { name: /Load precomputed draft and checks/ }).click();
+  const pass = page.getByText("Passed automated checks", { exact: true }).first();
+  const other = page.getByText(/The draft could not be prepared|Failed: export blocked|Needs human review/).first();
+  await expect(pass.or(other)).toBeVisible({ timeout: 60_000 });
+  return pass.isVisible();
+}
+
+test.describe("with the real model checks", () => {
+  test.skip(!hasGeminiKey(), NO_KEY_SKIP);
+  test.describe.configure({ timeout: 120_000 });
+
+  test("a real pass opens export; any edit closes it again", async ({ page }) => {
+    test.skip(!(await serverPass(page)), "The server did not pass the demo draft (no precompute and live generation off, or the draft failed).");
+    await expect(page.getByRole("button", { name: "Prepare export" })).toBeVisible();
+    await page.getByRole("textbox").first().press("End");
+    await page.getByRole("textbox").first().pressSequentially(" ");
+    await expect(page.getByText(/Not checked/).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Prepare export" })).toHaveCount(0);
+  });
+
+  test("naive vs verified: one planted error fails with a negation reason", async ({ page }) => {
+    test.skip(!(await serverPass(page)), "The server did not pass the demo draft.");
+    await page.getByLabel("Show what a single planted error looks like").check();
+    await expect(page.getByText("Seeded test: this error was planted on purpose to show the check working.")).toBeVisible();
+    const seeded = page.locator("text=Seeded test").locator("xpath=ancestor::*[self::div or self::section][1]");
+    await expect(seeded.getByText("Failed: export blocked").first()).toBeVisible({ timeout: 60_000 });
+    await expect(seeded.getByText(/do not|negation/i).first()).toBeVisible();
+  });
+
+  test("export body starts with the UNOFFICIAL DRAFT line", async ({ page }) => {
+    test.skip(!(await serverPass(page)), "The server did not pass the demo draft.");
+    await page.getByLabel("Approve").check();
+    for (const box of await page.getByRole("group", { name: /Reviewer checklist/ }).getByRole("checkbox").all()) await box.check();
+    await page.getByRole("button", { name: "Prepare export" }).click();
+    const body = page.locator("pre").first();
+    await expect(body).toBeVisible({ timeout: 30_000 });
+    expect((await body.innerText()).trimStart().startsWith("UNOFFICIAL DRAFT")).toBe(true);
+  });
+
+  test("simulated NWS cancellation blocks export", async ({ page }) => {
+    test.skip(!(await serverPass(page)), "The server did not pass the demo draft.");
+    await page.getByLabel(/Simulate NWS cancellation/).check();
+    await page.getByRole("button", { name: "Prepare export" }).click();
+    await expect(page.getByRole("alert").first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator("pre")).toHaveCount(0);
+  });
+
+  test("template concordance shows the server's real verdict for the official translation", async ({ page }) => {
+    await page.goto(STUDIO_VI);
+    await page.getByRole("button", { name: "Check the official translation with the same gate" }).click();
+    await expect(page.getByText(/Passed automated checks|Failed: export blocked|Needs human review/).first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText(/Placeholder/)).toHaveCount(0);
+  });
+
+  test("Break it: a removed \"do not\" is caught with the AI check running", async ({ page }) => {
+    await page.goto("/check");
+    const box = page.getByRole("textbox", { name: "Translated alert text" });
+    await box.fill(TEXT);
+    await page.getByRole("button", { name: 'Remove a "do not"' }).click();
+    await page.getByRole("button", { name: "Check it" }).click();
+    await expect(page.getByText("Failed: export blocked").first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("model check unavailable (no API key)")).toHaveCount(0);
+    await expectNoGreenPass(page);
+  });
+});

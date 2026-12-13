@@ -180,3 +180,8 @@ B-004 builds on Pranav's pre-scraped `data/fcc/**` (verified 270 templates = 15 
 - The headline "Wrongly blocked" rate stays exactly the metrics file's number (over-360 official texts included).
 - Beneath it: how many of those failed only the 360-character limit, and the rate for every other reason (same denominator), plus a plain line that over-length official translations would be cut off on a phone, so blocking them is a real finding.
 - Source: data/harness/cases-<lang>.json (live run only). The split is shown only when that file agrees with the metrics file (same clean n and false-alarm count); otherwise it is hidden, never estimated. "Length only" means every failed check id is char_limit.
+
+## B-014 part 2 (02:29 ET, after C3)
+- tests/e2e/gate.spec.ts: real pass opens export and an edit closes it; naive-vs-verified fails with a negation reason; export body starts with UNOFFICIAL DRAFT; simulated cancellation blocks export; concordance and Break-it show real verdicts. They skip with a stated reason when GEMINI_API_KEY is absent (checked by presence only), and the pass-dependent ones also skip if the server did not pass the demo draft (no A-012 precompute and live generation off). A passing text is never written by us: it would have to be invented.
+- Keyless honesty test (runs now): the real /api/verify runs the rules, every AI row says "model check unavailable (no API key)", the back-translation column says the AI check did not run, no green pass, no export (screenshots at 1280 and 412 confirmed).
+- Part-1 tests updated for C3: the Studio's demo-draft button now shows the server's refusal ("Live generation is turned off in this public demo.") until A-012, and Break-it shows the real "Failed: export blocked" for a removed "do not".

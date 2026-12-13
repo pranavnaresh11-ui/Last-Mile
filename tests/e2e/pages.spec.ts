@@ -20,7 +20,9 @@ test("Break it: plant buttons wait for text, check shows only the server's answe
   await page.getByRole("button", { name: 'Remove a "do not"' }).click();
   await expect(box).not.toHaveValue(/না।/);
   await page.getByRole("button", { name: "Check it" }).click();
-  await expect(page.getByText(/Placeholder/).first()).toBeVisible();
+  // Real gate (C3): the removed "do not" fails the rules, with or without the model checks.
+  await expect(page.getByText("Failed: export blocked").first()).toBeVisible();
+  await expect(page.getByText(/Placeholder/)).toHaveCount(0);
   await expectNoGreenPass(page);
 });
 

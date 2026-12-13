@@ -1,15 +1,20 @@
 import { expect, test } from "@playwright/test";
 import { STUDIO_BN, expectNoGreenPass } from "./helpers";
 
-test("Studio: placeholder results are labelled and never shown as a pass", async ({ page }) => {
+test("Studio: loading the demo draft shows the server's real answer, never an unlabelled pass", async ({ page }) => {
   await page.goto(STUDIO_BN);
   await expect(page.getByText("0 of 360 characters")).toBeVisible();
   await page.getByRole("button", { name: /Load precomputed draft and checks/ }).click();
-  await expect(page.getByText(/Placeholder response/).first()).toBeVisible();
-  await expectNoGreenPass(page);
-  await expect(page.getByRole("button", { name: /^Export/ })).toHaveCount(0);
-  // The phone preview shows the loaded draft.
-  await expect(page.getByRole("complementary", { name: "Phone preview" })).toContainText(/emergency alert/i);
+  // Until Lane A's precompute (A-012) exists the server refuses (live generation is off in the public
+  // demo); afterwards it serves a labelled precomputed result. Either way: no stub text, no unlabelled pass.
+  const refused = page.getByText("The draft could not be prepared");
+  const precomputed = page.getByText("Precomputed result (demo mode).");
+  await expect(refused.or(precomputed).first()).toBeVisible();
+  await expect(page.getByText(/Placeholder response/)).toHaveCount(0);
+  if (await refused.isVisible()) {
+    await expectNoGreenPass(page);
+    await expect(page.getByRole("button", { name: "Prepare export" })).toHaveCount(0);
+  }
 });
 
 test("Studio: live budget, encoding note and edit keeps it unchecked", async ({ page }) => {
