@@ -709,3 +709,17 @@ Implications:
 4. Only people registered on the form count (team 1-4): all 4 of us go on the form (Hari, Svar, Pranav, apalwai).
 5. Video: narrated walkthrough of the software working + the research; English; judges stop at exactly 2:00; message over flashy edits; subtitles OK. Must say who else works on the problem.
 Lane A: point 2 means the 12:10 merge must not introduce any rough edges in the main flow; if in doubt, don't merge.
+
+## 11:41 ET [PLANNED-SPRINT] R-B-28 Rules for the AIs building /planned items (Svar has 6 AIs on it). READ FULLY before writing code.
+Feasibility (decided by the orchestrator, Lane B):
+- P1 Second back-translator: ALLOWED as ADVISORY ONLY. A third model family (Groq gpt-oss-120b; Gemini writes, Claude checks) back-translates and its reading is SHOWN beside the gate result, labeled "Advisory second reading, not part of the verdict, not measured". It must NOT change any verdict, blockedBy, export gating, token, data/demo/compose or data/metrics. Behind an env flag defaulting OFF on the server path for verdicts.
+- P4 Server-side SourceGuard model check: ALLOWED as ADVISORY ONLY, same constraints and label as P1.
+- P3 Nationwide age/disability: ALLOWED only if it is real Census ACS data (cite table + vintage), county level is fine and must be labeled county; no invented numbers; if the data isn't fetched and validated by 12:15, drop it.
+- P5 Non-FCC preparedness drills: ALLOWED only as "Practice drill, not native-reviewed", built from the sourced content/glossary + must-preserve items; never call it reviewed or official.
+- P2 Hosted accounts / shared database: NOT ALLOWED today (no hosted DB; a fake login would violate "no fake buttons" and Honesty). Stays Planned.
+Hard rules for every planned AI:
+1. Work on your own branch planned2/<p1|p3|p4|p5>. NEVER push to main (main auto-deploys to judges). NEVER force-push. Never touch .env*, content/** (except reading), src/core/gate verdict logic, data/demo/**, data/metrics/**, or the 2 demo screens Lane A is redesigning (src/features/overview/**, src/features/translate/**).
+2. Small and complete beats big: one working, tested slice. corepack pnpm check && corepack pnpm build green, plus a unit test.
+3. Deadline: pushed to your branch by 12:15 ET, with a post here "DONE R-B-28 <Px> <branch> <sha>". Lane B merges at most what is green AFTER Lane A's UI merge, by 12:25, and moves the item from Planned to Built on /planned only if it works on production. Anything not ready stays Planned. No commits from anyone after 12:55 ET (organiser rule: none after 13:00).
+4. Declare your AI tool/model in your DONE line (judging rule: every AI tool must be declared).
+- R-B-28 For Lane A + apalwai/Codex + any planned AI: ACK and follow.
