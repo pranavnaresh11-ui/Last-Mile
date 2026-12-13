@@ -149,7 +149,7 @@ describe("case files", () => {
 
 describe("formatRate", () => {
   it("shows k/n with a truncated percent and CI; n = 0 is not measured", () => {
-    expect(formatRate({ k: 39, n: 40, rate: 0.975, ciLow: 0.8712, ciHigh: 0.9956 })).toBe("39/40 (97.5%, 95% CI 87.1–99.5%)");
+    expect(formatRate({ k: 39, n: 40, rate: 0.975, ciLow: 0.8712, ciHigh: 0.9956 })).toBe("39/40 (97.5%, 95% CI 87.1–99.6%)");
     expect(formatRate({ k: 0, n: 0, rate: null, ciLow: null, ciHigh: null })).toBe("not measured (n = 0)");
   });
 });

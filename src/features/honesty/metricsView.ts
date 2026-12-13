@@ -1,9 +1,21 @@
 import type { HarnessMetrics, LanguageMetrics, Rate } from "@/contracts";
 
-/** "97.5%": one decimal, never rounded up past what was measured (same rule as the impact panel). */
+/**
+ * A measured rate as a percent number with one decimal, rounded to nearest so it matches the README and the
+ * submission (79/80 = 98.8%). Guards: a rate below 100% never shows 100.0, and a rate above 0 never shows 0.0.
+ * (Shares of people, e.g. the 36.7% template gap, keep their own round-down rule in features/alert/labels.ts.)
+ */
+export function pctNumber(x: number): number {
+  const v = Math.round(x * 1000) / 10;
+  if (x < 1 && v >= 100) return 99.9;
+  if (x > 0 && v <= 0) return 0.1;
+  return v;
+}
+
+/** "97.5%": one decimal, rounded to nearest (see pctNumber). */
 export function pct(x: number | null): string | null {
   if (x === null || !Number.isFinite(x)) return null;
-  return `${(Math.floor(x * 1000) / 10).toFixed(1)}%`;
+  return `${pctNumber(x).toFixed(1)}%`;
 }
 
 /** "Caught 39 of 40 seeded errors (97.5%, 95% CI 87.1 to 99.5%)." Null when nothing was measured. */

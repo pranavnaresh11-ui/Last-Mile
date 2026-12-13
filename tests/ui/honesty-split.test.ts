@@ -30,7 +30,7 @@ describe("falseAlarmSplit", () => {
   });
   it("sentence states both numbers and the explanation says it is a real finding", () => {
     expect(splitSentence({ n: 18, all: 10, lengthOnly: 7, otherThanLength: 3 })).toBe(
-      "Of the 10 clean translations not passed, 7 failed only because the text is longer than the 360-character phone-alert limit. Not passed for any other reason: 3 of 18 (16.6%).",
+      "Of the 10 clean translations not passed, 7 failed only because the text is longer than the 360-character phone-alert limit. Not passed for any other reason: 3 of 18 (16.7%).",
     );
     expect(LENGTH_EXPLANATION).toMatch(/real finding/);
   });

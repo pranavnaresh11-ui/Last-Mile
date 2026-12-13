@@ -1,6 +1,7 @@
 import type { GateStatus, HarnessMetrics, LanguageMetrics, Rate } from "@/contracts";
 import { toRate } from "@/core/metrics";
 import type { HarnessCaseRow } from "./cases";
+import { pctNumber } from "@/features/honesty/metricsView";
 
 /**
  * Translator scoreboard (Planned item "Translator scoreboard"). Pure: built from the harness metrics file
@@ -182,7 +183,7 @@ export function buildScoreboard(
 /** "39/40 (97.5%, 95% CI 87.1–99.5%)"; "not measured (n = 0)" when nothing was counted. Truncates, never rounds up. */
 export function formatRate(r: Rate): string {
   if (r.n === 0 || r.rate === null) return "not measured (n = 0)";
-  const p = (x: number) => (Math.floor(x * 1000) / 10).toFixed(1);
+  const p = (x: number) => pctNumber(x).toFixed(1);
   const ci = r.ciLow !== null && r.ciHigh !== null ? `, 95% CI ${p(r.ciLow)}–${p(r.ciHigh)}%` : "";
   return `${r.k}/${r.n} (${p(r.rate)}%${ci})`;
 }

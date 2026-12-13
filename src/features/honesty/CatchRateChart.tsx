@@ -2,6 +2,7 @@
 
 import { Bar, BarChart, CartesianGrid, ErrorBar, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { ChartRow } from "./metricsView";
+import { pctNumber } from "./metricsView";
 
 /** Full gate vs rules-only catch rate per seeded error type, with 95% interval whiskers (spec 16.8). */
 export function CatchRateChart({ rows, title }: { rows: ChartRow[]; title: string }) {
@@ -17,7 +18,7 @@ export function CatchRateChart({ rows, title }: { rows: ChartRow[]; title: strin
             <YAxis domain={[0, 100]} unit="%" tick={{ fill: "var(--lm-muted)", fontSize: 11 }} width={44} />
             <Tooltip
               contentStyle={{ background: "var(--lm-raised)", border: "1px solid var(--lm-border)", color: "var(--lm-text)" }}
-              formatter={(v) => `${Math.floor(Number(v) * 10) / 10}%`}
+              formatter={(v) => `${pctNumber(Number(v) / 100).toFixed(1)}%`}
             />
             <Legend verticalAlign="top" wrapperStyle={{ fontSize: 12 }} />
             <Bar dataKey="full" name="Full gate (rules + AI check)" fill="var(--lm-accent)">
