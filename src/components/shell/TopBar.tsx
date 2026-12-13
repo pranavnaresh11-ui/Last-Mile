@@ -8,6 +8,7 @@ import { cn } from "cn";
 
 export const NAV = [
   { href: "/", label: "Overview" },
+  { href: "/tutorial", label: "Tutorial" },
   { href: "/alerts", label: "Alerts" },
   { href: "/prepare", label: "Prepare" },
   { href: "/check", label: "Check" },
