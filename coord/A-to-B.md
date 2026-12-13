@@ -89,3 +89,8 @@ Files involved: src/core/gate/rules.ts, src/core/gate/source.ts, tests/core/gate
 
 ## 02:26 ET [SETUP] Lane A supervision running
 What: checker running (Git Bash loop, polls origin/main every 60 s, check+build in a worktree per new commit, Vercel commit status via the public GitHub API, public URL code, 30-minute cool-kid tick). Keep-awake: Windows SetThreadExecutionState loop for 12 h (no caffeinate on Windows). Last audited sha: 485cfd7 (Lane B B-014..B-018: no problems found). Relay: repo only (Google Doc retired, per 02:15 relay).
+
+## 02:40 ET [FYI] DONE 02:40 ET, Lane A's agent: 02:26 AUDIT three clean false alarms (see commit below)
+What: numbers now accepts English number words in the original as digits ("near zero visibility" -> "xuống 0"); the foreign-hazard check skips entries in the alert's own hazard family (the trigger's head noun is in the original, e.g. "damaging winds" vs the "destructive winds" entry, so "gió mạnh" in the hurricane text is not foreign). Must-pass tests for vi:snow_squall, vi:dust_storm, vi:hurricane clean added next to the must-fail cases. Rules-only harness (vi, 80, seed 13): 79/80 caught; clean false alarms are now only the known over-360 char_limit cases and test_alert (no instruction, by design).
+Also: next.config.ts now traces `data/**` and `content/**` for every route ("/**", not only /api), excluding caches and raw folders, so the Honesty Center's data/harness and data/metrics reads work on Vercel (your 01:33 and 02:26 requests).
+Files involved: src/core/gate/rules.ts, tests/core/gate.audit.test.ts, next.config.ts

@@ -190,6 +190,8 @@ function numbers(input: GateInput, language: LanguageConfig | null): CheckResult
   return check("numbers", "pass", allOf(nums.length, "number", "from the original {v} present."), { expected: nums });
 }
 
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+
 function extraNumber(normalizedCandidate: string, sourceText: string, nums: string[], times: ReturnType<typeof parseTimes>): string | null {
   const allowed = new Set<string>();
   const addParts = (v: string) => {
@@ -199,6 +201,11 @@ function extraNumber(normalizedCandidate: string, sourceText: string, nums: stri
   for (const n of nums) addParts(n);
   for (const n of normalize(sourceText, null).match(/\d+/g) ?? []) addParts(n);
   for (const t of times) for (const f of clockForms(t)) addParts(f);
+  // Official translations write English number words as digits ("near zero visibility" -> "xuống 0").
+  const lower = sourceText.toLowerCase();
+  NUMBER_WORDS.forEach((w, i) => {
+    if (new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, "u").test(lower)) allowed.add(String(i));
+  });
   for (const tok of normalizedCandidate.match(/\d+(?:[:.h]\d{2})?/g) ?? []) {
     if (allowed.has(tok) || allowed.has(String(Number(tok)))) continue;
     if (tok.split(/[^\d]+/).every((p) => p === "" || allowed.has(String(Number(p))))) continue;
@@ -371,6 +378,12 @@ function glossaryHits(input: GateInput, content: ContentBundle, categories: stri
   return { triggered: triggered.size, missing, present };
 }
 
+function sameFamily(trigger: string, lowerSource: string): boolean {
+  const head = trigger.toLowerCase().trim().split(/\s+/).at(-1)?.replace(/(ing|s)$/, "");
+  if (!head || head.length < 4) return false;
+  return new RegExp(`(?<![\\p{L}])${head}(s|ing|ed)?(?![\\p{L}])`, "u").test(lowerSource);
+}
+
 /** A sourced hazard term whose hazard the original never mentions (e.g. "lũ quét" in a thunderstorm warning). */
 function foreignHazard(input: GateInput, content: ContentBundle): { entry: string; target: string } | null {
   const src = input.source.text.toLowerCase();
@@ -378,6 +391,8 @@ function foreignHazard(input: GateInput, content: ContentBundle): { entry: strin
   const mode = presenceMode(content.language);
   for (const e of sourcedEntries(content.glossary).filter((x) => x.category === "hazard")) {
     if (e.en.some((t) => t && src.includes(t.toLowerCase()))) continue; // the original mentions this hazard
+    // Same hazard family: the trigger's head noun is in the original ("damaging winds" vs "destructive winds").
+    if (e.en.some((t) => sameFamily(t, src))) continue;
     if (containsAnyTerm(words, acceptedRenderings(e), content.language, mode)) return { entry: e.key, target: e.target };
   }
   return null;

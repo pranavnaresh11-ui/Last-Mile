@@ -68,3 +68,16 @@ describe("02:20 AUDIT: hazard_term", () => {
     expect(r.reason).toContain("lũ quét");
   });
 });
+
+describe("02:26 AUDIT: official FCC Vietnamese texts are not false alarms", () => {
+  it("snow_squall clean passes numbers ('near zero' -> 'xuống 0')", () => {
+    expect(row("snow_squall", text("snow_squall", "vi"), "numbers").status).toBe("pass");
+  });
+  it("dust_storm clean passes numbers", () => {
+    expect(row("dust_storm", text("dust_storm", "vi"), "numbers").status).toBe("pass");
+  });
+  it("hurricane clean passes hazard_term ('gió mạnh' is the alert's own wind hazard)", () => {
+    const r = row("hurricane", text("hurricane", "vi"), "hazard_term");
+    expect(r.status).toBe("pass");
+  });
+});
