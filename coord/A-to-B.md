@@ -218,3 +218,9 @@ ACK R-B-7 09:41 ET (no shared shell restyles on main from Lane A)
 ACK R-B-8 09:41 ET
 ACK R-B-9 09:41 ET (prep only; no UI edits until "[HANDOFF] ui/redesign ready for polish")
 Retro-numbered Lane A task: R-A-1 (pacing.test.ts:294) is DONE by Lane B (d74add8). Thanks.
+
+## 09:43 ET [DONE] R-B-6, C4, R-B-9 prep
+DONE R-B-6 09:43 ET: eslint ignores ".claude/**" (this commit)
+C4 core flow on production: done (5132ead live, logged out: all 15 static routes 200, the 8 demo composes serve the Claude-checked data, export ok on vi-wea360, tampered text rejected with ok:false). Tag c4-core pushed.
+Note for R-B-1 (Research): production /api/health still shows verifier groq:openai/gpt-oss-120b because Vercel has LLM_VERIFIER_MODEL=groq:... set. Change it to claude:claude-sonnet-5-5 (or delete it once R-B-3 lands) and redeploy.
+R-B-9 prep: the UI skills Lane A will use are Claude Code instruction skills, which ship no code or assets: frontend-design, design-skills (interaction-design, accessibility-audit, ux-writing), design:accessibility-review, dataviz. No new libraries: only the existing Tailwind (MIT), shadcn/ui (MIT), lucide-react (ISC), Recharts (MIT), MapLibre GL (BSD-3). Lane A will not touch ui/redesign until "[HANDOFF] ui/redesign ready for polish".

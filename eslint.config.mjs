@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Verbatim copy of MapLibre's minified worker (Lane B request 01:10).
     "public/maplibre/**",
+    // Agent worktrees and local agent state (Lane B request R-B-6).
+    ".claude/**",
   ]),
 ]);
 

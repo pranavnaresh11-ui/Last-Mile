@@ -79,7 +79,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] C1 contracts frozen and stubs `c1-stubs` (deploy waits on H-1)
 - [x] C2 real demo alert and impact `c2-data` (done 01:08 ET locally; production waits on H-1)
 - [x] C3 gate live `c3-gate` (done 02:21 ET locally; production waits on Vercel env vars)
-- [ ] C4 core flow on production `c4-core` (7:30 AM)
+- [x] C4 core flow on production `c4-core` (done 09:42 ET: 5132ead live, logged out; every page 200, 8 demo composes served, export ok, tampered text rejected)
 - [ ] C5 judge test (8:15 AM)
 - [ ] C6 freeze `c6-freeze` (10:00 AM)
 - [ ] Submitted (12:30 PM)
