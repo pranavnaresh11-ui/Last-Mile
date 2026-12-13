@@ -12,3 +12,28 @@
 1. **Contract fidelity**: Created all 14 files in `src/contracts/**` verbatim from Build Spec v3 Section 6, verified against `zod@4.6.7` and TypeScript `strict: true` + `noUncheckedIndexedAccess: true`.
 2. **API route response validation**: Added `src/core/util/apiResponse.ts` (`validatedJson` + `apiError`) so every API route validates its response against its Zod schema before returning (returning 500 `ApiError` on schema failure).
 3. **NWS stub ownership handoff**: Created `src/core/nws/index.ts` exporting `getAlerts` and `getAlertDetail` with `import "server-only";`, called by `/api/alerts` and `/api/alerts/[id]`. Ownership of `src/core/nws/**` and `src/app/api/alerts/**` transfers to Lane B at C1 (`c1-stubs`).
+
+## A-004: Hurricane Ida NYC Demo Snapshot Capture (2026-12-13)
+
+1. **IEM API discovery**: Inspected `https://mesonet.agron.iastate.edu/api/1/openapi.json` first (did not guess URLs).
+2. **Exact URLs used** (retrieved `2026-12-13`):
+   - SBW polygons: `https://mesonet.agron.iastate.edu/api/1/vtec/sbw_interval.geojson?begints=2021-09-01T22:00:00Z&endts=2021-09-02T08:00:00Z&wfo=OKX&ph=FF`
+   - Raw product text: `https://mesonet.agron.iastate.edu/api/1/nwstext/202109020128-KOKX-WGUS51-FFWOKX`
+3. **Target event**: WFO OKX `eventid=40` (`2021-09-02T01:28:00Z` / 9:28 PM EDT Sept 1, 2021), `...FLASH FLOOD EMERGENCY FOR NEW YORK CITY METRO...`, `FLASH FLOOD DAMAGE THREAT...CATASTROPHIC`, counties `NYC005, NYC047, NYC061, NYC081, NYC119` (NY only: Bronx, Kings/Brooklyn, Manhattan, Queens, Southern Westchester).
+4. **Files**: `scripts/demo/capture.ts`, `data/demo/raw/sbw-okx-ida-2021.geojson`, `data/demo/raw/202109020128-KOKX-WGUS51-FFWOKX.txt`, and `AlertDetailSchema`-validated `data/demo/alert.json`.
+
+## A-005: US Census ACS 2020-2024 5-Year Tract Dataset (2026-12-13)
+
+1. **Vintage & availability**: Confirmed `2024` (`ACS 2020-2024 5-year`) is the latest ACS 5-year vintage (`2025` returned 404).
+2. **Source files (no API key needed — official `www2.census.gov` ACS Table-Based Summary Files)**:
+   - `https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b16001.dat`
+   - `https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-c16001.dat`
+   - `https://www2.census.gov/geo/docs/maps-data/data/rel2020/2020_Census_Tract_to_2020_PUMA.txt`
+   - `https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_36_tract_500k.zip`
+3. **B16001 geography finding (resolves Build Spec Section 3.2)**: Verified directly from `acsdt5y2024-b16001.dat` (3,202 total rows) that `B16001` is **not published at census tract or county level** — its finest published geography is **PUMA** (`795P200US`, 144 PUMAs in NY, ~55 in NYC). Tract-level `C16001` (5,397 NY tracts) provides direct counts for Spanish, Chinese, Korean, Vietnamese, Tagalog, and Arabic; broad groups are split using each tract's exact 2020 PUMA `B16001` language shares (finer than county level in NYC), with split MOE approximated as `groupMoe * share`.
+4. **Output & size**: `data/census/tracts-36.geojson` (5,394 simplified NY tracts, **3.62 MB**, 10% mapshaper simplify, precision `0.00001`) and `data/census/meta.json`.
+5. **Queens spot checks logged**:
+   - `36081004300` (Tract 43): `pop5=[1855, 354]`, `lepAll=[464, 192.32]`, `es=[293, 142]`, `zh=[60, 66]`, `bn=[17.17, 21.21]`
+   - `36081005400` (Tract 54): `pop5=[5242, 744]`, `lepAll=[1157, 375]`, `es=[524, 296]`, `zh=[21, 36]`, `bn=[121.77, 56.53]`, `vi=[48, 72]`
+   - `36081005900` (Tract 59): `pop5=[3747, 622]`, `lepAll=[721, 228.94]`, `es=[269, 100]`, `bn=[46.97, 25.5]`
+6. **Ida NYC polygon preliminary intersection**: 2,383 NY tracts intersected (`88.0%` of polygon area; remainder is NY Harbor / Hudson River / Long Island Sound water). Estimates: `lepAll ≈ 1,819,122`, `lepSpanish ≈ 889,757`, `lepOtherThanSpanish ≈ 929,365`, `lepNoFccTemplate ≈ 341,762` (`36.8%` of non-Spanish gap). **#1 single no-FCC-template language: Bengali (`bn`, ≈ 73,098).**

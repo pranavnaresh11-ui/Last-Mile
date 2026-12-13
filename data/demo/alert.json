@@ -1,0 +1,126 @@
+{
+  "id": "demo-ida-nyc-2021",
+  "version": "2021-09-02T01:28:00Z",
+  "event": "Flash Flood Warning",
+  "alertTypeKey": "flash_flood_emergency",
+  "isEmergencyTag": true,
+  "headline": "FLASH FLOOD EMERGENCY FOR NEW YORK CITY METRO",
+  "severity": "Extreme",
+  "urgency": "Immediate",
+  "certainty": "Observed",
+  "areaDesc": "Bronx [NY], Kings [NY], New York (Manhattan) [NY], Queens [NY], Westchester [NY]",
+  "senderName": "NWS New York NY",
+  "messageType": "Alert",
+  "sent": "2021-09-02T01:28:00Z",
+  "effective": "2021-09-02T01:28:00Z",
+  "expires": "2021-09-02T03:30:00Z",
+  "geometrySource": "polygon",
+  "impactAvailable": "tract",
+  "dataMode": "demo",
+  "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+      [
+        [
+          [
+            -73.93,
+            40.89
+          ],
+          [
+            -73.89,
+            41
+          ],
+          [
+            -73.73,
+            41.1
+          ],
+          [
+            -73.64,
+            41
+          ],
+          [
+            -73.67,
+            40.94
+          ],
+          [
+            -73.74,
+            40.9
+          ],
+          [
+            -73.75,
+            40.84
+          ],
+          [
+            -73.79,
+            40.82
+          ],
+          [
+            -73.7,
+            40.75
+          ],
+          [
+            -73.71,
+            40.73
+          ],
+          [
+            -73.73,
+            40.72
+          ],
+          [
+            -73.73,
+            40.65
+          ],
+          [
+            -73.77,
+            40.63
+          ],
+          [
+            -73.72,
+            40.59
+          ],
+          [
+            -73.81,
+            40.56
+          ],
+          [
+            -74.01,
+            40.56
+          ],
+          [
+            -74.01,
+            40.58
+          ],
+          [
+            -74.06,
+            40.63
+          ],
+          [
+            -74.03,
+            40.67
+          ],
+          [
+            -74.05,
+            40.68
+          ],
+          [
+            -73.93,
+            40.89
+          ]
+        ]
+      ]
+    ]
+  },
+  "sourceText": {
+    "weaShort": null,
+    "weaLong": null,
+    "headline": "FLASH FLOOD EMERGENCY FOR NEW YORK CITY METRO",
+    "description": "446 \nWGUS51 KOKX 020128\nFFWOKX\nNYC005-047-061-081-119-020330-\n/O.NEW.KOKX.FF.W.0040.210902T0128Z-210902T0330Z/\n/00000.0.ER.000000T0000Z.000000T0000Z.000000T0000Z.OO/\n\nBULLETIN - EAS ACTIVATION REQUESTED\nFlash Flood Warning\nNational Weather Service New York NY\n928 PM EDT Wed Sep 1 2021\n\n...FLASH FLOOD EMERGENCY FOR NEW YORK CITY METRO...\n\nThe National Weather Service in Upton has issued a\n\n* Flash Flood Warning for...\n  Bronx County in southeastern New York...\n  Kings (Brooklyn) County in southeastern New York...\n  New York (Manhattan) County in southeastern New York...\n  Queens County in southeastern New York...\n  Southern Westchester County in southeastern New York...\n\n* Until 1130 PM EDT.\n\n* At 928 PM EDT, Doppler radar indicated heavy rain across the \n  warned area. Between 2 and 3.5 inches of rain have fallen. The \n  expected rainfall rate is 3 to 5 inches in 1 hour. Flash flooding \n  is already occurring.\n\n  This is a FLASH FLOOD EMERGENCY for New York City Metro. This is a \n  PARTICULARLY DANGEROUS SITUATION. SEEK HIGHER GROUND NOW!\n\n  HAZARD...Life threatening flash flooding. Heavy rain producing\n           flash flooding.\n\n  SOURCE...Radar.\n\n  IMPACT...This is a PARTICULARLY DANGEROUS SITUATION. SEEK\n           HIGHER GROUND NOW! Life threatening flash flooding of\n           low water crossings, small creeks and streams, urban\n           areas, highways, streets and underpasses.\n\n* Some locations that will experience flash flooding include...\n  Jamaica, Yonkers, Flatbush, New Rochelle, Flushing, White Plains, \n  Mott Haven, East Tremont, Port Chester, Coney Island, Rye, \n  Rockaway Beach, Crown Heights, Laguardia Airport, Throgs Neck \n  Bridge, RFK Bridge, Midtown Manhattan, Kennedy Airport, Harlem and \n  Jackson Heights.\n\nPRECAUTIONARY/PREPAREDNESS ACTIONS...\n\nMove to higher ground now! This is an extremely dangerous and \nlife-threatening situation. Do not attempt to travel unless you are \nfleeing an area subject to flooding or under an evacuation order.\n\nTurn around, don't drown when encountering flooded roads. Most flood \ndeaths occur in vehicles.\n\nBe especially cautious at night when it is harder to recognize the \ndangers of flooding.\n\nExcessive runoff from heavy rainfall will cause flooding of urban \nareas, highways, streets and underpasses as well as other drainage \nareas and low lying spots.\n\nPlease report observed flooding to local emergency services or law \nenforcement and request they pass this information to the National \nWeather Service when you can do so safely.\n\n&&\n\nLAT...LON 4089 7393 4100 7389 4110 7373 4100 7364\n      4094 7367 4090 7374 4084 7375 4082 7379\n      4075 7370 4073 7371 4072 7373 4065 7373\n      4063 7377 4059 7372 4056 7381 4056 7401\n      4058 7401 4063 7406 4067 7403 4068 7405\n\nFLASH FLOOD...RADAR INDICATED\nFLASH FLOOD DAMAGE THREAT...CATASTROPHIC\nEXPECTED RAINFALL...3-5 INCHES IN 1 HOUR\n\n$$\n\nFig",
+    "instruction": "Move to higher ground now! This is an extremely dangerous and life-threatening situation. Do not attempt to travel unless you are fleeing an area subject to flooding or under an evacuation order.\n\nTurn around, don't drown when encountering flooded roads. Most flood deaths occur in vehicles.\n\nBe especially cautious at night when it is harder to recognize the dangers of flooding.\n\nExcessive runoff from heavy rainfall will cause flooding of urban areas, highways, streets and underpasses as well as other drainage areas and low lying spots.\n\nPlease report observed flooding to local emergency services or law enforcement and request they pass this information to the National Weather Service when you can do so safely.",
+    "composeSource": "This is a FLASH FLOOD EMERGENCY for New York City Metro. This is a PARTICULARLY DANGEROUS SITUATION. SEEK HIGHER GROUND NOW! Until 1130 PM EDT. Move to higher ground now! This is an extremely dangerous and life-threatening situation. Do not attempt to travel unless you are fleeing an area subject to flooding or under an evacuation order. Turn around, don't drown when encountering flooded roads. Most flood deaths occur in vehicles."
+  },
+  "sourceTextOrigin": "demo",
+  "references": [],
+  "replacedBy": null,
+  "sourceUrl": "https://mesonet.agron.iastate.edu/api/1/nwstext/202109020128-KOKX-WGUS51-FFWOKX",
+  "demoNote": "Archived NWS warning from Sept 1, 2021 (Hurricane Ida remnants), retrieved from the Iowa Environmental Mesonet on 2026-12-13. Shown as a historical replay."
+}

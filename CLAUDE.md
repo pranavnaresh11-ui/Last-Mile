@@ -1,8 +1,12 @@
 # AGENTS.md: Rules for every AI agent working in this repo
 
+> **READ `TEAM.md` LAST, after this file, `docs/BUILD_SPEC.md` and `coord/REPO-MAP.md`. It overrides all of them: who is in which lane, the Gemini API instead of Anthropic, no cutting features, open decisions, and the shared task tracker. Re-read it after every pull.**
+
 This repo is built by **two AI coding agents working at the same time** (Lane A and Lane B), plus two human research teammates. You are one of the two agents. The rules below exist so the two lanes never overwrite each other and the app stays deployable at every commit. Follow them exactly. If a rule here conflicts with anything else (an older kit file, a task file, a README), **this file and `docs/BUILD_SPEC.md` win.**
 
 Read `docs/BUILD_SPEC.md` fully before writing any code. It is the source of truth for the product, contracts, API, checks, prompts and task list.
+
+**Shared progress board (`coord/PROGRESS.md`):** Before starting and after finishing every task, `git fetch origin` + `git rebase origin/main` (or `git pull --rebase origin main`), read `coord/PROGRESS.md`, then update **only your own section** in the same commit as the finished task.
 
 ---
 
@@ -10,7 +14,7 @@ Read `docs/BUILD_SPEC.md` fully before writing any code. It is the source of tru
 
 - **Lane A = Engine.** Data pipelines, NWS alerts, Census impact math, character limits, the verification gate, all LLM calls, API routes, signing and export security, demo snapshot, deployment config.
 - **Lane B = Product and Evaluation.** Every page and UI component, the map UI, FCC template answer key, seeded-corruption test harness, metrics, the Honesty Center, Preparedness Mode UI, end-to-end tests.
-- **Research humans (R).** They only edit files under `content/`. They supply sourced word lists, glossaries, copy text and sources.
+- **Research humans (R).** They edit files under `content/` and their `## Research` section in `coord/PROGRESS.md`. They supply sourced word lists, glossaries, copy text and sources.
 
 Your lane is stated in the first message the human sends you. If it is not stated, ask once, then stop.
 
@@ -38,6 +42,7 @@ You may only create, edit, rename or delete files in **your own** paths. You may
 | `tests/ui/**`, `tests/e2e/**`, `tests/harness/**`, `tests/nws/**` | **B** | |
 | `public/**` | **B** | Static assets, icons |
 | `content/**` | **R (humans)** | Agents read only. Never edit |
+| `coord/PROGRESS.md` | **Shared (disjoint sections)** | Each writer edits ONLY its own section (`## Lane A` + checkpoints line for A, `## Lane B` for B, `## Research` for R). Header and `## Shared Reference` are humans only |
 | `coord/A-to-B.md`, `coord/STATUS-A.md`, `docs/decisions/A.md` | **A** | |
 | `coord/B-to-A.md`, `coord/STATUS-B.md`, `docs/decisions/B.md` | **B** | |
 | `docs/BUILD_SPEC.md`, `AGENTS.md`, `CLAUDE.md`, `docs/PROMPTS.md`, `docs/RUNBOOK.md` | **Humans only** | Agents never edit these |
@@ -51,8 +56,8 @@ If the repo already has a different folder layout, Lane A records the real paths
 
 Both lanes commit to `main` in small, working steps. File ownership is disjoint, so rebases never conflict if everyone follows section 2.
 
-1. Work on a **local** lane branch: Lane A uses `lane-a`, Lane B uses `lane-b`. Each lane uses its own clone or git worktree and its own `pnpm install`. The lane branch is never pushed; you push only to `main` (pushing a rebased lane branch would be rejected and tempt a force-push).
-2. Commit after each finished subtask. Commit message format: `[A-012] short description` or `[B-007] short description`. Use the task ID from the spec.
+1. Work on a **local** lane branch: Lane A uses `lane-a`, Lane B uses `lane-b`. Each lane uses its own clone or git worktree and its own `pnpm install`. The lane branch is never pushed; you push only to `main` (pushing a rebased lane branch would be rejected and tempt a force-push). Before starting a task and before reading `coord/PROGRESS.md`, always run `git fetch origin` and `git rebase origin/main` so you never act on stale info.
+2. Commit after each finished subtask. Commit message format: `[A-012] short description` or `[B-007] short description`. Use the task ID from the spec. Update your own section in `coord/PROGRESS.md` in the **same commit** as the finished task so status and code never disagree.
 3. Before every push, run in this order:
    ```bash
    git fetch origin
@@ -62,19 +67,19 @@ Both lanes commit to `main` in small, working steps. File ownership is disjoint,
    pnpm build                       # must succeed
    git push origin HEAD:main
    ```
-   If the push is rejected because `main` moved, repeat from `git fetch`. Never use `--force` on `main`.
+   If the push is rejected because `main` moved: `git fetch origin`, `git rebase origin/main`, re-check your section of `coord/PROGRESS.md`, and push again. Never use `--force` on `main`.
 4. Push to `main` at least every 45 minutes, and always at the end of a task. Never sit on unpushed work for more than 90 minutes.
 5. **Never** force-push `main`. Never rewrite history that is already on `main`. Never run `git reset --hard origin/main` on top of unpushed work without first saving it to a branch.
 6. If a rebase shows a conflict, you have edited a file you do not own. Abort (`git rebase --abort`), move your change out of that file, and write a request to the other lane instead.
 7. If `main` is broken (typecheck, tests or build fail) after your push, fixing it is your top priority. If the other lane broke it, write `BLOCKER:` in your outbox and work on something that does not need a green build.
-8. After every pull, read the other lane's outbox (`coord/A-to-B.md` or `coord/B-to-A.md`) and act on anything addressed to you.
+8. After every pull, read `coord/PROGRESS.md` and the other lane's outbox (`coord/A-to-B.md` or `coord/B-to-A.md`) and act on anything addressed to you.
 9. Tag checkpoints when the spec asks (for example `git tag c1-stubs && git push origin c1-stubs`). Only Lane A creates tags.
 
 ## 4. Running locally
 
 - Lane A dev server: `pnpm dev -p 3001`. Lane B dev server: `pnpm dev -p 3000`. Never run both lanes in the same folder.
 - `.env.local` is never committed. Copy `.env.example` and ask the human for secret values.
-- Without `ANTHROPIC_API_KEY`, the app must still run: demo mode uses precomputed results, and model checks show `skip` with the reason "model check unavailable (no API key)". Never crash because a key is missing.
+- The app's model layer uses a **Gemini API key**, not Anthropic (`docs/BUILD_SPEC.md` assumes Anthropic; Lane A owns this change in `src/core/llm/**` and `.env.example`). Without the model API key configured, the app must still run: demo mode uses precomputed results, and model checks show `skip` with the reason "model check unavailable (no API key)". Never crash because a key is missing.
 
 ## 5. Contract rules (`src/contracts/**`)
 
@@ -89,10 +94,11 @@ The contracts are how the two lanes agree on data shapes. They are written in fu
 
 ## 6. Coordination files (`coord/`)
 
-Each file has exactly one writer, so these never conflict.
+Every file in `coord/` has one writer **except `coord/PROGRESS.md`**, which uses strictly disjoint sections separated by static divider blocks so git rebases never conflict as long as each writer edits **only its own section**.
 
-- `coord/STATUS-A.md` / `coord/STATUS-B.md`: overwrite at the end of each task with: current task, done tasks, next task, blockers, deployed URL state. Keep it under 30 lines.
-- `coord/A-to-B.md` / `coord/B-to-A.md`: append-only messages. Use this template:
+- `coord/PROGRESS.md` **(compact live status board — `TEAM.md` > `coord/PROGRESS.md` > `STATUS-A.md` / `STATUS-B.md`):** `TEAM.md` wins on all team rules, overrides, lane assignments, and the full checklist; `coord/PROGRESS.md` is the short at-a-glance live board and wins over `coord/STATUS-A.md` / `coord/STATUS-B.md` on live task status. Before starting and after finishing every task, run `git fetch origin` + `git rebase origin/main`, read `coord/PROGRESS.md`, then update **only your own section** (`## Lane A`, `## Lane B`, or `## Research`) in the **same commit** as the finished task. Keep each section under ~15 lines using the fixed fields (`Current task`, `Done`, `Next`, `Blockers`, `Notes`, `Last updated` in ET) and task IDs from `docs/BUILD_SPEC.md` section 14 (`A-000`..., `B-000`..., `R-001`...). Only Lane A updates the `Checkpoints` line inside `## Lane A` (`c0-scaffold`, `c1-stubs`, `c2-data`, `c3-gate`, `c4-core`, `c6-freeze`). Research teammates edit `## Research` by hand in the GitHub web editor straight on `main`. Header and `## Shared Reference` are humans only. Public repo: never put API keys, passwords, or emails in this file.
+- `coord/STATUS-A.md` / `coord/STATUS-B.md` **(optional detailed lane logs):** Single writer each, kept under 30 lines for longer per-lane notes, verification summaries, or deployed URL state. If `coord/PROGRESS.md` and `coord/STATUS-A.md` / `coord/STATUS-B.md` ever disagree, **`coord/PROGRESS.md` wins**.
+- `coord/A-to-B.md` / `coord/B-to-A.md`: append-only messages (single writer each). Use this template:
   ```
   ## [time ET] [TYPE] title
   TYPE is one of: REQUEST, ANSWER, CONTRACT-CHANGE, BLOCKER, FYI

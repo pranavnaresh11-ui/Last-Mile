@@ -1,0 +1,265 @@
+{
+  "sourceUrl": "https://www.fcc.gov/sites/default/files/FillableAlertTemplates-WEA-MultilingualOrder.docx",
+  "retrievedAt": "2026-12-13",
+  "languageCount": 15,
+  "languages": [
+    "en",
+    "ar",
+    "zh-Hans",
+    "zh-Hant",
+    "fr",
+    "de",
+    "ht",
+    "hi",
+    "it",
+    "ko",
+    "pt",
+    "ru",
+    "es",
+    "tl",
+    "vi"
+  ],
+  "alertTypeCount": 18,
+  "totalTemplates": 270,
+  "alertTypes": [
+    {
+      "alertTypeKey": "tornado_emergency",
+      "fccTitle": "Tornado Emergency",
+      "slots": [
+        "SENDING AGENCY",
+        "LOCATION",
+        "TIME",
+        "URL"
+      ],
+      "englishGraphemes": 392,
+      "exceeds90": true,
+      "exceeds360": true
+    },
+    {
+      "alertTypeKey": "tornado_warning",
+      "fccTitle": "Tornado Warning",
+      "slots": [
+        "SENDING AGENCY",
+        "LOCATION",
+        "TIME",
+        "URL"
+      ],
+      "englishGraphemes": 322,
+      "exceeds90": true,
+      "exceeds360": false
+    },
+    {
+      "alertTypeKey": "flash_flood_emergency",
+      "fccTitle": "Flash Flood Emergency",
+      "slots": [
+        "SENDING AGENCY",
+        "LOCATION",
+        "TIME",
+        "URL"
+      ],
+      "englishGraphemes": 257,
+      "exceeds90": true,
+      "exceeds360": false
+    },
+    {
+      "alertTypeKey": "flash_flood_warning",
+      "fccTitle": "Flash Flood Warning",
+      "slots": [
+        "SENDING AGENCY",
+        "LOCATION",
+        "TIME",
+        "URL"
+      ],
+      "englishGraphemes": 244,
+      "exceeds90": true,
+      "exceeds360": false
+    },
+    {
+      "alertTypeKey": "severe_thunderstorm",
+      "fccTitle": "Severe Thunderstorm Warning",
+      "slots": [
+        "SENDING AGENCY",
+        "LOCATION",
+        "TIME",
+        "URL"
+      ],
+      "englishGraphemes": 256,
+      "exceeds90": true,
+      "exceeds360": false
+    },
+    {
+      "alertTypeKey": "snow_squall",
+      "fccTitle": "Snow Squall Warning",
+      "slots": [
+        "SENDING AGENCY",
+        "LOCATION",
+        "TIME",
+        "URL"
+      ],
+      "englishGraphemes": 194,
+      "exceeds90": true,
+      "exceeds360": false
+    },
+    {
+      "alertTypeKey": "dust_storm",
+      "fccTitle": "Dust Storm Warning",
+      "slots": [
+        "SENDING AGENCY",
+        "LOCATION",
+        "TIME",
+        "URL"
+      ],
+      "englishGraphemes": 366,
+      "exceeds90": true,
+      "exceeds360": true
+    },
+    {
+      "alertTypeKey": "hurricane",
+      "fccTitle": "Hurricane Warning",
+      "slots": [
+        "SENDING AGENCY",
+        "LOCATION",
+        "TIME",
+        "URL"
+      ],
+      "englishGraphemes": 333,
+      "exceeds90": true,
+      "exceeds360": false
+    },
+    {
+      "alertTypeKey": "storm_surge",
+      "fccTitle": "Storm Surge Warning",
+      "slots": [
+        "SENDING AGENCY",
+        "LOCATION",
+        "TIME",
+        "URL"
+      ],
+      "englishGraphemes": 353,
+      "exceeds90": true,
+      "exceeds360": false
+    },
+    {
+      "alertTypeKey": "extreme_wind",
+      "fccTitle": "Extreme Wind Warning",
+      "slots": [
+        "SENDING AGENCY",
+        "LOCATION",
+        "TIME",
+        "URL"
+      ],
+      "englishGraphemes": 335,
+      "exceeds90": true,
+      "exceeds360": false
+    },
+    {
+      "alertTypeKey": "test_alert",
+      "fccTitle": "Test Alert",
+      "slots": [
+        "SENDING AGENCY",
+        "URL"
+      ],
+      "englishGraphemes": 329,
+      "exceeds90": true,
+      "exceeds360": false
+    },
+    {
+      "alertTypeKey": "tsunami_warning",
+      "fccTitle": "Tsunami Warning",
+      "slots": [
+        "SENDING AGENCY",
+        "LOCATION",
+        "TIME",
+        "URL"
+      ],
+      "englishGraphemes": 315,
+      "exceeds90": true,
+      "exceeds360": false
+    },
+    {
+      "alertTypeKey": "earthquake_warning",
+      "fccTitle": "Earthquake Warning",
+      "slots": [
+        "SENDING AGENCY",
+        "URL"
+      ],
+      "englishGraphemes": 83,
+      "exceeds90": false,
+      "exceeds360": false
+    },
+    {
+      "alertTypeKey": "boil_water_advisory",
+      "fccTitle": "Boil Water Advisory",
+      "slots": [
+        "SENDING AGENCY",
+        "LOCATION",
+        "TIME",
+        "URL"
+      ],
+      "englishGraphemes": 561,
+      "exceeds90": true,
+      "exceeds360": true
+    },
+    {
+      "alertTypeKey": "911_outage_alert",
+      "fccTitle": "911 Outage Alert",
+      "slots": [
+        "SENDING AGENCY",
+        "LOCATION",
+        "URL"
+      ],
+      "englishGraphemes": 240,
+      "exceeds90": true,
+      "exceeds360": false
+    },
+    {
+      "alertTypeKey": "avalanche_warning",
+      "fccTitle": "Avalanche Warning",
+      "slots": [
+        "SENDING AGENCY",
+        "LOCATION",
+        "TIME",
+        "URL"
+      ],
+      "englishGraphemes": 392,
+      "exceeds90": true,
+      "exceeds360": true
+    },
+    {
+      "alertTypeKey": "fire_warning",
+      "fccTitle": "Fire Warning",
+      "slots": [
+        "SENDING AGENCY",
+        "LOCATION",
+        "TIME",
+        "URL"
+      ],
+      "englishGraphemes": 467,
+      "exceeds90": true,
+      "exceeds360": true
+    },
+    {
+      "alertTypeKey": "hazardous_materials_warning",
+      "fccTitle": "Hazardous Materials Warning",
+      "slots": [
+        "SENDING AGENCY",
+        "TIME",
+        "LOCATION",
+        "URL"
+      ],
+      "englishGraphemes": 392,
+      "exceeds90": true,
+      "exceeds360": true
+    }
+  ],
+  "anomalies": [
+    "Slot difference for ar/911_outage_alert: got [LOCATION,SENDING AGENCY,TIME,URL] vs en [LOCATION,SENDING AGENCY,URL]",
+    "Slot difference for de/hazardous_materials_warning: got [SENDING AGENCY,URL] vs en [LOCATION,SENDING AGENCY,TIME,URL]",
+    "Slot difference for it/test_alert: got [URL] vs en [SENDING AGENCY,URL]",
+    "Slot difference for ko/severe_thunderstorm: got [LOCATION,TIME,URL] vs en [LOCATION,SENDING AGENCY,TIME,URL]",
+    "Slot difference for ko/fire_warning: got [LOCATION,TIME,URL] vs en [LOCATION,SENDING AGENCY,TIME,URL]",
+    "Slot difference for ru/hazardous_materials_warning: got [LOCATION,SENDING AGENCY,URL] vs en [LOCATION,SENDING AGENCY,TIME,URL]",
+    "Slot difference for tl/911_outage_alert: got [LOCATION,SENDING AGENCY,TIME,URL] vs en [LOCATION,SENDING AGENCY,URL]",
+    "Source DOCX note: Spanish table labels \"Tornado Warning\" and \"Tornado Emergency\" appear swapped relative to their Spanish body text (\"UNA EMERGENCIA POR TORNADO\"). Preserved verbatim from FCC source."
+  ]
+}
