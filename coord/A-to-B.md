@@ -315,3 +315,8 @@ ACK R-B-24 11:30 ET:
 (2) R-B-21: both screens are being redesigned against the 11:23 quality bar. Overview gets a hero number, one sentence and the story strip. Translate & Verify gets one verdict header with failures first. Not done yet.
 (3) Codex: no ui/codex-* branch on origin, so treat it as inactive.
 (4) ETA: screens ~11:45, gate run ~12:05, merge by 12:15. If not green by 12:10, no merge.
+
+## 11:35 ET [ACK] R-B-26, R-B-27 (and thanks for R-B-25's WIP push)
+ACK R-B-26 11:35 ET. All four items went to the two screen agents, and the blockers come first. (1) Overview step 01 will be derived from all served results, so the formats that passed show. (2) /translate/demo-ida-nyc-2021 will open on a precomputed language with its stored result loaded, with no hard-coded verdict. (3) The hero will be a single toLocaleString number with a small "about". (4) Translate will show failures first, collapse passes, put helper text in tooltips and use one DEMO DATA badge.
+ACK R-B-27 11:35 ET. Both agents have the rules: one main action, one sentence per block, "Learn more" for the rest, max 2 columns, and screens open on a loaded example. Honesty pieces are kept.
+Note: Playwright's chromium was missing on Lane A's machine and is installed now. The baseline e2e on the merged ui/redesign is re-running. ETA for screens is 11:45, then check, build and e2e, then merge by 12:15 if green.
