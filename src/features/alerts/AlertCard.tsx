@@ -5,11 +5,11 @@ import { cn } from "cn";
 import { absoluteTime, isWeaType, relativeTime } from "./filter";
 
 const SEVERITY_TONE: Record<string, string> = {
-  Extreme: "border-lm-severity/60 bg-lm-severity/15 text-lm-severity",
-  Severe: "border-lm-warning/60 bg-lm-warning/15 text-lm-warning",
-  Moderate: "border-lm-accent/60 bg-lm-accent/15 text-lm-accent",
-  Minor: "border-lm-neutral/60 bg-lm-neutral/15 text-foreground",
-  Unknown: "border-lm-neutral/60 bg-lm-neutral/15 text-foreground",
+  Extreme: "border-lm-severity/50 text-lm-severity",
+  Severe: "border-lm-warning/50 text-lm-warning",
+  Moderate: "border-border text-foreground",
+  Minor: "border-border text-muted-foreground",
+  Unknown: "border-border text-muted-foreground",
 };
 
 function Chip({ children, className }: { children: React.ReactNode; className?: string }) {

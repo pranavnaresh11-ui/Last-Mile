@@ -148,7 +148,8 @@ export default function TutorialPage() {
             <p lang="bn" className="text-base leading-relaxed">
               {RUN.hero}
             </p>
-            <p className="mt-3 inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+            <p className="mt-3 flex items-center gap-2 border-t border-neutral-300 pt-2 text-xs font-medium text-neutral-600">
+              <span aria-hidden className="size-2 rounded-[1px] bg-emerald-600" />
               Passed automated checks · approved · exported
             </p>
           </div>

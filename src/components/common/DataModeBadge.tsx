@@ -8,27 +8,27 @@ import { cn } from "cn";
 const MODE_INFO: Record<DataMode, { label: string; className: string; tip: string }> = {
   live: {
     label: "LIVE DATA",
-    className: "border-lm-accent/60 bg-lm-accent/15 text-lm-accent",
+    className: "border-lm-accent/50 text-lm-accent",
     tip: "Showing current alerts from the National Weather Service API (api.weather.gov).",
   },
   demo: {
     label: "DEMO DATA",
-    className: "border-lm-demo/60 bg-lm-demo/15 text-lm-demo",
+    className: "border-lm-demo/50 text-lm-demo",
     tip: "Showing a labeled historical replay or sample data, not a current alert.",
   },
   stale: {
     label: "STALE DATA",
-    className: "border-lm-stale/60 bg-lm-stale/15 text-lm-stale",
+    className: "border-lm-stale/50 text-lm-stale",
     tip: "The National Weather Service did not respond, so this is the last copy we received. It may be out of date.",
   },
   offline: {
     label: "OFFLINE",
-    className: "border-lm-neutral/60 bg-lm-neutral/15 text-foreground",
+    className: "border-lm-neutral/50 text-foreground",
     tip: "We could not reach the National Weather Service and have no saved copy. Open the Hurricane Ida replay instead.",
   },
   simulation: {
     label: "SIMULATION",
-    className: "border-lm-simulation/60 bg-lm-simulation/15 text-lm-simulation",
+    className: "border-lm-simulation/50 text-lm-simulation",
     tip: "A drawn area or sample warning for preparation. Simulation drafts cannot be exported.",
   },
 };
@@ -51,7 +51,7 @@ export function DataModeBadge({ mode: modeProp, className }: { mode?: DataMode; 
     <Tooltip>
       <TooltipTrigger
         className={cn(
-          "inline-flex h-6 items-center rounded-md border px-2 text-xs font-semibold tracking-wide",
+          "inline-flex h-6 items-center rounded-sm border bg-transparent px-2 text-xs font-semibold",
           info.className,
           className,
         )}

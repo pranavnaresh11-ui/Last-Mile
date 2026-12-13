@@ -17,7 +17,7 @@ function DemoCard({ overlaps }: { overlaps?: number }) {
   return (
     <Link
       href={`/alerts/${DEMO_ALERT_ID}?mode=demo`}
-      className="block rounded-lg border-2 border-lm-demo/60 bg-lm-demo/10 p-4 hover:bg-lm-demo/15 focus-visible:border-lm-demo"
+      className="block rounded-lg border border-border border-l-4 border-l-[#7a0a1c] bg-card p-4 hover:bg-muted focus-visible:border-lm-accent"
     >
       <span className="inline-flex h-5 items-center rounded border border-lm-demo/60 px-1.5 text-xs font-semibold tracking-wide text-lm-demo">
         DEMO DATA
