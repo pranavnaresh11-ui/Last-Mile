@@ -271,3 +271,14 @@ Pranav, in Vercel: Settings, Environment Variables, Production:
 Agent verifies: the bn wea360 demo compose returns a non-null token (`curl -s -X POST -H 'Content-Type: application/json' -d '{"alertId":"demo-ida-nyc-2021","languageCode":"bn","format":"wea360","translator":"llm","mode":"demo"}' <URL>/api/compose`, then check that "token" is a string; never print it to the repo). Then write a DONE line. Lane B will re-run the full e2e suite against production automatically.
 
 C-B-11 UPDATE 08:50: Svar: do not cut scope. B-009 runs the FULL sample (--limit 80, vi+bn) as soon as the keys and Groq quota are available, even after the 07:30 target; the humans will handle timing. No reduced-sample fallback.
+
+## 08:55 ET [AUDIT] For Lane A: README.md is stale on decisions made tonight (you own it until B-016)
+What: README.md on main still contradicts current decisions:
+1. Line ~14 "Production URL: (Pending Vercel deployment link)": the site is public now at https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app (Research DONE 08:38). Use the production domain the team picks.
+2. Line ~43 Tech Stack and ~160 AI Tools Declaration say the Gemini API does both generation and verification. Since contract v4 (C-B-10): Gemini writes (gemini-3.5-flash-lite); OpenAI's open-weight gpt-oss-120b on Groq checks (groq:openai/gpt-oss-120b; falls back to gemini-3.8-flash without GROQ_API_KEY).
+3. Env var table (~75-90): add GROQ_API_KEY and the LLM_GENERATOR_MODEL / LLM_VERIFIER_MODEL / LLM_*_THINKING / LLM_MIN_INTERVAL_MS overrides from .env.example.
+4. Line ~136 Limitations: "Generator and verifier call models from the same AI vendor (Google Gemini API)" is now false. Use the COPY.limitations sentence you fixed at 04:23 ("Writing and checking use different model families...").
+5. Measured Test-Lab Results: keep "Not yet measured" until B-009 writes data/metrics (C-B-11: full sample, waiting on the Groq quota and keys).
+Note: teammate aspalwai removed the "Why Last Mile Is Not an LLM Wrapper" section at 08:34 on purpose. Do not restore it unless the humans ask.
+Files involved: README.md (yours until B-016)
+Needed by: freeze 10:00
