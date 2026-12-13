@@ -50,13 +50,14 @@
 
 :root {
   /* Last Mile design tokens (BUILD_SPEC 16.1). Single dark theme: a calm emergency-operations tool. */
-  --lm-bg: #0b1220;
-  --lm-panel: #111a2e;
-  --lm-raised: #16213a;
-  --lm-border: #24314f;
-  --lm-text: #e8eef8;
-  --lm-muted: #9fb0cc;
-  --lm-accent: #4c8df6;
+  --lm-bg: #111214;
+  --lm-panel: #1a1b1f;
+  --lm-raised: #24252a;
+  --lm-border: #36373e;
+  --lm-text: #f2f2f3;
+  --lm-muted: #b4b5bc;
+  --lm-accent: #ff4d63; /* red: the Last Mile banner colour (#c8102e) lifted for contrast on dark surfaces */
+  --lm-banner: #c8102e;
   --lm-severity: #e5484d;
   --lm-warning: #f5a524;
   --lm-pass: #30a46c; /* only for checks that actually passed */
@@ -72,7 +73,7 @@
   --popover: var(--lm-raised);
   --popover-foreground: var(--lm-text);
   --primary: var(--lm-accent);
-  --primary-foreground: #0b1220; /* dark text on accent keeps contrast above 4.5:1 */
+  --primary-foreground: #1a0306; /* dark text on the red accent keeps contrast above 4.5:1 */
   --secondary: var(--lm-raised);
   --secondary-foreground: var(--lm-text);
   --muted: var(--lm-raised);
@@ -83,7 +84,7 @@
   --border: var(--lm-border);
   --input: var(--lm-border);
   --ring: var(--lm-accent);
-  --chart-1: #4c8df6;
+  --chart-1: #ff4d63;
   --chart-2: #9fb0cc;
   --chart-3: #30a46c;
   --chart-4: #f5a524;
@@ -92,7 +93,7 @@
   --sidebar: var(--lm-panel);
   --sidebar-foreground: var(--lm-text);
   --sidebar-primary: var(--lm-accent);
-  --sidebar-primary-foreground: #0b1220;
+  --sidebar-primary-foreground: #1a0306;
   --sidebar-accent: var(--lm-raised);
   --sidebar-accent-foreground: var(--lm-text);
   --sidebar-border: var(--lm-border);
@@ -146,3 +147,16 @@
     scroll-behavior: auto !important;
   }
 }
+/* Red banner style: every page title block is a red band, like the tutorial. The printable flyer keeps black on white. */
+main header:has(h1):not([class*="border-black"]):not([class*="bg-["]) {
+  background: var(--lm-banner);
+  color: #fff;
+  padding: 1.5rem 1.75rem;
+  border-radius: 0.75rem;
+}
+main header:has(h1):not([class*="border-black"]):not([class*="bg-["]) .text-muted-foreground { color: #ffe3e7; }
+main header:has(h1):not([class*="border-black"]):not([class*="bg-["]) a:not(.bg-primary) { color: #fff; }
+main header:has(h1):not([class*="border-black"]):not([class*="bg-["]) .bg-primary { background: #fff; color: #a50d26; }
+main header:has(h1):not([class*="border-black"]):not([class*="bg-["]) [class*="border-border"] { border-color: rgb(255 255 255 / 0.45); }
+main header:has(h1):not([class*="border-black"]):not([class*="bg-["]) :focus-visible { outline-color: #fff; }
+header[class*="c8102e"] :focus-visible { outline-color: #fff; }

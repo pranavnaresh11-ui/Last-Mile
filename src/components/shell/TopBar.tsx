@@ -26,7 +26,7 @@ function isActive(pathname: string, href: string): boolean {
 export function TopBar() {
   const pathname = usePathname() ?? "/";
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-black/20 bg-[#c8102e] text-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
         <Link href="/" className="inline-flex items-center gap-2 text-lg font-semibold tracking-tight">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -43,8 +43,8 @@ export function TopBar() {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "block rounded-md px-3 py-1.5 text-sm whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground",
-                      active && "bg-muted font-medium text-foreground",
+                      "block rounded-md px-3 py-1.5 text-sm whitespace-nowrap text-red-50/90 hover:bg-white/15 hover:text-white",
+                      active && "bg-white/20 font-medium text-white",
                     )}
                   >
                     {item.label}
