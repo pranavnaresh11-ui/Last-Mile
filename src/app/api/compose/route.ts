@@ -46,6 +46,7 @@ export async function POST(request: NextRequest) {
       alertVersion: source.alertVersion,
       languageCode: req.languageCode,
       format: req.format,
+      area: source.area ?? null,
     };
 
     // FCC template translator (A-017): official text, slots filled, gate once.

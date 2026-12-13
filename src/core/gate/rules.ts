@@ -3,6 +3,7 @@
 import type { CheckId, CheckResult, CheckStatus, Format, LanguageConfig } from "@/contracts";
 import { sourcedEntries, acceptedRenderings } from "@/core/glossary";
 import { countText, getFormatLimit, truncateToLimit } from "@/core/limits";
+import { countyCover } from "./counties";
 import type { ContentBundle, GateInput } from "./types";
 import {
   containsAnyTerm,
@@ -270,6 +271,13 @@ function location(input: GateInput): CheckResult {
   const cand = input.candidateText.normalize("NFC").toLowerCase().replace(/\s+/g, " ");
   const missing = locs.filter((l) => !cand.includes(l.normalize("NFC").toLowerCase().replace(/\s+/g, " ")));
   if (missing.length > 0) {
+    const cover = countyCover(input.candidateText, input.source.area);
+    if (cover?.ok) {
+      return check("location", "pass", `All ${cover.matched.length} affected counties are listed: ${cover.matched.join(", ")}.`, {
+        expected: locs,
+        counties: cover.matched,
+      });
+    }
     return check("location", "fail", `The place "${missing[0]}" from the original is missing.`, { missing, expected: locs });
   }
   return check("location", "pass", allOf(locs.length, "place name", `from the original {v} kept: ${locs.join(", ")}.`), {

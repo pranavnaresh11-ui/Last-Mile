@@ -7,6 +7,7 @@ import { BudgetExceededError, DAILY_CAP_REASON } from "@/core/llm/budget";
 import { composeDraft } from "@/core/llm/calls";
 import { glossaryLine, type ComposerPromptInput } from "@/core/llm/prompts";
 import type { ComposerOutput } from "@/core/llm/schemas";
+import type { AreaCounties } from "./counties";
 import { NO_FACTS_REASON, NO_KEY_REASON, extractSourceFacts, logModelFailure, modelFailedReason, skipAll } from "./model";
 import { FORMAT_LABELS, runRuleChecks, sourceLocations } from "./rules";
 import { type GateCore, runGate } from "./run";
@@ -27,6 +28,8 @@ export interface ComposeInput {
   format: Format;
   /** Pre-extracted source facts (e.g. cached by the route); extracted here when absent. */
   sourceFacts?: AlertFacts | null;
+  /** The alert's county list, for the "Places kept" county rule. */
+  area?: AreaCounties | null;
 }
 
 export interface ComposeAttemptCore {
@@ -132,7 +135,7 @@ function gateInput(input: ComposeInput, text: string, facts: AlertFacts | null, 
     candidateText: text,
     languageCode: input.languageCode,
     format: input.format,
-    source: { text: input.composeSource, facts, alertTypeKey: input.alertTypeKey, factsModelId: extractor },
+    source: { text: input.composeSource, facts, alertTypeKey: input.alertTypeKey, factsModelId: extractor, area: input.area ?? null },
     alertId: input.alertId,
     alertVersion: input.alertVersion,
     runModelChecks: true,
