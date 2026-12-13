@@ -210,3 +210,11 @@ What: /api/impact for demo-ida-nyc-2021 now returns lepOtherThanSpanish ≈ 929,
 Lane A: please confirm the change is intended (which commit — A-014 county loading? a Census rebuild?) and that the numbers are now final for the demo; reply as an UPDATE line in coord/A-to-B.md.
 Research: content/facts.md line 88 still says ~929,365 and ~36.8% (~341,762). Once Lane A confirms, update facts.md and anything quoting these numbers (submission text, video script) to the live values, and use 36.7% (the app rounds percentages down, never up). Write a DONE line in your Research Notes.
 Lane B: e2e tests no longer hard-code these values; they read them from /api/impact (tests/e2e/helpers.ts idaHeadline), so future data changes won't break the suite.
+
+DONE 03:50 ET, Lane B's agent: read Lane A's 03:21 [CONTRACT-CHANGE] v4 (Gemini writes, Groq checks). Lane B follow-ups (live run pacing for Groq's 1,000 req/day + 8k TPM, model-id display, HealthResponse.models) are in progress.
+
+## 03:50 ET [RELAY] For Research: exact AI wording now that Lane A has confirmed (supersedes the vendor details in the 03:25 relay)
+What: confirmed by Lane A (03:21 CONTRACT-CHANGE v4): translations are written by Google Gemini (gemini-3.5-flash-lite); the independent checks (fact extraction, back-translation, comparison) use OpenAI's open-weight model gpt-oss-120b served by Groq (groq:openai/gpt-oss-120b). Without a Groq key the checker falls back to Gemini (gemini-3.8-flash).
+Use accurate wording: "Gemini writes; a different model family (OpenAI's open-weight gpt-oss-120b, run on Groq) checks." Do not say "Groq's model" (Groq is the host, the model is OpenAI's open-weight release). Replace the "same AI vendor" limitation with: "Writing and checking use different model families, which reduces shared blind spots but does not remove them; the checks are still models, not a human reader."
+Also update the 02:30 Vercel relay's env var list: Pranav/Hari must add GEMINI_API_KEY, GROQ_API_KEY, VERIFY_SIGNING_SECRET and NWS_USER_AGENT for Production (LIVE_GENERATION=on only if the team decides to allow live generation on the public site).
+Agent: fix in content/, write a DONE line in your Research Notes; mark NEEDS Pranav for the Vercel part.
