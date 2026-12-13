@@ -1,0 +1,98 @@
+{
+  "code": "ko",
+  "name": "Korean",
+  "nativeName": "한국어",
+  "script": "Hangul",
+  "ttsLang": "ko-KR",
+  "fccTemplateLanguage": true,
+  "negationMarkers": [
+    {
+      "text": "마십시오",
+      "note": "Formal prohibitive auxiliary ('do not') used across official FCC Korean templates ('시도하지 마십시오', '사용하지 마십시오', '돌아가지 마십시오').",
+      "source": "FCC template: Flash Flood Warning (ko)"
+    },
+    {
+      "text": "말고",
+      "note": "Prohibitive connective ('do not ... and') used in FCC Fire Warning ('지체하지 말고').",
+      "source": "FCC template: Fire Warning (ko)"
+    },
+    {
+      "text": "삼가하십시오",
+      "note": "Formal prohibitive verb ('refrain from') used in FCC Extreme Wind Warning ('외출을 삼가하십시오').",
+      "source": "FCC template: Extreme Wind Warning (ko)"
+    },
+    {
+      "text": "않습니다",
+      "note": "Negative verb ending used in FCC templates ('필요치 않습니다', '권장하지 않습니다').",
+      "source": "FCC template: Test Alert (ko)"
+    },
+    {
+      "text": "피하거나",
+      "note": "Prohibitive verb ('avoid') used in FCC Storm Surge Warning ('익사를 피하거나').",
+      "source": "FCC template: Storm Surge Warning (ko)"
+    }
+  ],
+  "directionPairs": [
+    {
+      "id": "inside_outside",
+      "a": {
+        "en": [
+          "inside",
+          "indoors",
+          "interior"
+        ],
+        "target": [
+          "실내",
+          "건물 안"
+        ]
+      },
+      "b": {
+        "en": [
+          "outside",
+          "outdoors"
+        ],
+        "target": [
+          "실외",
+          "외출"
+        ]
+      },
+      "source": "FCC templates: Tornado Warning (ko), Extreme Wind Warning (ko)"
+    },
+    {
+      "id": "toward_away",
+      "a": {
+        "en": [
+          "toward",
+          "towards"
+        ],
+        "target": [
+          "쪽으로"
+        ]
+      },
+      "b": {
+        "en": [
+          "away",
+          "away from"
+        ],
+        "target": [
+          "멀리 떨어진",
+          "멀리 떨어져"
+        ]
+      },
+      "source": "FCC templates: Severe Thunderstorm Warning (ko), Tsunami Warning (ko)"
+    }
+  ],
+  "amPm": {
+    "am": [
+      "오전",
+      "AM"
+    ],
+    "pm": [
+      "오후",
+      "PM"
+    ],
+    "source": "https://raw.githubusercontent.com/unicode-org/cldr/main/common/main/ko.xml"
+  },
+  "nativeDigits": null,
+  "notes": "Extracted verbatim from official FCC Korean (ko) Multilingual WEA Templates; AM/PM verified from Unicode CLDR ko.xml."
+}

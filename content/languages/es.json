@@ -1,0 +1,102 @@
+{
+  "code": "es",
+  "name": "Spanish",
+  "nativeName": "Español",
+  "script": "Latin",
+  "ttsLang": "es-US",
+  "fccTemplateLanguage": true,
+  "negationMarkers": [
+    {
+      "text": "no",
+      "note": "Primary Spanish negator and prohibitive marker ('No intente movilizarse', 'NO salga', 'No beba', 'NO vuelva').",
+      "source": "FCC template: Flash Flood Warning (es)"
+    },
+    {
+      "text": "ni",
+      "note": "Coordinating negative ('nor', 'neither') used in FCC Boil Water Advisory ('ni para limpiar').",
+      "source": "FCC template: Boil Water Advisory (es)"
+    },
+    {
+      "text": "sin",
+      "note": "Prepositional negator ('without') used in FCC templates ('sin demoras', 'agua sin hervir').",
+      "source": "FCC template: Boil Water Advisory (es)"
+    },
+    {
+      "text": "evitar",
+      "note": "Prohibitive verb ('avoid') used in FCC Storm Surge Warning ('para evitar ahogarse').",
+      "source": "FCC template: Storm Surge Warning (es)"
+    }
+  ],
+  "directionPairs": [
+    {
+      "id": "inside_outside",
+      "a": {
+        "en": [
+          "inside",
+          "indoors",
+          "interior"
+        ],
+        "target": [
+          "interior",
+          "habitación interior",
+          "en un edificio"
+        ]
+      },
+      "b": {
+        "en": [
+          "outside",
+          "outdoors"
+        ],
+        "target": [
+          "al aire libre",
+          "salga"
+        ]
+      },
+      "source": "FCC templates: Extreme Wind Warning (es), Tornado Emergency (es)"
+    },
+    {
+      "id": "higher_lower",
+      "a": {
+        "en": [
+          "higher",
+          "high",
+          "higher ground",
+          "high ground"
+        ],
+        "target": [
+          "terrenos elevados",
+          "más alto",
+          "elevados"
+        ]
+      },
+      "b": {
+        "en": [
+          "lower",
+          "low",
+          "lower ground",
+          "lowest"
+        ],
+        "target": [
+          "más bajo",
+          "bajo"
+        ]
+      },
+      "source": "FCC templates: Tsunami Warning (es), Tornado Emergency (es)"
+    }
+  ],
+  "amPm": {
+    "am": [
+      "a. m.",
+      "a.m.",
+      "AM"
+    ],
+    "pm": [
+      "p. m.",
+      "p.m.",
+      "PM"
+    ],
+    "source": "https://raw.githubusercontent.com/unicode-org/cldr/main/common/main/es.xml"
+  },
+  "nativeDigits": null,
+  "notes": "Negation markers, directions, and glossary extracted verbatim from official FCC Multilingual WEA Templates (17 usable rows; FCC docx omits Spanish Tornado Warning text). AM/PM verified from Unicode CLDR es.xml."
+}

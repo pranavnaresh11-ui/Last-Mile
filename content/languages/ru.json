@@ -1,0 +1,75 @@
+{
+  "code": "ru",
+  "name": "Russian",
+  "nativeName": "Русский",
+  "script": "Cyrillic",
+  "ttsLang": "ru-RU",
+  "fccTemplateLanguage": true,
+  "negationMarkers": [
+    {
+      "text": "не",
+      "note": "Primary Russian negator and prohibitive particle ('Не совершайте поездок', 'НЕ ВЫХОДИТЕ', 'Не используйте', 'НЕ ВОЗВРАЩАЙТЕСЬ').",
+      "source": "FCC template: Flash Flood Warning (ru)"
+    },
+    {
+      "text": "никаких",
+      "note": "Negative determiner ('no') used in FCC Test Alert ('не требуется никаких действий').",
+      "source": "FCC template: Test Alert (ru)"
+    }
+  ],
+  "directionPairs": [
+    {
+      "id": "inside_outside",
+      "a": {
+        "en": [
+          "inside",
+          "indoors",
+          "interior"
+        ],
+        "target": [
+          "внутреннем",
+          "в устойчивом здании"
+        ]
+      },
+      "b": {
+        "en": [
+          "outside",
+          "outdoors"
+        ],
+        "target": [
+          "наружу",
+          "на улице"
+        ]
+      },
+      "source": "FCC templates: Extreme Wind Warning (ru), Tornado Warning (ru)"
+    },
+    {
+      "id": "toward_away",
+      "a": {
+        "en": [
+          "toward",
+          "towards"
+        ],
+        "target": [
+          "по направлению к"
+        ]
+      },
+      "b": {
+        "en": [
+          "away",
+          "away from"
+        ],
+        "target": [
+          "вдали от",
+          "не подходите к",
+          "не приближайтесь к",
+          "покиньте"
+        ]
+      },
+      "source": "FCC templates: Extreme Wind Warning (ru), Severe Thunderstorm Warning (ru), Tsunami Warning (ru)"
+    }
+  ],
+  "amPm": null,
+  "nativeDigits": null,
+  "notes": "Extracted verbatim from official FCC Russian (ru) Multilingual WEA Templates. Russian primarily uses 24-hour time; amPm is null per CLDR ru.xml."
+}

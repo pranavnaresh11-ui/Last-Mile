@@ -48,14 +48,15 @@
 <!-- RESEARCH-START: Only Research (Pranav) edits between RESEARCH-START and RESEARCH-END. Plain markdown, commit to main. -->
 ## Research (Content — Pranav / `pranavnaresh11-ui`)
 
-- **Current task:** Waiting on Pranav Vercel Production env vars + redeploy (`08:45`/`08:50` relays); R-008/R-009 ready for B-009 metrics
-- **Done:** R-001..R-007 (all URLs HTTP 200; vi 24 sourced, bn 14 sourced + 5 needsReview); 02:40/03:45/03:50/08:50 relays; Vercel public HTTP 200
-- **Next:** Verify non-null compose token after Pranav sets env vars + redeploys; R-010 judge test after C4; R-008 recording; R-009 final metrics
-- **Blockers:** Vercel Production env vars missing (VERIFY_SIGNING_SECRET breaks Export: bn wea360 hasToken=false; needs Pranav); C-B-11/12 waits on API keys for B-009
-- **Supervisor last full check:** 08:54 ET (yellow)
-- **Notes:** checker pid 38908, keepawake pid 32928, last audited 2082ffa, vercel=success, public=200 (https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app; `/api/health` stubs:false, models null; `/api/compose` bn wea360 demo hasToken=false).
-  DONE 08:59 ET, Pranav's agent: C-B-12 / 09:15 relay + TEAM.md O-1 (Svar final) AI wording synced across content/{submission,copy/{method,readme-draft}}.md ("Gemini writes; gpt-oss-120b on Groq checks; Anthropic's Claude takes over if a quota runs out")
-  For Lane A / Lane B (B-016), 08:57 ET, from Research's agent: 4 minor stale lines in README.md (not touched by Research) — (1) L34 lists "second-vendor back-translator" under Planned (now live; /planned says "Second back-translator"); (2) L120 still cites removed "NYC Emergency Management Bengali guides, BMD/DDM" (actual verified sources: FCC vi templates, Ready.gov vi, Unicode CLDR, en/bn Wiktionary, bn/en Wikipedia); (3) L118 says 270 FCC templates without noting 269 usable (no Spanish Tornado Warning text); (4) L128 says "once C3 is complete" (C3 done; waiting on B-009 live run).
-  NEEDS Pranav 08:59 ET: add Vercel Production env vars (REQUIRED: VERIFY_SIGNING_SECRET via openssl/PS RNG, NWS_USER_AGENT; keep GROQ_API_KEY + add GEMINI_API_KEY & ANTHROPIC_API_KEY from Hari/Svar by DM) and Redeploy so Export token works (fixes 12 prod e2e fails)
-- **Last updated:** 2026-12-13 08:59 ET
+- **Current task:** Planned-items integration handoff (1/7 merged: coverage-scoreboard; merging 2..7 + overlap-delivery + incident-timeline next) + 6 new FCC languages added
+- **Done:** R-001..R-007 (all URLs HTTP 200; 8 languages: bn, vi, es, fr, ht, ru, ko, ar — 0 contentWarnings); 02:40/03:45/03:50/08:50/09:15 relays; Vercel public HTTP 200; planned/coverage-scoreboard merged (9679f55)
+- **Next:** Merge planned branches 2..7, finish overlap-delivery-wip, build incident-timeline, update planned.ts, run Playwright; verify Vercel token once Pranav sets Production Branch=main + Preview/Production envs
+- **Blockers:** Vercel prod env vars still not taking effect (likely Production Branch=master or Preview unchecked; needs Pranav dashboard fix per 09:30 relay)
+- **Supervisor last full check:** 09:19 ET (yellow)
+- **Notes:** checker pid 38908, keepawake pid 32928, last audited 9679f55, vercel=success, public=200 (models null, bn wea360 hasToken=false).
+  DONE 09:12 ET, Pranav's agent: merged origin/planned/coverage-scoreboard into main (9679f55; /coverage, /coverage/[alertType], /scoreboard; tsc + 25 tests + build green)
+  DONE 09:19 ET, Pranav's agent: added 6 verbatim FCC-sourced + CLDR-verified languages (es, fr, ht, ru, ko, ar -> 8 total in /api/languages, 0 contentWarnings, 72/72 tests pass; zh held out until text.ts supports spaceless Han segmentation)
+  For Lane A, 09:19 ET, from Research's agent: FYI — added es/fr/ht/ru/ko/ar content configs & glossaries; zh (Chinese) held out honestly because src/core/gate/text.ts whitespace tokenizer misses Han tokens inside spaceless clauses.
+  NEEDS Pranav 09:19 ET: Vercel dashboard fix (09:30 relay) — (1) Settings->Git->Production Branch = main; (2) tick BOTH Production & Preview on VERIFY_SIGNING_SECRET, NWS_USER_AGENT, GEMINI_API_KEY, GEMINI_MODEL, GROQ_API_KEY/ANTHROPIC_API_KEY, LLM_VERIFIER_MODEL, LIVE_GENERATION=off, MODEL_CHECKS=on; (3) Redeploy newest main; (4) check Settings->Domains.
+- **Last updated:** 2026-12-13 09:19 ET
 <!-- RESEARCH-END -->

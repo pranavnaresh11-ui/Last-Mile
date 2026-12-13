@@ -1,0 +1,289 @@
+{
+  "code": "ru",
+  "entries": [
+    {
+      "key": "flash_flood",
+      "category": "hazard",
+      "en": [
+        "flash flood",
+        "flash flooding"
+      ],
+      "target": "внезапном наводнении",
+      "variants": [
+        "внезапное наводнение"
+      ],
+      "source": "FCC template: Flash Flood Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "flood",
+      "category": "hazard",
+      "en": [
+        "flood",
+        "flooding",
+        "flooded"
+      ],
+      "target": "затоплению",
+      "variants": [
+        "подтопления",
+        "наводнении"
+      ],
+      "source": "FCC template: Flash Flood Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "tornado",
+      "category": "hazard",
+      "en": [
+        "tornado"
+      ],
+      "target": "торнадо",
+      "variants": [],
+      "source": "FCC template: Tornado Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "hurricane",
+      "category": "hazard",
+      "en": [
+        "hurricane"
+      ],
+      "target": "урагане",
+      "variants": [
+        "об урагане"
+      ],
+      "source": "FCC template: Hurricane Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "storm_surge",
+      "category": "hazard",
+      "en": [
+        "storm surge"
+      ],
+      "target": "штормовом приливе",
+      "variants": [
+        "штормовой прилив"
+      ],
+      "source": "FCC template: Storm Surge Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "thunderstorm",
+      "category": "hazard",
+      "en": [
+        "severe thunderstorm",
+        "thunderstorm"
+      ],
+      "target": "сильной грозе",
+      "variants": [
+        "гроз"
+      ],
+      "source": "FCC template: Severe Thunderstorm Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "extreme_wind",
+      "category": "hazard",
+      "en": [
+        "extreme wind",
+        "destructive winds",
+        "life-threatening winds"
+      ],
+      "target": "ураганном ветре",
+      "variants": [
+        "порывами ветра",
+        "порывы ветра"
+      ],
+      "source": "FCC template: Extreme Wind Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "tsunami",
+      "category": "hazard",
+      "en": [
+        "tsunami"
+      ],
+      "target": "цунами",
+      "variants": [],
+      "source": "FCC template: Tsunami Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "move_higher_ground",
+      "category": "action",
+      "en": [
+        "move to higher ground",
+        "seek higher ground",
+        "move to high ground"
+      ],
+      "target": "перейдите на возвышенности",
+      "variants": [
+        "возвышенности"
+      ],
+      "source": "FCC template: Tsunami Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "do_not_travel",
+      "category": "action",
+      "en": [
+        "do not attempt to travel",
+        "do not travel"
+      ],
+      "target": "не совершайте поездок",
+      "variants": [
+        "передвижение в этой зоне не рекомендуется"
+      ],
+      "source": "FCC template: Flash Flood Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "take_shelter",
+      "category": "action",
+      "en": [
+        "take shelter",
+        "take cover",
+        "move to the closest sturdy shelter"
+      ],
+      "target": "укройтесь",
+      "variants": [
+        "укрытие",
+        "прикройте голову"
+      ],
+      "source": "FCC template: Tornado Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "evacuate",
+      "category": "action",
+      "en": [
+        "evacuate",
+        "evacuation",
+        "evacuation order"
+      ],
+      "target": "эвакуации",
+      "variants": [
+        "эвакуируйтесь",
+        "эвакуируетесь",
+        "приказу об эвакуации",
+        "приказ об эвакуации"
+      ],
+      "source": "FCC template: Flash Flood Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "leave_area",
+      "category": "action",
+      "en": [
+        "leave areas",
+        "get away from",
+        "fleeing an area"
+      ],
+      "target": "покиньте",
+      "variants": [
+        "эвакуируетесь"
+      ],
+      "source": "FCC template: Fire Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "interior_room",
+      "category": "action",
+      "en": [
+        "interior room",
+        "basement",
+        "lowest floor"
+      ],
+      "target": "внутреннем помещении",
+      "variants": [
+        "подвале",
+        "нижнем этаже"
+      ],
+      "source": "FCC template: Tornado Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "avoid",
+      "category": "action",
+      "en": [
+        "avoid",
+        "away from",
+        "keep away from"
+      ],
+      "target": "вдали от",
+      "variants": [
+        "не подходите",
+        "не приближайтесь",
+        "чтобы не утонуть",
+        "покиньте"
+      ],
+      "source": "FCC template: Extreme Wind Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "higher_ground",
+      "category": "direction",
+      "en": [
+        "higher ground",
+        "high ground"
+      ],
+      "target": "возвышенности",
+      "variants": [],
+      "source": "FCC template: Tsunami Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "until",
+      "category": "time",
+      "en": [
+        "until"
+      ],
+      "target": "до",
+      "variants": [],
+      "source": "FCC template: Flash Flood Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "warning",
+      "category": "other",
+      "en": [
+        "warning"
+      ],
+      "target": "предупреждение",
+      "variants": [
+        "предупреждает"
+      ],
+      "source": "FCC template: Flash Flood Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "emergency_services",
+      "category": "other",
+      "en": [
+        "emergency services"
+      ],
+      "target": "экстренных служб",
+      "variants": [
+        "экстренные службы"
+      ],
+      "source": "FCC template: Storm Surge Warning (ru)",
+      "status": "sourced"
+    },
+    {
+      "key": "emergency",
+      "category": "other",
+      "en": [
+        "emergency"
+      ],
+      "target": "чрезвычайная ситуация",
+      "variants": [
+        "чрезвычайной ситуации",
+        "экстренное предупреждение",
+        "аварийного"
+      ],
+      "source": "FCC template: Tornado Emergency (ru)",
+      "status": "sourced"
+    }
+  ]
+}

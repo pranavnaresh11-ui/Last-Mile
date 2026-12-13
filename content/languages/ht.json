@@ -1,0 +1,74 @@
+{
+  "code": "ht",
+  "name": "Haitian Creole",
+  "nativeName": "Kreyòl ayisyen",
+  "script": "Latin",
+  "ttsLang": "ht-HT",
+  "fccTemplateLanguage": true,
+  "negationMarkers": [
+    {
+      "text": "pa",
+      "note": "Primary Haitian Creole negator and prohibitive marker ('Pa eseye vwayaje', 'PA soti deyò', 'Pa bwè', 'PA retounen').",
+      "source": "FCC template: Flash Flood Warning (ht)"
+    },
+    {
+      "text": "evite",
+      "note": "Prohibitive verb ('avoid') used in FCC Storm Surge Warning ('pou evite nwaye').",
+      "source": "FCC template: Storm Surge Warning (ht)"
+    }
+  ],
+  "directionPairs": [
+    {
+      "id": "inside_outside",
+      "a": {
+        "en": [
+          "inside",
+          "indoors",
+          "interior"
+        ],
+        "target": [
+          "enteryè",
+          "andedan",
+          "nan yon bilding"
+        ]
+      },
+      "b": {
+        "en": [
+          "outside",
+          "outdoors"
+        ],
+        "target": [
+          "deyò"
+        ]
+      },
+      "source": "FCC templates: Extreme Wind Warning (ht), Tornado Warning (ht)"
+    },
+    {
+      "id": "toward_away",
+      "a": {
+        "en": [
+          "toward",
+          "towards"
+        ],
+        "target": [
+          "nan direksyon"
+        ]
+      },
+      "b": {
+        "en": [
+          "away",
+          "away from"
+        ],
+        "target": [
+          "lwen",
+          "ale lwen",
+          "rete lwen"
+        ]
+      },
+      "source": "FCC templates: Extreme Wind Warning (ht), Tsunami Warning (ht)"
+    }
+  ],
+  "amPm": null,
+  "nativeDigits": null,
+  "notes": "Extracted verbatim from official FCC Haitian Creole (ht) Multilingual WEA Templates."
+}
