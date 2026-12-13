@@ -47,19 +47,22 @@ function Step({
   testId: string;
 }) {
   return (
-    <li data-testid={testId} className="relative flex min-w-0 bg-panel">
-      <Link href={href} className="group/step flex min-w-0 flex-1 flex-col gap-2.5 px-4 py-4 transition-colors duration-fast hover:bg-well/50 focus-visible:z-10 focus-visible:outline-offset-[-2px] sm:px-5">
+    <li data-testid={testId} className="relative flex min-w-0 flex-col bg-panel">
+      <Link href={href} className="group/step flex min-w-0 flex-col gap-2.5 px-4 pt-4 pb-3 transition-colors duration-fast hover:bg-well/50 focus-visible:z-10 focus-visible:outline-offset-[-2px] sm:px-5">
         <span className="flex flex-wrap items-center gap-2">
           <span className="mono text-[0.6875rem] text-steel">{String(n).padStart(2, "0")}</span>
           <StatusBadge status={status}>{statusText}</StatusBadge>
         </span>
         <h3 className="text-[0.9375rem] leading-5 font-medium text-ink">{title}</h3>
-        <span className="block flex-1 text-[0.8125rem] leading-5 text-steel">{children}</span>
         <span className="inline-flex items-center gap-1 text-[0.8125rem] font-medium text-ink">
           {action}
           <ArrowRight aria-hidden className="size-3.5 text-steel transition-transform duration-fast group-hover/step:translate-x-0.5 group-hover/step:text-ink motion-reduce:transition-none" />
         </span>
       </Link>
+      <details className="group/how mt-auto px-4 pb-4 sm:px-5">
+        <summary className="cursor-pointer text-[0.8125rem] font-medium text-steel hover:text-ink">See how</summary>
+        <p className="mt-2 text-[0.8125rem] leading-5 text-steel">{children}</p>
+      </details>
     </li>
   );
 }
