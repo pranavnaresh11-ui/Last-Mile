@@ -21,6 +21,8 @@
 
 No account, login or API key is needed to try it: the public site runs in **Demo Mode** with precomputed drafts and real checks.
 
+**Visual walkthrough:** [`docs/tutorial/index.html`](docs/tutorial/index.html) shows one real end-to-end run on the live site, with screenshots, every check result and the exported draft ([raw run data](docs/tutorial/e2e-result.json)).
+
 ### 1. Try the guided demo (about 3 minutes)
 
 1. Open **https://lastmile-alerts.vercel.app**. The **Overview** shows who the Hurricane Ida warning missed and the test-lab miss rates.

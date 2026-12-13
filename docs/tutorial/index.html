@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Mile end-to-end tutorial</title>
+<meta name="claude:search" content="A step-by-step tutorial for Last Mile, a tool that checks translated emergency alerts keep every life-saving instruction. It walks through one real run on the live site, from the Hurricane Ida warning to an approved Bengali phone alert, with screenshots, the checks that passed, a blocked text message, and the exported draft.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#161616,#ececec);--mute:light-dark(#5b5b5b,#a7a7a7);--line:light-dark(#e3e3e3,#2c2c2c);--red:light-dark(#c8102e,#ff5a6e);--band:light-dark(#c8102e,#7a0a1c);--ok:light-dark(#0b7a3b,#4cc27f);--soft:light-dark(#f6f4f2,#1d1d1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.bn{font-family:"Noto Sans Bengali","Libre Franklin",sans-serif}
+a{color:var(--red)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{background:var(--band);color:#fff}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;padding-block:44px}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:800;margin:0 0 14px}
+header p{margin:0 0 10px;max-width:60ch;color:#ffe9ec}
+header a{color:#fff}
+.phone{background:#0d0d0d;border-radius:34px;padding:14px;max-width:360px;margin-inline:auto;box-shadow:0 20px 50px #0006}
+.screen{background:#f2f2f2;color:#111;border-radius:22px;padding:18px 16px 22px}
+.screen small{display:block;font-size:12px;font-weight:600;letter-spacing:.02em;color:#6a6a6a;margin-bottom:6px}
+.screen .bn{font-size:16px;line-height:1.55}
+.pill{display:inline-block;margin-top:12px;font-size:13px;font-weight:600;color:#0b7a3b;background:#e2f4e8;border-radius:99px;padding:3px 10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.stats div{background:var(--bg);padding:20px}
+.stats b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.stats span{color:var(--mute);font-size:14px}
+.stats .r b{color:var(--red)}
+nav.scroll{display:flex;gap:18px;padding:14px 0;border-bottom:1px solid var(--line);white-space:nowrap;overflow-x:auto;font-size:14px}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 8px;font-weight:800}
+.step{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px;align-items:start}
+.num{color:var(--red);font-weight:800;font-size:15px;margin-bottom:6px}
+.step p,.step li{color:var(--ink)}
+.step ul{padding-left:20px;margin:8px 0}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+figcaption{font-size:13.5px;color:var(--mute);margin-top:6px}
+kbd{font:600 14px "Libre Franklin",sans-serif;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-top:14px;padding:0;list-style:none}
+.checks li{font-size:14px;padding:7px 10px;border-radius:8px;background:var(--soft);display:flex;gap:8px;align-items:baseline}
+.checks i{font-style:normal;font-weight:800;font-size:12px;min-width:44px}
+.pass i{color:var(--ok)}.warn i{color:#b26a00}.fail i{color:var(--red)}
+.fail{outline:1px solid var(--red)}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px;white-space:pre-wrap;font:14px/1.55 "Noto Sans Bengali","Libre Franklin",sans-serif;margin:12px 0 0}
+.refuse{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.refuse div{border-left:4px solid var(--red);background:var(--soft);padding:14px 16px;border-radius:0 10px 10px 0}
+.refuse b{display:block}
+button{font:600 15px "Libre Franklin",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
+@media(max-width:820px){header .wrap,.step{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.refuse{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div>
+   <h1>Last Mile, end to end: one warning, checked and exported</h1>
+   <p>This is a real run on the live site. It takes the Hurricane Ida flash flood emergency, writes it in Bengali inside a 360-character phone alert, proves every "do not" survived, blocks a version that lost one, and exports a draft for a human alert originator.</p>
+   <p>Try it yourself at <a href="https://lastmile-alerts.vercel.app">lastmile-alerts.vercel.app</a>. You don't need an account or a key.</p>
+  </div>
+  <div class="phone" aria-label="The exported Bengali phone alert">
+   <div class="screen">
+    <small>Emergency alert · Bengali · 145 of 360 characters</small>
+    <div class="bn" lang="bn" id="hero-text"></div>
+    <span class="pill">Passed automated checks · approved · exported</span>
+   </div>
+  </div>
+ </div>
+</header>
+
+<div class="wrap">
+ <div class="stats" id="stats"></div>
+ <nav class="scroll" aria-label="Steps">
+  <a href="#s1">1 Open the replay</a><a href="#s2">2 See who is missed</a><a href="#s3">3 Write the alert</a><a href="#s4">4 Read the checks</a><a href="#s5">5 See a block</a><a href="#s6">6 Approve and export</a><a href="#s7">What the server refused</a>
+ </div>
+
+ <section id="s1" class="step">
+  <div>
+   <div class="num">Step 1</div>
+   <h2>Open the Hurricane Ida replay</h2>
+   <p>Go to the site. The Overview shows who the 2021 warning missed and how often the checks miss.</p>
+   <p>Click <kbd>Open the Hurricane Ida replay</kbd>. This is the real archived National Weather Service warning, clearly labeled DEMO DATA.</p>
+  </div>
+  <figure><img src="1-overview.jpg" alt="Last Mile Overview page with who is left out, what we check and how often we miss" loading="lazy"><figcaption>Overview: the problem, the checks and the measured miss rate.</figcaption></figure>
+ </section>
+
+ <section id="s2" class="step">
+  <div>
+   <div class="num">Step 2</div>
+   <h2>See who the warning may not reach</h2>
+   <p>The map shades every Census tract inside the warning area. The panel lists estimated people with potential language-access needs, with 90% ranges:</p>
+   <ul id="langs"></ul>
+   <p>In the language table, click <kbd>Write alert in Bengali</kbd>.</p>
+  </div>
+  <figure><img src="2-impact.jpg" alt="Map of the warning area over New York City with the impact panel" loading="lazy"><figcaption>About 929,533 people speak a language other than English or Spanish. For 36.7% of them, the FCC has no official template, even after 2028.</figcaption></figure>
+ </section>
+
+ <section id="s3" class="step">
+  <div>
+   <div class="num">Step 3</div>
+   <h2>Write the alert in the Translation Studio</h2>
+   <p>Pick the <kbd>Phone alert 360</kbd> tab and click <kbd>Load precomputed draft and checks</kbd>. Gemini writes the draft. The phone preview shows exactly what the recipient sees.</p>
+   <p>The budget bar counts characters the way phones do: 145 of 360.</p>
+  </div>
+  <figure><img src="3-draft.jpg" alt="Translation Studio with the Bengali draft, budget bar and phone preview" loading="lazy"><figcaption>The Bengali draft, marked "Passed automated checks".</figcaption></figure>
+ </section>
+
+ <section id="s4" class="step">
+  <div>
+   <div class="num">Step 4</div>
+   <h2>Read the Verification Center</h2>
+   <p>Rule checks run first, with no AI. Then a different model (Claude Sonnet 5.5) translates the draft back without ever seeing the English original, and compares the facts one by one.</p>
+   <p id="passline"></p>
+  </div>
+  <figure><img src="4-checks.jpg" alt="Verification Center listing each check with its status" loading="lazy"><figcaption>Each check says what it looked for and what it found.</figcaption></figure>
+ </section>
+ <ul class="checks" id="passchecks" aria-label="Checks on the passing draft"></ul>
+
+ <section id="s5" class="step">
+  <div>
+   <div class="num">Step 5</div>
+   <h2>See the gate block a draft that dropped "do not"</h2>
+   <p>Switch to the <kbd>SMS</kbd> tab and load its draft. To fit a text message, the AI shortened the warning and lost "turn around" and "do not drive into flood water". Export is blocked:</p>
+   <pre class="bn" lang="bn" id="blocked-text"></pre>
+   <ul class="checks" id="blockchecks" aria-label="Failed checks on the SMS draft"></ul>
+  </div>
+  <figure><img src="5-blocked.jpg" alt="Verification Center showing failed do not and required items checks" loading="lazy"><figcaption>"Do not" kept: failed. The text has 1 negation and needs 2.</figcaption></figure>
+ </section>
+
+ <section id="s6" class="step">
+  <div>
+   <div class="num">Step 6</div>
+   <h2>Approve and export the passing draft</h2>
+   <p>Back on <kbd>Phone alert 360</kbd>, a human reviewer works through the checklist, chooses <kbd>Approve</kbd> and clicks <kbd>Prepare export</kbd>. The server re-checks the signed pass and that the alert is still current, then returns the draft:</p>
+   <pre id="export-text"></pre>
+   <p><button type="button" id="copy">Copy exported draft</button> <span id="copied" role="status"></span></p>
+  </div>
+  <figure><img src="6-export.jpg" alt="Review and export panel with the exported unofficial draft" loading="lazy"><figcaption>Last Mile never sends alerts. A person copies this into their own alerting system.</figcaption></figure>
+ </section>
+
+ <section id="s7">
+  <h2>What the server refused</h2>
+  <p>We sent the same approved draft to the export endpoint twice more. Both were refused, as designed:</p>
+  <div class="refuse" id="refuse"></div>
+ </section>
+
+ <footer>
+  <p id="runmeta"></p>
+  <p>The figures are Census ACS 2020–2024 estimates. The checks were measured on planted errors, not on real translator mistakes. "Passed automated checks" is not a guarantee: a person still reviews every draft. The full run data is in <code>docs/tutorial/e2e-result.json</code> in the repository.</p>
+ </footer>
+</div>
+
+<script>
+{
+const run = {
+  ranAt: "2026-12-13T17:36:49Z", build: "205d2ed", writer: "gemini-3.5-flash-lite", checker: "claude-sonnet-5-5",
+  hero: "জরুরি! New York City Metro এলাকায় আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান! 1130 PM EDT পর্যন্ত। বন্যা এলাকা থেকে পালানো বা evacuation order ছাড়া ভ্রমণ করবেন না। প্লাবিত রাস্তায় গাড়ি চালাবেন না, ঘুরে দাঁড়ান।",
+  stats: [["929,533","people need a language other than English or Spanish",1],["36.7%","of them have no FCC template",1],["19 / 21","checks passed on the exported draft",0],["2","exports refused by the server",0]],
+  langs: [["Spanish","889,951"],["Chinese","306,602"],["Russian","101,375"],["Bengali","73,101"],["Haitian Creole","40,273"],["Korean","31,777"]],
+  pass: [["Original has an action","pass"],["Fits the limit","pass"],["Safe characters","warn"],["Right writing system","pass"],["Numbers match","pass"],["Times match","pass"],["Places kept","pass"],["\"Do not\" kept","pass"],["Directions not flipped","pass"],["Hazard named","pass"],["Required items kept","pass"],["Approved terms","pass"],["Back-translation","warn"],["Protective action kept","pass"],["Negation kept (meaning)","pass"],["Direction kept (meaning)","pass"],["Places kept (meaning)","pass"],["Hazard kept (meaning)","pass"],["Times kept (meaning)","pass"],["Numbers kept (meaning)","pass"],["No added instructions","pass"]],
+  blocked: "জরুরি আকস্মিক বন্যা New York City Metro। উঁচু স্থানে যান। ভ্রমণ করবেন না। 1130 PM EDT পর্যন্ত।",
+  blockFails: [["\"Do not\" kept","Has 1 negation word, needs 2."],["Required items kept","\"Do not travel or drive\" is missing."],["Protective action kept","Drops \"turn around\" and \"do not drive into flood water\"."],["Negation kept (meaning)","\"Drive into flood water\" is no longer negated."]],
+  export: "UNOFFICIAL DRAFT, prepared with Last Mile. Not an official alert. Verify against the National Weather Service before sharing.\n\nজরুরি! New York City Metro এলাকায় আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান! 1130 PM EDT পর্যন্ত। বন্যা এলাকা থেকে পালানো বা evacuation order ছাড়া ভ্রমণ করবেন না। প্লাবিত রাস্তায় গাড়ি চালাবেন না, ঘুরে দাঁড়ান।\n\nEnglish back-translation (machine, for the reviewer): Emergency! Flash flood in the New York City Metro area. Go to higher ground immediately! Until 1130 PM EDT. Do not travel except to flee the flood area or an evacuation order. Do not drive on flooded roads, turn around.\n\nChecks: 19/21 passed automated checks. Status: Passed automated checks\nVerification hash: 5f6898f1f9f6f95e1b515ecb803febcc51dbeaff96fa6a690366b7beeff65950",
+  refused: [["NWS cancels the alert (simulated)","\"SIMULATED for demonstration. No real NWS message was changed.\" Export blocked: the warning is no longer current."],["One space added after approval","\"This text changed after it was checked, or the check expired. Run the check again.\" The signed pass only covers the exact text."]]
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+$("hero-text").textContent = run.hero;
+$("stats").innerHTML = run.stats.map(([b,s,r]) => `<div class="${r?"r":""}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+$("langs").innerHTML = run.langs.map(([n,v]) => `<li>${esc(n)}: about ${esc(v)}</li>`).join("");
+const word = {pass:"PASS",warn:"WARN",fail:"FAIL"};
+$("passchecks").innerHTML = run.pass.map(([l,s]) => `<li class="${s}"><i>${word[s]}</i>${esc(l)}</li>`).join("");
+const passed = run.pass.filter(p => p[1]==="pass").length;
+$("passline").textContent = `On this draft, ${passed} of ${run.pass.length} checks passed. The 2 warnings are expected: Bengali needs Unicode SMS encoding, and the back-translator noted 2 words it read literally.`;
+$("blocked-text").textContent = run.blocked;
+$("blockchecks").innerHTML = run.blockFails.map(([l,r]) => `<li class="fail"><i>FAIL</i><span><b>${esc(l)}</b>: ${esc(r)}</span></li>`).join("");
+$("export-text").textContent = run.export;
+$("refuse").innerHTML = run.refused.map(([t,r]) => `<div><b>${esc(t)}</b>${esc(r)}</div>`).join("");
+$("runmeta").textContent = `Run on ${run.ranAt.replace("T"," ").replace("Z"," UTC")} against https://lastmile-alerts.vercel.app (build ${run.build}). Writer: ${run.writer}. Checker: ${run.checker}.`;
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(run.export); $("copied").textContent = "Copied."; }
+  catch { $("copied").textContent = "Copy was blocked. Select the text above instead."; }
+});
+}
+</script>
+</body>
+</html>
