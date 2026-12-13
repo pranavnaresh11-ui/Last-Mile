@@ -34,13 +34,13 @@
 <!-- LANE-B-START: Only Lane B (Svar) edits between LANE-B-START and LANE-B-END. -->
 ## Lane B (Product & Evaluation — Svar / `svarpatel-dev`)
 
-- **Current task:** B-007 Verification Center
-- **Done:** B-000, B-001 (00:49), B-002 (00:52), B-003 (00:55), B-004 (00:58), B-005 (01:04 alert page, map, impact panel), B-006 (01:10 Studio, budget bar, phone preview)
-- **Next:** B-007, then B-008 (needs A-011)
+- **Current task:** chain 3 next: B-008 export (needs A-011), B-009, B-010
+- **Done:** B-000, B-001 (00:49), B-002 (00:52), B-003 (00:55), B-004 (00:58), B-005 (01:04 alert page, map, impact panel), B-006 (01:10 Studio), B-007 (01:13 Verification Center, corruptions, naive vs verified)
+- **Next:** B-008, B-009 (needs GEMINI key, H-3), B-010
 - **Blockers:** none (REQUEST to A: eslint ignore public/maplibre)
-- **Notes:** FYI to A: Bengali negation needs token-aware matching (see B-to-A). Map worker served from public/maplibre.
+- **Notes:** Studio and naive-vs-verified need re-checking against the real gate after C3. Corruptions are token-aware (see decisions B-007).
 - **For Research:** 2 Bengali sources 404 (en.wiktionary.org/wiki/উঁচু and /বিরত); several sources are site homepages, not the page that shows the word; README.md is outside content/ (Lane A until C4, then Lane B).
-- **Last updated:** 2026-12-13 01:10 ET
+- **Last updated:** 2026-12-13 01:13 ET
 <!-- LANE-B-END -->
 
 ---

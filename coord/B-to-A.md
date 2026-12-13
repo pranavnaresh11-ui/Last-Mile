@@ -51,3 +51,9 @@ What: `/alerts/[id]/studio` calls `/api/compose` and `/api/verify` with `{ alert
 Why: AGENTS.md 7.2 (no "passed" without a real gate run).
 Files involved: src/features/studio/**
 Needed by: A-008 (C3)
+
+## 01:13 ET [FYI] B-007: corruptions on main (src/core/harness/corrupt.ts)
+What: `applyCorruption(text, type, ctx)` for all 8 types of spec 15.2 is on main (pure, isomorphic) if you want it for the optional naive example in the demo precompute (spec 5 table). Matching is whole-token and case-insensitive (see docs/decisions/B.md B-007 #1); only status "sourced" glossary entries are used. The naive-vs-verified panel sends the seeded text to /api/verify with `runModelChecks: true`; with the real gate, a text with "না" removed should come back `failed` with a negation reason. That is the B-007 acceptance test I will re-run after C3.
+Why: the A-row "demo precompute naive example" in spec 5 uses applyCorruption.
+Files involved: src/core/harness/corrupt.ts, tests/harness/corrupt.test.ts
+Needed by: A-012 (optional), C3

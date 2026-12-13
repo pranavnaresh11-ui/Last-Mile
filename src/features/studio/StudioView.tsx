@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import { COPY, type Format, type Translator } from "@/contracts";
+import { COPY, type Format, type Glossary, type LanguageConfig, type Translator } from "@/contracts";
 import { countText, getFormatLimit } from "@/core/limits";
 import { ErrorState } from "@/components/common/ErrorState";
 import { LimitationNote } from "@/components/common/LimitationNote";
@@ -15,6 +15,7 @@ import { useAlert, useCompose, useImpact, useLanguages, useVerify } from "@/hook
 import { useDataModeStore } from "@/stores/dataMode";
 import { provisionalSupport } from "@/features/alert/labels";
 import { cn } from "cn";
+import { VerificationCenter } from "@/features/verification/VerificationCenter";
 import { BudgetBar } from "./BudgetBar";
 import { PhonePreview } from "./PhonePreview";
 import { canExport, EMPTY_STUDIO, FORMAT_TABS, isEdited, isPlaceholderGate, pillStatus, shortHash, studioReducer } from "./logic";
@@ -24,11 +25,14 @@ export function StudioView({
   mode,
   lang,
   format,
+  content,
 }: {
   id: string;
   mode: "live" | "demo";
   lang: string | null;
   format: Format;
+  /** Sourced language configs and glossaries, loaded on the server from content/ (for the naive-vs-verified seed). */
+  content: Record<string, { config: LanguageConfig | null; glossary: Glossary | null }>;
 }) {
   const router = useRouter();
   const alertQ = useAlert(id, mode);
@@ -277,6 +281,17 @@ export function StudioView({
         <h2 id="orig-h" className="text-base font-semibold">Original English</h2>
         <p className="text-sm whitespace-pre-wrap">{alert.sourceText.composeSource}</p>
       </section>
+
+      <VerificationCenter
+        state={state}
+        sourceText={alert.sourceText.composeSource}
+        languageName={language.name}
+        config={content[language.code]?.config ?? null}
+        glossary={content[language.code]?.glossary ?? null}
+        mode={mode}
+        alertId={alert.id}
+        format={format}
+      />
     </div>
   );
 }

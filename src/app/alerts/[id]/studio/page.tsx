@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import type { Glossary, LanguageConfig } from "@/contracts";
+import { getGlossary, getLanguageConfig, listLanguageInfos } from "@/core/languages";
 import { resolveMode } from "@/features/alert/labels";
 import { parseFormat } from "@/features/studio/logic";
 import { StudioView } from "@/features/studio/StudioView";
 
 export const metadata: Metadata = { title: "Translation Studio · Last Mile" };
+export const dynamic = "force-dynamic";
 
 export default async function StudioPage({
   params,
@@ -15,5 +18,8 @@ export default async function StudioPage({
   const { id: raw } = await params;
   const { mode, lang, format } = await searchParams;
   const id = decodeURIComponent(raw);
-  return <StudioView id={id} mode={resolveMode(id, mode)} lang={lang ?? null} format={parseFormat(format)} />;
+  // Research content is read on the server (fs) and handed to the client; no client fetch of content/.
+  const content: Record<string, { config: LanguageConfig | null; glossary: Glossary | null }> = {};
+  for (const info of listLanguageInfos()) content[info.code] = { config: getLanguageConfig(info.code), glossary: getGlossary(info.code) };
+  return <StudioView id={id} mode={resolveMode(id, mode)} lang={lang ?? null} format={parseFormat(format)} content={content} />;
 }
