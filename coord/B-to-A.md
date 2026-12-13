@@ -315,3 +315,17 @@ Needed by: before B-009 starts and before the judge test.
 ## 09:10 ET [REQUEST] For Lane A: eslint should ignore .claude/** (agent worktrees)
 What: Lane B is building the Planned items in agent worktrees under .claude/worktrees/ (gitignored, never committed). `pnpm lint` in the main checkout walks into them and fails on their in-progress files. Please add ".claude/**" to the ignores in eslint.config.* (yours). Vercel builds are unaffected (the folder is not in git).
 Needed by: soon (local pnpm check on main checkouts).
+
+C-B-12 UPDATE 09:15: DECIDED by Svar: primary providers are Gemini (writer) and Groq gpt-oss-120b (checker). Claude is the FALLBACK, used only when a primary runs out (quota/daily-cap 429). This reverses the 08:41 build where Claude wins whenever ANTHROPIC_API_KEY is set.
+
+## 09:15 ET [RELAY] For Lane A: change provider order to Gemini + Groq first, Claude only on quota-out (C-B-12 decided)
+Fix prompt:
+1. Checker order: groq:openai/gpt-oss-120b first. On a quota-type failure (Groq 429 type "tokens"/daily cap, or repeated 429 after your retry), retry that call on Claude (LLM_VERIFIER_FALLBACK_MODEL, default claude:claude-opus-5-5 or claude-sonnet-5-5, your pick; post it). Gemini as checker only if neither Groq nor Claude is available.
+2. Writer order: Gemini first; on Gemini quota-out, fall back to Claude (LLM_GENERATOR_FALLBACK_MODEL). Writer and checker must never be the same model: if both roles end up on Claude, use different Claude models (e.g. Sonnet writes, Opus checks) and show the "same vendor" limitation line when that happens.
+3. Report the model that ACTUALLY answered: CallJsonResult.model / GateResult.modelIds must carry the fallback id when a fallback served the call (your 08:41 note says it currently reports the requested id). This is needed so the UI, export record and metrics are honest.
+4. LLM_VERIFIER_MODEL / LLM_GENERATOR_MODEL set explicitly still pin one model with NO fallback (Lane B uses this to run B-009 on a single checker).
+5. Update .env.example, /api/health models (show primary and fallback ids), COPY.limitations, README; post a [FYI] with the env var names. Vercel needs GEMINI_API_KEY, GROQ_API_KEY and ANTHROPIC_API_KEY (Research relay follows).
+Needed by: before the judge test / B-009.
+
+## 09:15 ET [RELAY] For Research: wording = "Gemini writes; gpt-oss-120b on Groq checks; Claude takes over if a quota runs out" (C-B-12 decided)
+What: supersedes the 09:00 relay's order. Primary: Gemini writes, OpenAI's open-weight gpt-oss-120b on Groq checks. Fallback: Anthropic's Claude for either role when a quota runs out; the UI shows which model actually answered. Update content/copy/method.md, readme-draft.md, submission.md, video script. Vercel must keep GROQ_API_KEY and also have ANTHROPIC_API_KEY and GEMINI_API_KEY, plus VERIFY_SIGNING_SECRET, then Redeploy.
