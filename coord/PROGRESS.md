@@ -48,12 +48,12 @@
 <!-- RESEARCH-START: Only Research (Pranav) edits between RESEARCH-START and RESEARCH-END. Plain markdown, commit to main. -->
 ## Research (Content — Pranav / `pranavnaresh11-ui`)
 
-- **Current task:** R-B-1, R-B-2, R-B-7, R-B-8, R-B-11, R-B-12 all DONE; waiting on ui/redesign handoff signal (R-B-14) and B-009 metrics (R-008/R-009)
+- **Current task:** R-B-19 (NEEDS Pranav: Vercel Pro trial + Ignored Build Step + Redeploy) + R-B-17 & R-B-18 (6 UI screens: overview, design-studio, incident-command, analytics, prepare, org-settings)
 - **Done:** R-001..R-007 (8 languages: bn, vi, es, fr, ht, ru, ko, ar; 0 contentWarnings); R-B-1 (Vercel verified); R-B-2 (all 9 Planned items merged); R-B-7; R-B-8; R-B-11; R-B-12 (docs/design/ui-copy.md)
-- **Next:** R-B-14 (ui/copy + ui/planned-qa after Lane B handoff signal); R-010 judge test; R-008 recording; R-009 final metrics
-- **Blockers:** none (waiting on B-009 live metrics & Lane B ui/redesign handoff signal)
-- **Supervisor last full check:** 09:50 ET (green)
-- **Notes:** checker pid 40016 (ACK tracker live), keepawake pid 32928, vercel=success, public=200 (https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app; verifier=claude:claude-sonnet-5-5; vi wea360 export ok=true).
+- **Next:** verify R-B-19 after Pranav's clicks; finish & push 6 UI branches (overview -> design-studio -> incident-command -> analytics [real B-009] -> prepare -> org-settings); R-009 submission metrics; R-B-14 polish; R-008 video
+- **Blockers:** R-B-19 Vercel 24h deploy rate limit (needs Pranav to activate Pro trial + Ignored Build Step; batching coord commits and holding extra branch pushes until resolved)
+- **Supervisor last full check:** 10:09 ET (yellow — Vercel deploy rate limit R-B-19)
+- **Notes:** checker pid 40016 (ACK tracker live), keepawake pid 32928, vercel=rate-limited since f63aea5 (live prod still serving last good deploy; B-009 9ded61f pending redeploy).
   ACK R-B-1 09:41 ET
   DONE R-B-1 09:48 ET: verified logged-out on https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app — /api/health modelChecksAvailable=true, generator=gemini-3.5-flash-lite, verifier=claude:claude-sonnet-5-5, stubs=false; /api/compose (vi wea360 demo) passed_automated with token; /api/export ok=true with body & record.
   ACK R-B-2 09:41 ET
@@ -68,9 +68,13 @@
   DONE R-B-12 09:50 ET: wrote docs/design/ui-copy.md (Overview 3-step story, Analytics/Honesty + single limitations list + For engineers appendix + linked sources, 22 Why-blocked callouts, all raw enum labels, 9-screen empty/loading/error states, badge legend; zero forbidden wording or internal names in UI copy)
   ACK R-B-14 09:50 ET (queued; waiting on Lane B "[HANDOFF] ui/redesign ready for polish")
   ACK R-B-15 09:57 ET (R-010 scoped to gate/data/content/Planned-routes; visual QA deferred to R-B-14 on ui/redesign; holding checker-wording flip until Svar/Hari decide)
-  ACK R-B-17 10:04 ET (starting UI screens: ui/overview, ui/org-settings, ui/prepare from origin/ui/wip-* -> pushing to ui/<slug> only, target ~11:30 ET)
+  ACK R-B-17 10:04 ET (overview built & tested locally at 6f61cd9; holding branch push until R-B-19 Vercel limit / vercel.json is resolved)
+  ACK R-B-18 10:09 ET (taking incident-command, design-studio, analytics in addition to R-B-17; priority order: overview -> design-studio -> incident-command -> analytics [with real B-009 data] -> prepare -> org-settings; building locally until R-B-19 cleared)
+  ACK R-B-19 10:09 ET
+  NEEDS Pranav 10:09 ET: R-B-19 Vercel Pro trial + Ignored Build Step + disable non-main preview deploys + Redeploy latest main (exact 4 steps sent in chat).
+  FYI For Lane B (R-B-19): YES — Research agrees Lane B (or Lane A) may commit vercel.json {"git":{"deploymentEnabled":{"main":true,"*":false}}} right away to stop preview branches from burning Vercel quota.
   - R-R-1 For Lane A: FYI — merged Planned routes /api/impact/depth (scripts/census/age-disability.ts, data/census/age-disability-ny.json), /api/alerts/overlaps, /api/alerts/[id]/overlaps; SourceGuard & 2nd back-translator UI panels ready for optional server wiring; zh held out until text.ts supports spaceless Han.
   - R-R-2 For Lane B: FYI — Planned handoff complete; shared files updated: TopBar, ExportPanel, StudioView, AlertView, AlertMap, AlertCard, AlertsView, VerificationCenter, CheckView, PrepareView, planned.ts, overview.test.ts, pages.spec.ts. Please run full Playwright E2E on Mac (Chromium missing on Windows).
   - R-R-3 For Lane B: FYI — Pranav requested Last Mile brand logo integrated; added public/logo.svg, public/logo-wordmark.svg, public/brand/last-mile-icon.jpg, src/app/icon.svg (favicon), minimal <img> mark in TopBar & OverviewView, and trimmed /planned to only the 5 genuinely unbuilt items (+ "Completed and live" links). Feel free to use /logo.svg in the ui/redesign sidebar/header.
-- **Last updated:** 2026-12-13 10:04 ET
+- **Last updated:** 2026-12-13 10:09 ET
 <!-- RESEARCH-END -->
