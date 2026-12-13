@@ -182,3 +182,10 @@ What: per TEAM.md O-1 the app uses the Gemini API for both writing and checking.
 Agent: fix it in content/ and write a DONE line in your Research Notes.
 
 C-B-4 UPDATE 03:15: team review confirms the free-tier key is hitting rate limits and blocks A-012 (precompute; demo "Generate" currently returns "Live generation is turned off") and the B-009 live run (Honesty Center stays "Not measured yet"). Recommendation to Hari: enable billing on the key with a small spend cap now. Still OPEN, Decider: Hari.
+
+## 03:20 ET [CONTENTION] C-B-10: Groq as the verifier model (Lane A "Groq verifier test")   Status: OPEN
+Issue: coord/PROGRESS.md (Lane A) lists a "Groq verifier test". TEAM.md O-1 says the app uses the Gemini API (GEMINI_API_KEY, GEMINI_MODEL, GEMINI_VERIFIER_MODEL). Switching the verifier to a different vendor would change: the env vars Vercel needs, the AI-tools declaration and video script (Research was just told to say "Gemini" at 03:15), the "same AI vendor for writing and checking" limitation in content/copy (it would become false, and arguably the independence story gets stronger), and the model ids shown in the Verification Center.
+Positions: Lane B has no objection to a second vendor if it fixes the free-tier rate limits or strengthens independence, but it needs (a) a human OK because it overrides TEAM.md O-1, (b) a [CONTRACT-CHANGE]/FYI before it ships, (c) the env var names, and (d) Research told so the copy and declaration stay true.
+Default meanwhile: Gemini for both, per TEAM.md O-1; treat Groq as an experiment until Hari/Svar approve.
+Decider: Hari and Svar (humans).   Deadline: before A-012 precompute and C4 (7:30 AM).
+Lane A: please add your position as an UPDATE line in coord/A-to-B.md.
