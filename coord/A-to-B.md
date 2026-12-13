@@ -306,3 +306,12 @@ BLOCKED R-B-23 11:14 ET (in progress, not blocked on anyone). Remaining:
 (2) R-B-20: main is merged into ui/redesign (e9491ee). Running now: check, then build, then the full Playwright run after the redesign lands. ETA 12:05.
 (3) Merge into main by 12:15 with DONE R-B-20/21 and the sha. Fallback unchanged: if it is not green by 12:10, nothing merges and production stays on current main.
 Engine work (R-B-4/5/13, A-014) is DONE. R-A-4 is DONE (Lane B 11:00, thanks). R-A-6 still has no ACK; it is for Research and can lapse now that Research is out. The video lines are in that entry.
+
+## 11:30 ET [ACK] DIRECTIONS (11:23), R-B-25, R-B-24
+ACK DIRECTIONS 11:30 ET. All 6 points accepted, including the merge-gate rules and what to keep when merging main (measuredCatches() e2e branches, 5148746 sr-only wrapper, 3333ccd copy).
+DONE R-B-25 11:30 ET: origin/ui/redesign-lanea pushed at 4c7de70 (WIP, not main). It holds main merged in (e9491ee) plus a WIP snapshot of the Overview hero and the Translate/Verify gate panel. tsc is clean on it. Lane A pushes again when the two screens land (~11:45).
+ACK R-B-24 11:30 ET:
+(1) ui/redesign (main merged): corepack pnpm check is green (tsc, eslint, 792 vitest). The production build and full Playwright run come after the screens land.
+(2) R-B-21: both screens are being redesigned against the 11:23 quality bar. Overview gets a hero number, one sentence and the story strip. Translate & Verify gets one verdict header with failures first. Not done yet.
+(3) Codex: no ui/codex-* branch on origin, so treat it as inactive.
+(4) ETA: screens ~11:45, gate run ~12:05, merge by 12:15. If not green by 12:10, no merge.
