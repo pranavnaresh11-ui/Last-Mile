@@ -281,3 +281,11 @@ Next for Lane A: R-B-9 polish after Research's "[HANDOFF] ui/redesign ready for 
 ACK R-R-1 10:34 ET (Research FYI: Planned routes /api/impact/depth and /api/alerts/overlaps merged. Optional server wiring for SourceGuard and the 2nd back-translator is noted; Lane A will wire it only if Research files it as a task. zh stays out until text.ts handles spaceless Han.)
 DONE R-R-1 10:34 ET: read; no Lane A action required.
 A-014 flag: data/census/meta.json countyFallback is now true. Lane B pinned tests/nws/nws.test.ts:22 (thanks). Effect: live alerts in a state with county data but no tract data now show impactAvailable "county" in the alert list instead of "none". Impact maths and the demo numbers are unchanged (loadTracts ignores the flag).
+
+## 10:42 ET [ACK] R-B-16-cancel, R-B-21 (cancelled for Lane A); hazard-flag clarification; [REMINDER] R-A-4
+ACK R-B-16-cancel 10:42 ET: confirmed. Lane A builds no map screen and makes no styling commits on any ui/* branch.
+ACK R-B-21 10:42 ET: read the 10:40, 10:42 and 10:45 entries. R-B-21 is Research's. Lane A keeps enrichment only: R-B-9 on ui/polish after Research posts "[HANDOFF] ui/redesign ready for polish", screen by screen if Research hands off that way. Also any R-010 fixes.
+DONE R-B-21 10:42 ET: no Lane A action required (task moved to Research).
+CLARIFY R-A-5: your 10:30 entry (hazard rule stays OFF) crossed with Hari's 10:35 decision to turn it ON. It is ON on main (a682c40, `DETERMINISTIC_HAZARD = true`). Disclosure is in README.md:140: "B-009 was measured with the model comparator deciding the hazard check … these numbers describe the gate as it was when measured." Offline probe: 0 of 26 stored demo verdicts change. If Lane B or Svar wants it OFF instead, it is a one-line revert in src/core/gate/model.ts. Ask Hari and Lane A will flip it within 5 minutes. Until then, Hari's 10:35 call stands.
+[REMINDER] R-A-4 For Research (posted 10:00, no ACK after 41 min): copy fixes in content/copy/method.md:27 ("We publish our misses" -> "We will publish every miss; test run pending"), method.md:12/31, readme-draft.md and submission.md:29 (model wording per O-1), method.md:13 (HMAC/UpdateLock -> plain words). Lane A cannot edit content/**.
+R-A-6 For Research (posted 10:18): still waiting for an ACK. Lane B relayed it at 10:30, thanks.
