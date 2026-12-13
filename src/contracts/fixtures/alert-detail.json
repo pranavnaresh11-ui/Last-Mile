@@ -1,0 +1,49 @@
+{
+  "contractVersion": 1,
+  "alert": {
+    "id": "demo-ida-nyc-2021",
+    "version": "2021-09-02T01:28:00Z",
+    "event": "Flash Flood Warning",
+    "alertTypeKey": "flash_flood_warning",
+    "isEmergencyTag": true,
+    "headline": "STUB: Flash Flood Warning for Queens County until 11:45 PM EDT",
+    "severity": "Extreme",
+    "urgency": "Immediate",
+    "certainty": "Observed",
+    "areaDesc": "Queens, NY",
+    "senderName": "NWS New York NY",
+    "messageType": "Alert",
+    "sent": "2021-09-02T01:28:00Z",
+    "effective": "2021-09-02T01:28:00Z",
+    "expires": "2021-09-02T03:45:00Z",
+    "geometrySource": "polygon",
+    "impactAvailable": "tract",
+    "dataMode": "demo",
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [-73.92, 40.70],
+          [-73.76, 40.70],
+          [-73.76, 40.78],
+          [-73.92, 40.78],
+          [-73.92, 40.70]
+        ]
+      ]
+    },
+    "sourceText": {
+      "weaShort": null,
+      "weaLong": null,
+      "headline": "STUB: Flash Flood Warning for Queens County until 11:45 PM EDT.",
+      "description": "STUB TEXT: Flash Flood Warning for Queens County until 11:45 PM EDT. Move to higher ground now. Do not drive through flooded roads.",
+      "instruction": "Move to higher ground now. Do not drive through flooded roads.",
+      "composeSource": "STUB TEXT: Flash Flood Warning for Queens County until 11:45 PM EDT. Move to higher ground now. Do not drive through flooded roads."
+    },
+    "sourceTextOrigin": "demo",
+    "references": [],
+    "replacedBy": null,
+    "sourceUrl": "https://mesonet.agron.iastate.edu/api/",
+    "demoNote": "STUB: fixture data representing a placeholder Queens, NY polygon before A-004 captures the real archived warning."
+  },
+  "warnings": ["STUB: fixture data"]
+}

@@ -1,0 +1,77 @@
+{
+  "contractVersion": 1,
+  "status": "failed",
+  "rulesOnlyStatus": "failed",
+  "checks": [
+    {
+      "id": "source_has_instruction",
+      "layer": "source",
+      "status": "pass",
+      "label": "Source has instruction",
+      "reason": "Source contains 2 protective actions."
+    },
+    {
+      "id": "char_limit",
+      "layer": "rule",
+      "status": "pass",
+      "label": "Fits the limit",
+      "reason": "113 characters is within the 360-character limit."
+    },
+    {
+      "id": "negation_marker",
+      "layer": "rule",
+      "status": "fail",
+      "label": "\"Do not\" kept",
+      "reason": "The original says DO NOT drive flooded roads; this text has 0 negation word(s) and needs 1."
+    }
+  ],
+  "candidateText": "STUB: Queens County-এ 11:45 PM EDT পর্যন্ত আকস্মিক বন্যা সতর্কতা। এখনই উঁচু স্থানে যান। প্লাবিত রাস্তায় গাড়ি চালান।",
+  "textHash": "1111111111111111111111111111111111111111111111111111111111111111",
+  "languageCode": "bn",
+  "format": "wea360",
+  "alertId": "demo-ida-nyc-2021",
+  "alertVersion": "2021-09-02T01:28:00Z",
+  "sourceFacts": {
+    "hazard": "flash flood",
+    "locations": ["Queens County"],
+    "actions": [
+      { "verb": "move", "object": "higher ground", "negated": false },
+      { "verb": "drive", "object": "flooded roads", "negated": true }
+    ],
+    "directions": ["higher ground"],
+    "times": ["until 11:45 PM EDT"],
+    "numbers": ["11:45"]
+  },
+  "backTranslation": "STUB: Flash flood warning for Queens County until 11:45 PM EDT. Move to higher ground now. Drive on flooded roads.",
+  "backFacts": {
+    "hazard": "flash flood",
+    "locations": ["Queens County"],
+    "actions": [
+      { "verb": "move", "object": "higher ground", "negated": false },
+      { "verb": "drive", "object": "flooded roads", "negated": false }
+    ],
+    "directions": ["higher ground"],
+    "times": ["until 11:45 PM EDT"],
+    "numbers": ["11:45"]
+  },
+  "charCount": {
+    "graphemes": 113,
+    "codeUnits": 119,
+    "words": 18,
+    "encoding": "UCS2",
+    "smsSegments": 2,
+    "limit": 360,
+    "unit": "characters",
+    "measured": 113,
+    "overBy": 0
+  },
+  "modelIds": {
+    "generator": null,
+    "verifier": "stub-verifier",
+    "extractor": "stub-verifier"
+  },
+  "token": null,
+  "checkedAt": "2026-12-13T00:00:00Z",
+  "cached": false,
+  "precomputed": false
+}

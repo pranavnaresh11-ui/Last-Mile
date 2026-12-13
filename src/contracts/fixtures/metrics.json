@@ -1,0 +1,16 @@
+{
+  "metricsVersion": 1,
+  "placeholder": true,
+  "runAt": "2026-12-13T00:00:00Z",
+  "gitSha": "local",
+  "modelIds": {
+    "generator": null,
+    "verifier": null
+  },
+  "languages": [],
+  "method": "STUB: placeholder metrics fixture before B-009 harness run.",
+  "limitations": [
+    "Not a replacement for certified translators or official alert systems.",
+    "Our catch rate is measured on seeded errors in real alerts, not on naturally occurring mistranslations."
+  ]
+}

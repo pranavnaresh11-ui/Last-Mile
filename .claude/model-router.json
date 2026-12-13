@@ -1,0 +1,1 @@
+{ "apply_mode": "warn", "subagent_enforcement": "on", "classifier": { "cli_fallback": false } }

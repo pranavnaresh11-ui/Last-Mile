@@ -1,0 +1,75 @@
+{
+  "contractVersion": 1,
+  "level": "tract",
+  "units": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [-73.90, 40.72],
+              [-73.86, 40.72],
+              [-73.86, 40.76],
+              [-73.90, 40.76],
+              [-73.90, 40.72]
+            ]
+          ]
+        },
+        "properties": {
+          "geoid": "36081028100",
+          "name": "Census Tract 281, Queens County, New York (STUB)",
+          "fraction": 1,
+          "lepShare": 0.34,
+          "lepOtherThanSpanish": 9200
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [-73.86, 40.72],
+              [-73.82, 40.72],
+              [-73.82, 40.76],
+              [-73.86, 40.76],
+              [-73.86, 40.72]
+            ]
+          ]
+        },
+        "properties": {
+          "geoid": "36081028300",
+          "name": "Census Tract 283, Queens County, New York (STUB)",
+          "fraction": 1,
+          "lepShare": 0.28,
+          "lepOtherThanSpanish": 8600
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [-73.82, 40.72],
+              [-73.78, 40.72],
+              [-73.78, 40.76],
+              [-73.82, 40.76],
+              [-73.82, 40.72]
+            ]
+          ]
+        },
+        "properties": {
+          "geoid": "36081028500",
+          "name": "Census Tract 285, Queens County, New York (STUB)",
+          "fraction": 0.85,
+          "lepShare": 0.22,
+          "lepOtherThanSpanish": 8200
+        }
+      }
+    ]
+  }
+}

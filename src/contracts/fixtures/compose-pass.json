@@ -1,0 +1,298 @@
+{
+  "contractVersion": 1,
+  "translator": "llm",
+  "status": "passed_automated",
+  "attempts": [
+    {
+      "attempt": 1,
+      "candidateText": "STUB: Queens County-এ 11:45 PM EDT পর্যন্ত আকস্মিক বন্যা সতর্কতা। এখনই উঁচু স্থানে যান। প্লাবিত রাস্তায় গাড়ি চালাবেন না।",
+      "gate": {
+        "contractVersion": 1,
+        "status": "passed_automated",
+        "rulesOnlyStatus": "passed_automated",
+        "checks": [
+          {
+            "id": "source_has_instruction",
+            "layer": "source",
+            "status": "pass",
+            "label": "Source has instruction",
+            "reason": "Source contains 2 protective actions."
+          },
+          {
+            "id": "char_limit",
+            "layer": "rule",
+            "status": "pass",
+            "label": "Fits the limit",
+            "reason": "116 characters is within the 360-character limit."
+          },
+          {
+            "id": "encoding",
+            "layer": "rule",
+            "status": "pass",
+            "label": "Safe characters",
+            "reason": "No hidden or broken characters found."
+          },
+          {
+            "id": "script",
+            "layer": "rule",
+            "status": "pass",
+            "label": "Right writing system",
+            "reason": "Text is in Bengali script."
+          },
+          {
+            "id": "numbers",
+            "layer": "rule",
+            "status": "pass",
+            "label": "Numbers match",
+            "reason": "All numbers from the original are present."
+          },
+          {
+            "id": "times",
+            "layer": "rule",
+            "status": "pass",
+            "label": "Times match",
+            "reason": "11:45 PM is present."
+          },
+          {
+            "id": "location",
+            "layer": "rule",
+            "status": "pass",
+            "label": "Places kept",
+            "reason": "Queens County appears verbatim."
+          },
+          {
+            "id": "negation_marker",
+            "layer": "rule",
+            "status": "pass",
+            "label": "\"Do not\" kept",
+            "reason": "Found 1 negation marker matching 1 negated action."
+          },
+          {
+            "id": "back_translation",
+            "layer": "model",
+            "status": "pass",
+            "label": "Independent back-translation",
+            "reason": "Back-translation completed in Bengali."
+          },
+          {
+            "id": "fact_protective_action",
+            "layer": "model",
+            "status": "pass",
+            "label": "Protective actions match",
+            "reason": "Both protective actions match the source."
+          },
+          {
+            "id": "fact_negation",
+            "layer": "model",
+            "status": "pass",
+            "label": "Negation preserved in back-translation",
+            "reason": "Negated action remained negated in back-translation."
+          },
+          {
+            "id": "no_added_instruction",
+            "layer": "model",
+            "status": "pass",
+            "label": "No added instructions",
+            "reason": "No extra instructions were added."
+          }
+        ],
+        "candidateText": "STUB: Queens County-এ 11:45 PM EDT পর্যন্ত আকস্মিক বন্যা সতর্কতা। এখনই উঁচু স্থানে যান। প্লাবিত রাস্তায় গাড়ি চালাবেন না।",
+        "textHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "languageCode": "bn",
+        "format": "wea360",
+        "alertId": "demo-ida-nyc-2021",
+        "alertVersion": "2021-09-02T01:28:00Z",
+        "sourceFacts": {
+          "hazard": "flash flood",
+          "locations": ["Queens County"],
+          "actions": [
+            { "verb": "move", "object": "higher ground", "negated": false },
+            { "verb": "drive", "object": "flooded roads", "negated": true }
+          ],
+          "directions": ["higher ground"],
+          "times": ["until 11:45 PM EDT"],
+          "numbers": ["11:45"]
+        },
+        "backTranslation": "STUB: Flash flood warning for Queens County until 11:45 PM EDT. Move to higher ground now. Do not drive on flooded roads.",
+        "backFacts": {
+          "hazard": "flash flood",
+          "locations": ["Queens County"],
+          "actions": [
+            { "verb": "move", "object": "higher ground", "negated": false },
+            { "verb": "drive", "object": "flooded roads", "negated": true }
+          ],
+          "directions": ["higher ground"],
+          "times": ["until 11:45 PM EDT"],
+          "numbers": ["11:45"]
+        },
+        "charCount": {
+          "graphemes": 116,
+          "codeUnits": 122,
+          "words": 19,
+          "encoding": "UCS2",
+          "smsSegments": 2,
+          "limit": 360,
+          "unit": "characters",
+          "measured": 116,
+          "overBy": 0
+        },
+        "modelIds": {
+          "generator": "stub-generator",
+          "verifier": "stub-verifier",
+          "extractor": "stub-verifier"
+        },
+        "token": "STUB-TOKEN",
+        "checkedAt": "2026-12-13T00:00:00Z",
+        "cached": false,
+        "precomputed": true
+      },
+      "feedbackGiven": []
+    }
+  ],
+  "final": {
+    "contractVersion": 1,
+    "status": "passed_automated",
+    "rulesOnlyStatus": "passed_automated",
+    "checks": [
+      {
+        "id": "source_has_instruction",
+        "layer": "source",
+        "status": "pass",
+        "label": "Source has instruction",
+        "reason": "Source contains 2 protective actions."
+      },
+      {
+        "id": "char_limit",
+        "layer": "rule",
+        "status": "pass",
+        "label": "Fits the limit",
+        "reason": "116 characters is within the 360-character limit."
+      },
+      {
+        "id": "encoding",
+        "layer": "rule",
+        "status": "pass",
+        "label": "Safe characters",
+        "reason": "No hidden or broken characters found."
+      },
+      {
+        "id": "script",
+        "layer": "rule",
+        "status": "pass",
+        "label": "Right writing system",
+        "reason": "Text is in Bengali script."
+      },
+      {
+        "id": "numbers",
+        "layer": "rule",
+        "status": "pass",
+        "label": "Numbers match",
+        "reason": "All numbers from the original are present."
+      },
+      {
+        "id": "times",
+        "layer": "rule",
+        "status": "pass",
+        "label": "Times match",
+        "reason": "11:45 PM is present."
+      },
+      {
+        "id": "location",
+        "layer": "rule",
+        "status": "pass",
+        "label": "Places kept",
+        "reason": "Queens County appears verbatim."
+      },
+      {
+        "id": "negation_marker",
+        "layer": "rule",
+        "status": "pass",
+        "label": "\"Do not\" kept",
+        "reason": "Found 1 negation marker matching 1 negated action."
+      },
+      {
+        "id": "back_translation",
+        "layer": "model",
+        "status": "pass",
+        "label": "Independent back-translation",
+        "reason": "Back-translation completed in Bengali."
+      },
+      {
+        "id": "fact_protective_action",
+        "layer": "model",
+        "status": "pass",
+        "label": "Protective actions match",
+        "reason": "Both protective actions match the source."
+      },
+      {
+        "id": "fact_negation",
+        "layer": "model",
+        "status": "pass",
+        "label": "Negation preserved in back-translation",
+        "reason": "Negated action remained negated in back-translation."
+      },
+      {
+        "id": "no_added_instruction",
+        "layer": "model",
+        "status": "pass",
+        "label": "No added instructions",
+        "reason": "No extra instructions were added."
+      }
+    ],
+    "candidateText": "STUB: Queens County-এ 11:45 PM EDT পর্যন্ত আকস্মিক বন্যা সতর্কতা। এখনই উঁচু স্থানে যান। প্লাবিত রাস্তায় গাড়ি চালাবেন না।",
+    "textHash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "languageCode": "bn",
+    "format": "wea360",
+    "alertId": "demo-ida-nyc-2021",
+    "alertVersion": "2021-09-02T01:28:00Z",
+    "sourceFacts": {
+      "hazard": "flash flood",
+      "locations": ["Queens County"],
+      "actions": [
+        { "verb": "move", "object": "higher ground", "negated": false },
+        { "verb": "drive", "object": "flooded roads", "negated": true }
+      ],
+      "directions": ["higher ground"],
+      "times": ["until 11:45 PM EDT"],
+      "numbers": ["11:45"]
+    },
+    "backTranslation": "STUB: Flash flood warning for Queens County until 11:45 PM EDT. Move to higher ground now. Do not drive on flooded roads.",
+    "backFacts": {
+      "hazard": "flash flood",
+      "locations": ["Queens County"],
+      "actions": [
+        { "verb": "move", "object": "higher ground", "negated": false },
+        { "verb": "drive", "object": "flooded roads", "negated": true }
+      ],
+      "directions": ["higher ground"],
+      "times": ["until 11:45 PM EDT"],
+      "numbers": ["11:45"]
+    },
+    "charCount": {
+      "graphemes": 116,
+      "codeUnits": 122,
+      "words": 19,
+      "encoding": "UCS2",
+      "smsSegments": 2,
+      "limit": 360,
+      "unit": "characters",
+      "measured": 116,
+      "overBy": 0
+    },
+    "modelIds": {
+      "generator": "stub-generator",
+      "verifier": "stub-verifier",
+      "extractor": "stub-verifier"
+    },
+    "token": "STUB-TOKEN",
+    "checkedAt": "2026-12-13T00:00:00Z",
+    "cached": false,
+    "precomputed": true
+  },
+  "trimReport": {
+    "kept": ["protective_action", "hazard", "location", "direction", "negation", "timing"],
+    "dropped": ["context"],
+    "note": "STUB: fixture data"
+  },
+  "note": "STUB: fixture data"
+}
