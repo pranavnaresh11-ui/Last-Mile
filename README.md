@@ -25,16 +25,6 @@
 
 ---
 
-## Why Last Mile Is Not an LLM Wrapper
-
-1. **Pure geospatial Census math (no AI):** Intersects warning polygons against Census tract geometries joined to ACS 2020–2024 5-year language data (`src/core/geo/`) to estimate residents with potential language-access needs, separate Spanish, rank non-English/Spanish languages, and compute the **template gap** (% speaking a language with no FCC template even after 2028) with 90% margins of error.
-2. **Deterministic rule-based verification gate first (no AI):** Grapheme-cluster length (`Intl.Segmenter`), GSM-7 vs. UCS-2 encoding, Unicode script verification, exact numbers and times (with native-digit normalization), verbatim Latin place names, sourced per-language negation word lists, opposite-direction polarity guard, per-alert-type must-preserve checklists, and sourced emergency glossaries.
-3. **Independent verifier architecture:** The model that writes a draft **never** grades it. A separate Gemini verifier model receives **only** the target-language text (never the English source), back-translates it literally, extracts structured facts, and compares them in a fresh context — including a `no_added_instruction` check.
-4. **Tamper-proof server enforcement & UpdateLock:** Any edit clears verification in the UI and invalidates the server-signed HMAC-SHA256 verification token (`src/core/security/`). Export re-checks the token, text hash, deterministic rules, and live NWS alert currency (**UpdateLock**), blocking export if NWS updated, cancelled, or expired the alert.
-5. **Measured against an official human answer key:** Our seeded-corruption test lab evaluates the gate on official FCC human Vietnamese templates (and Bengali drafts), publishing exact catches, misses, false alarms, 95% Wilson confidence intervals, and **rules-only vs. full-gate ablation**.
-
----
-
 ## Key Capabilities & Operational Split
 
 - **Fast-onset alerts (Tornado, Extreme Wind, Earthquake, Snow Squall):** Prepared *before* an event inside **Preparedness Mode** (`/prepare`), always labeled `SIMULATION` and never exportable as live alerts.
