@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="96" fill="#09090B"/>
+  <!-- Crimson WEA broadcast arcs -->
+  <path d="M358 124 A66 66 0 0 1 424 190" stroke="#EF4444" stroke-width="18" stroke-linecap="round"/>
+  <path d="M358 84 A106 106 0 0 1 464 190" stroke="#EF4444" stroke-width="18" stroke-linecap="round"/>
+  <!-- Shield + speech-bubble silhouette -->
+  <path d="M256 96 C224 128 176 144 136 148 C126 149 118 157 118 167 V268 C118 320 144 364 182 394 L164 434 L216 414 C229 421 242 426 256 430 C328 408 394 344 394 268 V167 C394 157 386 149 376 148 C336 144 288 128 256 96 Z" stroke="#FAFAFA" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- Signal waveform -->
+  <path d="M126 264 H178 L194 288 L216 196 L242 324 L264 264 H290" stroke="#FAFAFA" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Emerald verification checkmark -->
+  <path d="M290 264 L318 292 L370 236" stroke="#10B981" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

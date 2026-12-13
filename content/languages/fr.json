@@ -1,0 +1,91 @@
+{
+  "code": "fr",
+  "name": "French",
+  "nativeName": "Français",
+  "script": "Latin",
+  "ttsLang": "fr-FR",
+  "fccTemplateLanguage": true,
+  "negationMarkers": [
+    {
+      "text": "ne",
+      "note": "Primary French negation particle ('Ne sortez PAS', 'ne devez pas', 'Ne retournez pas').",
+      "source": "FCC template: Extreme Wind Warning (fr)"
+    },
+    {
+      "text": "pas",
+      "note": "French negation adverb paired with ne/n' ('Ne sortez PAS', 'n'utilisez pas', 'ne retournez pas').",
+      "source": "FCC template: Extreme Wind Warning (fr)"
+    },
+    {
+      "text": "évitez",
+      "note": "Prohibitive verb ('avoid') used in FCC Flash Flood Warning ('Évitez de vous déplacer').",
+      "source": "FCC template: Flash Flood Warning (fr)"
+    },
+    {
+      "text": "éviter",
+      "note": "Prohibitive infinitive ('avoid') used in FCC Storm Surge Warning ('afin d'éviter de vous noyer').",
+      "source": "FCC template: Storm Surge Warning (fr)"
+    },
+    {
+      "text": "aucune",
+      "note": "Negative determiner ('no') used in FCC Test Alert ('Aucune action n'est requise').",
+      "source": "FCC template: Test Alert (fr)"
+    }
+  ],
+  "directionPairs": [
+    {
+      "id": "inside_outside",
+      "a": {
+        "en": [
+          "inside",
+          "indoors",
+          "interior"
+        ],
+        "target": [
+          "à l'intérieur",
+          "à l’intérieur",
+          "pièce intérieure"
+        ]
+      },
+      "b": {
+        "en": [
+          "outside",
+          "outdoors"
+        ],
+        "target": [
+          "à l'extérieur",
+          "à l’extérieur"
+        ]
+      },
+      "source": "FCC templates: Extreme Wind Warning (fr), Severe Thunderstorm Warning (fr)"
+    },
+    {
+      "id": "toward_away",
+      "a": {
+        "en": [
+          "toward",
+          "towards"
+        ],
+        "target": [
+          "vers"
+        ]
+      },
+      "b": {
+        "en": [
+          "away",
+          "away from"
+        ],
+        "target": [
+          "loin de",
+          "loin des",
+          "éloignez-vous",
+          "éloigné"
+        ]
+      },
+      "source": "FCC templates: Extreme Wind Warning (fr), Tsunami Warning (fr)"
+    }
+  ],
+  "amPm": null,
+  "nativeDigits": null,
+  "notes": "Extracted verbatim from official FCC French (fr) Multilingual WEA Templates. French uses 24-hour time; amPm is null per CLDR fr.xml."
+}

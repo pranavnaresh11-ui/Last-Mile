@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageBody } from "@/components/common/Page";
 import { PlannedTag } from "@/components/common/PlannedTag";
-import { PLANNED } from "@/features/overview/planned";
+import { LIVE_BUILT, PLANNED } from "@/features/overview/planned";
 
 export const metadata: Metadata = { title: "Planned" };
 
 export default function PlannedPage() {
   return (
-    <PageBody width="reading" className="space-y-4">
-      <h1 className="text-2xl font-semibold tracking-tight">Planned</h1>
-      <p className="text-sm text-muted-foreground">Features we have not built. Nothing on this page works yet.</p>
+    <PageBody width="reading" className="space-y-6">
+      <header className="space-y-2">
+        <h1 className="text-2xl font-semibold tracking-tight">Planned</h1>
+        <p className="text-sm text-muted-foreground">
+          Only capabilities we have not built yet remain listed below. Nothing on this page is a fake button.
+        </p>
+      </header>
+
       <ul className="divide-y divide-border rounded-lg border border-border bg-card">
         {PLANNED.map((p) => (
           <li key={p.name} className="flex flex-col gap-1 p-3 sm:flex-row sm:items-start sm:gap-3">
@@ -20,6 +26,30 @@ export default function PlannedPage() {
           </li>
         ))}
       </ul>
+
+      <section aria-labelledby="now-live-h" className="space-y-2">
+        <h2 id="now-live-h" className="text-base font-semibold">
+          Completed and live
+        </h2>
+        <p className="text-xs text-muted-foreground">
+          Previously planned capabilities now built and active (plus overlapping alerts, tract uncertainty map, NY age/disability
+          measures, rules-only SourceGuard, session timeline, flyer studio, more exports, and local acknowledgement links inside the
+          alert and Studio workflows):
+        </p>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {LIVE_BUILT.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className="block rounded-lg border border-border bg-card p-3 hover:border-lm-accent/60 hover:bg-muted/40"
+              >
+                <span className="block text-sm font-medium text-foreground">{item.name}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{item.summary}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </PageBody>
   );
 }

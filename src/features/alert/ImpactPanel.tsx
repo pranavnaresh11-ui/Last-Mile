@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { ImpactResult } from "@/contracts";
 import { householdsView, percent, tableUsedLabel, type HouseholdsView } from "./labels";
 
-export function ImpactPanel({ impact }: { impact: ImpactResult | undefined }) {
+export function ImpactPanel({ impact, countLabel }: { impact: ImpactResult | undefined; countLabel?: string }) {
   if (!impact) {
     return (
       <div className="space-y-3" aria-busy="true">
@@ -49,7 +49,7 @@ export function ImpactPanel({ impact }: { impact: ImpactResult | undefined }) {
       <Households view={hh} />
       <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-xs text-muted-foreground sm:grid-cols-[auto_1fr]">
         <dt className="font-medium text-foreground">Census tracts</dt>
-        <dd className="tabular">{formatCount(impact.unitsIntersected)} intersect the warning ({impact.level} level)</dd>
+        <dd className="tabular">{countLabel ?? `${formatCount(impact.unitsIntersected)} intersect the warning`}</dd>
         <dt className="font-medium text-foreground">Method</dt>
         <dd>{tableUsedLabel(impact.tableUsed)}</dd>
         <dt className="font-medium text-foreground">Data</dt>

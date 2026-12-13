@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
         candidateText: req.candidateText,
         languageCode: req.languageCode,
         format: req.format,
-        source: { text: source.composeSource, facts, alertTypeKey: source.alertTypeKey, factsModelId: facts ? (llm?.verifierModel ?? null) : null },
+        source: { text: source.composeSource, facts, alertTypeKey: source.alertTypeKey, factsModelId: facts ? (llm?.verifierModel ?? null) : null, area: source.area ?? null },
         alertId: source.alertId,
         alertVersion: source.alertVersion,
         runModelChecks: runModel,

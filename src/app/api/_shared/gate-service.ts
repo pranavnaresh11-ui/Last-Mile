@@ -4,6 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { ComposeResultSchema, type ComposeResult, type DataMode, type Format, type GateResult } from "@/contracts";
 import { type ComposeCore, type ContentBundle, type GateCore, decideStatus, rulesOnlyStatus, runRuleChecks } from "@/core/gate";
+import type { AreaCounties } from "@/core/gate/counties";
+import { areaCountiesFor } from "@/core/geo/counties";
 import { DEMO_ALERT_ID, loadAlert } from "@/core/geo/resolve";
 import { getGlossary, getLanguageConfig, getMustPreserve, listLanguageInfos } from "@/core/languages";
 import { issueToken } from "@/core/security/token";
@@ -17,6 +19,7 @@ export interface ResolvedSource {
   alertId: string | null;
   alertVersion: string | null;
   senderName: string | null;
+  area?: AreaCounties | null;
 }
 
 /** alertId (demo or live via Lane B) or a free source text (Preparedness Mode, Break-it page). */
@@ -33,6 +36,7 @@ export async function resolveSource(req: { alertId?: string | null; sourceText?:
     alertId: alert.id,
     alertVersion: alert.version,
     senderName: alert.senderName,
+    area: areaCountiesFor(alert.areaDesc),
   };
 }
 

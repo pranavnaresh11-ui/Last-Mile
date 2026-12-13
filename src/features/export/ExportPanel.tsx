@@ -2,10 +2,14 @@
 
 import { useState } from "react";
 import { Check, Copy, Download, Loader2 } from "lucide-react";
-import { COPY, type Format } from "@/contracts";
+import { COPY, type Format, type VerificationRecord } from "@/contracts";
 import { ErrorState } from "@/components/common/ErrorState";
+import { AckLink } from "@/features/ack/AckLink";
 import { useAlertStatus, useExport } from "@/hooks/api";
 import { currencyBanner, exportFilename, exportView, NOTE_MAX, type CurrencyTone } from "./logic";
+import { MoreExports } from "@/features/exports/MoreExports";
+import { OpenFlyerButton } from "@/features/flyer/OpenFlyerButton";
+import { formatSummaryLabel, useTimelineStore } from "@/stores/timeline";
 
 const TONE: Record<CurrencyTone, string> = {
   pass: "border-lm-pass/60 text-lm-pass",
@@ -35,6 +39,7 @@ export function ExportPanel({
   candidateText,
   token,
   demo,
+  onRecord,
 }: {
   alertId: string;
   languageCode: string;
@@ -42,6 +47,8 @@ export function ExportPanel({
   candidateText: string;
   token: string;
   demo: boolean;
+  /** Called with the server's verification record after a successful export (multi-agency review attaches it). */
+  onRecord?: (record: VerificationRecord) => void;
 }) {
   const exp = useExport();
   const [decision, setDecision] = useState<"approved" | "rejected">("approved");
@@ -58,7 +65,27 @@ export function ExportPanel({
       channel: format,
       reviewer: { decision, note: note.slice(0, NOTE_MAX) },
       demoSimulation: demo && simulateCancel ? "cancelled" : "none",
-    });
+    }, { onSuccess: (r) => {
+      if (r.ok && r.record) onRecord?.(r.record);
+      const tag = formatSummaryLabel(languageCode, format);
+      useTimelineStore.getState().record(
+        r.ok
+          ? {
+              alertId,
+              kind: "export_ok",
+              tone: "pass",
+              title: `Export prepared (${tag})`,
+              detail: `Reviewer decision: ${decision}. Server re-checked token, hash, and alert currency.`,
+            }
+          : {
+              alertId,
+              kind: "export_blocked",
+              tone: "fail",
+              title: `Export blocked (${tag})`,
+              detail: r.blockedReason ?? "Export was refused by the server.",
+            },
+      );
+    } });
   };
 
   const view = exp.data ? exportView(exp.data) : null;
@@ -184,7 +211,10 @@ export function ExportPanel({
                   <Download aria-hidden className="size-4" /> Download verification record (.json)
                 </button>
               ) : null}
+              {format === "flyer" ? <OpenFlyerButton result={exp.data} token={token} candidateText={candidateText} mode={demo ? "demo" : "live"} /> : null}
             </div>
+            <MoreExports result={exp.data} candidateText={candidateText} mode={demo ? "demo" : "live"} />
+            {exp.data.record ? <AckLink record={exp.data.record} /> : null}
           </div>
         ) : null}
       </div>

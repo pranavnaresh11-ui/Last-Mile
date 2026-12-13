@@ -8,7 +8,7 @@ export const SAMPLE_ALERT_TYPES = [
 ] as const;
 export type SampleAlertTypeKey = (typeof SAMPLE_ALERT_TYPES)[number]["key"];
 
-/** Census data in this build covers New York State, so the map opens on New York City. */
+/** Census tract data covers New York State (outside NY we use county estimates), so the map opens on New York City. */
 export const START_VIEW = { center: [-73.94, 40.71] as [number, number], zoom: 10 };
 
 /**

@@ -1,0 +1,277 @@
+{
+  "code": "ko",
+  "entries": [
+    {
+      "key": "flash_flood",
+      "category": "hazard",
+      "en": [
+        "flash flood",
+        "flash flooding"
+      ],
+      "target": "돌발 홍수",
+      "variants": [],
+      "source": "FCC template: Flash Flood Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "flood",
+      "category": "hazard",
+      "en": [
+        "flood",
+        "flooding",
+        "flooded"
+      ],
+      "target": "홍수",
+      "variants": [],
+      "source": "FCC template: Flash Flood Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "tornado",
+      "category": "hazard",
+      "en": [
+        "tornado"
+      ],
+      "target": "토네이도",
+      "variants": [],
+      "source": "FCC template: Tornado Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "hurricane",
+      "category": "hazard",
+      "en": [
+        "hurricane"
+      ],
+      "target": "허리케인",
+      "variants": [],
+      "source": "FCC template: Hurricane Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "storm_surge",
+      "category": "hazard",
+      "en": [
+        "storm surge"
+      ],
+      "target": "폭풍 해일",
+      "variants": [],
+      "source": "FCC template: Storm Surge Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "thunderstorm",
+      "category": "hazard",
+      "en": [
+        "severe thunderstorm",
+        "thunderstorm"
+      ],
+      "target": "뇌우",
+      "variants": [
+        "심각한 뇌우"
+      ],
+      "source": "FCC template: Severe Thunderstorm Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "extreme_wind",
+      "category": "hazard",
+      "en": [
+        "extreme wind",
+        "destructive winds",
+        "life-threatening winds"
+      ],
+      "target": "강풍",
+      "variants": [
+        "강력한 바람"
+      ],
+      "source": "FCC template: Extreme Wind Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "tsunami",
+      "category": "hazard",
+      "en": [
+        "tsunami"
+      ],
+      "target": "쓰나미",
+      "variants": [],
+      "source": "FCC template: Tsunami Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "move_higher_ground",
+      "category": "action",
+      "en": [
+        "move to higher ground",
+        "seek higher ground",
+        "move to high ground"
+      ],
+      "target": "고지대나 내륙으로 이동",
+      "variants": [
+        "고지대"
+      ],
+      "source": "FCC template: Tsunami Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "do_not_travel",
+      "category": "action",
+      "en": [
+        "do not attempt to travel",
+        "do not travel"
+      ],
+      "target": "이동하려고 시도하지 마십시오",
+      "variants": [
+        "여행은 권장하지 않습니다"
+      ],
+      "source": "FCC template: Flash Flood Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "take_shelter",
+      "category": "action",
+      "en": [
+        "take shelter",
+        "take cover",
+        "move to the closest sturdy shelter"
+      ],
+      "target": "대피하십시오",
+      "variants": [
+        "대피소",
+        "머리를 보호"
+      ],
+      "source": "FCC template: Tornado Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "evacuate",
+      "category": "action",
+      "en": [
+        "evacuate",
+        "evacuation",
+        "evacuation order"
+      ],
+      "target": "대피",
+      "variants": [
+        "대피 명령",
+        "대피시키십시오"
+      ],
+      "source": "FCC template: Flash Flood Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "leave_area",
+      "category": "action",
+      "en": [
+        "leave areas",
+        "get away from",
+        "fleeing an area"
+      ],
+      "target": "떠나십시오",
+      "variants": [
+        "벗어나거나",
+        "멀리 떨어져"
+      ],
+      "source": "FCC template: Fire Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "interior_room",
+      "category": "action",
+      "en": [
+        "interior room",
+        "basement",
+        "lowest floor"
+      ],
+      "target": "실내",
+      "variants": [
+        "지하실",
+        "가장 낮은 층"
+      ],
+      "source": "FCC template: Tornado Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "avoid",
+      "category": "action",
+      "en": [
+        "avoid",
+        "away from",
+        "keep away from"
+      ],
+      "target": "멀리 떨어진",
+      "variants": [
+        "멀리 떨어져",
+        "피하거나"
+      ],
+      "source": "FCC template: Severe Thunderstorm Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "higher_ground",
+      "category": "direction",
+      "en": [
+        "higher ground",
+        "high ground"
+      ],
+      "target": "고지대",
+      "variants": [],
+      "source": "FCC template: Tsunami Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "in_effect",
+      "category": "time",
+      "en": [
+        "in effect",
+        "expires"
+      ],
+      "target": "발효 중",
+      "variants": [
+        "발령"
+      ],
+      "source": "FCC template: Flash Flood Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "warning",
+      "category": "other",
+      "en": [
+        "warning"
+      ],
+      "target": "경보",
+      "variants": [
+        "주의보",
+        "비상경보"
+      ],
+      "source": "FCC template: Tornado Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "emergency_services",
+      "category": "other",
+      "en": [
+        "emergency services"
+      ],
+      "target": "응급 서비스",
+      "variants": [],
+      "source": "FCC template: Storm Surge Warning (ko)",
+      "status": "sourced"
+    },
+    {
+      "key": "emergency",
+      "category": "other",
+      "en": [
+        "emergency"
+      ],
+      "target": "비상경보",
+      "variants": [
+        "비상 경보",
+        "긴급 상황"
+      ],
+      "source": "FCC template: Flash Flood Emergency (ko)",
+      "status": "sourced"
+    }
+  ]
+}

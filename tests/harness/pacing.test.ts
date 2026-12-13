@@ -1,3 +1,4 @@
+import { DEFAULT_CLAUDE_VERIFIER_MODEL } from "@/core/llm/client";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
@@ -291,7 +292,7 @@ describe("runCases resume hooks", () => {
   });
 });
 
-const CLAUDE = "claude:claude-opus-5-5";
+const CLAUDE = DEFAULT_CLAUDE_VERIFIER_MODEL; // follows Lane A's default (Opus or Sonnet 5.5)
 
 describe("Claude checker (resolveModels, pace, estimate, cost)", () => {
   it("resolves models like Lane A's createLlmClientFromEnv", () => {
@@ -330,14 +331,16 @@ describe("Claude checker (resolveModels, pace, estimate, cost)", () => {
     expect(e.gemini).toEqual({ expected: 19, worst: 57 });
     expect(e.refusals).toEqual([]);
     // $4/$20 per M at ~2,000 in + ~1,600 out per call = $0.04 per call; Sonnet half.
-    expect(claudeCostPerCall(CLAUDE)).toBeCloseTo(0.04, 6);
+    expect(claudeCostPerCall("claude:claude-opus-5-5")).toBeCloseTo(0.04, 6);
     expect(claudeCostPerCall("claude:claude-sonnet-5-5")).toBeCloseTo(0.02, 6);
     expect(claudeCostPerCall("claude:claude-unknown")).toBeNull();
-    expect(e.claudeCostUsd!.expected).toBeCloseTo(413 * 0.04, 6);
-    expect(e.claudeCostUsd!.worst).toBeCloseTo(527 * 0.04, 6);
+    const perCall = claudeCostPerCall(CLAUDE)!;
+    expect(e.claudeCostUsd!.expected).toBeCloseTo(413 * perCall, 6);
+    expect(e.claudeCostUsd!.worst).toBeCloseTo(527 * perCall, 6);
     const text = formatEstimate(e, input);
     expect(text).toMatch(/Claude calls: +413 expected, 527 worst case/);
-    expect(text).toMatch(/Claude cost: +about \$16\.52 expected, \$21\.08 worst case \(ESTIMATE/);
+    const usd = (n: number) => `\\$${(n * perCall).toFixed(2).replace(".", "\\.")}`;
+    expect(text).toMatch(new RegExp(`Claude cost: +about ${usd(413)} expected, ${usd(527)} worst case \\(ESTIMATE`));
     expect(text).not.toMatch(/Groq calls/);
     // DAILY_MODEL_CALL_CAP still applies to Claude runs.
     expect(estimateLiveRun({ ...input, dailyCap: 300 }).refusals[0]).toMatch(/DAILY_MODEL_CALL_CAP is 300/);

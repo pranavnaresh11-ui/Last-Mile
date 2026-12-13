@@ -15,7 +15,7 @@ import {
 } from "@/contracts";
 import { getAlertDetail } from "@/core/nws";
 import { computeGapSummary, computeImpactWithFallback, selectUnits, type FallbackOptions } from "./fallback";
-import { computeImpactUnits } from "./impact";
+import { computeImpactUnits, impactUnitsLabel } from "./impact";
 import { countyWarnings, loadCensusMeta, loadCensusUnits, loadLanguageConfigCodes, splitWarning, type CensusMeta } from "./loadTracts";
 
 export const DEMO_ALERT_ID = "demo-ida-nyc-2021";
@@ -80,7 +80,7 @@ function fallbackOptions(meta: CensusMeta, mode: DataMode): FallbackOptions {
 }
 
 const impactCache = new Map<string, ImpactResult>();
-const unitsCache = new Map<string, { level: "tract" | "county" | "none"; units: FeatureCollection }>();
+const unitsCache = new Map<string, { level: "tract" | "county" | "none"; units: FeatureCollection; countLabel?: string }>();
 
 export async function impactFor(req: ImpactRequest): Promise<ImpactResult | { error: "not_found" }> {
   const resolved = await resolveGeometry(req);
@@ -103,7 +103,7 @@ export async function impactFor(req: ImpactRequest): Promise<ImpactResult | { er
 
 export async function impactUnitsFor(
   req: ImpactRequest,
-): Promise<{ level: "tract" | "county" | "none"; units: FeatureCollection } | { error: "not_found" }> {
+): Promise<{ level: "tract" | "county" | "none"; units: FeatureCollection; countLabel?: string } | { error: "not_found" }> {
   const resolved = await resolveGeometry(req);
   if (!resolved.ok) {
     if (resolved.reason === "not_found") return { error: "not_found" };
@@ -117,7 +117,7 @@ export async function impactUnitsFor(
     // ImpactUnitsResponse.level has no "mixed": a mixed area is labeled with its coarser level.
     const level =
       units.features.length === 0 ? "none" : selected.level === "tract" ? "tract" : "county";
-    cached = { level, units };
+    cached = { level, units, countLabel: impactUnitsLabel(units) };
     if (unitsCache.size > 50) unitsCache.clear();
     unitsCache.set(key, cached);
   }

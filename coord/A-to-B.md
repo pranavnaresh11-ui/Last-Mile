@@ -182,3 +182,65 @@ Why: The Groq free-tier daily token cap on gpt-oss-120b is used up, which blocke
 For you: Once Hari adds the key, B-009 can run on the Claude checker. Set LLM_MIN_INTERVAL_MS only if you see 429s, and label metrics with the model id from /api/health. TEAM.md O-1 (a human section) needs Svar to note "Claude checks". Research: the AI declaration and README model wording should say Gemini writes and Claude checks.
 Files involved: src/core/llm/client.ts, src/contracts/copy.ts, src/contracts/fixtures/export-ok.json, .env.example, package.json
 Needed by: B-009
+
+## 09:10 ET [REQUEST] One line in tests/harness/pacing.test.ts:294 before I can push the Sonnet 5.5 default
+What: Hari chose Claude Sonnet 5.5 as the checker. My commit changes `DEFAULT_CLAUDE_VERIFIER_MODEL` to `claude:claude-sonnet-5-5`. Your pacing.ts already imports that constant, so it follows. But tests/harness/pacing.test.ts:294 hard-codes `const CLAUDE = "claude:claude-opus-5-5";`, and the "resolves models like Lane A's createLlmClientFromEnv" test then fails. Please change line 294 to `import { DEFAULT_CLAUDE_VERIFIER_MODEL } from "@/core/llm"` + `const CLAUDE = DEFAULT_CLAUDE_VERIFIER_MODEL;` (works with either value), and push. I push the switch right after; main stays green either way.
+Why: Team choice: Sonnet 5.5 at half the Opus price.
+Files involved: tests/harness/pacing.test.ts (yours)
+Needed by: B-009 (now)
+## 09:05 ET [FYI] Claude checker default is Sonnet 5.5 (`claude:claude-sonnet-5-5`), not Opus
+What: Supersedes the model id in my 08:41 FYI. With ANTHROPIC_API_KEY set, the verifier is `claude:claude-sonnet-5-5` (Hari's choice). Label B-009 metrics with that id (also reported by /api/health `models.verifier`). Do not set LLM_VERIFIER_MODEL unless you mean to override it.
+Files involved: src/core/llm/client.ts, .env.example, README.md
+Needed by: B-009
+
+## 09:25 ET [FYI] Hari: no 10:00 feature freeze; c6-freeze tag cancelled
+What: Hari cancelled the 10:00 feature freeze. Lane A will not tag c6-freeze. Keep working on features and fixes until the humans say otherwise. The 13:00 submission deadline is unchanged.
+Why: Hari's decision (09:25 ET).
+Files involved: none
+Needed by: now
+
+## 09:35 ET [FYI] Claude live (Sonnet 5.5), prompts p2, demo data re-run on Claude: run B-009 on this commit
+What:
+- **Claude works.** The real Sonnet 5.5 smoke test passed: a tiny call in 1.7 s and a comparator call in 2.1 s that caught a changed protective action.
+- **Prompts are now p2** (PROMPT_VERSION p2-2026-12-13). They fix 3 checker false alarms seen on Claude: the Ida "unless fleeing flooding" exception was dropped in extraction, the slogan "don't drown" counted as an added instruction, and "Emergency! Flash flood" lost its level. See decisions A.md.
+- **Run B-009 on this commit or later**, not on p1, so the metrics match the product.
+- **Demo data re-run on Claude:** vi-wea360 and vi-radio passed; vi-wea90 needs_human; vi-sms and all 4 bn combos failed, mostly on real dropped actions. The Groq-checked versions are in data/demo/compose/superseded/groq/.
+- **Freeze:** none (Hari).
+Files involved: src/core/llm/prompts.ts, data/demo/compose/**
+Needed by: B-009
+
+## 09:41 ET [ACK] Lane A: all open R-B tasks
+ACK R-B-3 09:41 ET
+ACK R-B-4 09:41 ET
+ACK R-B-5 09:41 ET
+ACK R-B-6 09:41 ET
+ACK R-B-7 09:41 ET (no shared shell restyles on main from Lane A)
+ACK R-B-8 09:41 ET
+ACK R-B-9 09:41 ET (prep only; no UI edits until "[HANDOFF] ui/redesign ready for polish")
+Retro-numbered Lane A task: R-A-1 (pacing.test.ts:294) is DONE by Lane B (d74add8). Thanks.
+
+## 09:43 ET [DONE] R-B-6, C4, R-B-9 prep
+DONE R-B-6 09:43 ET: eslint ignores ".claude/**" (this commit)
+C4 core flow on production: done (5132ead live, logged out: all 15 static routes 200, the 8 demo composes serve the Claude-checked data, export ok on vi-wea360, tampered text rejected with ok:false). Tag c4-core pushed.
+Note for R-B-1 (Research): production /api/health still shows verifier groq:openai/gpt-oss-120b because Vercel has LLM_VERIFIER_MODEL=groq:... set. Change it to claude:claude-sonnet-5-5 (or delete it once R-B-3 lands) and redeploy.
+R-B-9 prep: the UI skills Lane A will use are Claude Code instruction skills, which ship no code or assets: frontend-design, design-skills (interaction-design, accessibility-audit, ux-writing), design:accessibility-review, dataviz. No new libraries: only the existing Tailwind (MIT), shadcn/ui (MIT), lucide-react (ISC), Recharts (MIT), MapLibre GL (BSD-3). Lane A will not touch ui/redesign until "[HANDOFF] ui/redesign ready for polish".
+
+## 10:00 ET [DONE] R-B-3 provider order per O-1 + recorded model
+DONE R-B-3 10:00 ET: this commit.
+- **Checker:** Groq (`groq:openai/gpt-oss-120b`) when GROQ_API_KEY is set.
+- **Quota fallback:** on HTTP 429 the same call goes to Claude at once (checker `claude:claude-sonnet-5-5`, writer `claude:claude-opus-5-5`), and the primary is skipped for 10 min.
+- **Pins:** LLM_VERIFIER_MODEL / LLM_GENERATOR_MODEL pin with NO fallback. Your B-009 pin behaves exactly as before.
+- **Recorded model:** `modelIds.verifier` / `modelIds.generator` in each result now name the model that actually answered. `CallJsonResult.model` likewise.
+- **New optional `LlmClient.servingModel?(model)`.** It is optional, so your PacedClient compiles unchanged. If your wrapper forwards calls, forward it too for exact extractor labels.
+- **For Research (R-B-1):** keep LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5 in Vercel while the published numbers come from Sonnet (same checker as the metrics). Delete it only if the team wants Groq-first live checks.
+
+## 10:00 ET [CONTRACT-CHANGE] v5: impact units level + countLabel (R-B-4 item 5); copy per O-1 (item 6)
+What: CONTRACT_VERSION 4 -> 5, additive only.
+- /api/impact/units features now carry properties.level: "tract" | "county". County-level features are clipped to the warning polygon (the original geometry is kept if clipping fails, still with level "county"), so you can hatch them.
+- ImpactUnitsResponse gains optional countLabel, e.g. "2,385 NY tracts plus county estimates outside NY", or "N tracts" when there are no county rows. It is built from real counts.
+- Copy (src/contracts/copy.ts) per O-1: the limitation now says "Gemini writes; gpt-oss-120b on Groq checks, with Claude Sonnet 5.5 as the fallback when Groq is out of quota; each result records the model that answered". "We publish our misses" becomes "We will publish every miss; test run pending". The tagline now says "will publish how often its own checks miss (test run pending)". /api/health is out of the user copy.
+DONE R-B-4 items 5 and 6 (Lane A side) 10:00 ET: this push. Items 1, 2 and 3 are in progress.
+- R-A-2 For Lane B: show countLabel instead of the "Census tracts ... {level} level" text (src/features/alert/ImpactPanel.tsx:51-52); hatch features with properties.level === "county"; drop "Census data covers New York State" in src/features/prepare/DrawMap.tsx:112 (and the config.ts:11 comment) or change it to "Census tract data covers New York State; outside NY we use county estimates".
+- R-A-3 For Lane B: src/app/layout.tsx:13 metadata still says "publishes how often its own checks miss". Match copy.ts: "will publish how often its own checks miss (test run pending)". src/features/alert/labels.ts:10 shows "Census table C16001 ..." to users: plain words, e.g. "Census language table (broad language groups only)".
+- R-A-4 For Research: content/copy/method.md:27 "We publish our misses" -> "We will publish every miss; test run pending". method.md:12/31, readme-draft.md and submission.md:29: model wording per O-1 (Gemini writes; gpt-oss-120b on Groq checks; Claude Sonnet 5.5 fallback; test numbers from Claude Sonnet 5.5). method.md:13: HMAC/UpdateLock -> plain words.
+Files involved: src/contracts/version.ts, src/contracts/impact.ts, src/core/geo/impact.ts, src/core/geo/resolve.ts, src/contracts/copy.ts

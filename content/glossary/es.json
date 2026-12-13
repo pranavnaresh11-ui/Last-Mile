@@ -1,0 +1,280 @@
+{
+  "code": "es",
+  "entries": [
+    {
+      "key": "flash_flood",
+      "category": "hazard",
+      "en": [
+        "flash flood",
+        "flash flooding"
+      ],
+      "target": "inundación repentina",
+      "variants": [
+        "inundacion repentina"
+      ],
+      "source": "FCC template: Flash Flood Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "flood",
+      "category": "hazard",
+      "en": [
+        "flood",
+        "flooding",
+        "flooded"
+      ],
+      "target": "inundaciones",
+      "variants": [
+        "inundarse",
+        "inundación"
+      ],
+      "source": "FCC template: Storm Surge Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "tornado",
+      "category": "hazard",
+      "en": [
+        "tornado"
+      ],
+      "target": "tornado",
+      "variants": [],
+      "source": "FCC template: Tornado Emergency (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "hurricane",
+      "category": "hazard",
+      "en": [
+        "hurricane"
+      ],
+      "target": "huracán",
+      "variants": [],
+      "source": "FCC template: Hurricane Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "storm_surge",
+      "category": "hazard",
+      "en": [
+        "storm surge"
+      ],
+      "target": "marejada ciclónica",
+      "variants": [],
+      "source": "FCC template: Storm Surge Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "thunderstorm",
+      "category": "hazard",
+      "en": [
+        "severe thunderstorm",
+        "thunderstorm"
+      ],
+      "target": "tormenta eléctrica",
+      "variants": [
+        "fuerte tormenta eléctrica"
+      ],
+      "source": "FCC template: Severe Thunderstorm Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "extreme_wind",
+      "category": "hazard",
+      "en": [
+        "extreme wind",
+        "destructive winds",
+        "life-threatening winds"
+      ],
+      "target": "vientos extremadamente fuertes",
+      "variants": [
+        "vientos destructivos",
+        "fuertes vientos"
+      ],
+      "source": "FCC template: Extreme Wind Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "tsunami",
+      "category": "hazard",
+      "en": [
+        "tsunami"
+      ],
+      "target": "tsunami",
+      "variants": [],
+      "source": "FCC template: Tsunami Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "move_higher_ground",
+      "category": "action",
+      "en": [
+        "move to higher ground",
+        "seek higher ground",
+        "move to high ground"
+      ],
+      "target": "diríjase a terrenos elevados",
+      "variants": [
+        "terrenos elevados"
+      ],
+      "source": "FCC template: Tsunami Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "do_not_travel",
+      "category": "action",
+      "en": [
+        "do not attempt to travel",
+        "do not travel"
+      ],
+      "target": "no intente movilizarse",
+      "variants": [
+        "no intente trasladarse",
+        "no se recomienda viajar"
+      ],
+      "source": "FCC template: Flash Flood Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "take_shelter",
+      "category": "action",
+      "en": [
+        "take shelter",
+        "take cover",
+        "move to the closest sturdy shelter"
+      ],
+      "target": "resguárdese",
+      "variants": [
+        "edificio más cercano y resistente"
+      ],
+      "source": "FCC template: Tornado Emergency (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "evacuate",
+      "category": "action",
+      "en": [
+        "evacuate",
+        "evacuation",
+        "evacuation order"
+      ],
+      "target": "evacuación",
+      "variants": [
+        "evacúe",
+        "evacuar",
+        "orden de evacuación",
+        "órdenes de evacuación"
+      ],
+      "source": "FCC template: Flash Flood Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "leave_area",
+      "category": "action",
+      "en": [
+        "leave areas",
+        "get away from",
+        "fleeing an area"
+      ],
+      "target": "abandone",
+      "variants": [
+        "huyendo",
+        "aléjese"
+      ],
+      "source": "FCC template: Fire Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "interior_room",
+      "category": "action",
+      "en": [
+        "interior room",
+        "basement",
+        "lowest floor"
+      ],
+      "target": "habitación interior",
+      "variants": [
+        "sótano",
+        "piso más bajo"
+      ],
+      "source": "FCC template: Extreme Wind Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "avoid",
+      "category": "action",
+      "en": [
+        "avoid",
+        "away from",
+        "keep away from"
+      ],
+      "target": "evitar",
+      "variants": [
+        "lejos de",
+        "alejado de",
+        "aléjese"
+      ],
+      "source": "FCC template: Storm Surge Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "higher_ground",
+      "category": "direction",
+      "en": [
+        "higher ground",
+        "high ground"
+      ],
+      "target": "terrenos elevados",
+      "variants": [],
+      "source": "FCC template: Tsunami Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "until",
+      "category": "time",
+      "en": [
+        "until"
+      ],
+      "target": "hasta",
+      "variants": [],
+      "source": "FCC template: Flash Flood Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "warning",
+      "category": "other",
+      "en": [
+        "warning"
+      ],
+      "target": "advertencia",
+      "variants": [
+        "alerta",
+        "emergencia"
+      ],
+      "source": "FCC template: Hurricane Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "emergency_services",
+      "category": "other",
+      "en": [
+        "emergency services"
+      ],
+      "target": "servicios de emergencia",
+      "variants": [],
+      "source": "FCC template: Storm Surge Warning (es)",
+      "status": "sourced"
+    },
+    {
+      "key": "emergency",
+      "category": "other",
+      "en": [
+        "emergency"
+      ],
+      "target": "emergencia",
+      "variants": [],
+      "source": "FCC template: Flash Flood Emergency (es)",
+      "status": "sourced"
+    }
+  ]
+}

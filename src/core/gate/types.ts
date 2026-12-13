@@ -1,5 +1,6 @@
 import type { AlertFacts, Format, Glossary, LanguageConfig, MustPreserve } from "@/contracts";
 import type { LlmClient } from "@/core/llm/client";
+import type { AreaCounties } from "./counties";
 
 export interface ContentBundle {
   language: LanguageConfig | null; // null if the language has no config yet
@@ -17,6 +18,8 @@ export interface GateInput {
     alertTypeKey: string | null;
     /** Model id that extracted `facts` (recorded as modelIds.extractor). */
     factsModelId?: string | null;
+    /** The alert's own county list (areaDesc) for the "Places kept" county rule; absent = place names only. */
+    area?: AreaCounties | null;
   };
   alertId: string | null;
   alertVersion: string | null;

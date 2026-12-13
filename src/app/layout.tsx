@@ -10,7 +10,7 @@ const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono"
 export const metadata: Metadata = {
   title: { default: "Last Mile", template: "%s · Last Mile" },
   description:
-    "Checks that the life-saving instruction survives translation, inside phone-alert limits, and publishes how often its own checks miss.",
+    "Checks that the life-saving instruction survives translation, inside phone-alert limits, and will publish how often its own checks miss (test run pending).",
 };
 
 export const viewport: Viewport = { themeColor: "#09090b", colorScheme: "dark" };

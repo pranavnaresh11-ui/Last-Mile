@@ -250,3 +250,64 @@ The impact snapshot is in `data/demo/impact.json` (level county, A-014 mixed war
 - **Cost estimate:** about 1,500 checker calls for B-009 plus the demo: ~$60 on Opus 5.5 ($4/$20 per M tokens), ~$30 on Sonnet 5.5.
 - The limitation copy now names Claude as the checker, with the Groq fallback, and points to `/api/health` for the live model ids.
 - **Not yet measured:** live latency and extraction quality on Claude. These need the key in the local env file; a smoke test and a paced precompute re-run follow.
+
+## Claude checker model: Sonnet 5.5, 2026-12-13 09:05 ET
+
+Hari chose `claude:claude-sonnet-5-5` as the default checker ($2/$10 per M tokens, about half the Opus 5.5 price; ~$30 for B-009 plus the demo). The request shape is unchanged and valid for Sonnet 5.5: no sampling params, no `thinking` field, `output_config` effort and json_schema, refusal fallback on. `LLM_VERIFIER_MODEL=claude:claude-opus-5-5` switches back to Opus.
+
+## Claude smoke test, prompts p2, demo re-run on Claude, 2026-12-13 09:35 ET
+
+**Smoke test (Sonnet 5.5):** a tiny call returned valid JSON in 1.7 s. A comparator call took 2.1 s: it flagged a changed protective action (match false) and matched the location (match true).
+
+**First Claude re-run, prompts p1:** all 8 demo combos failed. Reading the reasons showed 3 false-alarm patterns caused by our source extraction rather than by the translations:
+1. The Ida text says "Do not attempt to travel unless you are fleeing an area subject to flooding or under an evacuation order." p1 extraction dropped the exception (`{travel, null, true}`), so a translation that kept the exception was flagged as an added instruction.
+2. The back-translation of the slogan "Turn around, don't drown" produced a `drown` action, which was flagged as added.
+3. In "Emergency! Flash flood ...", the hazard was extracted as "flash flood", so the emergency level looked lost.
+
+**Fix (PROMPT_VERSION p2-2026-12-13; the cache key changes, so old cached answers are not reused):**
+- Extraction keeps exceptions and conditions in the action object.
+- "Drown" is never an action.
+- The hazard includes the alert level whenever the text states it.
+- The comparator does not count an exception SOURCE also states, or a warning that only restates the danger, as an added instruction.
+
+None of these loosen the protective-action, direction, location or negation rules.
+
+**Second re-run, p2 (Gemini 3.5 flash-lite writes, Claude Sonnet 5.5 checks), now served:**
+
+| Combo | Result |
+| --- | --- |
+| vi-wea360 | passed_automated |
+| vi-radio | passed_automated |
+| vi-wea90 | needs_human |
+| vi-sms | failed (char_limit, glossary) |
+| bn-wea360 | failed (fact_protective_action) |
+| bn-wea90 | failed (fact_protective_action) |
+| bn-sms | failed (fact_protective_action) |
+| bn-radio | failed (fact_protective_action) |
+
+The bn failures are mostly real: "turn around" dropped, "do not drive into flood water" reduced to "do not drive", and an exception garbled into "no instruction". One is strict: "or under an evacuation order" dropped. The Groq-checked p1 results are kept in `data/demo/compose/superseded/groq/`.
+
+## R-B-3: TEAM.md O-1 provider order and quota fallback, 2026-12-13 10:00 ET
+
+O-1 (human decision): Gemini writes, Groq checks, and Claude is the fallback when a primary runs out. This replaces my 08:40 "Claude wins over Groq" default.
+
+**Model choice:**
+- **Checker:** `groq:openai/gpt-oss-120b` when GROQ_API_KEY is set, else `claude:claude-sonnet-5-5` when ANTHROPIC_API_KEY is set, else Gemini.
+- **Writer:** GEMINI_MODEL or the default.
+
+**Fallback (only with ANTHROPIC_API_KEY, only for unpinned models):**
+- A call that gets HTTP 429 from its primary goes straight to Claude. There is no wait and no second primary try, because Groq's daily-cap retry-after is 105 s.
+- The checker falls back to Sonnet 5.5. The writer falls back to Opus 5.5, so writer and checker never share a model.
+- The primary is then skipped for 10 minutes (`fallbackHoldMs`).
+- Other errors (400, timeout, invalid output) do not fall back.
+
+**Pins:**
+- LLM_VERIFIER_MODEL / LLM_GENERATOR_MODEL pin one model with no fallback. B-009 pins `claude:claude-sonnet-5-5`, so its published miss rate comes from a single model; that behaviour is unchanged.
+
+**Recording the model that answered:**
+- `CallJsonResult.model` is now the model that answered.
+- The gate records it in `modelIds.verifier` (from the back-translation and comparator results) and `modelIds.generator` (from the composer result).
+- The extractor id uses the model currently serving the verifier.
+- `/api/health` still shows the configured primaries.
+
+**Production note:** Vercel currently pins `LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5`, which matches the B-009 numbers. Removing that pin gives the O-1 default: Groq first, Claude on quota-out.

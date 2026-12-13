@@ -7,6 +7,7 @@ import { BudgetExceededError, DAILY_CAP_REASON } from "@/core/llm/budget";
 import { composeDraft } from "@/core/llm/calls";
 import { glossaryLine, type ComposerPromptInput } from "@/core/llm/prompts";
 import type { ComposerOutput } from "@/core/llm/schemas";
+import type { AreaCounties } from "./counties";
 import { NO_FACTS_REASON, NO_KEY_REASON, extractSourceFacts, logModelFailure, modelFailedReason, skipAll } from "./model";
 import { FORMAT_LABELS, runRuleChecks, sourceLocations } from "./rules";
 import { type GateCore, runGate } from "./run";
@@ -27,6 +28,8 @@ export interface ComposeInput {
   format: Format;
   /** Pre-extracted source facts (e.g. cached by the route); extracted here when absent. */
   sourceFacts?: AlertFacts | null;
+  /** The alert's county list, for the "Places kept" county rule. */
+  area?: AreaCounties | null;
 }
 
 export interface ComposeAttemptCore {
@@ -132,7 +135,7 @@ function gateInput(input: ComposeInput, text: string, facts: AlertFacts | null, 
     candidateText: text,
     languageCode: input.languageCode,
     format: input.format,
-    source: { text: input.composeSource, facts, alertTypeKey: input.alertTypeKey, factsModelId: extractor },
+    source: { text: input.composeSource, facts, alertTypeKey: input.alertTypeKey, factsModelId: extractor, area: input.area ?? null },
     alertId: input.alertId,
     alertVersion: input.alertVersion,
     runModelChecks: true,
@@ -181,8 +184,11 @@ export async function composeLoop(input: ComposeInput, deps: GateDeps): Promise<
   for (let n = 1; n <= MAX_COMPOSE_ATTEMPTS; n++) {
     const prev = attempts.at(-1);
     let out: ComposerOutput;
+    let generatorUsed = llm.generatorModel;
     try {
-      out = (await composeDraft(llm, prompt, input.composeSource, facts, prev ? { reasons: feedback, previousText: prev.candidateText } : undefined, { clientKey: deps.clientKey ?? null })).value;
+      const r = await composeDraft(llm, prompt, input.composeSource, facts, prev ? { reasons: feedback, previousText: prev.candidateText } : undefined, { clientKey: deps.clientKey ?? null });
+      out = r.value;
+      generatorUsed = r.model;
     } catch (err) {
       if (err instanceof BudgetExceededError && err.code === "rate_limited") throw err;
       logModelFailure("compose_message", err);
@@ -191,7 +197,7 @@ export async function composeLoop(input: ComposeInput, deps: GateDeps): Promise<
       return done(noDraftGate(input, facts, why, deps), [], null, `No draft: ${why}`, "needs_human");
     }
     last = out;
-    const gate = await runGate(gateInput(input, out.text, facts, llm.generatorModel, llm.verifierModel), deps);
+    const gate = await runGate(gateInput(input, out.text, facts, generatorUsed, (llm.servingModel?.(llm.verifierModel) ?? llm.verifierModel)), deps);
     attempts.push({ attempt: n, candidateText: out.text, gate, feedbackGiven: feedback });
     if (out.cannot_fit) {
       return done(gate, attempts, out, out.reason?.trim() || "The protective action and its hazard do not both fit in this format.", "needs_human");

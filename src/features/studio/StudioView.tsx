@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import { COPY, type Format, type Glossary, type LanguageConfig, type Translator } from "@/contracts";
+import { COPY, type Format, type Glossary, type LanguageConfig, type Translator, type VerificationRecord } from "@/contracts";
 import { countText, getFormatLimit } from "@/core/limits";
 import { ErrorState } from "@/components/common/ErrorState";
 import { LimitationNote } from "@/components/common/LimitationNote";
@@ -14,6 +14,13 @@ import { useAlert, useCompose, useImpact, useLanguages, useVerify } from "@/hook
 import { usePageCrumb } from "@/hooks/usePageCrumb";
 import { DEMO_INCIDENT_ID, routes } from "@/lib/routes";
 import { useDataModeStore } from "@/stores/dataMode";
+import {
+  formatSummaryLabel,
+  formatTally,
+  labelForGateStatus,
+  toneForGateStatus,
+  useTimelineStore,
+} from "@/stores/timeline";
 import type { FccTemplate } from "@/core/fcc/fill";
 import type { SupportBadge } from "@/core/metrics";
 import { Concordance } from "./Concordance";
@@ -22,6 +29,9 @@ import { badgeFor, SupportBadgeText } from "@/features/support/SupportBadgeText"
 import { cn } from "cn";
 import { VerificationCenter } from "@/features/verification/VerificationCenter";
 import { ExportPanel } from "@/features/export/ExportPanel";
+import { MemoryPanel } from "@/features/memory/MemoryPanel";
+import { ReviewPanel } from "@/features/review/ReviewPanel";
+import { StudioHandoff } from "@/features/readback/StudioHandoff";
 import { BudgetBar } from "./BudgetBar";
 import { PhonePreview } from "./PhonePreview";
 import { canCompose, canExport, EMPTY_STUDIO, FORMAT_TABS, NOT_PRECOMPUTED_NOTE, isEdited, isPlaceholderGate, passedWithoutToken, pillStatus, shortHash, studioReducer } from "./logic";
@@ -56,6 +66,7 @@ export function StudioView({
   const verify = useVerify();
   const [state, dispatch] = useReducer(studioReducer, EMPTY_STUDIO);
   const [translator, setTranslator] = useState<Translator>("llm");
+  const [exportRecord, setExportRecord] = useState<VerificationRecord | null>(null);
 
   usePageCrumb(alert ? (alert.id === DEMO_INCIDENT_ID ? "Hurricane Ida replay" : alert.event) : null);
 
@@ -84,13 +95,20 @@ export function StudioView({
   const exportable = canExport(state, format);
   const placeholder = state.gate !== null && isPlaceholderGate(state.gate);
 
-  const setQuery = (next: { lang?: string; format?: Format }) => {
-    const p = new URLSearchParams({ lang: next.lang ?? language?.code ?? "", format: next.format ?? format, mode });
-    router.replace(`${routes.translate(id)}?${p.toString()}`, { scroll: false });
-  };
-
   // The draft target a server answer must still match when it arrives (the user may switch tabs meanwhile).
   const target = `${language?.code ?? ""}|${format}`;
+  // Language / format changes go through the URL, which updates a moment later. Until it has, a compose or
+  // check would run for the old target and its answer would be dropped on arrival, so both stay disabled.
+  const [switchingTo, setSwitchingTo] = useState<string | null>(null);
+  const switching = switchingTo !== null && switchingTo !== target;
+
+  const setQuery = (next: { lang?: string; format?: Format }) => {
+    const lang = next.lang ?? language?.code ?? "";
+    const fmt = next.format ?? format;
+    setSwitchingTo(`${lang}|${fmt}`);
+    const p = new URLSearchParams({ lang, format: fmt, mode });
+    router.replace(`${routes.translate(id)}?${p.toString()}`, { scroll: false });
+  };
   const targetRef = useRef(target);
 
   // A new language or format starts a fresh draft: the old result and its token are for different text rules.
@@ -105,21 +123,68 @@ export function StudioView({
 
   const generate = () => {
     if (!language || !alert) return;
+    const alertId = alert.id;
     compose.mutate(
-      { alertId: alert.id, mode, languageCode: language.code, format, translator: effectiveTranslator },
+      { alertId, mode, languageCode: language.code, format, translator: effectiveTranslator },
       { onSuccess: (result) => {
         if (targetRef.current === `${result.final.languageCode}|${result.final.format}`) dispatch({ type: "composed", result });
+        if (!isPlaceholderGate(result.final)) {
+          const rec = useTimelineStore.getState().record;
+          const tag = formatSummaryLabel(result.final.languageCode, result.final.format);
+          if (result.attempts.length > 0) {
+            for (const att of result.attempts) {
+              rec({
+                alertId,
+                kind: "compose",
+                tone: toneForGateStatus(att.gate.status),
+                title: `Compose attempt ${att.attempt} (${tag}): ${labelForGateStatus(att.gate.status)}`,
+                detail: `${result.translator === "fcc_template" ? "FCC template" : "AI draft"}${att.gate.precomputed ? " (precomputed)" : ""} · ${formatTally(att.gate.checks)}`,
+              });
+            }
+          } else {
+            rec({
+              alertId,
+              kind: "compose",
+              tone: toneForGateStatus(result.final.status),
+              title: `Compose (${tag}): ${labelForGateStatus(result.final.status)}`,
+              detail: result.note ?? formatTally(result.final.checks),
+            });
+          }
+        }
       } },
     );
   };
   const check = () => {
     if (!language || !alert || !state.text.trim()) return;
+    const alertId = alert.id;
     verify.mutate(
-      { alertId: alert.id, sourceText: null, mode, languageCode: language.code, format, candidateText: state.text, runModelChecks: true },
+      { alertId, sourceText: null, mode, languageCode: language.code, format, candidateText: state.text, runModelChecks: true },
       { onSuccess: (result) => {
         if (targetRef.current === `${result.languageCode}|${result.format}`) dispatch({ type: "verified", result });
+        if (!isPlaceholderGate(result)) {
+          const tag = formatSummaryLabel(result.languageCode, result.format);
+          useTimelineStore.getState().record({
+            alertId,
+            kind: "verify",
+            tone: toneForGateStatus(result.status),
+            title: `Check (${tag}): ${labelForGateStatus(result.status)}`,
+            detail: formatTally(result.checks),
+          });
+        }
       } },
     );
+  };
+  const handleEdit = (nextText: string) => {
+    if (exportable && alert && language && nextText !== state.text) {
+      useTimelineStore.getState().record({
+        alertId: alert.id,
+        kind: "edit_closed_export",
+        tone: "warn",
+        title: `Draft edited — export closed (${formatSummaryLabel(language.code, format)})`,
+        detail: "Editing a checked draft clears its server verification token until checked again.",
+      });
+    }
+    dispatch({ type: "edit", text: nextText });
   };
 
   const back = (
@@ -149,7 +214,7 @@ export function StudioView({
   }
 
   const badge = badgeFor(support, language.code);
-  const busy = compose.isPending || verify.isPending;
+  const busy = compose.isPending || verify.isPending || switching;
 
   return (
     <div className="space-y-6">
@@ -235,13 +300,9 @@ export function StudioView({
             {compose.isPending ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}
             {mode === "demo" ? "Load precomputed draft and checks" : "Generate and check"}
           </button>
-        ) : tab.serverReady ? (
+        ) : (
           <p data-testid="not-precomputed" className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
             {NOT_PRECOMPUTED_NOTE}
-          </p>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            Server checks for this format are planned. You can still paste or type text below to see the length budget and the phone cut-off.
           </p>
         )}
         {compose.isError ? <ErrorState error={compose.error} title="The draft could not be prepared" /> : null}
@@ -260,12 +321,12 @@ export function StudioView({
           </div>
           <textarea
             value={state.text}
-            onChange={(e) => dispatch({ type: "edit", text: e.target.value })}
+            onChange={(e) => handleEdit(e.target.value)}
             lang={language.code}
             rows={7}
             aria-labelledby="cand-h"
             aria-describedby="cand-help"
-            placeholder={tab.serverReady ? "Generate a draft, or type or paste one to check." : "Type or paste text to measure it."}
+            placeholder="Generate a draft, or type or paste one to check."
             className="w-full rounded-md border border-border bg-background p-3 text-base leading-relaxed"
           />
           <p id="cand-help" className="text-xs text-muted-foreground">
@@ -296,7 +357,9 @@ export function StudioView({
             <LimitationNote>Precomputed result (demo mode).</LimitationNote>
           ) : null}
           {!placeholder && state.compose?.trimReport ? (
-            <p className="text-sm">
+            <p className="text-sm" data-testid="trim-report">
+              {/* The writer model's own claim about its draft. The checks decide; this can disagree with them. */}
+              <span className="block text-xs text-muted-foreground">The writer model&apos;s own summary (not a check):</span>
               <span className="font-medium">Kept:</span> {state.compose.trimReport.kept.join(", ").replaceAll("_", " ") || "nothing"}.{" "}
               <span className="font-medium">Dropped:</span> {state.compose.trimReport.dropped.join(", ").replaceAll("_", " ") || "nothing"}.
               <span className="block text-xs text-muted-foreground">{state.compose.trimReport.note}</span>
@@ -319,6 +382,15 @@ export function StudioView({
         <h2 id="orig-h" className="text-base font-semibold">Original English</h2>
         <p className="text-sm whitespace-pre-wrap">{alert.sourceText.composeSource}</p>
       </section>
+
+      <MemoryPanel
+        state={state}
+        sourceText={alert.sourceText.composeSource}
+        languageCode={language.code}
+        languageName={language.name}
+        format={format}
+        onUse={(text) => handleEdit(text)}
+      />
 
       <Concordance
         templates={fccTemplates}
@@ -343,6 +415,8 @@ export function StudioView({
         format={format}
       />
 
+      {state.gate && !edited && !placeholder ? <StudioHandoff gate={state.gate} /> : null}
+
       {exportable && state.gate?.token ? (
         <ExportPanel
           alertId={alert.id}
@@ -351,6 +425,7 @@ export function StudioView({
           candidateText={state.text}
           token={state.gate.token}
           demo={mode === "demo"}
+          onRecord={setExportRecord}
         />
       ) : (
         <section aria-labelledby="export-h" className="rounded-lg border border-border bg-card p-4">
@@ -365,6 +440,8 @@ export function StudioView({
           ) : null}
         </section>
       )}
+
+      <ReviewPanel state={state} alertId={alert.id} languageCode={language.code} format={format} exportRecord={exportRecord} />
     </div>
   );
 }

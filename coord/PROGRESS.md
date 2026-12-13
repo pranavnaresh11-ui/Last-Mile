@@ -20,13 +20,13 @@
 <!-- LANE-A-START: Only Lane A (Hari) edits between LANE-A-START and LANE-A-END. -->
 ## Lane A (Engine — Hari)
 
-- **Checkpoints (Lane A only):** `c0-scaffold` done | `c1-stubs` done (deploy waits on H-1) | `c2-data` done 01:08 (local) | `c3-gate` done 02:21 | `c4-core` pending | `c6-freeze` pending
-- **Current task:** A-013 hardening + production deploy (needs H-1 Vercel)
+- **Checkpoints (Lane A only):** `c0-scaffold` done | `c1-stubs` done (deploy waits on H-1) | `c2-data` done 01:08 (local) | `c3-gate` done 02:21 | `c4-core` done 09:42 | `c6-freeze` cancelled (Hari 09:25: no freeze)
+- **Current task:** A-013 production deploy (needs Vercel env vars + redeploy), A-018 fixes
 - **Done:** A-000, A-001 (Pranav pre-split), A-002, A-004 + A-005 (re-verified), A-006, A-007, A-008 (01:50), A-009 (01:59), install fix (02:12), A-010 (02:21 gate live), A-017 (02:21 FCC translator), A-011 (02:59 export + UpdateLock), A-014 (03:05 county fallback + gap summary; flag flip waits on Lane B test pin), Groq verifier (03:21, C-B-10, contract v4), A-018 coverage warning wording (03:38), A-016 (04:17 channel formats), A-015 (04:17 households), A-012 (04:17 precompute: bn 360+radio pass, 6 honest fails)
-- **Next:** Claude checker live smoke + precompute re-run (needs ANTHROPIC_API_KEY in .env.local), A-013 -> c4-core, flip countyFallback after Lane B pins its test, A-018 fixes
-- **Blockers:** ANTHROPIC_API_KEY not yet in .env.local / Vercel (Claude checker coded, tested with fakes; Groq 120b daily cap still hit). H-1 Vercel: Deployment Protection off + prod env vars (GEMINI_API_KEY, ANTHROPIC_API_KEY, GROQ_API_KEY, VERIFY_SIGNING_SECRET, NWS_USER_AGENT) blocks A-013 deploy and c4-core.
-- **Notes:** Generator gemini-3.5-flash-lite (Gemini). Verifier claude:claude-opus-5-5 when ANTHROPIC_API_KEY is set, else groq:openai/gpt-oss-120b (medium) when GROQ_API_KEY is set; decisions A-009 follow-up 2.
-- **Last updated:** 2026-12-13 08:41 ET
+- **Next:** verify production after redeploy -> C4; A-018 judge-test fixes; flip countyFallback after Lane B pins its test
+- **Blockers:** Vercel Production env vars + redeploy (VERIFY_SIGNING_SECRET, NWS_USER_AGENT, GEMINI_API_KEY, ANTHROPIC_API_KEY) for C4.
+- **Notes:** Claude Sonnet 5.5 checker live (09:35 smoke ok). Prompts p2. Demo data re-run on Claude: vi-wea360 + vi-radio pass, 6 honest non-passes. No freeze (Hari).
+- **Last updated:** 2026-12-13 09:42 ET
 <!-- LANE-A-END -->
 
 ---
@@ -48,14 +48,33 @@
 <!-- RESEARCH-START: Only Research (Pranav) edits between RESEARCH-START and RESEARCH-END. Plain markdown, commit to main. -->
 ## Research (Content — Pranav / `pranavnaresh11-ui`)
 
-- **Current task:** Waiting on Pranav Vercel Production env vars + redeploy (`08:45`/`08:50` relays); R-008/R-009 ready for B-009 metrics
-- **Done:** R-001..R-007 (all URLs HTTP 200; vi 24 sourced, bn 14 sourced + 5 needsReview); 02:40/03:45/03:50/08:50 relays; Vercel public HTTP 200
-- **Next:** Verify non-null compose token after Pranav sets env vars + redeploys; R-010 judge test after C4; R-008 recording; R-009 final metrics
-- **Blockers:** Vercel Production env vars missing (VERIFY_SIGNING_SECRET breaks Export: bn wea360 hasToken=false; needs Pranav); C-B-11/12 waits on API keys for B-009
-- **Supervisor last full check:** 08:54 ET (yellow)
-- **Notes:** checker pid 38908, keepawake pid 32928, last audited 2082ffa, vercel=success, public=200 (https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app; `/api/health` stubs:false, models null; `/api/compose` bn wea360 demo hasToken=false).
-  DONE 08:59 ET, Pranav's agent: C-B-12 / 09:15 relay + TEAM.md O-1 (Svar final) AI wording synced across content/{submission,copy/{method,readme-draft}}.md ("Gemini writes; gpt-oss-120b on Groq checks; Anthropic's Claude takes over if a quota runs out")
-  For Lane A / Lane B (B-016), 08:57 ET, from Research's agent: 4 minor stale lines in README.md (not touched by Research) — (1) L34 lists "second-vendor back-translator" under Planned (now live; /planned says "Second back-translator"); (2) L120 still cites removed "NYC Emergency Management Bengali guides, BMD/DDM" (actual verified sources: FCC vi templates, Ready.gov vi, Unicode CLDR, en/bn Wiktionary, bn/en Wikipedia); (3) L118 says 270 FCC templates without noting 269 usable (no Spanish Tornado Warning text); (4) L128 says "once C3 is complete" (C3 done; waiting on B-009 live run).
-  NEEDS Pranav 08:59 ET: add Vercel Production env vars (REQUIRED: VERIFY_SIGNING_SECRET via openssl/PS RNG, NWS_USER_AGENT; keep GROQ_API_KEY + add GEMINI_API_KEY & ANTHROPIC_API_KEY from Hari/Svar by DM) and Redeploy so Export token works (fixes 12 prod e2e fails)
-- **Last updated:** 2026-12-13 08:59 ET
+- **Current task:** R-B-19 (NEEDS Pranav: Vercel Pro trial + Ignored Build Step + Redeploy) + R-B-17 & R-B-18 (6 UI screens: overview, design-studio, incident-command, analytics, prepare, org-settings)
+- **Done:** R-001..R-007 (8 languages: bn, vi, es, fr, ht, ru, ko, ar; 0 contentWarnings); R-B-1 (Vercel verified); R-B-2 (all 9 Planned items merged); R-B-7; R-B-8; R-B-11; R-B-12 (docs/design/ui-copy.md)
+- **Next:** verify R-B-19 after Pranav's clicks; finish & push 6 UI branches (overview -> design-studio -> incident-command -> analytics [real B-009] -> prepare -> org-settings); R-009 submission metrics; R-B-14 polish; R-008 video
+- **Blockers:** R-B-19 Vercel 24h deploy rate limit (needs Pranav to activate Pro trial + Ignored Build Step; batching coord commits and holding extra branch pushes until resolved)
+- **Supervisor last full check:** 10:09 ET (yellow — Vercel deploy rate limit R-B-19)
+- **Notes:** checker pid 40016 (ACK tracker live), keepawake pid 32928, vercel=rate-limited since f63aea5 (live prod still serving last good deploy; B-009 9ded61f pending redeploy).
+  ACK R-B-1 09:41 ET
+  DONE R-B-1 09:48 ET: verified logged-out on https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app — /api/health modelChecksAvailable=true, generator=gemini-3.5-flash-lite, verifier=claude:claude-sonnet-5-5, stubs=false; /api/compose (vi wea360 demo) passed_automated with token; /api/export ok=true with body & record.
+  ACK R-B-2 09:41 ET
+  DONE R-B-2 09:41 ET: all 9 Planned items integrated on main (9679f55, a695845, 798f099, eecec51; 8 remote planned/* branches deleted; tsc=0, eslint=0, 683/683 unit tests pass excl. Windows CRLF worker check, next build=0, 25/25 SSR+API routes 200)
+  ACK R-B-7 09:41 ET
+  DONE R-B-7 09:41 ET: UI redesign FYI acknowledged; no restyles of shared shell files on main
+  ACK R-B-8 09:41 ET
+  DONE R-B-8 09:41 ET: ACK/DONE tracker live in checker.ps1 (pid 40016) + 10-min Standing Order cron + state/last_read_coord
+  ACK R-B-11 09:44 ET
+  DONE R-B-11 09:44 ET: content/submission.md updated for flipped demo story (4c488e6)
+  ACK R-B-12 09:50 ET
+  DONE R-B-12 09:50 ET: wrote docs/design/ui-copy.md (Overview 3-step story, Analytics/Honesty + single limitations list + For engineers appendix + linked sources, 22 Why-blocked callouts, all raw enum labels, 9-screen empty/loading/error states, badge legend; zero forbidden wording or internal names in UI copy)
+  ACK R-B-14 09:50 ET (queued; waiting on Lane B "[HANDOFF] ui/redesign ready for polish")
+  ACK R-B-15 09:57 ET (R-010 scoped to gate/data/content/Planned-routes; visual QA deferred to R-B-14 on ui/redesign; holding checker-wording flip until Svar/Hari decide)
+  ACK R-B-17 10:04 ET (overview built & tested locally at 6f61cd9; holding branch push until R-B-19 Vercel limit / vercel.json is resolved)
+  ACK R-B-18 10:09 ET (taking incident-command, design-studio, analytics in addition to R-B-17; priority order: overview -> design-studio -> incident-command -> analytics [with real B-009 data] -> prepare -> org-settings; building locally until R-B-19 cleared)
+  ACK R-B-19 10:09 ET
+  NEEDS Pranav 10:09 ET: R-B-19 Vercel Pro trial + Ignored Build Step + disable non-main preview deploys + Redeploy latest main (exact 4 steps sent in chat).
+  FYI For Lane B (R-B-19): YES — Research agrees Lane B (or Lane A) may commit vercel.json {"git":{"deploymentEnabled":{"main":true,"*":false}}} right away to stop preview branches from burning Vercel quota.
+  - R-R-1 For Lane A: FYI — merged Planned routes /api/impact/depth (scripts/census/age-disability.ts, data/census/age-disability-ny.json), /api/alerts/overlaps, /api/alerts/[id]/overlaps; SourceGuard & 2nd back-translator UI panels ready for optional server wiring; zh held out until text.ts supports spaceless Han.
+  - R-R-2 For Lane B: FYI — Planned handoff complete; shared files updated: TopBar, ExportPanel, StudioView, AlertView, AlertMap, AlertCard, AlertsView, VerificationCenter, CheckView, PrepareView, planned.ts, overview.test.ts, pages.spec.ts. Please run full Playwright E2E on Mac (Chromium missing on Windows).
+  - R-R-3 For Lane B: FYI — Pranav requested Last Mile brand logo integrated; added public/logo.svg, public/logo-wordmark.svg, public/brand/last-mile-icon.jpg, src/app/icon.svg (favicon), minimal <img> mark in TopBar & OverviewView, and trimmed /planned to only the 5 genuinely unbuilt items (+ "Completed and live" links). Feel free to use /logo.svg in the ui/redesign sidebar/header.
+- **Last updated:** 2026-12-13 10:09 ET
 <!-- RESEARCH-END -->

@@ -1,0 +1,289 @@
+{
+  "code": "ar",
+  "entries": [
+    {
+      "key": "flash_flood",
+      "category": "hazard",
+      "en": [
+        "flash flood",
+        "flash flooding"
+      ],
+      "target": "الفيضانات المفاجئة",
+      "variants": [
+        "فيضانات مفاجئة"
+      ],
+      "source": "FCC template: Flash Flood Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "flood",
+      "category": "hazard",
+      "en": [
+        "flood",
+        "flooding",
+        "flooded"
+      ],
+      "target": "الفيضانات",
+      "variants": [
+        "فيضانات"
+      ],
+      "source": "FCC template: Flash Flood Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "tornado",
+      "category": "hazard",
+      "en": [
+        "tornado",
+        "hurricane"
+      ],
+      "target": "الإعصار",
+      "variants": [
+        "إعصار"
+      ],
+      "source": "FCC templates: Tornado Warning (ar), Hurricane Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "storm_surge",
+      "category": "hazard",
+      "en": [
+        "storm surge"
+      ],
+      "target": "عرام العواصف",
+      "variants": [],
+      "source": "FCC template: Storm Surge Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "thunderstorm",
+      "category": "hazard",
+      "en": [
+        "severe thunderstorm",
+        "thunderstorm"
+      ],
+      "target": "عاصفة رعدية شديدة",
+      "variants": [
+        "عاصفة رعدية"
+      ],
+      "source": "FCC template: Severe Thunderstorm Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "extreme_wind",
+      "category": "hazard",
+      "en": [
+        "extreme wind",
+        "destructive winds",
+        "life-threatening winds"
+      ],
+      "target": "الرياح الشديدة",
+      "variants": [
+        "رياح مدمرة",
+        "الرياح التي تهدد الحياة"
+      ],
+      "source": "FCC template: Extreme Wind Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "tsunami",
+      "category": "hazard",
+      "en": [
+        "tsunami"
+      ],
+      "target": "تسونامي",
+      "variants": [],
+      "source": "FCC template: Tsunami Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "move_higher_ground",
+      "category": "action",
+      "en": [
+        "move to higher ground",
+        "seek higher ground",
+        "move to high ground"
+      ],
+      "target": "أرض مرتفعة",
+      "variants": [
+        "انتقل الآن إلى أرض مرتفعة"
+      ],
+      "source": "FCC template: Tsunami Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "do_not_travel",
+      "category": "action",
+      "en": [
+        "do not attempt to travel",
+        "do not travel"
+      ],
+      "target": "لا تحاول السفر",
+      "variants": [
+        "لا ينصح بالسفر"
+      ],
+      "source": "FCC template: Flash Flood Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "take_shelter",
+      "category": "action",
+      "en": [
+        "take shelter",
+        "take cover",
+        "move to the closest sturdy shelter"
+      ],
+      "target": "احتمِ",
+      "variants": [
+        "اتخذ مأوى",
+        "مأوى قوي",
+        "اختبئ"
+      ],
+      "source": "FCC template: Tornado Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "evacuate",
+      "category": "action",
+      "en": [
+        "evacuate",
+        "evacuation",
+        "evacuation order"
+      ],
+      "target": "الإخلاء",
+      "variants": [
+        "بإخلاء",
+        "أمر إخلاء",
+        "أوامر الإخلاء"
+      ],
+      "source": "FCC template: Flash Flood Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "leave_area",
+      "category": "action",
+      "en": [
+        "leave areas",
+        "get away from",
+        "fleeing an area"
+      ],
+      "target": "غادر",
+      "variants": [
+        "ابتعد عن",
+        "تفر من"
+      ],
+      "source": "FCC template: Fire Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "interior_room",
+      "category": "action",
+      "en": [
+        "interior room",
+        "basement",
+        "lowest floor"
+      ],
+      "target": "غرفة داخلية",
+      "variants": [
+        "قبو",
+        "الطابق السفلي"
+      ],
+      "source": "FCC template: Tornado Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "avoid",
+      "category": "action",
+      "en": [
+        "avoid",
+        "away from",
+        "keep away from"
+      ],
+      "target": "بعيدًا عن",
+      "variants": [
+        "ابتعد عن",
+        "لتجنب",
+        "تجنب"
+      ],
+      "source": "FCC template: Extreme Wind Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "higher_ground",
+      "category": "direction",
+      "en": [
+        "higher ground",
+        "high ground"
+      ],
+      "target": "أرض مرتفعة",
+      "variants": [],
+      "source": "FCC template: Tsunami Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "until",
+      "category": "time",
+      "en": [
+        "until"
+      ],
+      "target": "حتى",
+      "variants": [],
+      "source": "FCC template: Flash Flood Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "in_effect",
+      "category": "time",
+      "en": [
+        "in effect",
+        "expires"
+      ],
+      "target": "يسري",
+      "variants": [
+        "تسري"
+      ],
+      "source": "FCC template: Flash Flood Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "warning",
+      "category": "other",
+      "en": [
+        "warning"
+      ],
+      "target": "التحذير",
+      "variants": [
+        "تحذير",
+        "تنبيه",
+        "الإنذار"
+      ],
+      "source": "FCC template: Flash Flood Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "emergency_services",
+      "category": "other",
+      "en": [
+        "emergency services"
+      ],
+      "target": "خدمات الطوارئ",
+      "variants": [],
+      "source": "FCC template: Storm Surge Warning (ar)",
+      "status": "sourced"
+    },
+    {
+      "key": "emergency",
+      "category": "other",
+      "en": [
+        "emergency"
+      ],
+      "target": "طوارئ",
+      "variants": [
+        "الطوارئ",
+        "حالة طوارئ"
+      ],
+      "source": "FCC template: Flash Flood Emergency (ar)",
+      "status": "sourced"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "code": "ar",
+  "name": "Arabic",
+  "nativeName": "العربية",
+  "script": "Arabic",
+  "ttsLang": "ar-SA",
+  "fccTemplateLanguage": true,
+  "negationMarkers": [
+    {
+      "text": "لا",
+      "note": "Primary Arabic negator and prohibitive particle ('لا تحاول السفر', 'لا تخرج', 'لا تشرب', 'لا تعد').",
+      "source": "FCC template: Flash Flood Warning (ar)"
+    },
+    {
+      "text": "لم",
+      "note": "Past/jussive negator used in FCC Boil Water Advisory ('لم يتم غليه').",
+      "source": "FCC template: Boil Water Advisory (ar)"
+    },
+    {
+      "text": "عدم",
+      "note": "Nominal negator ('non-', 'not') used in FCC Boil Water Advisory ('عدم شرب').",
+      "source": "FCC template: Boil Water Advisory (ar)"
+    },
+    {
+      "text": "لتجنب",
+      "note": "Prohibitive phrasing ('to avoid') used verbatim in FCC Storm Surge Warning ('لتجنب الغرق').",
+      "source": "FCC template: Storm Surge Warning (ar)"
+    }
+  ],
+  "directionPairs": [
+    {
+      "id": "inside_outside",
+      "a": {
+        "en": [
+          "inside",
+          "indoors",
+          "interior"
+        ],
+        "target": [
+          "غرفة داخلية",
+          "مبنى قوي"
+        ]
+      },
+      "b": {
+        "en": [
+          "outside",
+          "outdoors"
+        ],
+        "target": [
+          "في الخارج",
+          "خارج",
+          "الهواء الطلق"
+        ]
+      },
+      "source": "FCC templates: Tornado Warning (ar), Severe Thunderstorm Warning (ar)"
+    },
+    {
+      "id": "higher_lower",
+      "a": {
+        "en": [
+          "higher",
+          "high",
+          "higher ground",
+          "high ground"
+        ],
+        "target": [
+          "أرض مرتفعة",
+          "مرتفعة"
+        ]
+      },
+      "b": {
+        "en": [
+          "lower",
+          "low",
+          "lower ground",
+          "lowest"
+        ],
+        "target": [
+          "الطابق السفلي",
+          "سفلي"
+        ]
+      },
+      "source": "FCC templates: Tsunami Warning (ar), Tornado Warning (ar)"
+    }
+  ],
+  "amPm": {
+    "am": [
+      "ص",
+      "صباحًا",
+      "AM"
+    ],
+    "pm": [
+      "م",
+      "مساءً",
+      "PM"
+    ],
+    "source": "https://raw.githubusercontent.com/unicode-org/cldr/main/common/main/ar.xml"
+  },
+  "nativeDigits": "٠١٢٣٤٥٦٧٨٩",
+  "notes": "Extracted verbatim from official FCC Arabic (ar) Multilingual WEA Templates; AM/PM and Arabic-Indic digits verified from Unicode CLDR ar.xml and numberingSystems.xml."
+}

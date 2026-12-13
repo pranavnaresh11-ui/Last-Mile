@@ -1,7 +1,7 @@
 # Blind Spot Hackathon Submission Package (`content/submission.md`)
 
 Tasks: **R-008** (2-minute video script draft) and **R-009** (final submission text).
-> **Before submitting (by 12:30 PM ET Sunday, Dec 13, 2026):** Replace every `[BRACKETED]` placeholder below with the exact measured numbers from `data/metrics/verification-metrics.json` (B-009), the live Production URL, and the exact Claude fallback model ID reported by `/api/health` on production. Never round up or invent numbers.
+> **Before submitting (by 12:30 PM ET Sunday, Dec 13, 2026):** Replace every `[BRACKETED]` placeholder below with the exact measured numbers from `data/metrics/verification-metrics.json` (B-009) and the live Production URL, and check which language/format currently passes in the live Studio before recording (never hard-code which language passes). Never round up or invent numbers.
 
 ---
 
@@ -26,19 +26,21 @@ Tested on seeded errors against official FCC human Vietnamese templates, the gat
 ## 3. AI Tools Declaration (`TEAM.md` O-6)
 
 - **Coding and research agents:** Claude Code with Claude Opus 5.5 built Lanes A and B. Antigravity was used for research, fact-checking, and the initial repository scaffold (`A-000`, `A-001`, `A-004`, `A-005`).
-- **Models called by the deployed application:** Google Gemini (`gemini-3.5-flash-lite`) writes draft translations; OpenAI's open-weight `gpt-oss-120b` run on Groq (`groq:openai/gpt-oss-120b`) performs independent fact extraction, back-translation, and comparison without seeing the original English alert; Anthropic's Claude (`[CLAUDE_FALLBACK_MODEL]`, reported live on `/api/health`) takes over for either role if a primary quota runs out (writer and checker are never the same model). The model that actually answered is shown in the UI, export record, Honesty Center, and `/api/health`.
+- **Models called by the deployed application:** Google Gemini (`gemini-3.5-flash-lite`) writes draft translations; OpenAI's open-weight `gpt-oss-120b` run on Groq (`groq:openai/gpt-oss-120b`) is the primary checker when quota is available, and Anthropic's Claude (`claude:claude-sonnet-5-5`) takes over when quota runs out (and is the pinned checker for the `B-009` evaluation metrics and production demo so the published miss rate matches the live site; writer and checker are never the same model). The model that actually answered is shown in the UI, export record, Honesty Center, and `/api/health`.
 
 ---
 
 ## 4. Two-Minute Demo Video Script (R-008 — Hard Stop at 2:00, Target 1:50)
 
+> **Recording note (`R-B-11`):** Never hard-code which language passes — check the live Studio right before recording. Under the current Claude Sonnet 5.5 demo precompute, **Bengali is honestly blocked in every format** (the checker catches a dropped "turn around" and shortened "do not drive into flood water" → "do not drive"), while **Vietnamese passes in 360-char phone alert and radio** — turning the demo into a stronger honesty story (first show a real block, then show a passing draft through Export + UpdateLock).
+
 | Time | Screen | Narration |
 | --- | --- | --- |
 | 0:00–0:18 | Overview, then click **Open the Hurricane Ida replay** | "September 1, 2021. Hurricane Ida floods New York. Phone warnings went out only in English and Spanish. The New York Attorney General later reported that most of the 18 people who died in New York had limited English or Spanish. The headline faded, but phone alerts still work the same way." |
 | 0:18–0:33 | Ida Alert Page: map + Impact Panel | "Last Mile loads that real warning polygon and overlays Census data: an estimated 929,533 residents inside have potential language-access needs outside English and Spanish — and 36.7% speak a language with no FCC template even after 2028, led by roughly 73,100 Bengali speakers." |
-| 0:33–0:46 | Honesty Center: Prior Art table (briefly) | "Translators already exist — NWS uses AI translation on websites, and FCC templates arrive in 2028 for 13 languages. What we couldn't find is a free tool that checks whether the life-saving instruction actually survived." |
-| 0:46–1:16 | Studio: Bengali 360 → Verification Center → Naive vs. Verified → 90-char cutoff | "Here is the alert in Bengali inside the 360-character phone limit. Deterministic rule checks run first with no AI — length, numbers, times, places, sourced negation words, and direction opposites — then a separate verifier from a different model family that never saw the original translates it back (Gemini writes; OpenAI's open-weight gpt-oss-120b on Groq checks; Anthropic's Claude takes over if a quota runs out). Now a seeded test removes 'do not': immediately blocked with the exact reason. Toggle to the legacy 90-character limit and you see the exact cutoff." |
-| 1:16–1:29 | Export Panel + Simulate NWS Cancellation | "A human reviews and approves before exporting an unofficial relay pack. If the weather service cancels the alert, UpdateLock blocks export on the server." |
+| 0:33–0:44 | Honesty Center: Prior Art table (briefly) | "Translators already exist — NWS uses AI translation on websites, and FCC templates arrive in 2028 for 13 languages. What we couldn't find is a free tool that checks whether the life-saving instruction actually survived." |
+| 0:44–1:16 | Studio: open a blocked draft (currently Bengali 360), then a passing draft (currently Vietnamese 360) → Verification Center → Naive vs. Verified → 90-char cutoff | "Here in Studio, deterministic rule checks run first with no AI — length, numbers, times, places, sourced negation words, and direction opposites — then an independent verifier from a different model family that never saw the original translates it back. On Bengali, the gate blocks export because the AI draft dropped 'turn around' and narrowed 'do not drive into flood water' — we don't hide failed drafts. On a passing draft (here, Vietnamese 360), every check passes; click Naive vs. Verified to remove 'do not' and watch it block immediately with the exact reason. Toggle to the legacy 90-character limit and you see the exact cutoff." |
+| 1:16–1:29 | Export Panel (on the passing draft) + Simulate NWS Cancellation | "Only an unedited passing draft opens Review and Export for a human originator. If the weather service cancels the alert, UpdateLock blocks export on the server." |
 | 1:29–1:44 | Honesty Center: Harness metrics, ablation, misses | "On official FCC human Vietnamese translations, our gate caught [k] of [n] seeded errors, missed [m], and flagged [f] clean texts — alongside a rules-only baseline and every miss listed openly." |
 | 1:44–1:54 | Limitations card | "Last Mile never sends alerts, doesn't replace human translators, and measures seeded errors rather than real-world translator mistakes." |
 | 1:54–2:00 | Title / Closing line | "Every character in an emergency alert has to count. Last Mile checks they still say 'do not.'" |
@@ -55,4 +57,4 @@ See `content/SOURCES.md` for full URLs and access dates (all accessed 2026-12-13
 - U.S. Census Bureau ACS 2020–2024 5-Year (`B16001`, `C16001`, `B16002`) & TIGER/Line 2024 tract/county shapefiles
 - Iowa Environmental Mesonet (IEM) Hurricane Ida NYC replay (`202109020128-KOKX-WGUS51-FFWOKX`) & NWS API (`api.weather.gov`)
 - ACL 2026 LT4CPR emergency manager survey, University of Illinois / arXiv:2510.14369, NBC News (April 2025), Guidehouse (2024), Vermont LASEC notes
-- Unicode CLDR (`bn.xml`, `vi.xml`, `numberingSystems.xml`), Ready.gov Vietnamese Flood Safety Guide, English & Bengali Wiktionary, Bengali & English Wikipedia
+- Unicode CLDR (`ar.xml`, `bn.xml`, `es.xml`, `fr.xml`, `ko.xml`, `ru.xml`, `vi.xml`, `numberingSystems.xml`), FCC Multilingual WEA Templates (used verbatim across `ar`, `es`, `fr`, `ht`, `ko`, `ru`, `vi`), Ready.gov Vietnamese Flood Safety Guide, English & Bengali Wiktionary, Bengali & English Wikipedia
