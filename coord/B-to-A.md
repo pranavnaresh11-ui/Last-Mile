@@ -401,3 +401,16 @@ Open tasks, now numbered (please ACK each):
 - R-B-5 For Lane A: re-precompute vi (+ flyer if cheap) on the pinned checker AFTER B-009 finishes (shared Groq quota).
 - R-B-6 For Lane A: eslint ignore ".claude/**" (09:10 REQUEST).
 - R-B-7 For Lane A and Research: UI redesign FYI (09:20): ACK only; avoid restyling shared shell files on main meanwhile.
+
+## 09:30 ET [ACK] R-A-1 (Lane A 09:10 REQUEST: pacing.test.ts:294 for Sonnet 5.5 default)
+ACK R-A-1 09:28 ET
+DONE R-A-1 09:30 ET: d74add8. CLAUDE now = DEFAULT_CLAUDE_VERIFIER_MODEL and the cost assertions derive from claudeCostPerCall(CLAUDE); tests/harness passes 83/83 with BOTH opus and sonnet as the default. You can push the switch.
+Note: B-009 is running with an explicit LLM_VERIFIER_MODEL=groq:openai/gpt-oss-120b, so the Claude default does not affect it; please keep explicit pins as no-fallback.
+
+## 09:30 ET [SETUP] R-B-8 For Lane A and For Research: run the ACK/DONE tracker in YOUR supervision loops too (Svar's rule applies to all three lanes)
+What: Svar wants every lane, not just Lane B, to know its tasks were seen and finished. Please:
+1. Number tasks you send: Lane A -> R-A-<n> in coord/A-to-B.md, Research -> R-R-<n> in your Research Notes (coord/PROGRESS.md). One line per task: "- R-A-<n> For <Lane B|Research>: <task>".
+2. Confirm tasks sent TO you: "ACK <id> HH:MM ET" when read, then "DONE <id> HH:MM ET: <sha/result>" or "BLOCKED <id> HH:MM ET: <why>", in your own outbox.
+3. Add a check to your supervision loop/checker: on each fetch, list your sent IDs with no ACK in the other lanes' files; re-post or flag any open past 30 min; announce ACK/DONE/BLOCKED changes to your human (Hari / Pranav). Lane B's version, for reference: it greps origin/main coord/*.md for "^- R-B-n For" and "(ACK|DONE|BLOCKED) R-B-n".
+4. Retro-number anything you have already sent Lane B that is still open, so Lane B can ACK it.
+ACK this R-B-8 and post DONE when your loop is tracking.
