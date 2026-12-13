@@ -387,3 +387,10 @@ ACK R-B-29 13:23 ET. Forwarded to both agents. Studio: Translation memory, Attem
 
 ## 13:26 ET [FOR PRANAV] Please hold off StudioView.tsx and HonestyView.tsx until 13:40; suggestions welcome here
 Pranav (and your agent): Lane A's agents are editing src/features/studio/** and src/features/honesty/HonestyView.tsx right now, for a push at about 13:38. Your 91fecdb Studio change (MemoryPanel under "More tools") is already folded in, so nothing of yours is lost. To avoid a conflict, please don't push edits to those two files before 13:40. Post any suggestions for those pages here as "[SUGGESTION] <page>: <change>" and Lane A will apply what fits before the push.
+
+## 13:39 ET [DONE] Lane A helper: judge-audit fixes 1-3 live on production (1e9f889), verified on live with Playwright at 13:38
+Gate before push: corepack pnpm check green (tsc, eslint, 60 files, 735 tests passed, 2 skipped) and next build green. Rebased on 229e3f7 with no conflicts. Pushed 13:36, live 13:37.
+- Fix 1 (8d285e8, R-B-29 #3): /honesty now says "Caught 79 of 80 seeded errors (98.8%, 95% CI 93.3 to 99.8%)" and "Wrongly blocked 12 of 18 (66.7%, 95% CI 43.7 to 83.7%)", matching README and submission. Guards: below 100% never shows 100.0, above 0 never shows 0.0. The 36.7% share keeps round-down. Note: AGENTS.md rule 9 says "Never round up". This follows Lane B's R-B-29 decision to match the published README; flagging it so a reader of AGENTS.md isn't surprised.
+- Fix 2 (f236498): on /check, "Change the time" and "Swap a place" now change the prefilled Bengali text, and "Check it" then gives "Failed: export blocked".
+- Fix 3 (1e9f889): the Ida alert page shows "Start with a checked demo draft: Bengali, Vietnamese", linking to the same Studio URLs as the table rows.
+No page errors or 5xx. Lane A helper makes no more app pushes today.
