@@ -36,7 +36,7 @@ export function GatePanel({
   languageName,
   headingId = "vc-h",
   title = "Verification gate",
-  emptyText = "No checks have run on this text yet.",
+  emptyText = "Not checked yet.",
   badges,
   showCompare = true,
   className,
@@ -61,7 +61,6 @@ export function GatePanel({
       <PanelHeader
         id={headingId}
         title={title}
-        description="Independent checks: rules with no AI, then a separate model that never saw the original."
         badges={badges}
       />
       {!real ? (
@@ -160,9 +159,6 @@ function GateResultBody({ gate, edited, languageName, showCompare }: { gate: Gat
               Every check that ran passed{t.warned > 0 ? `, with ${t.warned} ${t.warned === 1 ? "warning" : "warnings"}` : ""}. Passing automated checks is not a guarantee of safety: a person
               who reads {languageName} still has to approve this exact text.
             </p>
-          ) : null}
-          {gate.status !== "passed_automated" && gate.rulesOnlyStatus !== gate.status ? (
-            <p className="text-xs text-steel">Rules alone said: {COPY.statusLabels[gate.rulesOnlyStatus]}.</p>
           ) : null}
         </div>
 
@@ -273,34 +269,40 @@ function GateResultBody({ gate, edited, languageName, showCompare }: { gate: Gat
         {showCompare ? <FactCompare gate={gate} languageName={languageName} onReveal={reveal} /> : null}
 
         {/* Version and models: one name per model, one time format */}
-        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 px-4 py-3 text-xs">
-          <dt className="text-steel">Version</dt>
-          <dd className="mono text-[0.6875rem] text-ink" title={gate.textHash}>
-            {shortHash(gate.textHash)}
-          </dd>
-          <dt className="text-steel">Checked</dt>
-          <dd className="mono text-[0.6875rem] text-ink">
-            {formatEt(gate.checkedAt)}
-            {gate.precomputed ? " · precomputed" : ""}
-            {gate.cached ? " · cached" : ""}
-          </dd>
-          <dt className="text-steel">Writer</dt>
-          <dd className="text-ink">
-            <ModelName id={gate.modelIds.generator} fallback="none (text typed or pasted)" />
-          </dd>
-          <dt className="text-steel">Checker</dt>
-          <dd className="text-ink">
-            <ModelName id={gate.modelIds.verifier} fallback="none (AI check did not run)" />
-          </dd>
-          {gate.modelIds.extractor && gate.modelIds.extractor !== gate.modelIds.verifier ? (
-            <>
-              <dt className="text-steel">Fact reader</dt>
-              <dd className="text-ink">
-                <ModelName id={gate.modelIds.extractor} />
-              </dd>
-            </>
+        <details className="group px-4 py-3 text-xs" title="Independent checks: rules with no AI, then a separate model that never saw the original.">
+          <summary className="cursor-pointer select-none text-steel">Technical details</summary>
+          {gate.status !== "passed_automated" && gate.rulesOnlyStatus !== gate.status ? (
+            <p className="mt-2 text-xs text-steel">Rules alone said: {COPY.statusLabels[gate.rulesOnlyStatus]}.</p>
           ) : null}
-        </dl>
+          <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs">
+            <dt className="text-steel">Version</dt>
+            <dd className="mono text-[0.6875rem] text-ink" title={gate.textHash}>
+              {shortHash(gate.textHash)}
+            </dd>
+            <dt className="text-steel">Checked</dt>
+            <dd className="mono text-[0.6875rem] text-ink">
+              {formatEt(gate.checkedAt)}
+              {gate.precomputed ? " · precomputed" : ""}
+              {gate.cached ? " · cached" : ""}
+            </dd>
+            <dt className="text-steel">Writer</dt>
+            <dd className="text-ink">
+              <ModelName id={gate.modelIds.generator} fallback="none (text typed or pasted)" />
+            </dd>
+            <dt className="text-steel">Checker</dt>
+            <dd className="text-ink">
+              <ModelName id={gate.modelIds.verifier} fallback="none (AI check did not run)" />
+            </dd>
+            {gate.modelIds.extractor && gate.modelIds.extractor !== gate.modelIds.verifier ? (
+              <>
+                <dt className="text-steel">Fact reader</dt>
+                <dd className="text-ink">
+                  <ModelName id={gate.modelIds.extractor} />
+                </dd>
+              </>
+            ) : null}
+          </dl>
+        </details>
       </div>
     </div>
   );
