@@ -16,8 +16,10 @@ import { SourceTextPanel } from "./SourceTextPanel";
 import { AgeDisabilityPanel } from "@/features/impact-depth/AgeDisabilityPanel";
 import { UncertaintyMap } from "@/features/impact-depth/UncertaintyMap";
 import { useImpactDepth } from "@/features/impact-depth/useImpactDepth";
+import { AlertSourceGuard } from "@/features/sourceguard/AlertSourceGuard";
+import type { SourceGuardData } from "@/features/sourceguard/loadSourceGuard";
 
-export function AlertView({ id, mode, support }: { id: string; mode: "live" | "demo"; support: Record<string, SupportBadge> }) {
+export function AlertView({ id, mode, support, sourceGuard }: { id: string; mode: "live" | "demo"; support: Record<string, SupportBadge>; sourceGuard?: SourceGuardData }) {
   const alertQ = useAlert(id, mode);
   const setMode = useDataModeStore((s) => s.setMode);
   const alert = alertQ.data?.alert;
@@ -87,6 +89,7 @@ export function AlertView({ id, mode, support }: { id: string; mode: "live" | "d
           )}
           {unitsQ.isError ? <ErrorState error={unitsQ.error} title="Census tracts could not be loaded for the map" /> : null}
           <SourceTextPanel alert={alert} />
+          {sourceGuard ? <AlertSourceGuard alert={alert} data={sourceGuard} /> : null}
         </div>
         <div className="space-y-6">
           {impactReq === null ? (
