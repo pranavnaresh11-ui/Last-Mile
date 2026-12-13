@@ -220,3 +220,18 @@ Per spec, every failed combo got one fresh run in a separate process (no cache r
 - The B-009 harness is the measurement of false alarms; these 8 runs are not a rate.
 
 The impact snapshot is in `data/demo/impact.json` (level county, A-014 mixed warning, A-015 households).
+
+## A-012 follow-up and A-013 (local part), 2026-12-13
+
+**Re-runs after the Lane B 04:50 audit.** Three served results had "could not run" model rows caused by Groq 429s: bn-sms, vi-sms and vi-wea360. They were re-run with a new `LLM_MIN_INTERVAL_MS=15000` (an optional minimum gap between real model calls; cache hits do not wait; the default is 0). Old files are in `data/demo/compose/superseded/`.
+- **bn-sms:** now has all model rows real (failed on fact_protective_action and fact_hazard).
+- **vi-sms:** still has 5 skips.
+- **vi-wea360:** the re-run produced no draft (source extraction 429). The earlier 3-attempt result stays served, and the no-draft run is kept as `superseded/vi-wea360.no-draft-429.json`.
+
+**Cause:** Groq's rate-limit headers showed `x-ratelimit-remaining-tokens: 8000` (a full per-minute budget), `remaining-requests: 885/1000` and a 429 of type `tokens` with `retry-after: 105`. That is the free tier's daily token cap on `openai/gpt-oss-120b`, which the headers do not show. `openai/gpt-oss-20b` has its own quota and answered normally. **Skip reasons:** "could not run" rows now say why. `MODEL_RATE_LIMITED_REASON` covers HTTP 429 and `MODEL_FAILED_REASON` covers no answer (timeout, error or incomplete output). Both add "This row is not counted as a pass." Stored precomputed rows keep the old wording.
+
+**A-013, local part:**
+- `/api/health` is fully real: `stubs: false` and `demoAlertId` from `DEMO_ALERT_ID`, no fixture spread.
+- `/api/health` and `/api/languages` now return ApiError on any server error; every other route already did.
+- A scan of the client bundle (`.next/static`) found no `AIza`/`gsk_`/`sk-ant-` patterns and no `GEMINI_API_KEY`, `GROQ_API_KEY` or `VERIFY_SIGNING_SECRET` names.
+- Deploy acceptance (the full flow on the production URL, logged out) waits on H-1: Deployment Protection off and the production env vars set.

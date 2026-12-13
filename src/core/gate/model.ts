@@ -12,7 +12,14 @@ import { clockForms, containsClock, parseTimes, uses24HourForm } from "./times";
 import type { GateDeps, GateInput } from "./types";
 
 export const NO_KEY_REASON = "model check unavailable (no API key)";
-export const MODEL_FAILED_REASON = "Model check could not run.";
+export const MODEL_FAILED_REASON =
+  "Model check could not run: the checker model returned no answer (timeout, error or incomplete output). This row is not counted as a pass.";
+export const MODEL_RATE_LIMITED_REASON =
+  "Model check could not run: the checker model's provider was rate-limiting requests (HTTP 429). This row is not counted as a pass.";
+/** The skip reason for a failed model call: rate limits get their own wording. */
+export function modelFailedReason(err: unknown): string {
+  return (err as { status?: number } | null)?.status === 429 ? MODEL_RATE_LIMITED_REASON : MODEL_FAILED_REASON;
+}
 export const MODEL_OFF_REASON = "Model checks were not requested for this run.";
 export const NO_FACTS_REASON = "Model check could not run: the facts of the original alert could not be extracted.";
 
@@ -179,7 +186,7 @@ export async function runModelChecks(input: GateInput, deps: GateDeps): Promise<
       if (err.code === "rate_limited") throw err;
       return DAILY_CAP_REASON;
     }
-    return MODEL_FAILED_REASON;
+    return modelFailedReason(err);
   };
 
   // 1. back-translation: candidate text and language name only.

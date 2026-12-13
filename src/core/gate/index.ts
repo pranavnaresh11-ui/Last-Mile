@@ -10,6 +10,8 @@ export { parseTimes } from "./times";
 export {
   MODEL_CHECK_IDS,
   MODEL_FAILED_REASON,
+  MODEL_RATE_LIMITED_REASON,
+  modelFailedReason,
   MODEL_OFF_REASON,
   NO_FACTS_REASON,
   NO_KEY_REASON,

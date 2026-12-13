@@ -7,7 +7,7 @@ import { BudgetExceededError, DAILY_CAP_REASON } from "@/core/llm/budget";
 import { composeDraft } from "@/core/llm/calls";
 import { glossaryLine, type ComposerPromptInput } from "@/core/llm/prompts";
 import type { ComposerOutput } from "@/core/llm/schemas";
-import { MODEL_FAILED_REASON, NO_FACTS_REASON, NO_KEY_REASON, extractSourceFacts, logModelFailure, skipAll } from "./model";
+import { NO_FACTS_REASON, NO_KEY_REASON, extractSourceFacts, logModelFailure, modelFailedReason, skipAll } from "./model";
 import { FORMAT_LABELS, runRuleChecks, sourceLocations } from "./rules";
 import { type GateCore, runGate } from "./run";
 import { runSourceChecks } from "./source";
@@ -186,7 +186,7 @@ export async function composeLoop(input: ComposeInput, deps: GateDeps): Promise<
     } catch (err) {
       if (err instanceof BudgetExceededError && err.code === "rate_limited") throw err;
       logModelFailure("compose_message", err);
-      const why = err instanceof BudgetExceededError ? DAILY_CAP_REASON : MODEL_FAILED_REASON;
+      const why = err instanceof BudgetExceededError ? DAILY_CAP_REASON : modelFailedReason(err);
       if (prev) return done(prev.gate, attempts, last, `Stopped after attempt ${prev.attempt}: ${why}`, prev.gate.status);
       return done(noDraftGate(input, facts, why, deps), [], null, `No draft: ${why}`, "needs_human");
     }

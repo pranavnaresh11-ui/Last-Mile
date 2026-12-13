@@ -1,0 +1,135 @@
+{
+  "contractVersion": 4,
+  "translator": "llm",
+  "status": "needs_human",
+  "attempts": [],
+  "final": {
+    "contractVersion": 4,
+    "status": "needs_human",
+    "rulesOnlyStatus": "passed_automated",
+    "checks": [
+      {
+        "id": "source_has_instruction",
+        "layer": "source",
+        "status": "pass",
+        "label": "Original has an action",
+        "reason": "The original tells people what to do (from English action words in the original).",
+        "detail": {
+          "method": "regex"
+        }
+      },
+      {
+        "id": "char_limit",
+        "layer": "rule",
+        "status": "pass",
+        "label": "Fits the limit",
+        "reason": "This text is 0 characters; the limit for a 360-character phone alert is 360.",
+        "detail": {
+          "graphemes": 0,
+          "codeUnits": 0,
+          "words": 0,
+          "encoding": "GSM7",
+          "smsSegments": 0,
+          "limit": 360,
+          "unit": "characters",
+          "measured": 0,
+          "overBy": 0
+        }
+      },
+      {
+        "id": "back_translation",
+        "layer": "model",
+        "status": "skip",
+        "label": "Back-translation",
+        "reason": "Model check could not run: the facts of the original alert could not be extracted."
+      },
+      {
+        "id": "fact_protective_action",
+        "layer": "model",
+        "status": "skip",
+        "label": "Protective action kept",
+        "reason": "Model check could not run: the facts of the original alert could not be extracted."
+      },
+      {
+        "id": "fact_negation",
+        "layer": "model",
+        "status": "skip",
+        "label": "Negation kept (meaning)",
+        "reason": "Model check could not run: the facts of the original alert could not be extracted."
+      },
+      {
+        "id": "fact_direction",
+        "layer": "model",
+        "status": "skip",
+        "label": "Direction kept (meaning)",
+        "reason": "Model check could not run: the facts of the original alert could not be extracted."
+      },
+      {
+        "id": "fact_location",
+        "layer": "model",
+        "status": "skip",
+        "label": "Places kept (meaning)",
+        "reason": "Model check could not run: the facts of the original alert could not be extracted."
+      },
+      {
+        "id": "fact_hazard",
+        "layer": "model",
+        "status": "skip",
+        "label": "Hazard kept (meaning)",
+        "reason": "Model check could not run: the facts of the original alert could not be extracted."
+      },
+      {
+        "id": "fact_time",
+        "layer": "model",
+        "status": "skip",
+        "label": "Times kept (meaning)",
+        "reason": "Model check could not run: the facts of the original alert could not be extracted."
+      },
+      {
+        "id": "fact_numbers",
+        "layer": "model",
+        "status": "skip",
+        "label": "Numbers kept (meaning)",
+        "reason": "Model check could not run: the facts of the original alert could not be extracted."
+      },
+      {
+        "id": "no_added_instruction",
+        "layer": "model",
+        "status": "skip",
+        "label": "No added instructions",
+        "reason": "Model check could not run: the facts of the original alert could not be extracted."
+      }
+    ],
+    "candidateText": "",
+    "textHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "languageCode": "vi",
+    "format": "wea360",
+    "alertId": "demo-ida-nyc-2021",
+    "alertVersion": "2021-09-02T01:28:00Z",
+    "sourceFacts": null,
+    "backTranslation": null,
+    "backFacts": null,
+    "charCount": {
+      "graphemes": 0,
+      "codeUnits": 0,
+      "words": 0,
+      "encoding": "GSM7",
+      "smsSegments": 0,
+      "limit": 360,
+      "unit": "characters",
+      "measured": 0,
+      "overBy": 0
+    },
+    "modelIds": {
+      "generator": null,
+      "verifier": null,
+      "extractor": null
+    },
+    "token": null,
+    "checkedAt": "2026-12-13T09:49:29.676Z",
+    "cached": false,
+    "precomputed": false
+  },
+  "trimReport": null,
+  "note": "Precomputed on 2026-12-13T09:49:09.219Z with generator none, verifier none, extractor none, 0 attempt(s). Model output not edited. No draft: the facts of the original alert could not be extracted."
+}

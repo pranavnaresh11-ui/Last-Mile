@@ -5,6 +5,8 @@ import type { AlertFacts, Glossary, LanguageConfig } from "@/contracts";
 import {
   composeFromTemplate,
   composeLoop,
+  MODEL_FAILED_REASON,
+  MODEL_RATE_LIMITED_REASON,
   composerLimit,
   factNegation,
   factTime,
@@ -175,7 +177,7 @@ describe("runGate with model checks", () => {
   it("a model call that fails skips the model rows and blocks a pass", async () => {
     const llm = fakeLlm({ back_translate: new LlmError("network", "down") });
     const r = await runGate(input(CLEAN), deps(llm));
-    expect(r.checks.filter((c) => c.layer === "model").every((c) => c.status === "skip" && c.reason === "Model check could not run.")).toBe(true);
+    expect(r.checks.filter((c) => c.layer === "model").every((c) => c.status === "skip" && c.reason === MODEL_FAILED_REASON)).toBe(true);
     expect(r.status).toBe("needs_human");
     expect(r.modelIds.verifier).toBeNull();
   });
@@ -299,5 +301,16 @@ describe("fact_negation names the lost prohibition", () => {
     const src = { ...FACTS, actions: [{ verb: "attempt", object: "to travel", negated: true }, { verb: "drive", object: "into flood water", negated: true }] };
     const back = { ...FACTS, actions: [{ verb: "travel", object: null, negated: true }] };
     expect(factNegation(src, back).reason).toBe('In the back-translation, the instruction "drive into flood water" is no longer negated.');
+  });
+});
+
+describe("model failure reasons (Lane B 04:50 audit)", () => {
+  it("a 429 from the checker gets its own rate-limit reason; other failures say no answer", async () => {
+    const limited = await runGate(input(CLEAN), deps(fakeLlm({ back_translate: new LlmError("api", "slow down", 429) })));
+    const rows = limited.checks.filter((c) => c.layer === "model");
+    expect(rows.every((c) => c.status === "skip" && c.reason === MODEL_RATE_LIMITED_REASON)).toBe(true);
+    expect(MODEL_RATE_LIMITED_REASON).toMatch(/HTTP 429.*not counted as a pass/);
+    expect(MODEL_FAILED_REASON).toMatch(/not counted as a pass/);
+    expect(limited.status).toBe("needs_human");
   });
 });

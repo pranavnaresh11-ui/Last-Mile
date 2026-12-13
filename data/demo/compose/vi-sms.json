@@ -5,7 +5,7 @@
   "attempts": [
     {
       "attempt": 1,
-      "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét tại New York City Metro. Di chuyển đến vùng đất cao ngay! Không đi lại cho đến 1130 PM EDT.",
+      "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét tại New York City Metro. Di chuyển đến vùng đất cao ngay! Không đi lại. Đến 1130 PM EDT.",
       "gate": {
         "contractVersion": 4,
         "status": "failed",
@@ -28,9 +28,9 @@
             "label": "Fits the limit",
             "reason": "This text is 2 SMS segments; the limit for a 2-segment text message is 2.",
             "detail": {
-              "graphemes": 119,
-              "codeUnits": 119,
-              "words": 26,
+              "graphemes": 116,
+              "codeUnits": 116,
+              "words": 25,
               "encoding": "UCS2",
               "smsSegments": 2,
               "limit": 2,
@@ -58,7 +58,7 @@
             "reason": "100% of letters are in Latin script.",
             "detail": {
               "share": 1,
-              "letters": 87
+              "letters": 84
             }
           },
           {
@@ -189,21 +189,16 @@
           {
             "id": "back_translation",
             "layer": "model",
-            "status": "warn",
+            "status": "pass",
             "label": "Back-translation",
-            "reason": "Back-translated, with 1 unclear word: Interpretation of 'Không đi lại' as 'Do not go again'",
-            "detail": {
-              "uncertainties": [
-                "Interpretation of 'Không đi lại' as 'Do not go again'"
-              ]
-            }
+            "reason": "The checker translated the text back to English without seeing the original."
           },
           {
             "id": "fact_protective_action",
             "layer": "model",
             "status": "fail",
             "label": "Protective action kept",
-            "reason": "Several source actions (seek higher ground, attempt to travel, turn around, drive into flood water) are missing in the check facts"
+            "reason": "Several source actions (seek higher ground, attempt to travel, turn around, drive into flood water) are missing from the check."
           },
           {
             "id": "fact_negation",
@@ -226,21 +221,21 @@
             "layer": "model",
             "status": "pass",
             "label": "Direction kept (meaning)",
-            "reason": "Both mention moving to higher ground"
+            "reason": "Both mention moving to higher ground."
           },
           {
             "id": "fact_location",
             "layer": "model",
             "status": "pass",
             "label": "Places kept (meaning)",
-            "reason": "Both list New York City Metro"
+            "reason": "Both list New York City Metro."
           },
           {
             "id": "fact_hazard",
             "layer": "model",
             "status": "pass",
             "label": "Hazard kept (meaning)",
-            "reason": "Both identify flash flood"
+            "reason": "Both identify flash flood."
           },
           {
             "id": "fact_time",
@@ -271,7 +266,7 @@
             "layer": "model",
             "status": "fail",
             "label": "No added instructions",
-            "reason": "Check adds a negated \"go\" action not present in source",
+            "reason": "Check includes a negated 'go' action that is not in the source.",
             "detail": {
               "added": [
                 "go"
@@ -279,8 +274,8 @@
             }
           }
         ],
-        "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét tại New York City Metro. Di chuyển đến vùng đất cao ngay! Không đi lại cho đến 1130 PM EDT.",
-        "textHash": "0e6769e829bfba441c3d788ed2026f2b810fdd2ece788092934db51f87b7806a",
+        "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét tại New York City Metro. Di chuyển đến vùng đất cao ngay! Không đi lại. Đến 1130 PM EDT.",
+        "textHash": "ea93ed578147cf8926a9f2f6dc80e1217be859622240cfc9e1ad9a1324dd95b7",
         "languageCode": "vi",
         "format": "sms",
         "alertId": "demo-ida-nyc-2021",
@@ -327,7 +322,7 @@
             "1130"
           ]
         },
-        "backTranslation": "EMERGENCY SITUATION flash flood at New York City Metro. Move to higher ground now! Do not go again until 1130 PM EDT.",
+        "backTranslation": "EMERGENCY STATUS flash flood at New York City Metro. Move to higher ground now! Do not go again. Until 1130 PM EDT.",
         "backFacts": {
           "hazard": "flash flood",
           "locations": [
@@ -349,16 +344,16 @@
             "higher ground"
           ],
           "times": [
-            "1130 PM EDT"
+            "Until 1130 PM EDT"
           ],
           "numbers": [
             "1130"
           ]
         },
         "charCount": {
-          "graphemes": 119,
-          "codeUnits": 119,
-          "words": 26,
+          "graphemes": 116,
+          "codeUnits": 116,
+          "words": 25,
           "encoding": "UCS2",
           "smsSegments": 2,
           "limit": 2,
@@ -372,7 +367,7 @@
           "extractor": "groq:openai/gpt-oss-120b"
         },
         "token": null,
-        "checkedAt": "2026-12-13T08:59:45.632Z",
+        "checkedAt": "2026-12-13T09:46:57.300Z",
         "cached": false,
         "precomputed": false
       },
@@ -380,7 +375,7 @@
     },
     {
       "attempt": 2,
-      "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét, New York City Metro. Di chuyển đến vùng đất cao! Không di chuyển. Quay lại, đừng chết đuối đến 1130 PM EDT.",
+      "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét tại New York City Metro. Di chuyển đến vùng đất cao! Không di chuyển. Quay lại, đừng chết đuối. Đến 1130 PM EDT.",
       "gate": {
         "contractVersion": 4,
         "status": "failed",
@@ -401,18 +396,18 @@
             "layer": "rule",
             "status": "fail",
             "label": "Fits the limit",
-            "reason": "This text is 3 SMS segments; the limit for a 2-segment text message is 2. A phone would cut off: \"T.\".",
+            "reason": "This text is 3 SMS segments; the limit for a 2-segment text message is 2. A phone would cut off: \"M EDT.\".",
             "detail": {
-              "graphemes": 136,
-              "codeUnits": 136,
-              "words": 28,
+              "graphemes": 140,
+              "codeUnits": 140,
+              "words": 29,
               "encoding": "UCS2",
               "smsSegments": 3,
               "limit": 2,
               "unit": "segments",
               "measured": 3,
               "overBy": 1,
-              "cut": "T."
+              "cut": "M EDT."
             }
           },
           {
@@ -434,7 +429,7 @@
             "reason": "100% of letters are in Latin script.",
             "detail": {
               "share": 1,
-              "letters": 99
+              "letters": 102
             }
           },
           {
@@ -568,7 +563,7 @@
             "layer": "model",
             "status": "fail",
             "label": "Protective action kept",
-            "reason": "Missing source actions (seek higher ground, do NOT attempt to travel, do NOT drive into flood water) and extra actions (do NOT move, do NOT drown) appear in the check."
+            "reason": "The CHECK omits source actions like 'seek higher ground', the negative 'attempt to travel' and 'drive into flood water', and adds unrelated actions."
           },
           {
             "id": "fact_negation",
@@ -592,7 +587,7 @@
             "layer": "model",
             "status": "fail",
             "label": "Direction kept (meaning)",
-            "reason": "Check includes an extra direction 'back' that is not in the source."
+            "reason": "CHECK includes an extra direction 'back' not present in the source."
           },
           {
             "id": "fact_location",
@@ -637,17 +632,17 @@
             "layer": "model",
             "status": "fail",
             "label": "No added instructions",
-            "reason": "Check adds actions not present in the source.",
+            "reason": "CHECK adds negative actions 'do not move' and 'do not drown' that are not in the source.",
             "detail": {
               "added": [
-                "do NOT move",
-                "do NOT drown"
+                "move (negated)",
+                "drown (negated)"
               ]
             }
           }
         ],
-        "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét, New York City Metro. Di chuyển đến vùng đất cao! Không di chuyển. Quay lại, đừng chết đuối đến 1130 PM EDT.",
-        "textHash": "9e333949b1f9ece70b913b184f7945ed796c6c496465f4ae7e9ce557b4f92495",
+        "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét tại New York City Metro. Di chuyển đến vùng đất cao! Không di chuyển. Quay lại, đừng chết đuối. Đến 1130 PM EDT.",
+        "textHash": "8fdb96bb333714c28ad2733d7e454a822e802a9ad0b6ff65d9ce32fd52d99d1a",
         "languageCode": "vi",
         "format": "sms",
         "alertId": "demo-ida-nyc-2021",
@@ -694,7 +689,7 @@
             "1130"
           ]
         },
-        "backTranslation": "EMERGENCY STATUS flash flood, New York City Metro. Move to higher ground! Do not move. Turn back, don't drown until 1130 PM EDT.",
+        "backTranslation": "EMERGENCY STATUS flash flood at New York City Metro. Move to higher ground! Do not move. Turn back, don't drown. Until 1130 PM EDT.",
         "backFacts": {
           "hazard": "flash flood",
           "locations": [
@@ -727,16 +722,16 @@
             "back"
           ],
           "times": [
-            "1130 PM EDT"
+            "Until 1130 PM EDT"
           ],
           "numbers": [
             "1130"
           ]
         },
         "charCount": {
-          "graphemes": 136,
-          "codeUnits": 136,
-          "words": 28,
+          "graphemes": 140,
+          "codeUnits": 140,
+          "words": 29,
           "encoding": "UCS2",
           "smsSegments": 3,
           "limit": 2,
@@ -750,7 +745,7 @@
           "extractor": "groq:openai/gpt-oss-120b"
         },
         "token": null,
-        "checkedAt": "2026-12-13T09:00:22.625Z",
+        "checkedAt": "2026-12-13T09:47:42.880Z",
         "cached": false,
         "precomputed": false
       },
@@ -758,14 +753,14 @@
         "\"Do not\" kept: The original says DO NOT ATTEMPT TO TRAVEL; this text has 1 negation word(s) and needs 2.",
         "Required items kept: Required for flash flood emergency: do_not_travel_or_drive is missing.",
         "Approved terms: Expected the approved term \"quay lại, đừng chết đuối\" for \"Turn around, don't drown\". (6 of 9 terms used.)",
-        "Protective action kept: Several source actions (seek higher ground, attempt to travel, turn around, drive into flood water) are missing in the check facts",
+        "Protective action kept: Several source actions (seek higher ground, attempt to travel, turn around, drive into flood water) are missing from the check.",
         "Negation kept (meaning): In the back-translation, the instruction \"attempt to travel\" is no longer negated.",
-        "No added instructions: Check adds a negated \"go\" action not present in source"
+        "No added instructions: Check includes a negated 'go' action that is not in the source."
       ]
     },
     {
       "attempt": 3,
-      "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét, New York City Metro. Di chuyển đến vùng đất cao! Không di chuyển. Đến 1130 PM EDT.",
+      "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét tại New York City Metro. Di chuyển đến vùng đất cao! Không di chuyển. Đến 1130 PM EDT.",
       "gate": {
         "contractVersion": 4,
         "status": "failed",
@@ -788,9 +783,9 @@
             "label": "Fits the limit",
             "reason": "This text is 2 SMS segments; the limit for a 2-segment text message is 2.",
             "detail": {
-              "graphemes": 111,
-              "codeUnits": 111,
-              "words": 23,
+              "graphemes": 114,
+              "codeUnits": 114,
+              "words": 24,
               "encoding": "UCS2",
               "smsSegments": 2,
               "limit": 2,
@@ -818,7 +813,7 @@
             "reason": "100% of letters are in Latin script.",
             "detail": {
               "share": 1,
-              "letters": 80
+              "letters": 83
             }
           },
           {
@@ -949,69 +944,88 @@
           {
             "id": "back_translation",
             "layer": "model",
-            "status": "skip",
+            "status": "pass",
             "label": "Back-translation",
-            "reason": "Model check could not run."
+            "reason": "The checker translated the text back to English without seeing the original."
           },
           {
             "id": "fact_protective_action",
             "layer": "model",
             "status": "skip",
             "label": "Protective action kept",
-            "reason": "Model check could not run."
+            "reason": "Model check could not run: the checker model's provider was rate-limiting requests (HTTP 429). This row is not counted as a pass."
           },
           {
             "id": "fact_negation",
             "layer": "model",
-            "status": "skip",
+            "status": "fail",
             "label": "Negation kept (meaning)",
-            "reason": "Model check could not run."
+            "reason": "In the back-translation, the instruction \"attempt to travel\" is no longer negated.",
+            "detail": {
+              "source": [
+                "attempt to travel",
+                "drive into flood water"
+              ],
+              "back": [
+                "move"
+              ]
+            }
           },
           {
             "id": "fact_direction",
             "layer": "model",
             "status": "skip",
             "label": "Direction kept (meaning)",
-            "reason": "Model check could not run."
+            "reason": "Model check could not run: the checker model's provider was rate-limiting requests (HTTP 429). This row is not counted as a pass."
           },
           {
             "id": "fact_location",
             "layer": "model",
             "status": "skip",
             "label": "Places kept (meaning)",
-            "reason": "Model check could not run."
+            "reason": "Model check could not run: the checker model's provider was rate-limiting requests (HTTP 429). This row is not counted as a pass."
           },
           {
             "id": "fact_hazard",
             "layer": "model",
             "status": "skip",
             "label": "Hazard kept (meaning)",
-            "reason": "Model check could not run."
+            "reason": "Model check could not run: the checker model's provider was rate-limiting requests (HTTP 429). This row is not counted as a pass."
           },
           {
             "id": "fact_time",
             "layer": "model",
-            "status": "skip",
+            "status": "pass",
             "label": "Times kept (meaning)",
-            "reason": "Model check could not run."
+            "reason": "The time from the original is in the back-translation.",
+            "detail": {
+              "times": [
+                "1130 PM"
+              ]
+            }
           },
           {
             "id": "fact_numbers",
             "layer": "model",
-            "status": "skip",
+            "status": "pass",
             "label": "Numbers kept (meaning)",
-            "reason": "Model check could not run."
+            "reason": "The number from the original is in the back-translation.",
+            "detail": {
+              "expected": [
+                "1130"
+              ]
+            }
           },
           {
             "id": "no_added_instruction",
             "layer": "model",
             "status": "skip",
             "label": "No added instructions",
-            "reason": "Model check could not run."
+            "reason": "Model check could not run: the checker model's provider was rate-limiting requests (HTTP 429). This row is not counted as a pass."
           }
         ],
-        "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét, New York City Metro. Di chuyển đến vùng đất cao! Không di chuyển. Đến 1130 PM EDT.",
-        "textHash": "d8e8ce60fdbf6d363cda22ad9069d38f0f3c484a1a0886847f4eacbe667ddef7",
+        "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét tại New York City Metro. Di chuyển đến vùng đất cao! Không di chuyển. Đến 1130 PM EDT.",
+        "textHash": "a47a5e3c976f26df6b328e7ebb9033106bdda3b4c46b0d472427280c14df34d3",
         "languageCode": "vi",
         "format": "sms",
         "alertId": "demo-ida-nyc-2021",
@@ -1058,12 +1072,38 @@
             "1130"
           ]
         },
-        "backTranslation": null,
-        "backFacts": null,
+        "backTranslation": "EMERGENCY STATUS flash flood at New York City Metro. Move to higher ground! Do not move. Until 1130 PM EDT.",
+        "backFacts": {
+          "hazard": "flash flood",
+          "locations": [
+            "New York City Metro"
+          ],
+          "actions": [
+            {
+              "verb": "move",
+              "object": "higher ground",
+              "negated": false
+            },
+            {
+              "verb": "move",
+              "object": null,
+              "negated": true
+            }
+          ],
+          "directions": [
+            "higher ground"
+          ],
+          "times": [
+            "until 1130 PM EDT"
+          ],
+          "numbers": [
+            "1130"
+          ]
+        },
         "charCount": {
-          "graphemes": 111,
-          "codeUnits": 111,
-          "words": 23,
+          "graphemes": 114,
+          "codeUnits": 114,
+          "words": 24,
           "encoding": "UCS2",
           "smsSegments": 2,
           "limit": 2,
@@ -1073,20 +1113,20 @@
         },
         "modelIds": {
           "generator": "gemini-3.5-flash-lite",
-          "verifier": null,
+          "verifier": "groq:openai/gpt-oss-120b",
           "extractor": "groq:openai/gpt-oss-120b"
         },
         "token": null,
-        "checkedAt": "2026-12-13T09:00:29.608Z",
+        "checkedAt": "2026-12-13T09:49:06.081Z",
         "cached": false,
         "precomputed": false
       },
       "feedbackGiven": [
-        "Fits the limit: This text is 3 SMS segments; the limit for a 2-segment text message is 2. A phone would cut off: \"T.\".",
+        "Fits the limit: This text is 3 SMS segments; the limit for a 2-segment text message is 2. A phone would cut off: \"M EDT.\".",
         "Approved terms: Expected the approved term \"di tản\" for \"evacuation order\". (7 of 9 terms used.)",
-        "Protective action kept: Missing source actions (seek higher ground, do NOT attempt to travel, do NOT drive into flood water) and extra actions (do NOT move, do NOT drown) appear in the check.",
-        "Direction kept (meaning): Check includes an extra direction 'back' that is not in the source.",
-        "No added instructions: Check adds actions not present in the source."
+        "Protective action kept: The CHECK omits source actions like 'seek higher ground', the negative 'attempt to travel' and 'drive into flood water', and adds unrelated actions.",
+        "Direction kept (meaning): CHECK includes an extra direction 'back' not present in the source.",
+        "No added instructions: CHECK adds negative actions 'do not move' and 'do not drown' that are not in the source."
       ]
     }
   ],
@@ -1112,9 +1152,9 @@
         "label": "Fits the limit",
         "reason": "This text is 2 SMS segments; the limit for a 2-segment text message is 2.",
         "detail": {
-          "graphemes": 111,
-          "codeUnits": 111,
-          "words": 23,
+          "graphemes": 114,
+          "codeUnits": 114,
+          "words": 24,
           "encoding": "UCS2",
           "smsSegments": 2,
           "limit": 2,
@@ -1142,7 +1182,7 @@
         "reason": "100% of letters are in Latin script.",
         "detail": {
           "share": 1,
-          "letters": 80
+          "letters": 83
         }
       },
       {
@@ -1273,69 +1313,88 @@
       {
         "id": "back_translation",
         "layer": "model",
-        "status": "skip",
+        "status": "pass",
         "label": "Back-translation",
-        "reason": "Model check could not run."
+        "reason": "The checker translated the text back to English without seeing the original."
       },
       {
         "id": "fact_protective_action",
         "layer": "model",
         "status": "skip",
         "label": "Protective action kept",
-        "reason": "Model check could not run."
+        "reason": "Model check could not run: the checker model's provider was rate-limiting requests (HTTP 429). This row is not counted as a pass."
       },
       {
         "id": "fact_negation",
         "layer": "model",
-        "status": "skip",
+        "status": "fail",
         "label": "Negation kept (meaning)",
-        "reason": "Model check could not run."
+        "reason": "In the back-translation, the instruction \"attempt to travel\" is no longer negated.",
+        "detail": {
+          "source": [
+            "attempt to travel",
+            "drive into flood water"
+          ],
+          "back": [
+            "move"
+          ]
+        }
       },
       {
         "id": "fact_direction",
         "layer": "model",
         "status": "skip",
         "label": "Direction kept (meaning)",
-        "reason": "Model check could not run."
+        "reason": "Model check could not run: the checker model's provider was rate-limiting requests (HTTP 429). This row is not counted as a pass."
       },
       {
         "id": "fact_location",
         "layer": "model",
         "status": "skip",
         "label": "Places kept (meaning)",
-        "reason": "Model check could not run."
+        "reason": "Model check could not run: the checker model's provider was rate-limiting requests (HTTP 429). This row is not counted as a pass."
       },
       {
         "id": "fact_hazard",
         "layer": "model",
         "status": "skip",
         "label": "Hazard kept (meaning)",
-        "reason": "Model check could not run."
+        "reason": "Model check could not run: the checker model's provider was rate-limiting requests (HTTP 429). This row is not counted as a pass."
       },
       {
         "id": "fact_time",
         "layer": "model",
-        "status": "skip",
+        "status": "pass",
         "label": "Times kept (meaning)",
-        "reason": "Model check could not run."
+        "reason": "The time from the original is in the back-translation.",
+        "detail": {
+          "times": [
+            "1130 PM"
+          ]
+        }
       },
       {
         "id": "fact_numbers",
         "layer": "model",
-        "status": "skip",
+        "status": "pass",
         "label": "Numbers kept (meaning)",
-        "reason": "Model check could not run."
+        "reason": "The number from the original is in the back-translation.",
+        "detail": {
+          "expected": [
+            "1130"
+          ]
+        }
       },
       {
         "id": "no_added_instruction",
         "layer": "model",
         "status": "skip",
         "label": "No added instructions",
-        "reason": "Model check could not run."
+        "reason": "Model check could not run: the checker model's provider was rate-limiting requests (HTTP 429). This row is not counted as a pass."
       }
     ],
-    "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét, New York City Metro. Di chuyển đến vùng đất cao! Không di chuyển. Đến 1130 PM EDT.",
-    "textHash": "d8e8ce60fdbf6d363cda22ad9069d38f0f3c484a1a0886847f4eacbe667ddef7",
+    "candidateText": "TÌNH TRẠNG KHẨN CẤP lũ quét tại New York City Metro. Di chuyển đến vùng đất cao! Không di chuyển. Đến 1130 PM EDT.",
+    "textHash": "a47a5e3c976f26df6b328e7ebb9033106bdda3b4c46b0d472427280c14df34d3",
     "languageCode": "vi",
     "format": "sms",
     "alertId": "demo-ida-nyc-2021",
@@ -1382,12 +1441,38 @@
         "1130"
       ]
     },
-    "backTranslation": null,
-    "backFacts": null,
+    "backTranslation": "EMERGENCY STATUS flash flood at New York City Metro. Move to higher ground! Do not move. Until 1130 PM EDT.",
+    "backFacts": {
+      "hazard": "flash flood",
+      "locations": [
+        "New York City Metro"
+      ],
+      "actions": [
+        {
+          "verb": "move",
+          "object": "higher ground",
+          "negated": false
+        },
+        {
+          "verb": "move",
+          "object": null,
+          "negated": true
+        }
+      ],
+      "directions": [
+        "higher ground"
+      ],
+      "times": [
+        "until 1130 PM EDT"
+      ],
+      "numbers": [
+        "1130"
+      ]
+    },
     "charCount": {
-      "graphemes": 111,
-      "codeUnits": 111,
-      "words": 23,
+      "graphemes": 114,
+      "codeUnits": 114,
+      "words": 24,
       "encoding": "UCS2",
       "smsSegments": 2,
       "limit": 2,
@@ -1397,27 +1482,27 @@
     },
     "modelIds": {
       "generator": "gemini-3.5-flash-lite",
-      "verifier": null,
+      "verifier": "groq:openai/gpt-oss-120b",
       "extractor": "groq:openai/gpt-oss-120b"
     },
     "token": null,
-    "checkedAt": "2026-12-13T09:00:29.608Z",
+    "checkedAt": "2026-12-13T09:49:06.081Z",
     "cached": false,
     "precomputed": false
   },
   "trimReport": {
     "kept": [
+      "protective_action",
       "hazard",
       "location",
-      "protective_action",
-      "direction",
       "negation",
       "timing"
     ],
     "dropped": [
-      "context"
+      "context",
+      "direction"
     ],
     "note": ""
   },
-  "note": "Precomputed on 2026-12-13T08:56:33.441Z with generator gemini-3.5-flash-lite, verifier none, extractor groq:openai/gpt-oss-120b, 3 attempt(s). Model output not edited."
+  "note": "Precomputed on 2026-12-13T09:45:55.662Z with generator gemini-3.5-flash-lite, verifier groq:openai/gpt-oss-120b, extractor groq:openai/gpt-oss-120b, 3 attempt(s). Model output not edited."
 }

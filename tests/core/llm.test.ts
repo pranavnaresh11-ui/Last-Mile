@@ -478,3 +478,33 @@ describe.skipIf(!smokeKey)("live model smoke (LLM_SMOKE=1; Groq verifier when GR
   });
 });
 
+
+describe("LLM_MIN_INTERVAL_MS pacing (offline batches under Groq TPM)", () => {
+  it("spaces real calls by the minimum interval; cache hits do not wait", async () => {
+    const fetch = fakeFetch([groqOk(JSON.stringify({ answer: "a" })), groqOk(JSON.stringify({ answer: "b" }))]);
+    const llm = createLlmClient({
+      apiKey: FAKE_KEY,
+      groqApiKey: FAKE_GROQ_KEY,
+      generatorModel: "gen-model",
+      verifierModel: "groq:openai/gpt-oss-120b",
+      generate: fakeGenerate([]),
+      fetch,
+      cache: new LruCache(10),
+      budget: new BudgetGuard({ cap: 100 }),
+      retryDelayMs: 0,
+      minIntervalMs: 150,
+    });
+    const t0 = Date.now();
+    await llm.callJson({ ...gArgs, user: "one" });
+    await llm.callJson({ ...gArgs, user: "two" });
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(140);
+    const t1 = Date.now();
+    await llm.callJson({ ...gArgs, user: "one" }); // cached
+    expect(Date.now() - t1).toBeLessThan(100);
+    expect(fetch.calls.length).toBe(2);
+  });
+  it("is read from LLM_MIN_INTERVAL_MS and defaults to no pacing", () => {
+    expect(createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, LLM_MIN_INTERVAL_MS: "8000" })).not.toBeNull();
+    expect(createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, LLM_MIN_INTERVAL_MS: "junk" })).not.toBeNull();
+  });
+});

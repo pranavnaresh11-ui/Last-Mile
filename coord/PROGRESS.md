@@ -24,9 +24,9 @@
 - **Current task:** A-013 hardening + production deploy (needs H-1 Vercel)
 - **Done:** A-000, A-001 (Pranav pre-split), A-002, A-004 + A-005 (re-verified), A-006, A-007, A-008 (01:50), A-009 (01:59), install fix (02:12), A-010 (02:21 gate live), A-017 (02:21 FCC translator), A-011 (02:59 export + UpdateLock), A-014 (03:05 county fallback + gap summary; flag flip waits on Lane B test pin), Groq verifier (03:21, C-B-10, contract v4), A-018 coverage warning wording (03:38), A-016 (04:17 channel formats), A-015 (04:17 households), A-012 (04:17 precompute: bn 360+radio pass, 6 honest fails)
 - **Next:** A-013 -> c4-core, flip countyFallback after Lane B pins its test, A-018 fixes
-- **Blockers:** Gemini free-tier quota (verifier 429s after bursts, 7-66 s latency): Hari to enable a paid tier. H-1 Vercel login wall (Pranav/Hari).
+- **Blockers:** Groq free tier daily token cap hit on gpt-oss-120b (429 type tokens): Hari/Svar choose paid Groq, verifier gpt-oss-20b, or Gemini billing. H-1 Vercel: Deployment Protection off + prod env vars (GEMINI_API_KEY, GROQ_API_KEY, VERIFY_SIGNING_SECRET, NWS_USER_AGENT) blocks A-013 deploy and c4-core.
 - **Notes:** Generator gemini-3.5-flash-lite (Gemini), verifier groq:openai/gpt-oss-120b (Groq, reasoning low) when GROQ_API_KEY is set; decisions A-009 follow-up.
-- **Last updated:** 2026-12-13 04:23 ET
+- **Last updated:** 2026-12-13 04:51 ET
 <!-- LANE-A-END -->
 
 ---

@@ -80,6 +80,9 @@ export interface LlmClientOptions {
   timeoutMs?: number;
   /** Wait before the single retry after a 429/5xx/network error (ms). Default 4000. */
   retryDelayMs?: number;
+  /** Minimum gap between real model calls from this client (ms). Default 0. For offline batches (precompute,
+   *  harness) under Groq's tokens-per-minute limit; set with LLM_MIN_INTERVAL_MS. Cache hits do not wait. */
+  minIntervalMs?: number;
   /**
    * Reasoning level per model id ("low", "medium", "high"); unset = model default.
    * Sent as Gemini `thinkingLevel`, or as Groq `reasoning_effort`.
@@ -156,6 +159,8 @@ export function createLlmClient(opts: LlmClientOptions): LlmClient {
   const cache = opts.cache ?? sharedLlmCache;
   const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const retryDelayMs = opts.retryDelayMs ?? 4000;
+  const minIntervalMs = Math.max(0, opts.minIntervalMs ?? 0);
+  let nextCallAt = 0;
   const keys = [opts.apiKey, opts.groqApiKey];
   /** Groq models that rejected `json_schema`; they get `json_object` (the zod parse still applies). */
   const jsonObjectOnly = new Set<string>();
@@ -219,6 +224,12 @@ export function createLlmClient(opts: LlmClientOptions): LlmClient {
   }
 
   async function once<T>(args: CallJsonArgs<T>, user: string): Promise<{ raw: string }> {
+    if (minIntervalMs > 0) {
+      const now = Date.now();
+      const wait = nextCallAt - now;
+      nextCallAt = Math.max(now, nextCallAt) + minIntervalMs;
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    }
     budget.consume(args.clientKey ?? null);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -314,6 +325,7 @@ export interface LlmEnv {
   LLM_GENERATOR_THINKING?: string;
   LLM_VERIFIER_THINKING?: string;
   LLM_TIMEOUT_MS?: string;
+  LLM_MIN_INTERVAL_MS?: string;
 }
 
 /** Chosen from the real ListModels output on 2026-12-13 (docs/decisions/A.md, A-009). */
@@ -336,6 +348,7 @@ export function createLlmClientFromEnv(env: LlmEnv = process.env, overrides: Par
   const hasKeyFor = (model: string) => Boolean(isGroqModel(model) ? groqApiKey : apiKey);
   if (!hasKeyFor(generatorModel) || !hasKeyFor(verifierModel)) return null;
   const timeout = Number.parseInt(env.LLM_TIMEOUT_MS ?? "", 10);
+  const minInterval = Number.parseInt(env.LLM_MIN_INTERVAL_MS ?? "", 10);
   // Reasoning level per role. flash-lite rejects thinking settings, so the generator default is none.
   // The GEMINI_* levels apply to Gemini models only.
   const genLevel = env.LLM_GENERATOR_THINKING?.trim() || (isGroqModel(generatorModel) ? undefined : env.GEMINI_THINKING_LEVEL?.trim()) || undefined;
@@ -353,6 +366,7 @@ export function createLlmClientFromEnv(env: LlmEnv = process.env, overrides: Par
     verifierModel,
     thinking,
     timeoutMs: Number.isFinite(timeout) && timeout > 0 ? timeout : DEFAULT_TIMEOUT_MS,
+    minIntervalMs: Number.isFinite(minInterval) && minInterval > 0 ? minInterval : 0,
     ...overrides,
   });
 }

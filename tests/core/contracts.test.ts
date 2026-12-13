@@ -123,7 +123,8 @@ describe("Stub API routes (Lane A routes)", () => {
     const res = await getHealth();
     expect(res.status).toBe(200);
     const parsed = HealthResponseSchema.parse(await res.json());
-    expect(parsed.stubs).toBe(true);
+    expect(parsed.stubs).toBe(false);
+    expect(parsed.demoAlertId).toBe("demo-ida-nyc-2021");
   });
 
   it("GET /api/health reports the model ids in use (Groq verifier when GROQ_API_KEY is set)", async () => {
