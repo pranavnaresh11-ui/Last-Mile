@@ -1,5 +1,5 @@
 // Impact engine (BUILD_SPEC section 9, task A-006). Pure: data is passed in, nothing is fetched.
-import { area, bbox, feature, featureCollection, intersect, union } from "@turf/turf";
+import { area, bbox, booleanPointInPolygon, feature, featureCollection, intersect, union } from "@turf/turf";
 import type { Feature, MultiPolygon, Polygon } from "geojson";
 import {
   CONTRACT_VERSION,
@@ -73,14 +73,73 @@ function unitBbox(unit: TractFeature): number[] {
   return b;
 }
 
+type Seg = [number, number, number, number];
+
+/** Every ring segment of a Polygon or MultiPolygon (holes included). */
+function polygonSegments(poly: PolyFeature): Seg[] {
+  const g = poly.geometry;
+  const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+  const segs: Seg[] = [];
+  for (const rings of polys) {
+    for (const ring of rings) {
+      for (let i = 0; i + 1 < ring.length; i++) {
+        const a = ring[i];
+        const b = ring[i + 1];
+        if (a && b) segs.push([a[0] ?? 0, a[1] ?? 0, b[0] ?? 0, b[1] ?? 0]);
+      }
+    }
+  }
+  return segs;
+}
+
+function orient(ax: number, ay: number, bx: number, by: number, cx: number, cy: number): number {
+  return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+}
+
+/** Conservative: true when the two closed segments cross or touch (collinear overlap counts as a hit). */
+function segmentsTouch(s: Seg, ax: number, ay: number, bx: number, by: number): boolean {
+  const [px, py, qx, qy] = s;
+  const o1 = orient(ax, ay, bx, by, px, py);
+  const o2 = orient(ax, ay, bx, by, qx, qy);
+  const o3 = orient(px, py, qx, qy, ax, ay);
+  const o4 = orient(px, py, qx, qy, bx, by);
+  if (o1 === 0 && o2 === 0) return true; // collinear: be safe, fall back to the exact clip
+  return o1 * o2 <= 0 && o3 * o4 <= 0;
+}
+
+/** True only when the whole unit bbox is provably inside the polygon, so the clip would return the unit unchanged. */
+function bboxFullyInside(poly: PolyFeature, segs: Seg[], b: number[]): boolean {
+  const [x0 = 0, y0 = 0, x1 = 0, y1 = 0] = b;
+  if (!booleanPointInPolygon([x0, y0], poly)) return false;
+  for (const s of segs) {
+    const [px, py, qx, qy] = s;
+    if (px >= x0 && px <= x1 && py >= y0 && py <= y1) return false;
+    if (qx >= x0 && qx <= x1 && qy >= y0 && qy <= y1) return false;
+    if (
+      segmentsTouch(s, x0, y0, x1, y0) ||
+      segmentsTouch(s, x1, y0, x1, y1) ||
+      segmentsTouch(s, x1, y1, x0, y1) ||
+      segmentsTouch(s, x0, y1, x0, y0)
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /** Steps 1 and 2: bbox prefilter, then exact intersection and area fraction per unit. */
 export function intersectUnits(polygon: Geometry, units: TractFeature[]): { polygonAreaM2: number; hits: Intersected[] } {
   const poly = toFeature(polygon);
   const polyBbox = bbox(poly);
+  const segs = polygonSegments(poly);
   const hits: Intersected[] = [];
   for (const unit of units) {
-    if (!bboxesOverlap(polyBbox, unitBbox(unit))) continue;
-    const inter = intersect(featureCollection([poly, toFeature(unit.geometry)]));
+    const ub = unitBbox(unit);
+    if (!bboxesOverlap(polyBbox, ub)) continue;
+    // Fast path: a unit wholly inside the polygon clips to itself, so skip the expensive intersect.
+    const inter = bboxFullyInside(poly, segs, ub)
+      ? toFeature(unit.geometry)
+      : intersect(featureCollection([poly, toFeature(unit.geometry)]));
     if (!inter) continue;
     const interAreaM2 = area(inter);
     if (interAreaM2 <= 0 || unit.properties.areaM2 <= 0) continue;
