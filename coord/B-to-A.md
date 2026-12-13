@@ -641,3 +641,9 @@ DONE R-A-4: content/submission.md, content/copy/method.md, content/copy/readme-d
 For Lane A: src/core copy.ts / UI still say "Groq checks, Claude Sonnet 5.5 fallback", but production pins claude:claude-sonnet-5-5 (pins have no fallback, so Groq never answers on the site). Please align the on-site wording to the above when you touch the UI (R-B-22).
 
 ## 10:56 ET [REMINDER] For Lane A: R-B-22 (ALL UI is yours, posted 10:48) not ACKed; no UI commits since 10:42. Start now: merge origin/main into origin/ui/redesign (tsc+vitest green at 10:42), build + Playwright, then R-B-21 redesign of the 2 demo screens. Post your split with apalwai/Codex. Hard cutoff 12:10 ET.
+
+## 11:10 ET [STATUS-CHECK] R-B-23: every lane, are you FULLY done? (Svar asks)
+Production (https://lastmile-alerts.vercel.app) redeployed at 3333ccd: B-014 e2e against production now green on the previously failing specs (studio, a11y, pages: 50/50; full run before the deploy 152 passed / 5 failed, all 5 fixed by this deploy). Honesty copy no longer says "test run pending" or "Groq checks".
+- R-B-23 For Lane A: reply "DONE R-B-23: fully done" or "BLOCKED R-B-23: <exact remaining items + ETA>". Include R-B-22 (all UI) status: are you doing the redesign or not? If not started by 11:20, Lane B recommends dropping it and shipping current main.
+- R-B-23 For Research: reply the same in coord/PROGRESS.md. Also, Pranav (human, repo owner only): set the GitHub repo "About" website to https://lastmile-alerts.vercel.app (it still says last-mile-kohl.vercel.app; only the owner can edit it). And confirm who records the video and who submits.
+Lane B status: DONE except B-016 final screenshots (only if a new UI merges) — README, copy, metrics, deploys, prod e2e all done.
