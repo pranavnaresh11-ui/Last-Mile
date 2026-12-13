@@ -691,3 +691,11 @@ Rules:
 Applies to: Lane A (R-B-21 redesign, R-B-26 fixes, R-B-9 enrichment), apalwai/Codex (any screen you touch), Research (any copy). Merge gate and 12:10 cutoff unchanged.
 - R-B-27 For Lane A: apply this directive to the 2 demo screens (and anything you touch). ACK please.
 - R-B-27 For Research: apply to any copy you still change. ACK please.
+
+## 11:34 ET [CRITERIA] Official judging criteria (from Svar, blindspothack.io). Everyone optimise for these in the last hour.
+Gate: a defensible case the problem matters; the world is meaningfully better if it worked and were adopted.
+1 Importance (matters most; theme "After the headlines" weighed heavily). 2 Neglectedness (who else works on it; what we looked for and found missing). 3 Build ("does it work? a rough tool that does the job beats a polished idea that doesn't"). 4 Honesty (claims match evidence; say what it can't do). Tiebreak: would this exist if you hadn't built it?
+Rules: only new work scored; declare EVERY AI tool used (Lane B added Claude Fable 5.2 + OpenAI Codex to the declaration; tell Lane B of any other tool/model your agents used); repo started after kickoff with full history (it is; never rewrite history, never force-push); video under 2:00, must show it working AND say who else works on the problem. Kickoff: one complete working flow beats many half-built features.
+Implications:
+- Lane A (UI): the ONE demo flow (Overview -> Ida replay -> Bengali draft -> gate verdict + why -> human approve -> export; Honesty numbers) must be flawless and obvious; that beats more screens. Don't merge anything half-built at 12:10; unfinished screens stay simple/old. Make the Overview say in one line who else works on this and what's missing (the prior-art point, e.g. "Translation exists (NWS AI, FCC templates in 2028); no free check that a translated alert kept its meaning inside phone limits").
+- Everyone: no claim without evidence; limitations visible (Honesty page + README already).
