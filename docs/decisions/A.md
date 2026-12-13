@@ -158,3 +158,28 @@ Drafting and checking now come from different vendors, which strengthens rule 5 
 ## A-018 fix: coverage warning wording (2026-12-13)
 
 A Lane B audit found that "Polygon extends beyond the available Census data." reads like uncounted people. The cartographic-boundary tract and county shapes exclude water, so most of the gap is harbor, rivers and sound. `outsideDataWarning(uncoveredPct, unitLabel)` in `src/core/geo/impact.ts` now reports the real uncovered share, rounded to a whole number ("Under 1%" if it rounds to 0): "About 12% of the warning area has no Census tract (often water; may also be outside the loaded states)." The unit label follows `ImpactResult.level` ("tract" or "county"). We have no water layer, so the text says "often water", never "is water". The 95% threshold is unchanged. Measured for `demo-ida-nyc-2021`: 12% uncovered (about 88% covered). That polygon reaches outside NY, so the result level is county and the warning says "county". The old `OUTSIDE_DATA_WARNING` constant was removed; no Lane B file imported it. Spec 13.1 item 8 still quotes the old text; the spec is human-owned and unchanged.
+
+## A-016: Channel formats (2026-12-13)
+
+**A-016: Channel formats.** Most of this was already in place before the task:
+- **Formats:** the contract format union is `wea360 | wea90 | sms | radio | flyer` (`src/contracts/gate.ts`).
+- **Limits:** `FORMAT_LIMITS` in `src/core/limits` uses the spec section 10 limits: 360 and 90 characters, 2 SMS segments, about 30 seconds of radio (estimated), and 600 characters for the flyer.
+- **Gate:** `/api/compose` and `/api/verify` accept every format through `FormatSchema`. The gate's `char_limit` row measures `countText(text, format)` against that format's limit.
+- **Token:** the payload already binds `f` (format), `h` (text hash), `a`/`av` (alert id and version), `l` (language) and `m` (mode).
+- **Export:** 13.3 step 4 already refuses when `ExportRequest.channel !== token.f`. The reason is `EXPORT_REASONS.channel`: "This text was checked for a different format." This check runs before any source lookup or UpdateLock, and the export rule re-check uses the token's format.
+
+So each channel variant is a separate gate run with its own token. To export both an SMS version and a 360 version, the user verifies each one.
+
+**Flyer:** the spec defines a flyer limit of 600 characters, marked "Our choice: short enough for a one-page flyer in large type". We use that value. It is a design choice taken from the spec, not a sourced carrier or print limit, and we invented no other limit. The flyer runs every text rule check. The `encoding` row's SMS-capacity note is a non-blocking warn.
+
+**Change made:** `composerLimit` sets the length target in the generator prompt. It gave every Latin-script language the GSM-7 SMS budget of 306 characters. Vietnamese diacritics, and Spanish á, í, ó and ú, are outside GSM 03.38, so those texts are sent as UCS-2, where 2 segments hold only 134 code units. When a language code is given, only English now gets 306 and every other language gets 134. This changes only the prompt. The gate always measures the real segment count.
+
+**Tests:** `tests/core/channels.test.ts`, with the LLM mocked, covers:
+- one token per format, with a payload that names that format
+- four different tokens for the same text gated as wea360, sms, radio and flyer
+- the full 5×5 cross-channel refusal matrix, including sms exported as wea360 and the reverse
+- same-channel export succeeding for all five formats
+- the per-format `char_limit` limits, units and failure wording
+- `/api/verify` accepting every format
+
+**Still pending:** the sms and radio precompute for the demo (A-012) needs model quota. Our hand-written test drafts for the real demo source and the `content/` vi data fit 2 UCS-2 segments or 90 characters only by dropping must-preserve items, and the gate failed them. Generated sms variants may therefore come out `failed` or `needs_human`. If they do, we show that result as measured.

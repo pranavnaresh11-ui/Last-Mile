@@ -48,13 +48,22 @@ export interface ComposeCore {
 
 const SPACELESS_SCRIPTS = new Set(["Thai", "Lao", "Khmer", "Myanmar", "Han", "Hiragana", "Katakana", "Tibetan"]);
 
-/** Length rule the composer can count: segments and seconds are turned into characters or words. */
-export function composerLimit(format: Format, script: string | null): { limit: number; unit: string; formatLabel: string } {
+/**
+ * Length rule the composer can count: segments and seconds are turned into characters or words.
+ * This only steers the generator prompt; the gate's char_limit row always measures the real limit.
+ */
+export function composerLimit(
+  format: Format,
+  script: string | null,
+  languageCode?: string,
+): { limit: number; unit: string; formatLabel: string } {
   const f = FORMAT_LIMITS[format];
-  const latin = script === null || script === "Latin";
+  // Latin script is not enough for GSM-7: Vietnamese diacritics (and Spanish á í ó ú) force UCS-2.
+  // With a language code, only English is assumed to fit GSM-7 (A-016 decision).
+  const gsm7 = (script === null || script === "Latin") && (languageCode === undefined || languageCode === "en");
   if (format === "sms") {
-    // 2 segments: GSM-7 2x153, UCS-2 2x67 (non-Latin scripts are UCS-2).
-    return { limit: latin ? 306 : 134, unit: "characters", formatLabel: `${FORMAT_LABELS.sms}, at most 2 segments` };
+    // 2 segments: GSM-7 2x153, UCS-2 2x67.
+    return { limit: gsm7 ? 306 : 134, unit: "characters", formatLabel: `${FORMAT_LABELS.sms}, at most 2 segments` };
   }
   if (format === "radio") {
     const spaceless = script !== null && SPACELESS_SCRIPTS.has(script);
@@ -87,7 +96,7 @@ export function buildComposerPrompt(input: ComposeInput, content: ContentBundle,
   return {
     languageName,
     languageCode: input.languageCode,
-    ...composerLimit(input.format, content.language?.script ?? null),
+    ...composerLimit(input.format, content.language?.script ?? null, input.languageCode),
     glossaryLines,
     mustPreserveLines,
   };
