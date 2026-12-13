@@ -37,3 +37,11 @@
    - `36081005400` (Tract 54): `pop5=[5242, 744]`, `lepAll=[1157, 375]`, `es=[524, 296]`, `zh=[21, 36]`, `bn=[121.77, 56.53]`, `vi=[48, 72]`
    - `36081005900` (Tract 59): `pop5=[3747, 622]`, `lepAll=[721, 228.94]`, `es=[269, 100]`, `bn=[46.97, 25.5]`
 6. **Ida NYC polygon preliminary intersection**: 2,383 NY tracts intersected (`88.0%` of polygon area; remainder is NY Harbor / Hudson River / Long Island Sound water). Estimates: `lepAll ≈ 1,819,122`, `lepSpanish ≈ 889,757`, `lepOtherThanSpanish ≈ 929,365`, `lepNoFccTemplate ≈ 341,762` (`36.8%` of non-Spanish gap). **#1 single no-FCC-template language: Bengali (`bn`, ≈ 73,098).**
+
+## A-002: Character limits and encoding (2026-12-13)
+
+1. **Counting rule**: 47 CFR 10.430 states a maximum of 360 characters of alphanumeric text; how carriers count non-Latin characters is not specified in the text we read; we count user-perceived characters and also show UTF-16 code units. Text is NFC-normalized first; graphemes come from `Intl.Segmenter(undefined, { granularity: "grapheme" })`.
+2. **GSM-7 table**: basic set and extension table from GSM 03.38 / 3GPP TS 23.038 (`src/core/limits/gsm.ts`). Extension characters (` ^ { } \ [ ~ ] | €`) count 2 septets. Any other character makes the message UCS-2, where length is UTF-16 code units.
+3. **Radio estimate**: when more than half of the letters are Han, Hiragana, Katakana, Thai, Khmer, Lao or Myanmar, seconds = graphemes / 4; otherwise seconds = words / 2.5 (words split on whitespace). `measured` is rounded to 0.1 s. Radio truncation keeps whole words (75 words, or 120 graphemes for no-space scripts).
+4. **SMS truncation**: the maximum for N segments is the single-segment size when N = 1, otherwise N x split size (GSM-7 306 septets, UCS-2 134 code units for N = 2), cut at a grapheme boundary.
+5. **`smsSegments` in `CharCount`** is filled for every format (not only `sms`), so the Studio can always show it.

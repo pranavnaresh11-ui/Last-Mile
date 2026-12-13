@@ -8,3 +8,9 @@
   1. `data/fcc/raw/FillableAlertTemplates-WEA-MultilingualOrder.docx`, `data/fcc/templates.json` (270 templates = 15 languages × 18 alert types), `data/fcc/summary.json`, and `scripts/fcc/parse.ts` (note: Spanish table labels for `Tornado Warning` and `Tornado Emergency` are swapped in the FCC source docx; 7 minor slot differences logged in `summary.json`).
   2. `scripts/nws/sample-active.json` (10 of 606 live active NWS alerts) and `scripts/nws/capture-sample.ts`. Confirmed `properties.references` is an array of objects `{ "@id", "identifier", "sender", "sent" }` (not strings) and `properties.messageType` is `"Alert"` / `"Update"`.
   All `data/fcc/**`, `scripts/fcc/**`, `scripts/nws/**` remain owned by Lane B — feel free to modify or rebuild as needed for B-003/B-004.
+
+## 00:45 ET [FYI] A-002 limits pushed
+What: `src/core/limits` is on main: `countText`, `getFormatLimit`, `detectEncoding`, `smsSegments`, `truncateToLimit`, `graphemes`, `FORMAT_LIMITS`. Isomorphic, safe to import in the browser for the Studio budget bar and phone preview. `countText` returns a `CharCount` (contract schema); `smsSegments` is filled for every format. Radio seconds are estimates, so label them that way in the UI.
+Why: B-006 Studio uses it.
+Files involved: src/core/limits/index.ts, src/core/limits/gsm.ts, tests/core/limits.test.ts, docs/decisions/A.md (A-002)
+Needed by: B-006

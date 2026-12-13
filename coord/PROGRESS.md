@@ -21,12 +21,12 @@
 ## Lane A (Engine — Hari)
 
 - **Checkpoints (Lane A only):** `c0-scaffold` done | `c1-stubs` done (deploy waits on H-1) | `c2-data` pending | `c3-gate` pending | `c4-core` pending | `c6-freeze` pending
-- **Current task:** none (starting A-002)
-- **Done:** A-000, A-001, A-004, A-005 (done by Pranav/Antigravity pre-split; Hari re-verifies A-004 & A-005 per `TEAM.md` O-3)
-- **Next:** A-002, A-006, A-007
+- **Current task:** re-verify A-004 and A-005 against spec 8.2/8.3, then A-006
+- **Done:** A-000, A-001, A-004, A-005 (Pranav/Antigravity pre-split), A-002 (00:45, 22 tests)
+- **Next:** A-006, A-007, A-008
 - **Blockers:** H-1 (Vercel link needed before deploy / A-013)
-- **Notes:** Tags `c0-scaffold` and `c1-stubs` pushed. Owns Gemini SDK/model swap in A-009 (`TEAM.md` O-1).
-- **Last updated:** 2026-12-13 00:37 ET
+- **Notes:** A-002 FYI posted for B-006. Gemini SDK/model swap happens in A-009 (`TEAM.md` O-1).
+- **Last updated:** 2026-12-13 00:45 ET
 <!-- LANE-A-END -->
 
 ---

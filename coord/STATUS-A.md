@@ -10,4 +10,5 @@
   - Verified with `pnpm check` and `pnpm build`.
 - **A-004 (Demo snapshot capture)**: Complete. Real Hurricane Ida NYC Flash Flood Emergency saved to `data/demo/alert.json` and `data/demo/raw/`.
 - **A-005 (Census build)**: Complete. Built `data/census/tracts-36.geojson` (5,394 NY tracts, 3.62 MB, ACS 2020-2024 5-year) and `data/census/meta.json`.
-  - Next: A-002 (Character limits and encoding), A-006 (Impact engine & routes), and Vercel production connection by humans.
+- **A-002 (Character limits and encoding)**: Complete (00:45 ET). `src/core/limits/**`, 22 tests in `tests/core/limits.test.ts`.
+  - Next: re-verify A-004/A-005 (now owned by Hari's Lane A session), A-006 (Impact engine & routes), and Vercel production connection by humans.
