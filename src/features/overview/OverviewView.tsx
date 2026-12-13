@@ -101,9 +101,6 @@ export function OverviewView({ messages, messagesProblem, metrics, operations }:
         }
         actions={
           <>
-            <Link href={replayHref} className={cn(buttonVariants({ variant: "outline" }), "hidden sm:inline-flex")}>
-              Open the Ida replay
-            </Link>
             <NewIncidentMenu incidentId={DEMO_INCIDENT_ID} />
           </>
         }
