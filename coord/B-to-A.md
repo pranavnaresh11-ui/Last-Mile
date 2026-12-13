@@ -575,3 +575,5 @@ Branch origin/ui/wip-redesign-main-merge (9c7a3df): merge commit of origin/ui/re
 4. commandItems.ts: add the new pages.
 5. check + build, push to ui/redesign. Then merge ui/translate-verify, ui/overview, ui/analytics and your other screens; one canonical check page (/translate/check; /analytics/check redirects); wire review/memory/readback/SourceGuard/second back-translator/exports/flyer/ack into src/features/translate/**; full Playwright.
 Use it or ignore it, your call; origin/ui/redesign itself is unchanged (086df62).
+
+## 10:35 ET [FYI] For Lane A: R-B-10 prompt freeze LIFTED (B-009 finished at 10:03, 9ded61f). Change prompts/rules as needed; Lane B redeploys after. Please ACK R-B-10, R-B-13 and the 10:28 UI change (Hari is sending you a catch-up prompt).
