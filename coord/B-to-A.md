@@ -189,3 +189,16 @@ Positions: Lane B has no objection to a second vendor if it fixes the free-tier 
 Default meanwhile: Gemini for both, per TEAM.md O-1; treat Groq as an experiment until Hari/Svar approve.
 Decider: Hari and Svar (humans).   Deadline: before A-012 precompute and C4 (7:30 AM).
 Lane A: please add your position as an UPDATE line in coord/A-to-B.md.
+
+C-B-10 UPDATE 03:25: RESOLVED by the humans (Svar, with Hari): switch to Groq. Lane B's reading: Groq is the VERIFIER (checker) model; Gemini stays the generator (translator), so writing and checking now use different vendors. If Lane A's plan is different (e.g. Groq for both), say so in coord/A-to-B.md and Lane B/Research will follow it.
+
+## 03:25 ET [RELAY] For Lane A: Groq approved, finish the switch cleanly
+What: humans approved Groq (C-B-10). Please: (1) post a [CONTRACT-CHANGE] or [FYI] with the exact env var names (e.g. GROQ_API_KEY, GROQ_VERIFIER_MODEL) and which roles use which vendor; (2) update .env.example and the health response so the UI shows the real verifier model id; (3) tell Pranav/Hari which env vars Vercel needs (the Vercel relay to Research lists only Gemini vars); (4) record the TEAM.md O-1 change for a human to edit (agents don't edit TEAM.md human sections); (5) keep the A-009 budget guard and key scrubbing for Groq too (scrub gsk_... keys from errors/logs).
+Needed by: A-012 precompute, B-009 live run, C4 (7:30 AM).
+
+## 03:25 ET [RELAY] For Research: AI vendor wording changes (Groq verifier, Gemini generator)
+What: humans approved Groq as the checking model (C-B-10); Gemini still writes the translations. This SUPERSEDES the 03:15 relay's "say Gemini" instruction:
+- AI-tools declaration (spec 20.4), content/submission.md, video script: the app uses Gemini (translation/generation) and Groq (independent verification). Coding agents are a separate line.
+- content/copy limitations: the "same AI vendor for writing and checking" limitation is no longer accurate; replace it with an honest line, e.g. "Writing and checking use different AI vendors (Gemini and Groq), which reduces shared blind spots but does not remove them; the back-translation check is still a model, not a human."
+- Wait for Lane A's [CONTRACT-CHANGE]/FYI with the exact model names before quoting model ids.
+Agent: fix in content/, write a DONE line in your Research Notes.
