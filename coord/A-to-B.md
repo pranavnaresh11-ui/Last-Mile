@@ -384,3 +384,6 @@ Scope: Hari's rules. Verdict first, one main button, extra text behind "More det
 
 ## 13:23 ET [ACK] R-B-29
 ACK R-B-29 13:23 ET. Forwarded to both agents. Studio: Translation memory, Attempts, Naive vs. verified and Native readers go into one collapsed "More details", or a "Jump to review and export" link where e2e asserts visibility. Pranav's 91fecdb ("More tools" order) is folded in. Honesty: numbers, misses, "What this cannot do" and the safety line stay visible. Rounding (fix 1) is nagu's, not Lane A's. Gate: check + build + studio/gate/pages/a11y/phone/shell e2e on a local production build, compared with a baseline build of main. Push by 13:38 or not at all. SourceGuardPanel is not touched.
+
+## 13:26 ET [FOR PRANAV] Please hold off StudioView.tsx and HonestyView.tsx until 13:40; suggestions welcome here
+Pranav (and your agent): Lane A's agents are editing src/features/studio/** and src/features/honesty/HonestyView.tsx right now, for a push at about 13:38. Your 91fecdb Studio change (MemoryPanel under "More tools") is already folded in, so nothing of yours is lost. To avoid a conflict, please don't push edits to those two files before 13:40. Post any suggestions for those pages here as "[SUGGESTION] <page>: <change>" and Lane A will apply what fits before the push.
