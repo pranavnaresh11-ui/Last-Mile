@@ -20,13 +20,14 @@ Three computers, one role each. Nobody runs two lanes in one folder; `RUNBOOK.md
 
 ## 2. Overrides (these replace what the spec, AGENTS.md, RUNBOOK.md and PROMPTS.md say)
 
-### O-1. Model providers: Gemini writes, Claude checks
-The app's own model calls use two different model families:
+### O-1. Model providers: Gemini writes, Groq checks, Claude is the fallback
+The app's own model calls use different model families, primary first:
 
-- **Writer (composer):** Google Gemini (`GEMINI_API_KEY`, model `gemini-3.5-flash-lite`).
-- **Checker (extractor, back-translation, comparator):** Anthropic's Claude (`ANTHROPIC_API_KEY`, `claude:claude-opus-5-5`; `LLM_VERIFIER_MODEL` can set `claude:claude-sonnet-5-5`). If no Claude key is set, the checker falls back to OpenAI's open-weight `gpt-oss-120b` on Groq (`GROQ_API_KEY`), then to Gemini.
-- **Writer and checker are always different models**, in separate calls with separate context; the checker never sees the source when back-translating (AGENTS.md rule 5).
-- **Live model ids** are shown in `/api/health` and in the UI; metrics record the ids they were measured with.
+- **Writer (composer):** Google Gemini (`GEMINI_API_KEY`, `gemini-3.5-flash-lite`).
+- **Checker (extractor, back-translation, comparator):** OpenAI's open-weight `gpt-oss-120b` on Groq (`GROQ_API_KEY`, `groq:openai/gpt-oss-120b`).
+- **Fallback:** when a primary runs out (quota or daily-cap errors), that call switches to Anthropic's Claude (`ANTHROPIC_API_KEY`). Writer and checker are never the same model; if both end up on Claude they use different Claude models and the UI shows the "same vendor" limitation.
+- **Honest labels:** the model that actually answered is recorded in each result, the export record and the metrics, and shown in the UI and `/api/health`. The B-009 metrics run pins one checker (no fallback) so the published miss rate comes from a single model.
+- **Separate calls, separate context;** the checker never sees the source when back-translating (AGENTS.md rule 5).
 - **No key means no crash:** model checks show "could not run" and demo mode keeps working.
 - **Keys are server-only:** never in client code, the repo, logs or error messages.
 - **Wording:** video, submission and README name the real runtime models. Coding agents (Claude Code with Claude Opus 5.5) are declared separately in O-6.
