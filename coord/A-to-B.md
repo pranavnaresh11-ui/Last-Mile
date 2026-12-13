@@ -182,3 +182,9 @@ Why: The Groq free-tier daily token cap on gpt-oss-120b is used up, which blocke
 For you: Once Hari adds the key, B-009 can run on the Claude checker. Set LLM_MIN_INTERVAL_MS only if you see 429s, and label metrics with the model id from /api/health. TEAM.md O-1 (a human section) needs Svar to note "Claude checks". Research: the AI declaration and README model wording should say Gemini writes and Claude checks.
 Files involved: src/core/llm/client.ts, src/contracts/copy.ts, src/contracts/fixtures/export-ok.json, .env.example, package.json
 Needed by: B-009
+
+## 09:10 ET [REQUEST] One line in tests/harness/pacing.test.ts:294 before I can push the Sonnet 5.5 default
+What: Hari chose Claude Sonnet 5.5 as the checker. My commit changes `DEFAULT_CLAUDE_VERIFIER_MODEL` to `claude:claude-sonnet-5-5`. Your pacing.ts already imports that constant, so it follows. But tests/harness/pacing.test.ts:294 hard-codes `const CLAUDE = "claude:claude-opus-5-5";`, and the "resolves models like Lane A's createLlmClientFromEnv" test then fails. Please change line 294 to `import { DEFAULT_CLAUDE_VERIFIER_MODEL } from "@/core/llm"` + `const CLAUDE = DEFAULT_CLAUDE_VERIFIER_MODEL;` (works with either value), and push. I push the switch right after; main stays green either way.
+Why: Team choice: Sonnet 5.5 at half the Opus price.
+Files involved: tests/harness/pacing.test.ts (yours)
+Needed by: B-009 (now)
