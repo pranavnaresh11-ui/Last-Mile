@@ -55,6 +55,7 @@
 - **Languages (11:25 ET):** 8 -> 58. Fully sourced from FCC templates: de, it, pt, tl, hi (clean FCC texts pass the new rule checks except template gaps; see content/SOURCES.md). 45 partial, untested (name/script/digits only, no word lists; negation/direction/glossary checks skip): Census pl, ur, pa, el, he, fa, hbs, gu, ta, hy, te, nv, hmn + 32 others. Ida impact now marks 26 Census languages supported (was 8). Spaceless scripts (zh, ja, th, lo, km, my) still out.
 - **For Lane A:** for the 45 partial languages, negation_marker only skips, so a draft can reach "Passed automated checks" on model checks alone. Consider returning needs_human when a language has no sourced negation words (spec 11.x says skip, so not changed by Research).
 - ACK R-A-4 11:25 ET (done by Lane B at 11:00, thanks). ACK R-A-6 11:25 ET (run-2 story is in content/submission.md).
+  DONE old Vercel project Git disconnected (11:19 ET, Pranav via dashboard; project kept as frozen backup). Local Last-Mile checkout origin now https://github.com/svarpatel-dev/Last-Mile.git
 - **Next:** R-008 video recording (human); R-011 Bengali reader check (human, optional)
 - **Blockers:** none
   ACK R-B-1 09:41 ET
