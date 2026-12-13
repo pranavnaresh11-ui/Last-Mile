@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
-import { PageBody } from "@/components/common/Page";
-import { findTemplate, loadFccTemplates } from "@/core/fcc";
-import { SAMPLE_ALERT_TYPES, type SampleAlertTypeKey } from "@/features/prepare/config";
+import { loadFccTemplates } from "@/core/fcc";
+import { HAZARDS } from "@/features/prepare/config";
+import type { ScenarioTemplates } from "@/features/prepare/logic";
 import { PrepareView } from "@/features/prepare/PrepareView";
 
 export const metadata: Metadata = { title: "Preparedness" };
 
 export default function PreparednessModePage() {
-  // English FCC template texts are read on the server and handed to the client.
+  // Official FCC templates (English and available translations) are read on the server and handed to the client.
   const all = loadFccTemplates();
-  const templates = Object.fromEntries(
-    SAMPLE_ALERT_TYPES.map((t) => [t.key, findTemplate(all, t.key, "en")?.text ?? null]),
-  ) as Record<SampleAlertTypeKey, string | null>;
-  return (
-    <PageBody>
-      <PrepareView templates={templates} />
-    </PageBody>
-  );
+  const hazardSet = new Set<string>(HAZARDS.map((h) => h.key));
+  const templates: ScenarioTemplates = {};
+  for (const row of all) {
+    if (!hazardSet.has(row.alertTypeKey)) continue;
+    const text = row.text.trim();
+    if (!text) continue;
+    templates[row.alertTypeKey] ??= {};
+    templates[row.alertTypeKey]![row.language] = text;
+  }
+  return <PrepareView templates={templates} />;
 }

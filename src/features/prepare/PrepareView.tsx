@@ -1,215 +1,509 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Loader2, TriangleAlert } from "lucide-react";
-import type { Geometry } from "@/contracts";
-import { DataModeBadge } from "@/components/common/DataModeBadge";
-import { ErrorState } from "@/components/common/ErrorState";
-import { LimitationNote } from "@/components/common/LimitationNote";
-import { StatusPill } from "@/components/common/StatusPill";
-import { useCompose, useImpact, useLanguages } from "@/hooks/api";
-import { ImpactPanel } from "@/features/alert/ImpactPanel";
-import { isPlaceholderGate, shortHash } from "@/features/studio/logic";
-import { CheckRows } from "@/features/verification/CheckRows";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { Download, RotateCcw } from "lucide-react";
+import type { Format, Geometry } from "@/contracts";
+import { PageBody, PageHeader } from "@/components/common/Page";
+import { TopBarActions } from "@/components/shell/TopBarActions";
+import { Button } from "@/components/ui/button";
+import { useAlert, useCompose, useHealth, useImpact, useImpactUnits, useLanguages, useVerify } from "@/hooks/api";
+import { modelLabel } from "@/lib/client/modelLabel";
+import { DEMO_INCIDENT_ID } from "@/lib/routes";
 import { useDataModeStore } from "@/stores/dataMode";
-import { PREPARE_GAP_THRESHOLD, SAMPLE_ALERT_TYPES, SAMPLE_AREA, type SampleAlertTypeKey } from "./config";
-import { addVertex, closePolygon, gapFlag, hasPlaceholders, sampleWarningText, type Vertex } from "./logic";
+import { cn } from "cn";
+import { DEFAULT_SCENARIO, HAZARDS, PRESET_AREAS, STEPS, type PresetArea, type StepKey } from "./config";
+import {
+  EMPTY_DRAFT,
+  addVertex,
+  briefFileName,
+  closeBlocker,
+  closePolygon,
+  defaultDraftSource,
+  draftKey,
+  draftSources,
+  draftStatus,
+  draftsReducer,
+  officialDraft,
+  runRecords,
+  scenarioBrief,
+  scenarioSource,
+  type DraftSourceKind,
+  type ScenarioTemplates,
+  type Vertex,
+} from "./logic";
+import { useScenarioStore, type SavedScenario } from "./scenarios";
+import { ImpactStep } from "./steps/ImpactStep";
+import { LanguagesStep } from "./steps/LanguagesStep";
+import { MessageStep } from "./steps/MessageStep";
+import { OutcomeStep } from "./steps/OutcomeStep";
+import { ScenarioStep, type ScenarioFields } from "./steps/ScenarioStep";
+import { SimulatedTag } from "./steps/parts";
 
-const DrawMap = dynamic(() => import("./DrawMap"), {
+const PrepareMap = dynamic(() => import("./PrepareMap"), {
   ssr: false,
-  loading: () => <div className="h-[340px] animate-pulse rounded-lg border border-border bg-card sm:h-[440px]" />,
+  loading: () => <div className="h-[360px] animate-pulse rounded-xl border border-hairline bg-panel motion-reduce:animate-none lg:h-[540px]" />,
 });
 
-const btn = "inline-flex h-8 items-center rounded-md border border-border px-3 text-sm hover:bg-accent disabled:opacity-50";
+const PRECOMPUTED_FORMATS = new Set<Format>(["wea360", "wea90", "sms", "radio"]);
 
-export function PrepareView({ templates }: { templates: Record<SampleAlertTypeKey, string | null> }) {
+export function PrepareView({ templates }: { templates: ScenarioTemplates }) {
   const setMode = useDataModeStore((s) => s.setMode);
   useEffect(() => setMode("simulation", null), [setMode]);
+  useEffect(() => {
+    void useScenarioStore.persist.rehydrate();
+  }, []);
 
+  const [step, setStep] = useState<StepKey>("scenario");
+  const [fields, setFields] = useState<ScenarioFields>({
+    name: DEFAULT_SCENARIO.name,
+    hazard: DEFAULT_SCENARIO.hazard,
+    areaName: DEFAULT_SCENARIO.areaName,
+    until: DEFAULT_SCENARIO.until,
+  });
   const [vertices, setVertices] = useState<Vertex[]>([]);
   const [geometry, setGeometry] = useState<Geometry | null>(null);
+  const [activePresetId, setActivePresetId] = useState<string | null>(null);
+  const [styleNote, setStyleNote] = useState<string | null>(null);
   const closed = geometry !== null;
 
-  const add = useCallback((v: Vertex) => setVertices((vs) => addVertex(vs, v)), []);
-  // Mirror of vertices for the map's double-click handler, which closes the shape with the latest points.
   const vRef = useRef<Vertex[]>([]);
   useEffect(() => {
     vRef.current = vertices;
   }, [vertices]);
-  const close = useCallback(() => setGeometry(closePolygon(vRef.current)), []);
-  const clear = () => {
+
+  const add = useCallback((v: Vertex) => {
+    setActivePresetId(null);
+    setVertices((vs) => addVertex(vs, v));
+  }, []);
+
+  const blocker = useMemo(() => closeBlocker(vertices), [vertices]);
+
+  const close = useCallback(() => {
+    const poly = closePolygon(vRef.current);
+    if (poly) setGeometry(poly);
+  }, []);
+
+  const undo = useCallback(() => {
+    setActivePresetId(null);
+    setVertices((vs) => vs.slice(0, -1));
+  }, []);
+
+  const clear = useCallback(() => {
+    setActivePresetId(null);
     setVertices([]);
     setGeometry(null);
-  };
-  const useSample = () => {
-    setVertices(SAMPLE_AREA);
-    setGeometry(closePolygon(SAMPLE_AREA));
-  };
+  }, []);
 
+  const pickPreset = useCallback((p: PresetArea) => {
+    setActivePresetId(p.id);
+    setVertices(p.vertices);
+    setGeometry(closePolygon(p.vertices));
+    setFields((f) => ({
+      ...f,
+      areaName: p.name,
+      name: f.name === DEFAULT_SCENARIO.name || PRESET_AREAS.some((x) => x.name === f.name) ? p.name : f.name,
+    }));
+  }, []);
+
+  const patchFields = useCallback((patch: Partial<ScenarioFields>) => {
+    setFields((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  // Saved scenarios (localStorage only)
+  const saved = useScenarioStore((s) => s.scenarios);
+  const saveScenario = useScenarioStore((s) => s.save);
+  const removeScenario = useScenarioStore((s) => s.remove);
+  const canSave = closed && fields.name.trim().length > 0;
+  const onSave = useCallback(() => {
+    if (!canSave) return;
+    saveScenario({
+      name: fields.name.trim(),
+      hazard: fields.hazard,
+      areaName: fields.areaName,
+      until: fields.until,
+      vertices,
+    });
+  }, [canSave, fields, saveScenario, vertices]);
+
+  const onLoadScenario = useCallback((s: SavedScenario) => {
+    setFields({ name: s.name, hazard: s.hazard, areaName: s.areaName, until: s.until });
+    setVertices(s.vertices);
+    setGeometry(closePolygon(s.vertices));
+    setActivePresetId(null);
+  }, []);
+
+  // Real Census impact & units for the drawn polygon
   const impactReq = useMemo(() => (geometry ? { geometry, mode: "simulation" as const } : null), [geometry]);
   const impactQ = useImpact(impactReq);
-  const flag = impactQ.data ? gapFlag(impactQ.data) : null;
+  const unitsQ = useImpactUnits(impactReq);
 
-  // Sample warning (spec 16.10)
-  const [typeKey, setTypeKey] = useState<SampleAlertTypeKey>("flash_flood_warning");
-  const [source, setSource] = useState(() => (templates.flash_flood_warning ? sampleWarningText(templates.flash_flood_warning) : ""));
-  const pickType = (k: SampleAlertTypeKey) => {
-    setTypeKey(k);
-    const t = templates[k];
-    setSource(t ? sampleWarningText(t) : "");
-    compose.reset();
-  };
+  // Real languages, health & Ida example source
   const langsQ = useLanguages();
-  const [lang, setLang] = useState<string | null>(null);
-  const languageCode = lang ?? langsQ.data?.languages[0]?.code ?? null;
-  const compose = useCompose();
-  const result = compose.data;
-  const placeholder = result ? isPlaceholderGate(result.final) : false;
+  const healthQ = useHealth();
+  const demoAlertQ = useAlert(DEMO_INCIDENT_ID, "demo");
+  const demoAlertId = demoAlertQ.data?.alert.id ?? (demoAlertQ.isError ? null : DEMO_INCIDENT_ID);
+  const exampleSource = demoAlertQ.data?.alert.sourceText.composeSource ?? null;
 
-  const run = () => {
-    if (!languageCode || !source.trim()) return;
-    compose.mutate({ sourceText: source.trim(), mode: "simulation", languageCode, format: "wea360", translator: "llm" });
-  };
+  const availableHazards = useMemo(() => new Set(HAZARDS.filter((h) => Boolean(templates[h.key]?.en)).map((h) => h.key)), [templates]);
+  const slots = useMemo(() => ({ sender: DEFAULT_SCENARIO.sender, areaName: fields.areaName, until: fields.until }), [fields.areaName, fields.until]);
+  const source = useMemo(() => scenarioSource(templates, fields.hazard, slots), [templates, fields.hazard, slots]);
+
+  // Message drafting & verification state
+  const [selectedLang, setSelectedLang] = useState<string | null>(null);
+  const languageCode = selectedLang ?? langsQ.data?.languages[0]?.code ?? null;
+  const language = useMemo(() => (langsQ.data?.languages ?? []).find((l) => l.code === languageCode) ?? null, [langsQ.data, languageCode]);
+  const [format, setFormat] = useState<Format>("wea360");
+  const [drafts, dispatch] = useReducer(draftsReducer, {});
+  const [sourceChoice, setSourceChoice] = useState<DraftSourceKind | null>(null);
+  const [resultSeq, setResultSeq] = useState(0);
+  const [errorTitle, setErrorTitle] = useState("The draft could not be checked");
+
+  const key = languageCode ? draftKey(languageCode, format) : "";
+  const draft = (key && drafts[key]) || EMPTY_DRAFT;
+  const status = useMemo(() => draftStatus(draft, source), [draft, source]);
+
+  const officialText = useMemo(
+    () => (languageCode ? officialDraft(templates, fields.hazard, languageCode, slots) : null),
+    [templates, fields.hazard, languageCode, slots],
+  );
+
+  const liveGenerationEnabled = healthQ.isPending ? undefined : healthQ.isError ? null : Boolean(healthQ.data?.liveGenerationEnabled);
+  const sources = useMemo(
+    () =>
+      draftSources({
+        liveGenerationEnabled,
+        generatorLabel: modelLabel(healthQ.data?.models?.generator) ?? null,
+        languageName: language?.name ?? "this language",
+        hasOfficialText: Boolean(officialText),
+        hazard: fields.hazard,
+        format,
+        examplePrecomputed: PRECOMPUTED_FORMATS.has(format),
+        demoAlertId,
+      }),
+    [liveGenerationEnabled, healthQ.data, language, officialText, fields.hazard, format, demoAlertId],
+  );
+
+  const sourceKind: DraftSourceKind = useMemo(() => {
+    if (sourceChoice && sources.some((o) => o.kind === sourceChoice && o.available)) return sourceChoice;
+    return defaultDraftSource(sources);
+  }, [sourceChoice, sources]);
+
+  const compose = useCompose();
+  const verify = useVerify();
+  const busy: "prepare" | "check" | null = compose.isPending ? "prepare" : verify.isPending ? "check" : null;
+  const activeError = compose.error ?? verify.error ?? null;
+
+  const onPrepare = useCallback(() => {
+    if (!languageCode) return;
+    compose.reset();
+    verify.reset();
+    const k = draftKey(languageCode, format);
+    if (sourceKind === "ai") {
+      if (!source.trim()) return;
+      setErrorTitle("The simulated draft could not be written");
+      compose.mutate(
+        { sourceText: source.trim(), mode: "simulation", languageCode, format, translator: "llm" },
+        {
+          onSuccess: (result) => {
+            dispatch({ type: "composed", key: k, result, kind: "ai", basis: "scenario", source: source.trim() });
+            setResultSeq((n) => n + 1);
+          },
+        },
+      );
+      return;
+    }
+    if (sourceKind === "fcc") {
+      if (!officialText || !source.trim()) return;
+      dispatch({ type: "loaded", key: k, text: officialText, kind: "fcc", basis: "scenario" });
+      setErrorTitle("The FCC template could not be checked");
+      verify.mutate(
+        { alertId: null, mode: "simulation", sourceText: source.trim(), candidateText: officialText, languageCode, format, runModelChecks: true },
+        {
+          onSuccess: (result) => {
+            dispatch({ type: "verified", key: k, result, source: source.trim() });
+            setResultSeq((n) => n + 1);
+          },
+        },
+      );
+      return;
+    }
+    if (sourceKind === "example" && demoAlertId) {
+      setErrorTitle("The Hurricane Ida example could not be loaded");
+      compose.mutate(
+        { alertId: demoAlertId, mode: "demo", languageCode, format, translator: "llm" },
+        {
+          onSuccess: (result) => {
+            dispatch({ type: "composed", key: k, result, kind: "example", basis: "example", source: null });
+            setResultSeq((n) => n + 1);
+          },
+        },
+      );
+    }
+  }, [languageCode, format, sourceKind, source, officialText, demoAlertId, compose, verify]);
+
+  const onCheck = useCallback(() => {
+    if (!languageCode || !draft.text.trim()) return;
+    const compareSource = draft.basis === "example" && exampleSource ? exampleSource : source.trim();
+    if (!compareSource) return;
+    compose.reset();
+    verify.reset();
+    setErrorTitle("The draft could not be checked");
+    const k = draftKey(languageCode, format);
+    verify.mutate(
+      {
+        alertId: draft.basis === "example" ? demoAlertId : null,
+        mode: draft.basis === "example" ? "demo" : "simulation",
+        sourceText: draft.basis === "example" ? null : compareSource,
+        candidateText: draft.text,
+        languageCode,
+        format,
+        runModelChecks: true,
+      },
+      {
+        onSuccess: (result) => {
+          dispatch({ type: "verified", key: k, result, source: draft.basis === "example" ? null : compareSource });
+          setResultSeq((n) => n + 1);
+        },
+      },
+    );
+  }, [languageCode, format, draft.text, draft.basis, demoAlertId, exampleSource, source, compose, verify]);
+
+  const onEdit = useCallback(
+    (text: string) => {
+      if (!languageCode) return;
+      compose.reset();
+      verify.reset();
+      dispatch({ type: "edit", key: draftKey(languageCode, format), text });
+    },
+    [languageCode, format, compose, verify],
+  );
+
+  const onClearDraft = useCallback(() => {
+    if (!languageCode) return;
+    compose.reset();
+    verify.reset();
+    dispatch({ type: "clear", key: draftKey(languageCode, format) });
+  }, [languageCode, format, compose, verify]);
+
+  const onDraftLanguage = useCallback(
+    (code: string) => {
+      setSelectedLang(code);
+      setStep("message");
+    },
+    [],
+  );
+
+  const languageName = useCallback(
+    (code: string) => (langsQ.data?.languages ?? []).find((l) => l.code === code)?.name ?? code.toUpperCase(),
+    [langsQ.data],
+  );
+
+  const runs = useMemo(() => runRecords(drafts, source, languageName), [drafts, source, languageName]);
+  const summary = useMemo(
+    () => ({
+      name: fields.name,
+      hazard: fields.hazard,
+      areaName: fields.areaName,
+      until: fields.until,
+      corners: vertices.length,
+      closed,
+    }),
+    [fields, vertices.length, closed],
+  );
+
+  const onDownloadBrief = useCallback(() => {
+    const text = scenarioBrief(summary, impactQ.data ?? null, runs, new Date().toISOString());
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = briefFileName(fields.name);
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [summary, impactQ.data, runs, fields.name]);
+
+  const onResetAll = useCallback(() => {
+    clear();
+    dispatch({ type: "reset" });
+    compose.reset();
+    verify.reset();
+    setFields({
+      name: DEFAULT_SCENARIO.name,
+      hazard: DEFAULT_SCENARIO.hazard,
+      areaName: DEFAULT_SCENARIO.areaName,
+      until: DEFAULT_SCENARIO.until,
+    });
+    setStep("scenario");
+  }, [clear, compose, verify]);
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-2">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold">Preparedness Mode</h1>
-          <DataModeBadge mode="simulation" />
-        </div>
-        <p className="max-w-3xl text-sm text-muted-foreground">
-          Draw an area, see who may not be reached, and prepare checked messages before the next storm. Nothing here is a real warning.
-        </p>
-        <LimitationNote>For fast-onset alerts like tornadoes, prepare and check messages here before the event.</LimitationNote>
-      </header>
+    <>
+      <TopBarActions>
+        <Button size="sm" variant="ghost" onClick={onResetAll}>
+          <RotateCcw aria-hidden /> Reset
+        </Button>
+        <Button size="sm" variant="outline" onClick={onDownloadBrief} disabled={!closed}>
+          <Download aria-hidden /> Scenario brief
+        </Button>
+      </TopBarActions>
+      <PageHeader
+        title="Preparedness"
+        description="Draw a hypothetical area, estimate language-access needs from Census data, and rehearse checked drafts before an emergency. Nothing here is a real alert and nothing can be exported as one."
+        meta={<SimulatedTag />}
+      />
 
-      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-        <section aria-labelledby="draw-h" className="space-y-3">
-          <h2 id="draw-h" className="text-base font-semibold">1. Draw an area</h2>
-          <DrawMap vertices={vertices} closed={closed} onAdd={add} onClose={close} />
-          <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className={btn} onClick={close} disabled={closed || vertices.length < 3}>
-              Close shape
-            </button>
-            <button type="button" className={btn} onClick={() => setVertices((vs) => vs.slice(0, -1))} disabled={closed || vertices.length === 0}>
-              Undo last point
-            </button>
-            <button type="button" className={btn} onClick={clear} disabled={vertices.length === 0}>
-              Clear
-            </button>
-            <button type="button" className={btn} onClick={useSample}>
-              Use a sample area (part of Queens)
-            </button>
-            <span className="text-xs text-muted-foreground" aria-live="polite">
-              {closed ? `Shape closed with ${vertices.length} corners.` : `${vertices.length} corner${vertices.length === 1 ? "" : "s"} placed${vertices.length < 3 ? " (at least 3 needed)" : ""}.`}
-            </span>
-          </div>
-        </section>
-
-        <section aria-labelledby="impact-h" className="space-y-3">
-          <h2 id="impact-h" className="text-base font-semibold">2. Who this area may not reach</h2>
-          {!geometry ? (
-            <p className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">Close a shape (or use the sample area) to estimate who may not be reached.</p>
-          ) : impactQ.isError ? (
-            <ErrorState error={impactQ.error} title="The impact estimate could not be loaded" />
-          ) : (
-            <ImpactPanel impact={impactQ.data} />
-          )}
-          {flag ? (
-            <p role="status" className="flex gap-2 rounded-lg border border-lm-warning/50 bg-lm-warning/10 p-3 text-sm">
-              <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-lm-warning" />
-              {flag}
-            </p>
-          ) : null}
-          <p className="text-xs text-muted-foreground">
-            The gap flag appears when the largest language with no FCC template has more than {PREPARE_GAP_THRESHOLD.toLocaleString()} people in the area.
-          </p>
-        </section>
-      </div>
-
-      <section aria-labelledby="sample-h" className="space-y-3 rounded-lg border border-border bg-card p-4">
-        <h2 id="sample-h" className="text-base font-semibold">3. Prepare a checked message</h2>
-        <div className="flex flex-wrap gap-4">
-          <label className="space-y-1 text-sm">
-            <span className="block">Sample warning</span>
-            <select value={typeKey} onChange={(e) => pickType(e.target.value as SampleAlertTypeKey)} className="h-9 rounded-md border border-border bg-background px-2 text-sm">
-              {SAMPLE_ALERT_TYPES.map((t) => (
-                <option key={t.key} value={t.key} disabled={!templates[t.key]}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="space-y-1 text-sm">
-            <span className="block">Language</span>
-            <select
-              value={languageCode ?? ""}
-              onChange={(e) => {
-                setLang(e.target.value);
-                compose.reset();
-              }}
-              disabled={!langsQ.data}
-              className="h-9 rounded-md border border-border bg-background px-2 text-sm"
-            >
-              {(langsQ.data?.languages ?? []).map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.name} ({l.nativeName})
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        {langsQ.isError ? <ErrorState error={langsQ.error} title="Supported languages could not be loaded" /> : null}
-        <label className="block space-y-1 text-sm">
-          <span className="block">English source (official FCC template text, location set to &ldquo;Drawn area&rdquo;)</span>
-          <textarea
-            value={source}
-            onChange={(e) => {
-              setSource(e.target.value);
-              compose.reset();
-            }}
-            rows={4}
-            maxLength={4000}
-            className="w-full rounded-md border border-border bg-background p-2 text-sm"
-          />
-        </label>
-        {hasPlaceholders(source) ? (
-          <LimitationNote>Bracketed parts such as [SENDING AGENCY] and [TIME] are still placeholders. Replace them before you rely on the draft.</LimitationNote>
-        ) : null}
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={run}
-            disabled={compose.isPending || !languageCode || !source.trim()}
-            className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/85 disabled:opacity-60"
-          >
-            {compose.isPending ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}
-            Compose and check
-          </button>
-          <span className="text-xs text-muted-foreground">Simulation drafts cannot be exported.</span>
-        </div>
-        {compose.isError ? <ErrorState error={compose.error} title="The draft could not be prepared" /> : null}
-        {result && placeholder ? (
-          <LimitationNote>Placeholder response: the server returned sample data, not a real check, so no draft or result is shown.</LimitationNote>
-        ) : null}
-        <div aria-live="polite">
-        {result && !placeholder ? (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <StatusPill status={result.status} />
-              <span className="tabular text-xs text-muted-foreground">Text hash {shortHash(result.final.textHash)}</span>
+      <PageBody>
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">
+          <div className="space-y-2 lg:sticky lg:top-5">
+            <div className="h-[360px] overflow-hidden rounded-xl border border-hairline bg-canvas sm:h-[440px] lg:h-[calc(100vh-12rem)] lg:min-h-[480px]">
+              <PrepareMap
+                vertices={vertices}
+                geometry={geometry}
+                onAdd={add}
+                onClose={close}
+                onUndo={undo}
+                onClear={clear}
+                closeBlocker={blocker}
+                units={unitsQ.data?.units}
+                unitsLevel={unitsQ.data?.level}
+                unitsLoading={unitsQ.isFetching}
+                unitsError={unitsQ.isError}
+                onStyleNote={setStyleNote}
+              />
             </div>
-            <p lang={languageCode ?? undefined} className="rounded-md border border-border bg-background p-3 text-sm whitespace-pre-wrap">
-              {result.final.candidateText}
+            <p className="text-xs leading-5 text-steel">
+              Census tract data covers New York State; outside NY we use county estimates (hatched, lower precision).
+              {styleNote ? ` ${styleNote}` : ""}
             </p>
-            {result.note ? <LimitationNote>{result.note}</LimitationNote> : null}
-            <CheckRows checks={result.final.checks} compact />
           </div>
-        ) : null}
+
+          <div className="min-w-0 space-y-5">
+            <nav aria-label="Preparedness steps" className="overflow-x-auto">
+              <ol className="flex min-w-max items-center gap-1 rounded-lg border border-hairline bg-panel p-1">
+                {STEPS.map((s, i) => {
+                  const active = s.key === step;
+                  return (
+                    <li key={s.key} className="flex-1">
+                      <button
+                        type="button"
+                        onClick={() => setStep(s.key)}
+                        aria-current={active ? "step" : undefined}
+                        className={cn(
+                          "flex w-full items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-fast",
+                          active ? "bg-well text-ink" : "text-steel hover:text-ink",
+                        )}
+                      >
+                        <span className={cn("mono text-[0.6875rem]", active ? "text-signal" : "text-steel/70")}>{i + 1}</span>
+                        {s.label}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+
+            <div className="rounded-xl border border-hairline bg-panel p-4 sm:p-5">
+              {step === "scenario" ? (
+                <ScenarioStep
+                  fields={fields}
+                  onChange={patchFields}
+                  corners={vertices.length}
+                  closed={closed}
+                  activePresetId={activePresetId}
+                  onPreset={pickPreset}
+                  source={source}
+                  availableHazards={availableHazards}
+                  saved={saved}
+                  canSave={canSave}
+                  onSave={onSave}
+                  onLoad={onLoadScenario}
+                  onDelete={removeScenario}
+                  onNext={() => setStep("impact")}
+                />
+              ) : null}
+
+              {step === "impact" ? (
+                <ImpactStep
+                  closed={closed}
+                  impact={impactQ.data}
+                  loading={impactQ.isFetching}
+                  error={impactQ.isError ? impactQ.error : null}
+                  onRetry={() => void impactQ.refetch()}
+                  onBack={() => setStep("scenario")}
+                  onNext={() => setStep("languages")}
+                />
+              ) : null}
+
+              {step === "languages" ? (
+                <LanguagesStep
+                  closed={closed}
+                  impact={impactQ.data}
+                  impactLoading={impactQ.isFetching}
+                  supported={langsQ.data?.languages}
+                  supportedLoading={langsQ.isPending}
+                  supportedError={langsQ.isError ? langsQ.error : null}
+                  selectedCode={languageCode}
+                  onDraft={onDraftLanguage}
+                  onBack={() => setStep("scenario")}
+                />
+              ) : null}
+
+              {step === "message" ? (
+                <MessageStep
+                  languages={langsQ.data?.languages}
+                  languagesLoading={langsQ.isPending}
+                  languagesError={langsQ.isError ? langsQ.error : null}
+                  language={language}
+                  onLanguage={(code) => {
+                    setSelectedLang(code);
+                    compose.reset();
+                    verify.reset();
+                  }}
+                  format={format}
+                  onFormat={(f) => {
+                    setFormat(f);
+                    compose.reset();
+                    verify.reset();
+                  }}
+                  hazard={fields.hazard}
+                  areaName={fields.areaName}
+                  scenarioSource={source}
+                  exampleSource={exampleSource}
+                  sources={sources}
+                  sourceKind={sourceKind}
+                  onSourceKind={setSourceChoice}
+                  draft={draft}
+                  status={status}
+                  busy={busy}
+                  error={activeError}
+                  errorTitle={errorTitle}
+                  onPrepare={onPrepare}
+                  onEdit={onEdit}
+                  onCheck={onCheck}
+                  onClear={onClearDraft}
+                  resultSeq={resultSeq}
+                  demoAlertId={demoAlertId}
+                  onNext={() => setStep("outcome")}
+                />
+              ) : null}
+
+              {step === "outcome" ? (
+                <OutcomeStep
+                  scenario={summary}
+                  impact={impactQ.data}
+                  impactLoading={impactQ.isFetching}
+                  runs={runs}
+                  canSave={canSave}
+                  onSave={onSave}
+                  onDownload={onDownloadBrief}
+                  onGo={setStep}
+                />
+              ) : null}
+            </div>
+          </div>
         </div>
-      </section>
-    </div>
+      </PageBody>
+    </>
   );
 }
