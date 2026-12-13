@@ -286,7 +286,10 @@ export function StudioView({
             </button>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">{COPY.charLimitNote}</p>
+        <details className="text-xs text-muted-foreground">
+          <summary className="cursor-pointer">More details</summary>
+          <p className="mt-1">{COPY.charLimitNote}</p>
+        </details>
         <p className="text-xs text-muted-foreground">{getFormatLimit(format).note}</p>
 
         {canCompose(tab, mode, language?.code ?? null, effectiveTranslator) ? (
