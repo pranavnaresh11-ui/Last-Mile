@@ -46,3 +46,21 @@ describe("model checks unavailable", () => {
     expect(modelChecksSkipped({ checks: [c("rule", "pass")] } as unknown as GateResult)).toBe(false);
   });
 });
+
+describe("break-it on the real prefilled demo text (Bengali, Phone alert 360)", () => {
+  const DEMO =
+    "জরুরি! New York City Metro এলাকায় আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান! 1130 PM EDT পর্যন্ত। প্লাবিত রাস্তায় গাড়ি চালাবেন না, ঘুরে দাঁড়ান।";
+  const facts = { hazard: "flash flood emergency", locations: ["New York City Metro"], actions: [], directions: [], times: [], numbers: ["1130"] };
+  it("changes a time written without a colon", () => {
+    const r = breakIt(DEMO, "change_time", bn, bnGloss, facts, 1);
+    expect(r.applied).toBe(true);
+    expect(r.text).toContain("1230 PM EDT");
+    expect(r.text).not.toContain("1130");
+  });
+  it("swaps the place that is in the text for another place from the alert area", () => {
+    const r = breakIt(DEMO, "change_location", bn, bnGloss, facts, 1);
+    expect(r.applied).toBe(true);
+    expect(r.text).not.toContain("New York City Metro");
+    expect(r.text).toContain("Kings");
+  });
+});

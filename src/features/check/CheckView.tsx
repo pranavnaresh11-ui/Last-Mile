@@ -84,7 +84,7 @@ export function CheckView({ content, sourceGuard }: { content: Record<string, { 
 
   const applyBreak = (type: (typeof BREAKERS)[number]["type"]) => {
     if (!config) return;
-    const r = breakIt(text, type, config, glossary, gate?.sourceFacts ?? null, seed);
+    const r = breakIt(text, type, config, glossary, gate?.sourceFacts ?? (source === "demo" ? compose.data?.final.sourceFacts : null) ?? null, seed);
     setSeed((s) => s + 1);
     if (r.applied) {
       setText(r.text);
