@@ -1,5 +1,7 @@
 # AGENTS.md: Rules for every AI agent working in this repo
 
+> **READ `TEAM.md` LAST, after this file, `docs/BUILD_SPEC.md` and `coord/REPO-MAP.md`. It overrides all of them: who is in which lane, the Gemini API instead of Anthropic, no cutting features, open decisions, and the shared task tracker. Re-read it after every pull.**
+
 This repo is built by **two AI coding agents working at the same time** (Lane A and Lane B), plus two human research teammates. You are one of the two agents. The rules below exist so the two lanes never overwrite each other and the app stays deployable at every commit. Follow them exactly. If a rule here conflicts with anything else (an older kit file, a task file, a README), **this file and `docs/BUILD_SPEC.md` win.**
 
 Read `docs/BUILD_SPEC.md` fully before writing any code. It is the source of truth for the product, contracts, API, checks, prompts and task list.
