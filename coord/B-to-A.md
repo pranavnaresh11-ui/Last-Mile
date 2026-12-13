@@ -33,3 +33,9 @@ Correction to the earlier FYI: the Spanish tornado rows are NOT a label swap. Bo
 Why: canonical keys for prompts/gate (spec 8.4); A-008 or anything that looks up a template should use findTemplate so the bad row is never used.
 Files involved: src/core/fcc/{index,fill}.ts, scripts/fcc/parse.ts, data/fcc/{templates,summary}.json, tests/harness/fcc.test.ts
 Needed by: A-008, B-006, B-009
+
+## 01:04 ET [FYI] Negation matching must be token-aware (gate, A-008)
+What: content/languages/bn.json negation markers include "না", "নয়" and "নি". As plain substrings they match inside ordinary words: "নি" is the start of "নিরাপদ" (safe) and "নিচু" (low), and "না" starts "নামুন". So a substring count would see negations that are not there. But whole-word matching misses "নি" when it is attached to a verb (it is written joined, e.g. করিনি). Suggest: split on whitespace/punctuation, count a token if it equals a marker, and for markers the research note calls attached/suffix particles, also count tokens that END with the marker. Vietnamese markers (không, đừng, chớ) are separate words, so whole-token matching is right there. Glossary/research notes are the source; no word list was added by me.
+Why: false "negation added" or "negation dropped" results would fail good translations or pass bad ones (spec 9 negation check).
+Files involved: src/core/gate/** (yours), content/languages/bn.json (read only)
+Needed by: A-008

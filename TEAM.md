@@ -112,7 +112,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] B-002 Alerts list page (done 00:52 ET)
 - [x] B-003 Live NWS feed (done 00:55 ET)
 - [x] B-004 FCC template answer key (done 00:58 ET)
-- [ ] B-005 Alert page: map and impact panel (3:35 AM)
+- [x] B-005 Alert page: map and impact panel (done 01:04 ET)
 - [ ] B-006 Translation Studio, budget bar, phone preview (4:40 AM)
 - [ ] B-007 Verification Center and naive-vs-verified (5:40 AM)
 - [ ] B-008 Export, review and relay pack (6:20 AM)
