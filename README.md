@@ -250,6 +250,7 @@ This repository is built in parallel across three strictly disjoint ownership la
 | **Lane A (Engine)** | Hari | Claude Code (Opus 5.5) | `src/contracts/**`, `src/core/{limits,geo,gate,llm,languages,glossary,security,currency,util}/**`, `src/app/api/**` (except `alerts`), `data/{census,demo}/**`, root configs |
 | **Lane B (Product & Eval)** | Svar (`svarpatel-dev`) | Claude Code (Opus 5.5) | `src/app/**` (non-API) + `src/app/api/alerts/**`, `src/components/**`, `src/features/**`, `src/core/{nws,fcc,harness,metrics}/**`, `data/{fcc,harness,metrics}/**`, `tests/{ui,e2e,harness,nws}/**` |
 | **Research (Content)** | Pranav (`pranavnaresh11-ui`) | Antigravity | `content/**` (sourced language configs, glossaries, must-preserve rules, fact-checks, copy, sources, submission) |
+| **UI support** | apalwai (`aspalwai`) | OpenAI Codex | UI fixes on screens assigned by Lane A, on separate `ui/codex-*` branches |
 
 **Coordination precedence:** `TEAM.md` (overrides & full checklist) > `coord/PROGRESS.md` (short live board) > `coord/STATUS-A.md` / `coord/STATUS-B.md` (optional detailed logs). Full build specification lives in [`docs/BUILD_SPEC.md`](docs/BUILD_SPEC.md).
 
@@ -265,5 +266,5 @@ This repository is built in parallel across three strictly disjoint ownership la
 
 ## Team & License
 
-- **Team:** Hari, Svar, Pranav, and research teammates — high school team competing in the Blind Spot Hackathon (Dec 12–13, 2026).
+- **Team (4):** Hari, Svar, Pranav, and apalwai (`aspalwai`, UI work with OpenAI Codex) — high school team competing in the Blind Spot Hackathon (Dec 12–13, 2026).
 - **License & Data Attribution:** Source code developed during the Blind Spot Hackathon (Dec 12–13, 2026). Public domain U.S. government data from NOAA/NWS, U.S. Census Bureau, and the FCC; historical NWS archive via Iowa Environmental Mesonet; map tiles via OpenFreeMap / © OpenStreetMap contributors; locale metadata via Unicode CLDR.
