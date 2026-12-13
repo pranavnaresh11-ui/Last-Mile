@@ -96,7 +96,7 @@ Switch to **SMS** and load its draft. To fit a text message, the AI shortened th
 
 ### Step 6. Approve and export the passing draft
 
-Back on **Phone alert 360**, a reviewer works through the checklist, chooses **Approve** and clicks **Prepare export**. The server re-checks the signed pass and that the alert is still current, then returns the draft shown in [The result](#the-result-one-warning-checked-and-exported).
+Back on **Phone alert 360**, a reviewer can tick the (optional) checklist, chooses **Approve** and clicks **Prepare export**. The server re-checks the signed pass and that the alert is still current, then returns the draft shown in [The result](#the-result-one-warning-checked-and-exported).
 
 <img src="docs/tutorial/6-export.jpg" alt="Review and export panel with the exported draft" width="100%">
 
@@ -312,7 +312,7 @@ Full citations and access dates are recorded in [`content/SOURCES.md`](content/S
 
 - **Every miss is listed:** the single Vietnamese miss is a removed negation in the 911-outage alert (`vi:911_outage_alert:remove_negation`); Bengali had no full-gate misses (the rules alone missed one changed location, Queens County to Kings County, which the AI check caught). Details per case are in the cases files.
 - **Why so many Vietnamese false alarms:** 3 of the 12 fail only because the official FCC template is longer than a 360-character phone alert. The other 9 are flagged by other checks (9 of 18 clean texts, 50%), mostly the AI meaning checks (hazard, protective action, direction); 5 of those 9 are also over 360 characters. With rules only, all 8 false alarms are texts over 360 characters. Each is listed on the Honesty page. Official FCC translations are the answer key, so these are false alarms by our gate, not proof the translations are wrong.
-- **Gate changed after this run:** B-009 was measured with the model comparator deciding the hazard check. Since 10:27 ET the shipped gate decides hazard equivalence from the sourced glossary when it can (`DETERMINISTIC_HAZARD = true`). This did not change any of the 26 stored demo verdicts, but these numbers describe the gate as it was when measured.
+- **Gate changed after this run:** B-009 was measured with the model comparator deciding the hazard check. Since 10:27 ET the shipped gate decides hazard equivalence from the sourced glossary when it can (`DETERMINISTIC_HAZARD = true`). This did not change any stored demo verdict, but these numbers describe the gate as it was when measured.
 - **Small samples:** 18 and 9 clean texts give wide intervals; treat these as an honest first measurement, not a guarantee. The 9 Bengali clean texts are the AI drafts that passed the gate when composed (9 of 19; 10 were dropped), so 0 of 9 wrongly blocked is by construction, not evidence of a low false-alarm rate.
 - **What the harness measures:** How often the gate blocks 8 classes of seeded errors planted into real alert translations (`remove_negation`, `reverse_direction`, `change_location`, `change_time`, `change_number`, `remove_action`, `change_hazard`, `wrong_hazard_transplant`), and how often it wrongly blocks clean translations. It does not measure how often real translators make mistakes.
 
