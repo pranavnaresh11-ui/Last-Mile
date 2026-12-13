@@ -1,64 +1,132 @@
+<p align="center"><img src="docs/tutorial/banner.svg" alt="Last Mile: one warning, checked and exported" width="100%"></p>
+
 # Last Mile
 
-> **Last Mile checks that the life-saving instruction — including every "do not" — survives translation into the languages people in a warning area actually speak, inside phone-alert character limits, and publishes how often its own checks miss.**
+**Last Mile checks that the life-saving instruction in an emergency alert, including every "do not", survives translation into the languages people in the warning area actually speak, inside phone-alert character limits. It also publishes how often its own checks miss.**
 
-*Built during the [Blind Spot Hackathon](https://blindspothack.io) (Dec 12–13, 2026) — theme: **"After the headlines."***
+**[Try it live](https://lastmile-alerts.vercel.app)** · **[Step-by-step tutorial](https://lastmile-alerts.vercel.app/tutorial)** · No account or key needed · Built at the [Blind Spot Hackathon](https://blindspothack.io) (Dec 12–13, 2026), theme **"After the headlines"**
 
-> **Important safety boundary:** Last Mile **never sends, issues, or transmits alerts.** It prepares checked drafts for a human alert originator. Every exported text block begins with:
-> `UNOFFICIAL DRAFT, prepared with Last Mile. Not an official alert. Verify against the National Weather Service before sharing.`
+> **Safety boundary:** Last Mile **never sends, issues or transmits alerts.** It prepares checked drafts for a human alert originator. Every exported text begins with `UNOFFICIAL DRAFT, prepared with Last Mile. Not an official alert. Verify against the National Weather Service before sharing.`
 
----
-
-## Live Demo
-
-- **Production URL:** https://lastmile-alerts.vercel.app
-- **Backup URL:** https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app (frozen older version; use the production URL)
-- **Demo Mode (no login, no API key required):** Opens directly to a real, labeled **DEMO DATA** historical replay of the **September 1, 2021 Hurricane Ida New York City Flash Flood Emergency** (`demo-ida-nyc-2021`), with real National Weather Service warning polygon, Census ACS 2020–2024 tract impact estimates, and verification checks.
+| **929,533** | **36.7%** | **19 / 21** | **2** |
+| :---: | :---: | :---: | :---: |
+| people in the Hurricane Ida warning area need a language other than English or Spanish | of them speak a language with no FCC template, even after 2028 | checks passed on the exported Bengali draft | exports the server refused, as designed |
 
 ---
 
-## How to Use Last Mile
+## The result: one warning, checked and exported
 
-No account, login or API key is needed to try it: the public site runs in **Demo Mode** with precomputed drafts and real checks.
+This is the output of one real run on the live site (2026-12-13, build `205d2ed`). It is the Hurricane Ida flash flood emergency, written in Bengali inside a 360-character phone alert, approved by a reviewer and exported:
 
-**Visual walkthrough:** [`docs/tutorial/index.html`](docs/tutorial/index.html) shows one real end-to-end run on the live site, with screenshots, every check result and the exported draft ([raw run data](docs/tutorial/e2e-result.json)).
+```text
+UNOFFICIAL DRAFT, prepared with Last Mile. Not an official alert. Verify against the National Weather Service before sharing.
 
-### 1. Try the guided demo (about 3 minutes)
+জরুরি! New York City Metro এলাকায় আকস্মিক বন্যা। অবিলম্বে উঁচু স্থানে যান! 1130 PM EDT পর্যন্ত। বন্যা এলাকা থেকে পালানো বা evacuation order ছাড়া ভ্রমণ করবেন না। প্লাবিত রাস্তায় গাড়ি চালাবেন না, ঘুরে দাঁড়ান।
 
-1. Open **https://lastmile-alerts.vercel.app**. The **Overview** shows who the Hurricane Ida warning missed and the test-lab miss rates.
-2. Click **Open the Hurricane Ida replay**. The alert page shows the archived NWS warning, the warning area on a map, and **Who this warning may not reach**: estimated people with potential language-access needs, by language, with 90% ranges. Click **Show all 42 languages** for the full Census list.
-3. In the language table, click **Write alert in Bengali** (or Vietnamese). This opens the **Translation Studio**.
-4. Pick a format tab: **Phone alert 360** (standard), **Phone alert 90** (legacy stress test), **SMS**, **Radio** or **Flyer**. Then click **Load precomputed draft and checks**.
-5. Read the **Verification Center**: rule checks (no AI) and independent AI checks, each marked Passed, Failed, Warning, Skipped or Could not run. The status pill says **Passed automated checks**, **Failed: export blocked** or **Needs human review**.
-   - Try **Bengali → SMS**: it is blocked because the short draft dropped "turn around" and "do not drive into flood water".
-   - Try **Bengali → Phone alert 360**: every check passes.
-6. Under **Naive vs. verified**, click **Show what a single planted error looks like** to see one removed "do not" get caught.
-7. Under **Review and export**, a human reviewer works through the checklist, chooses **Approve** or **Reject**, and clicks **Prepare export**. Export opens only for an unedited text that passed on the server. Tick **Simulate NWS cancellation** to see the server refuse the export.
+English back-translation (machine, for the reviewer): Emergency! Flash flood in the New York City Metro area. Go to higher ground immediately! Until 1130 PM EDT. Do not travel except to flee the flood area or an evacuation order. Do not drive on flooded roads, turn around.
 
-Editing the draft in any way clears its checks: click **Check this text** to check the edited version.
+Checks: 19/21 passed automated checks. Status: Passed automated checks
+```
 
-### 2. Try to break it
+The raw API results of that run are in [`docs/tutorial/e2e-result.json`](docs/tutorial/e2e-result.json).
 
-Open **Check** (`/check`, "Break it"). Pick a language and format, then use **Remove a "do not"**, **Flip a direction**, **Change the time**, **Change a number** or **Swap a place** to plant an error, and click **Check it**. Or type your own translation. Nothing you type is stored.
+---
 
-### 3. Prepare fast-onset alerts in advance
+## How it works, step by step
 
-Open **Prepare** (`/prepare`) for tornado, extreme wind, earthquake and snow squall alerts, which give no time to translate during the event. Choose an alert type and language and click **Compose and check**. Everything there is labeled **SIMULATION** and is never exportable as a live alert. Generating new drafts needs live generation, which is turned off on the public demo.
+### Step 1. Open the Hurricane Ida replay
 
-### 4. Other pages
+Go to **https://lastmile-alerts.vercel.app**. The Overview shows who the 2021 warning missed and how often our checks miss. Click **Open the Hurricane Ida replay**. This is the real archived National Weather Service warning, clearly labeled DEMO DATA.
 
-| Page | What it shows |
+<img src="docs/tutorial/1-overview.jpg" alt="Overview page" width="100%">
+
+### Step 2. See who the warning may not reach
+
+Census tracts inside the warning area are shaded by the share of people with potential language-access needs, and the panel lists them with 90% ranges. In the language table, click **Write alert in Bengali**.
+
+<img src="docs/tutorial/2-impact.jpg" alt="Map of the warning area with the impact panel" width="100%">
+
+### Step 3. Write the alert in the Translation Studio
+
+Pick **Phone alert 360** and click **Load precomputed draft and checks**. Gemini wrote this draft. The phone preview shows what the recipient sees, and the budget bar counts characters the way phones do (145 of 360).
+
+<img src="docs/tutorial/3-draft.jpg" alt="Translation Studio with the Bengali draft and phone preview" width="100%">
+
+### Step 4. Read the Verification Center
+
+Rule checks run first, with no AI. Then a different model (Claude Sonnet 5.5) translates the draft back without ever seeing the English original, and compares the facts one by one.
+
+<img src="docs/tutorial/4-checks.jpg" alt="Verification Center" width="100%">
+
+| Rule checks (no AI) | Result | AI checks (separate model) | Result |
+| --- | :---: | --- | :---: |
+| Original has an action | ✅ | Back-translation | ⚠️ |
+| Fits the limit | ✅ | Protective action kept | ✅ |
+| Safe characters | ⚠️ | Negation kept (meaning) | ✅ |
+| Right writing system | ✅ | Direction kept (meaning) | ✅ |
+| Numbers match | ✅ | Places kept (meaning) | ✅ |
+| Times match | ✅ | Hazard kept (meaning) | ✅ |
+| Places kept | ✅ | Times kept (meaning) | ✅ |
+| "Do not" kept | ✅ | Numbers kept (meaning) | ✅ |
+| Directions not flipped | ✅ | No added instructions | ✅ |
+| Hazard named | ✅ | | |
+| Required items kept | ✅ | | |
+| Approved terms | ✅ | | |
+
+19 of 21 checks passed. The 2 warnings are expected: Bengali needs Unicode SMS encoding, and the back-translator noted 2 words it read literally.
+
+### Step 5. See the gate block a draft that dropped "do not"
+
+Switch to **SMS** and load its draft. To fit a text message, the AI shortened the warning and lost "turn around" and "do not drive into flood water":
+
+```text
+জরুরি আকস্মিক বন্যা New York City Metro। উঁচু স্থানে যান। ভ্রমণ করবেন না। 1130 PM EDT পর্যন্ত।
+```
+
+| Check | Result | Why |
+| --- | :---: | --- |
+| "Do not" kept | ❌ | Has 1 negation word, needs 2 |
+| Required items kept | ❌ | "Do not travel or drive" is missing |
+| Protective action kept | ❌ | Drops "turn around" and "do not drive into flood water" |
+| Negation kept (meaning) | ❌ | "Drive into flood water" is no longer negated |
+
+**Export is blocked.**
+
+<img src="docs/tutorial/5-blocked.jpg" alt="Failed checks on the SMS draft" width="100%">
+
+### Step 6. Approve and export the passing draft
+
+Back on **Phone alert 360**, a reviewer works through the checklist, chooses **Approve** and clicks **Prepare export**. The server re-checks the signed pass and that the alert is still current, then returns the draft shown in [The result](#the-result-one-warning-checked-and-exported).
+
+<img src="docs/tutorial/6-export.jpg" alt="Review and export panel with the exported draft" width="100%">
+
+### What the server refused
+
+The same approved draft was sent to the export endpoint twice more. Both were refused, as designed:
+
+| Attempt | Server answer |
 | --- | --- |
+| NWS cancels the alert (simulated) | Export blocked: the warning is no longer current. No real NWS message was changed. |
+| One space added after approval | "This text changed after it was checked, or the check expired. Run the check again." |
+
+---
+
+## More to try
+
+| Page | What to do there |
+| --- | --- |
+| **Check** (`/check`, "Break it") | Use **Remove a "do not"**, **Flip a direction**, **Change the time**, **Change a number** or **Swap a place** to plant an error, then **Check it**. Nothing you type is stored. |
+| **Prepare** (`/prepare`) | Pre-write fast-onset alerts (tornado, extreme wind, earthquake, snow squall) with **Compose and check**. Always labeled SIMULATION; needs live generation, which is off on the public demo. |
 | **Alerts** (`/alerts`) | Live NWS alerts (60-second cache) plus the pinned Ida replay |
 | **Honesty** (`/honesty`) | Test-lab results with 95% intervals, every miss, rules-only comparison, support badges, limitations and sources |
 | **Coverage** (`/coverage`) | Which alert types have an official FCC template or a sourced glossary in each language |
-| **Scoreboard** (`/scoreboard`) | Official FCC templates vs. the AI translator, scored by the same checks on the same English alerts (95% intervals) |
+| **Scoreboard** (`/scoreboard`) | Official FCC templates vs. the AI translator, scored by the same checks (95% intervals) |
 | **Report** (`/report`) | Load the verification records you downloaded at export and get a printable after-action report |
 | **Planned** (`/planned`) | Features not built yet, clearly labeled |
 
-### 5. Use it with live alerts (your own deployment)
+**Live alerts on your own deployment:** follow [Quickstart](#quickstart-local-development), set `GEMINI_API_KEY` plus a checker key (`GROQ_API_KEY` or `ANTHROPIC_API_KEY`), and set `LIVE_GENERATION=on`. The Studio button becomes **Generate and check**. Last Mile still never sends anything: a person copies the approved draft into their own alerting system.
 
-Follow [Quickstart](#quickstart-local-development), set `GEMINI_API_KEY` plus a checker key (`GROQ_API_KEY` or `ANTHROPIC_API_KEY`), and set `LIVE_GENERATION=on`. Open **Alerts**, pick an active warning, and the Studio button becomes **Generate and check**. Last Mile still never sends anything: a human alert originator copies the approved, exported draft into their own alerting system.
+Backup URL: https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app (may lag behind main).
 
 ---
 
