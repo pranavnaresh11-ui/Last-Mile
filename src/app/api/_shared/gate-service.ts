@@ -7,6 +7,9 @@ import { type ComposeCore, type ContentBundle, type GateCore, decideStatus, rule
 import { DEMO_ALERT_ID, loadAlert } from "@/core/geo/resolve";
 import { getGlossary, getLanguageConfig, getMustPreserve, listLanguageInfos } from "@/core/languages";
 import { issueToken } from "@/core/security/token";
+import { activeReferencesFetcher, alertSnapshotFetcher, type CurrencyDeps } from "@/core/currency";
+import { getAlertDetail } from "@/core/nws";
+import { DEFAULT_USER_AGENT } from "@/core/nws/client";
 
 export interface ResolvedSource {
   composeSource: string;
@@ -102,4 +105,16 @@ function precomputedSource(): string {
     demoSource = alert.sourceText.composeSource;
   }
   return demoSource;
+}
+
+/**
+ * UpdateLock lookups for the real server (A-011): GET /alerts/{id} through Lane B's getAlertDetail
+ * (cached 60 s, NWS_USER_AGENT header), and GET /alerts/active with the same User-Agent.
+ */
+export function serverCurrencyDeps(): CurrencyDeps {
+  return {
+    getAlert: alertSnapshotFetcher((id) => getAlertDetail(id, "live")),
+    getActiveReferences: activeReferencesFetcher((url, init) => fetch(url, init), process.env.NWS_USER_AGENT?.trim() || DEFAULT_USER_AGENT),
+    now: () => new Date(),
+  };
 }
