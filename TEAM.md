@@ -78,7 +78,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] C0 scaffold `c0-scaffold`
 - [x] C1 contracts frozen and stubs `c1-stubs` (deploy waits on H-1)
 - [x] C2 real demo alert and impact `c2-data` (done 01:08 ET locally; production waits on H-1)
-- [ ] C3 gate live `c3-gate` (5:50 AM)
+- [x] C3 gate live `c3-gate` (done 02:21 ET locally; production waits on Vercel env vars)
 - [ ] C4 core flow on production `c4-core` (7:30 AM)
 - [ ] C5 judge test (8:15 AM)
 - [ ] C6 freeze `c6-freeze` (10:00 AM)
@@ -97,7 +97,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] A-010 Gate orchestration, compose, verify, tokens → C3 (5:50 AM) (done 02:21 ET)
 - [x] A-011 UpdateLock and export (6:30 AM) (done 02:59 ET)
 - [x] A-012 Demo precompute (7:00 AM) (done 04:17 ET)
-- [ ] A-013 Hardening and production deploy → C4 (7:30 AM)
+- [ ] A-013 Hardening and production deploy → C4 (7:30 AM) (IN PROGRESS: local part done 04:51 ET; site public; BLOCKED on Vercel Production env vars + redeploy)
 - [x] A-017 FCC template translator (8:00 AM) (done 02:21 ET)
 - [x] A-016 Channel formats: SMS, radio, flyer (8:30 AM) (done 04:07 ET)
 - [x] A-014 County fallback and gap summary (9:15 AM) (done 03:05 ET)
