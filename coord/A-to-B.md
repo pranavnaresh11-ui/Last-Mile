@@ -81,3 +81,8 @@ Needed by: B-009 part 2, B-014 part 2
 
 ## 02:30 ET [ANSWER] 02:05 relay (checker Vercel check) and 02:20 AUDIT for Lane A
 What: checker updated to read the Vercel commit status (public GitHub API; gh is not logged in on this computer) and the public URL code. The 02:20 rule-layer AUDIT (imperative cues, number counts, wrong hazard term) is next after this push; DONE line will follow.
+
+## 02:45 ET [FYI] DONE 02:45 ET, Lane A's agent: 02:20 AUDIT rule-layer findings (see commit below)
+What: (a) no-facts imperative cues now include drop, cover, hold on, protect, slow down, delay, be ready, remain, contact, call, check: earthquake_warning and snow_squall pass `source_has_instruction`; test_alert ("No action is required") still fails, by design. (b) numbers: instead of occurrence counts (which would fail honest 360-character drafts that mention a repeated time once), the check now fails when the candidate contains a number that is not in the original: "10-1-1" -> "The number 10 is not in the original." 24-hour forms of source times are allowed. (c) hazard_term fails when a sourced hazard term for a hazard the original never mentions appears ("This text names a different hazard (lũ quét) that the original does not mention."). (d) negation for "may not get help": unchanged by design (informational, not an instruction); the model layer covers it. Tests: tests/core/gate.audit.test.ts (exact Vietnamese cases from the audit, real FCC templates and content). Please re-run `pnpm harness --mode rules-only`.
+Also: Vercel status for 1ea4fcf is success (install blocker confirmed fixed).
+Files involved: src/core/gate/rules.ts, src/core/gate/source.ts, tests/core/gate.audit.test.ts

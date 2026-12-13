@@ -181,7 +181,30 @@ function numbers(input: GateInput, language: LanguageConfig | null): CheckResult
   if (missing.length > 0) {
     return check("numbers", "fail", `The number ${missing[0]} from the original is missing or changed.`, { missing, expected: nums });
   }
+  // A changed number can hide behind a second copy of the original ("9-1-1 ... 9-1-1" -> "10-1-1 ... 9-1-1"):
+  // every number in the candidate must come from the original (directly or as a form of one of its times).
+  const extra = extraNumber(cand, input.source.text, nums, times);
+  if (extra) {
+    return check("numbers", "fail", `The number ${extra} is not in the original.`, { extra, expected: nums });
+  }
   return check("numbers", "pass", allOf(nums.length, "number", "from the original {v} present."), { expected: nums });
+}
+
+function extraNumber(normalizedCandidate: string, sourceText: string, nums: string[], times: ReturnType<typeof parseTimes>): string | null {
+  const allowed = new Set<string>();
+  const addParts = (v: string) => {
+    allowed.add(v);
+    for (const part of v.split(/[^\d]+/)) if (part) allowed.add(String(Number(part)));
+  };
+  for (const n of nums) addParts(n);
+  for (const n of normalize(sourceText, null).match(/\d+/g) ?? []) addParts(n);
+  for (const t of times) for (const f of clockForms(t)) addParts(f);
+  for (const tok of normalizedCandidate.match(/\d+(?:[:.h]\d{2})?/g) ?? []) {
+    if (allowed.has(tok) || allowed.has(String(Number(tok)))) continue;
+    if (tok.split(/[^\d]+/).every((p) => p === "" || allowed.has(String(Number(p))))) continue;
+    return tok;
+  }
+  return null;
 }
 
 // ---------- times ----------
@@ -348,12 +371,28 @@ function glossaryHits(input: GateInput, content: ContentBundle, categories: stri
   return { triggered: triggered.size, missing, present };
 }
 
+/** A sourced hazard term whose hazard the original never mentions (e.g. "lũ quét" in a thunderstorm warning). */
+function foreignHazard(input: GateInput, content: ContentBundle): { entry: string; target: string } | null {
+  const src = input.source.text.toLowerCase();
+  const words = tokenize(normalize(input.candidateText, content.language));
+  const mode = presenceMode(content.language);
+  for (const e of sourcedEntries(content.glossary).filter((x) => x.category === "hazard")) {
+    if (e.en.some((t) => t && src.includes(t.toLowerCase()))) continue; // the original mentions this hazard
+    if (containsAnyTerm(words, acceptedRenderings(e), content.language, mode)) return { entry: e.key, target: e.target };
+  }
+  return null;
+}
+
 function hazardTerm(input: GateInput, content: ContentBundle): CheckResult {
   const { triggered, missing, present } = glossaryHits(input, content, ["hazard"]);
   if (triggered === 0) return check("hazard_term", "skip", "No sourced hazard term matches the original.");
   if (missing.length > 0) {
     const m = missing[0]!;
     return check("hazard_term", "fail", `The hazard "${m.en}" is not named (${m.target} expected).`, { missing, present });
+  }
+  const foreign = foreignHazard(input, content);
+  if (foreign) {
+    return check("hazard_term", "fail", `This text names a different hazard (${foreign.target}) that the original does not mention.`, { foreign, present });
   }
   return check("hazard_term", "pass", `The hazard is named with the approved term.`, { present });
 }

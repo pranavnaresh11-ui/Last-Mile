@@ -4,7 +4,10 @@ import { CHECK_LABELS } from "./rules";
 import type { GateInput } from "./types";
 
 export const NO_INSTRUCTION_REASON = "This alert states no protective action. Last Mile will not invent one.";
-const IMPERATIVE_CUES = /(?<![\p{L}])(move|go|seek|take|stay|turn|avoid|do not|don't|evacuate|shelter|leave|get)(?![\p{L}])/iu;
+// No-facts fallback. Includes the FCC template imperatives ("Drop, Cover, Hold On", "Protect yourself",
+// "Slow down or delay travel", "contact police") found by the B-009 rules-only run (02:20 AUDIT).
+const IMPERATIVE_CUES =
+  /(?<![\p{L}])(move|go|seek|take|stay|turn|avoid|do not|don't|evacuate|shelter|leave|get|drop|cover|hold on|protect|slow down|delay|be ready|remain|contact|call|check)(?![\p{L}])/iu;
 
 export function runSourceChecks(input: GateInput): CheckResult[] {
   const facts = input.source.facts;

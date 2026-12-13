@@ -1,0 +1,70 @@
+// Must-fail cases from Lane B's 02:20 ET [AUDIT] (B-009 rules-only run on the Vietnamese FCC set).
+// Uses the real FCC templates (data/fcc) and the human-sourced content (content/), slots filled with
+// NWS New York NY / Queens County / 11:45 PM EDT as the audit asks.
+import { describe, expect, it } from "vitest";
+import { fillTemplate, findTemplate, loadFccTemplates } from "@/core/fcc";
+import { runRuleChecks, runSourceChecks, type ContentBundle, type GateInput } from "@/core/gate";
+import { getGlossary, getLanguageConfig, getMustPreserve } from "@/core/languages";
+
+const SLOTS = { "SENDING AGENCY": "NWS New York NY", LOCATION: "Queens County", TIME: "11:45 PM EDT" } as const;
+const templates = loadFccTemplates();
+const text = (type: string, lang: string) => fillTemplate(findTemplate(templates, type, lang)!.text, SLOTS);
+const content: ContentBundle = { language: getLanguageConfig("vi"), glossary: getGlossary("vi"), mustPreserve: getMustPreserve() };
+
+function input(type: string, candidate: string): GateInput {
+  return {
+    candidateText: candidate,
+    languageCode: "vi",
+    format: "flyer",
+    source: { text: text(type, "en"), facts: null, alertTypeKey: type },
+    alertId: null,
+    alertVersion: null,
+    runModelChecks: false,
+    generatorModelId: null,
+  };
+}
+const row = (type: string, candidate: string, id: string) => runRuleChecks(input(type, candidate), content).find((c) => c.id === id)!;
+
+describe("02:20 AUDIT: no-facts imperative cues", () => {
+  it("earthquake 'Drop, Cover, Hold On. Protect Yourself.' counts as an instruction", () => {
+    expect(runSourceChecks(input("earthquake_warning", text("earthquake_warning", "vi")))[0]!.status).toBe("pass");
+  });
+  it("snow squall 'Slow down or delay travel' counts as an instruction", () => {
+    expect(runSourceChecks(input("snow_squall", text("snow_squall", "vi")))[0]!.status).toBe("pass");
+  });
+  it("the test alert ('No action is required') still has no instruction", () => {
+    expect(runSourceChecks(input("test_alert", text("test_alert", "vi")))[0]!.status).toBe("fail");
+  });
+});
+
+describe("02:20 AUDIT: numbers", () => {
+  const clean = text("911_outage_alert", "vi");
+  it("clean 9-1-1 outage text passes", () => {
+    expect(row("911_outage_alert", clean, "numbers").status).toBe("pass");
+  });
+  it("must-fail: first 9-1-1 changed to 10-1-1 while a later 9-1-1 remains", () => {
+    const changed = clean.replace("9-1-1", "10-1-1");
+    expect(changed).toContain("9-1-1");
+    const r = row("911_outage_alert", changed, "numbers");
+    expect(r.status).toBe("fail");
+    expect(r.reason).toBe("The number 10 is not in the original.");
+  });
+  it("a 24-hour form of a source time is not an extra number", () => {
+    const storm = text("severe_thunderstorm", "vi").replace("11:45 PM EDT", "23:45 EDT");
+    expect(row("severe_thunderstorm", storm, "numbers").status).toBe("pass");
+  });
+});
+
+describe("02:20 AUDIT: hazard_term", () => {
+  const clean = text("severe_thunderstorm", "vi");
+  it("clean severe thunderstorm text passes hazard_term", () => {
+    expect(row("severe_thunderstorm", clean, "hazard_term").status).toBe("pass");
+  });
+  it("must-fail: headline hazard replaced with lũ quét while GIÔNG BÃO remains later", () => {
+    const changed = clean.replace("GIÔNG BÃO NGHIÊM TRỌNG", "lũ quét");
+    expect(changed).toContain("GIÔNG BÃO");
+    const r = row("severe_thunderstorm", changed, "hazard_term");
+    expect(r.status).toBe("fail");
+    expect(r.reason).toContain("lũ quét");
+  });
+});
