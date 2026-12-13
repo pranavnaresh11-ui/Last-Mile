@@ -371,9 +371,22 @@ function glossaryHits(input: GateInput, content: ContentBundle, categories: stri
   const mode = presenceMode(content.language);
   const missing: { key: string; en: string; target: string }[] = [];
   const present: string[] = [];
+  const presentEntries: typeof entries = [];
+  const missingEntries: { entry: (typeof entries)[number]; en: string }[] = [];
   for (const [entry, en] of triggered) {
-    if (containsAnyTerm(words, acceptedRenderings(entry), content.language, mode)) present.push(entry.key);
-    else missing.push({ key: entry.key, en, target: entry.target });
+    if (containsAnyTerm(words, acceptedRenderings(entry), content.language, mode)) {
+      present.push(entry.key);
+      presentEntries.push(entry);
+    } else missingEntries.push({ entry, en });
+  }
+  for (const { entry, en } of missingEntries) {
+    // A general hazard is named by a more specific hazard of the same family that IS present: the original's
+    // "flooding" is covered by an approved "flash flood" term (the head noun "flood" is in "flash flood").
+    if (entry.category === "hazard" && presentEntries.some((p) => p.category === "hazard" && p.en.some((t) => sameFamily(en, t.toLowerCase())))) {
+      present.push(entry.key);
+      continue;
+    }
+    missing.push({ key: entry.key, en, target: entry.target });
   }
   return { triggered: triggered.size, missing, present };
 }

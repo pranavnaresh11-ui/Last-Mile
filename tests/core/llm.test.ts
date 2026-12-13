@@ -339,15 +339,15 @@ describe("createLlmClientFromEnv with Groq", () => {
   it("null when an explicitly chosen groq: model has no Groq key", () => {
     expect(createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, LLM_VERIFIER_MODEL: "groq:openai/gpt-oss-120b" }, opts)).toBeNull();
   });
-  it("sends reasoning_effort low to the default Groq verifier, and LLM_VERIFIER_THINKING overrides it", async () => {
+  it("sends reasoning_effort medium to the default Groq verifier, and LLM_VERIFIER_THINKING overrides it", async () => {
     const run = async (env: Record<string, string>) => {
       const fetch = fakeFetch([groqOk(JSON.stringify({ answer: "ok" }))]);
       const c = createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, GROQ_API_KEY: FAKE_GROQ_KEY, GEMINI_VERIFIER_THINKING_LEVEL: "high", ...env }, { fetch, cache: new LruCache(), budget: new BudgetGuard({ cap: 5 }) })!;
       await c.callJson({ ...args, model: c.verifierModel });
       return fetch.calls[0]!.body.reasoning_effort;
     };
-    expect(await run({})).toBe("low"); // GEMINI_* level does not leak into Groq
-    expect(await run({ LLM_VERIFIER_THINKING: "medium" })).toBe("medium");
+    expect(await run({})).toBe("medium"); // GEMINI_* level does not leak into Groq
+    expect(await run({ LLM_VERIFIER_THINKING: "low" })).toBe("low");
   });
 });
 

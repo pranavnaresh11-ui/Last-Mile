@@ -342,7 +342,9 @@ export function createLlmClientFromEnv(env: LlmEnv = process.env, overrides: Par
   const verLevel =
     env.LLM_VERIFIER_THINKING?.trim() ||
     (isGroqModel(verifierModel) ? undefined : env.GEMINI_VERIFIER_THINKING_LEVEL?.trim()) ||
-    (verifierModel === DEFAULT_VERIFIER_MODEL || verifierModel === DEFAULT_GROQ_VERIFIER_MODEL ? "low" : undefined);
+    // Groq gpt-oss-120b at "low" ignored the 12.2 slogan rule ("Turn around, don't drown" -> {drive, into
+    // flood water, negated}) in 2 of 2 probes and caused false alarms; "medium" followed it 2 of 2 (~2 s).
+    (verifierModel === DEFAULT_GROQ_VERIFIER_MODEL ? "medium" : verifierModel === DEFAULT_VERIFIER_MODEL ? "low" : undefined);
   const thinking: Record<string, string | undefined> = { [generatorModel]: genLevel, [verifierModel]: verLevel };
   return createLlmClient({
     apiKey,

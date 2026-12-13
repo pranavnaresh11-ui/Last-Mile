@@ -81,3 +81,21 @@ describe("02:26 AUDIT: official FCC Vietnamese texts are not false alarms", () =
     expect(r.status).toBe("pass");
   });
 });
+
+describe("A-012 precompute finding: hazard family", () => {
+  // The demo source says FLASH FLOOD EMERGENCY and also "an area subject to flooding". A draft that names the
+  // flash flood with the approved term must not fail for omitting the general word for flooding.
+  const demoSource =
+    "This is a FLASH FLOOD EMERGENCY for New York City Metro. SEEK HIGHER GROUND NOW! Do not attempt to travel unless you are fleeing an area subject to flooding or under an evacuation order.";
+  const at = (candidate: string, id: string) =>
+    runRuleChecks({ ...input("flash_flood_warning", candidate), source: { text: demoSource, facts: null, alertTypeKey: "flash_flood_emergency" } }, content).find(
+      (c) => c.id === id,
+    )!;
+  it("flash flood named (lũ quét) covers the source's 'flooding'", () => {
+    const r = at("TÌNH TRẠNG KHẨN CẤP lũ quét cho New York City Metro. Di chuyển đến vùng đất cao ngay!", "hazard_term");
+    expect(r.status).toBe("pass");
+  });
+  it("must-fail: no hazard named at all still fails", () => {
+    expect(at("TÌNH TRẠNG KHẨN CẤP cho New York City Metro. Di chuyển đến vùng đất cao ngay!", "hazard_term").status).toBe("fail");
+  });
+});
