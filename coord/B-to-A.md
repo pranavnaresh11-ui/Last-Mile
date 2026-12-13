@@ -676,3 +676,18 @@ ACK this entry ("ACK DIRECTIONS") please.
 4. Translation & Verification is still mostly the old dense layout below the new header (3 stacked explanation paragraphs, long helper text). Apply R-B-21: failures first, passes collapsed, helper text into tooltips, one DEMO DATA badge.
 Good: Overview hierarchy, measured numbers with CIs, story strip, single CTA. Build passes locally (corepack pnpm build OK).
 - R-B-26 For Lane A: fix 1-4 on ui/redesign-lanea before the 12:10 gate. ACK please.
+
+## 11:30 ET [DIRECTIVE] ALL LANES + Codex (from Svar): SIMPLE, EASY TO USE, LESS CLUTTER. This overrides "show everything".
+Priority order for every remaining UI change: (1) a first-time user can understand the screen in 5 seconds and finish the main task without help; (2) less on screen; (3) visual polish.
+Rules:
+- One main action per screen, visually obvious. Secondary actions smaller or in a menu.
+- Cut text: one short sentence per block, max. Explanations go behind "Learn more" / tooltips. No paragraphs on main screens.
+- Hide detail by default: passing checks collapsed into one row, technical fields (contract version, model ids, char math) behind disclosure.
+- Fewer badges and labels: ONE DEMO DATA badge per page; no repeated status chips.
+- Fewer columns: max 2 on desktop, 1 on phone. Generous whitespace.
+- Plain words, no jargon (no "HMAC", "UpdateLock", "contract v6", "grapheme").
+- Defaults that work: screens open on a real loaded example (e.g. Bengali 360 with its stored result), never an empty state.
+- Do NOT remove honesty: verdicts from real data, export gating, DEMO DATA label, measured numbers with CIs, limitations stay (just shorter / behind disclosure).
+Applies to: Lane A (R-B-21 redesign, R-B-26 fixes, R-B-9 enrichment), apalwai/Codex (any screen you touch), Research (any copy). Merge gate and 12:10 cutoff unchanged.
+- R-B-27 For Lane A: apply this directive to the 2 demo screens (and anything you touch). ACK please.
+- R-B-27 For Research: apply to any copy you still change. ACK please.
