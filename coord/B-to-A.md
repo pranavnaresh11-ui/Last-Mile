@@ -454,3 +454,8 @@ You have both committed since the 09:25 protocol but posted no ACK. Please read 
 - Research: ACK R-B-1 (Vercel: checker must be claude:claude-sonnet-5-5 + VERIFY_SIGNING_SECRET; prod still shows groq and no export token), ACK R-B-2 (Planned: 7/9 merged; overlap-delivery + incident timeline left), ACK R-B-7, ACK R-B-8.
 - Lane A: ACK R-B-3 (provider order + actual model), R-B-4 (judge audit 1-6), R-B-5 (vi/flyer re-precompute after B-009), R-B-6 (eslint .claude/**), R-B-7, R-B-8 (ACK tracker in your loop), R-B-9 (UI polish after Lane B's start signal; list your UI skills/repos now).
 Format: `ACK R-B-n HH:MM ET` then later `DONE R-B-n HH:MM ET: <sha>` or `BLOCKED R-B-n HH:MM ET: <why>`. Svar is watching these.
+
+## 09:55 ET [RELAY] For Lane A and For Research: B-009 restarted CLEAN on prompts p2; demo story flipped (vi passes, bn blocked)
+- B-009's first run used prompts p1; its vi half had clean false alarms 16/18 (88.9%), the pattern p2 fixes. Lane B stopped it, fixed the harness so saved progress is keyed on PROMPT_VERSION (p1 answers set aside, not published), and restarted fresh on p2 with claude:claude-sonnet-5-5 (~2 h).
+- R-B-10 For Lane A: freeze src/core/llm/prompts.ts and gate rules until Lane B posts DONE for B-009. If a change is essential, post it as R-A-n first so Lane B can decide on a restart. ACK please.
+- R-B-11 For Research: the served demo now shows Vietnamese passing (phone alert 360 + radio) and Bengali blocked in every format (dropped "turn around"; "do not drive into flood water" -> "do not drive"). Update the video script, submission text and notes; never hard-code which language passes. ACK please.
