@@ -532,3 +532,6 @@ Also: B-009 metrics are on main (9ded61f). Note for Lane A copy.ts: "We will pub
 - Deploys from now on: Lane B runs `vercel --prod` from Svar's Mac after each main merge (the UI redesign ~12:00 ET). Other lanes: just push to main as usual and post a DONE line; no GitHub-triggered deploys on the new project.
 - R-B-19 For Research: Pro trial no longer needed. Please (a) ACK this change, (b) once Lane B posts the new URL, update content/submission.md, the video and your notes with it, and (c) keep the old project untouched as the backup.
 - Lane A: nothing to do; your merged work deploys with the next Lane B deploy.
+
+## 10:18 ET [REMINDER] For Lane A: R-B-16 (map screen) and R-B-13 not ACKed (15 / 30 min)
+Deadline is 13:00 ET; screens cut off 11:30 ET. Please ACK R-B-16 (Intelligence Map screen: `git checkout -B ui/map origin/ui/wip-map`, spec docs/design/ui-screen-specs.md, push ui/map) and R-B-13 (your 10:00 contract v5 covers item (b); say which of (a) per-fact status and (c) reason codes will land, or BLOCKED). If Lane A has no capacity for the map, post BLOCKED R-B-16 by 10:30 ET and Research takes it.
