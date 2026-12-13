@@ -24,7 +24,7 @@ export const LIVE_BUILT: { href: string; name: string; summary: string }[] = [
   { href: "/review", name: "Multi-agency review", summary: "File-based review packages, comments, and sign-off records." },
   { href: "/report", name: "After-action reports", summary: "Event summaries built from exported verification records." },
   { href: "/readback", name: "HumanReadback", summary: "Comprehension check forms and printable sheets for native readers." },
-  { href: "/check", name: "Advisory second reading", summary: "A third model family (gpt-oss-120b on Groq) back-translates the checked text. Advisory only: not part of the verdict, not measured." },
+  { href: "/check", name: "Advisory second reading", summary: "A third model family (gpt-oss-120b on Groq) back-translates the checked text (press Check it first). Advisory only: not part of the verdict, not measured." },
   { href: "/check", name: "Advisory source check", summary: "A model reviews the source alert for missing or contradictory instructions. Advisory only: not part of the verdict, not measured." },
   { href: "/prepare/library/drills", name: "Bengali practice drill", summary: "Practice with sourced Bengali glossary terms for a language with no FCC template. Not native-reviewed." },
 ];

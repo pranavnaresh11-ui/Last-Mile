@@ -86,7 +86,7 @@ export function CoverageView({ data, uncovered }: { data: CoverageData; uncovere
             ))}
           </ul>
         </details>
-        <div className="overflow-x-auto rounded-lg border border-border" tabIndex={0} role="region" aria-labelledby="matrix-h">
+        <div className="overflow-x-auto rounded-lg border border-border" tabIndex={0} role="region" aria-label="Alert type by language, scrollable table">
           <table className="w-full border-collapse text-sm">
             <caption className="sr-only">
               FCC alert types (rows) by language (columns). Each cell says FCC template, FCC row flagged, glossary only, or none, with counts.

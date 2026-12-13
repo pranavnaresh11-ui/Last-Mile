@@ -41,6 +41,7 @@ test("Ida alert page: limited-English households as one total with the server's 
   const res = await page.request.post("/api/impact", { data: { alertId: "demo-ida-nyc-2021", mode: "demo" } });
   const impact = await res.json();
   await page.goto(IDA);
+  await page.getByText(/^More details/).first().click();
   const hh = page.getByTestId("households");
   await expect(hh).toBeVisible();
   if (impact.households === null) {
