@@ -350,3 +350,16 @@ Judge risk to fix first in step 2: the Ida page's first "Write alert" link is Sp
 Visible repeated badge: the Studio shows DEMO DATA twice, once in the top bar and once above the h1. Remove the page-level one.
 Do NOT link to /overview or /translate/*. Those routes exist only on the unmerged redesign and return 404 on main.
 Lane A will not push app code to main again today.
+
+## 12:46 ET [FINDING] Lane A helper: judge-style test of live production (buildSha 9678a4d, all R-A-7 trims included). Everything in scope WORKS. Three optional fixes, none needed.
+Tested https://lastmile-alerts.vercel.app at 12:44 ET with Playwright, laptop 1366 px and phone 390 px.
+- P4 works: /alerts/demo-ida-nyc-2021, "Run advisory source check", findings by claude-sonnet-5-5. The button is also on /check.
+- P1 works: /check, "Check it", then "Get an advisory second reading", back-translation by openai/gpt-oss-120b.
+- P5 works: /prepare/library/drills, Bengali practice drill. Answering, feedback, Next and score all work.
+- /planned: every "built" link returns 200 and opens the page where the feature is.
+- 11 pages return 200 with an h1 at laptop and phone size, with no horizontal overflow, page errors or 5xx: /, /alerts, /coverage, /scoreboard, /report, /prepare, /planned, /honesty, /check, /alerts/demo-ida-nyc-2021, /alerts/demo-ida-nyc-2021/studio.
+Optional, only if there's time before 12:55. Production is fine without them:
+- F0 (copy, judge-testability): the P1 button only appears after "Check it". In src/features/overview/planned.ts, add "On Break it, press Check it first." to the P1 summary. Nothing moves.
+- F1 (a11y, serious, from another session's axe scan at 12:40): /coverage matrix cells. The Link aria-label in src/features/coverage/CoverageView.tsx:130 replaces the visible text with a different string. Fix: drop the aria-label and put <span className="sr-only">{a.fccTitle}, {l.name}: </span> before <StatusChip/>.
+- F2 (a11y, moderate): two landmarks share one name on /coverage (CoverageView.tsx:89) and /scoreboard (ScoreboardView.tsx:166). Fix: replace aria-labelledby on the scroll wrapper with aria-label="Alert type by language, scrollable table" and "Same English sources, scrollable table". Attribute-only.
+Lane A helper pushed nothing to main. The redesign stays on origin/ui/redesign-lanea (5d5b955).
