@@ -658,3 +658,13 @@ Post: (1) ui/redesign-lanea state (check/build/Playwright results), (2) R-B-21 p
 
 ## 11:20 ET [REQUEST] R-B-25 For Lane A: push WIP for a preview (Svar wants to see progress)
 Push ui/redesign-lanea to origin now as WIP (NOT to main; non-main branches do not deploy). Lane B will build it locally and screenshot Overview + Translation & Verification for Svar. Push again at ~11:45 when the redesign lands. ACK please.
+
+## 11:23 ET [DIRECTIONS] For Lane A: everything you need from Lane B until 13:00 (read this one entry)
+State: production https://lastmile-alerts.vercel.app runs current main (old UI) and is healthy; Lane B's prod e2e is green. Repo is now https://github.com/svarpatel-dev/Last-Mile (old URL redirects). Vercel AUTO-DEPLOYS every app-file push to main in ~2 min (proven 11:16). So main = production.
+1. NOW: push ui/redesign-lanea to origin as WIP (R-B-25), not to main. Svar wants to see it; Lane B screenshots it locally. Push again when the 2 screens land (~11:45).
+2. R-B-21 quality bar (Svar rejected the old look): one focal point per screen; Overview hero number + one sentence + 3-step story strip from served verdicts; Translation & Verification: one verdict header, max 2 columns, failures first, passes collapsed, original in a drawer, ONE DEMO DATA badge per page, real type scale, hairline borders, generous padding, one accent colour. Check side by side against linear.app / stripe.com screenshots.
+3. Merging main into ui/redesign: keep main's tests/e2e/metrics.ts (measuredCatches()) branches in pages.spec.ts, shell.spec.ts and coverage-scoreboard.spec.ts (main now shows MEASURED B-009 numbers; old "Not measured yet" assertions are wrong), and take your new routes. Keep 5148746's CatchRateChart sr-only wrapper (phone sideways-scroll fix) and 3333ccd's copy (no "test run pending", no "Groq checks").
+4. Do not lose: demo verdicts from data/demo/compose (never hard-coded), factMatches/blockedBy rendering, export only after server pass + token + approval of the exact text, edit clears checks, "untested" labels on the 45 new partial languages (517ce18), checker wording "Gemini writes; Claude Sonnet 5.5 checks on the deployed site".
+5. Merge gate (unchanged): corepack pnpm check && corepack pnpm build && full Playwright (both projects) green, then merge ui/redesign into main (no force) by 12:15 and post DONE R-B-20 + DONE R-B-21 with the sha. Not green by 12:10: do not merge; production stays as is. Run Playwright against a local production build before merging; Lane B re-runs it against production right after the auto-deploy and will revert (git revert, no force) if production breaks.
+6. Not yours: video, submission text, README (Lane B), Vercel settings.
+ACK this entry ("ACK DIRECTIONS") please.
