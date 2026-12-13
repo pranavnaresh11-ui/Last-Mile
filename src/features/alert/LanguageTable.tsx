@@ -21,6 +21,10 @@ const INITIAL_ROWS = 12;
 /** Languages with precomputed demo drafts (DEMO DATA): only these open with a ready verdict in demo mode. */
 const DEMO_DRAFT_LANGS = new Set(["bn", "vi"]);
 
+function studioHref(alertId: string, code: string, mode: "live" | "demo") {
+  return `/alerts/${encodeURIComponent(alertId)}/studio?lang=${encodeURIComponent(code)}&format=wea360&mode=${mode}`;
+}
+
 export function LanguageTable({
   languages,
   alertId,
@@ -34,12 +38,26 @@ export function LanguageTable({
 }) {
   const [showAll, setShowAll] = useState(false);
   if (languages.length === 0) return <p className="text-sm text-muted-foreground">No language data for this area.</p>;
+  const draftLangs = mode === "demo" ? languages.filter((l) => l.supportedByLastMile && DEMO_DRAFT_LANGS.has(l.code)) : [];
   return (
     <section aria-labelledby="langs-h" className="space-y-2">
       <h2 id="langs-h" className="text-base font-semibold">Languages in this warning area</h2>
       <p className="text-xs text-muted-foreground">
         People 5 and older who speak English less than &ldquo;very well&rdquo;, by language spoken at home. Estimates with 90% ranges.
       </p>
+      {draftLangs.length > 0 ? (
+        <p className="text-sm">
+          Start with a checked demo draft:{" "}
+          {draftLangs.map((l, i) => (
+            <span key={l.code}>
+              {i > 0 ? ", " : null}
+              <Link href={studioHref(alertId, l.code, mode)} className="text-lm-accent underline-offset-2 hover:underline">
+                {l.name}
+              </Link>
+            </span>
+          ))}
+        </p>
+      ) : null}
       <ol className="divide-y divide-border rounded-lg border border-border">
         {(showAll ? languages : languages.slice(0, INITIAL_ROWS)).map((l, i) => {
           const flag = languageFlag(l);
@@ -72,7 +90,7 @@ export function LanguageTable({
                 {l.supportedByLastMile ? (
                   <>
                   <Link
-                    href={`/alerts/${encodeURIComponent(alertId)}/studio?lang=${encodeURIComponent(l.code)}&format=wea360&mode=${mode}`}
+                    href={studioHref(alertId, l.code, mode)}
                     className={cn(
                       "inline-flex h-8 items-center rounded-md px-3 text-sm font-medium",
                       mode === "demo" && !DEMO_DRAFT_LANGS.has(l.code)
