@@ -1,0 +1,880 @@
+{
+  "zones": {
+    "https://api.weather.gov/zones/forecast/OKZ001": {
+      "@context": {
+        "@version": "1.1"
+      },
+      "id": "https://api.weather.gov/zones/forecast/OKZ001",
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -102.814598,
+              37.000813
+            ],
+            [
+              -102.806793,
+              37.000011
+            ],
+            [
+              -102.795998,
+              37.000011
+            ],
+            [
+              -102.778595,
+              36.99921
+            ],
+            [
+              -102.762497,
+              37.000011
+            ],
+            [
+              -102.760094,
+              37.000011
+            ],
+            [
+              -102.742096,
+              36.997711
+            ],
+            [
+              -102.698097,
+              36.995113
+            ],
+            [
+              -102.662094,
+              36.995312
+            ],
+            [
+              -102.651398,
+              36.99501
+            ],
+            [
+              -102.5709,
+              36.995113
+            ],
+            [
+              -102.524597,
+              36.994812
+            ],
+            [
+              -102.500496,
+              36.99501
+            ],
+            [
+              -102.446297,
+              36.994713
+            ],
+            [
+              -102.389297,
+              36.994812
+            ],
+            [
+              -102.375496,
+              36.994614
+            ],
+            [
+              -102.299294,
+              36.994213
+            ],
+            [
+              -102.260796,
+              36.994411
+            ],
+            [
+              -102.251297,
+              36.994114
+            ],
+            [
+              -102.248497,
+              36.994213
+            ],
+            [
+              -102.208298,
+              36.993713
+            ],
+            [
+              -102.077194,
+              36.993111
+            ],
+            [
+              -102.042198,
+              36.993111
+            ],
+            [
+              -102.027496,
+              36.992813
+            ],
+            [
+              -102.028099,
+              36.987213
+            ],
+            [
+              -102.028297,
+              36.965412
+            ],
+            [
+              -102.028099,
+              36.951012
+            ],
+            [
+              -102.028099,
+              36.929211
+            ],
+            [
+              -102.028297,
+              36.921913
+            ],
+            [
+              -102.028099,
+              36.900211
+            ],
+            [
+              -102.028198,
+              36.878513
+            ],
+            [
+              -102.028,
+              36.870312
+            ],
+            [
+              -102.028198,
+              36.867413
+            ],
+            [
+              -102.028297,
+              36.849213
+            ],
+            [
+              -102.032097,
+              36.84761
+            ],
+            [
+              -102.0317,
+              36.798611
+            ],
+            [
+              -102.031799,
+              36.773212
+            ],
+            [
+              -102.031593,
+              36.737213
+            ],
+            [
+              -102.031998,
+              36.704113
+            ],
+            [
+              -102.031998,
+              36.657711
+            ],
+            [
+              -102.032295,
+              36.602512
+            ],
+            [
+              -102.032295,
+              36.587013
+            ],
+            [
+              -102.032097,
+              36.577213
+            ],
+            [
+              -102.032295,
+              36.550011
+            ],
+            [
+              -102.032295,
+              36.515713
+            ],
+            [
+              -102.032097,
+              36.500713
+            ],
+            [
+              -102.063194,
+              36.50061
+            ],
+            [
+              -102.122093,
+              36.500713
+            ],
+            [
+              -102.125496,
+              36.500313
+            ],
+            [
+              -102.162498,
+              36.500214
+            ],
+            [
+              -102.220596,
+              36.500313
+            ],
+            [
+              -102.245399,
+              36.50061
+            ],
+            [
+              -102.250496,
+              36.500412
+            ],
+            [
+              -102.696999,
+              36.500412
+            ],
+            [
+              -102.729698,
+              36.500713
+            ],
+            [
+              -102.750496,
+              36.500412
+            ],
+            [
+              -102.840698,
+              36.50061
+            ],
+            [
+              -102.868095,
+              36.500511
+            ],
+            [
+              -102.875496,
+              36.500214
+            ],
+            [
+              -103.0019,
+              36.500412
+            ],
+            [
+              -103.002396,
+              36.511513
+            ],
+            [
+              -103.002594,
+              36.526814
+            ],
+            [
+              -103.002594,
+              36.568913
+            ],
+            [
+              -103.002495,
+              36.592613
+            ],
+            [
+              -103.002197,
+              36.603111
+            ],
+            [
+              -103.002197,
+              36.668114
+            ],
+            [
+              -103.002495,
+              36.675213
+            ],
+            [
+              -103.002197,
+              36.68951
+            ],
+            [
+              -103.002396,
+              36.693611
+            ],
+            [
+              -103.002197,
+              36.705013
+            ],
+            [
+              -103.002296,
+              36.716511
+            ],
+            [
+              -103.002098,
+              36.729111
+            ],
+            [
+              -103.002098,
+              36.910614
+            ],
+            [
+              -103.002296,
+              36.914211
+            ],
+            [
+              -103.002296,
+              36.994114
+            ],
+            [
+              -103.001694,
+              36.999912
+            ],
+            [
+              -102.986397,
+              36.998611
+            ],
+            [
+              -102.979599,
+              36.998512
+            ],
+            [
+              -102.875496,
+              36.999611
+            ],
+            [
+              -102.841995,
+              36.999611
+            ],
+            [
+              -102.829597,
+              37.000111
+            ],
+            [
+              -102.822495,
+              37.000111
+            ],
+            [
+              -102.814598,
+              37.000813
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "@id": "https://api.weather.gov/zones/forecast/OKZ001",
+        "@type": "wx:Zone",
+        "id": "OKZ001",
+        "type": "public",
+        "name": "Cimarron",
+        "effectiveDate": "2026-04-16T18:00:00+00:00",
+        "expirationDate": "2200-01-01T00:00:00+00:00",
+        "state": "OK",
+        "forecastOffice": "https://api.weather.gov/offices/AMA",
+        "gridIdentifier": "AMA",
+        "awipsLocationIdentifier": "AMA",
+        "cwa": [
+          "AMA"
+        ],
+        "forecastOffices": [
+          "https://api.weather.gov/offices/AMA"
+        ],
+        "timeZone": [
+          "America/Chicago"
+        ],
+        "observationStations": [
+          "https://api.weather.gov/stations/KCAO",
+          "https://api.weather.gov/stations/KEHA"
+        ],
+        "radarStation": "AMA"
+      }
+    },
+    "https://api.weather.gov/zones/forecast/TXZ001": {
+      "@context": {
+        "@version": "1.1"
+      },
+      "id": "https://api.weather.gov/zones/forecast/TXZ001",
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -102.729698,
+              36.500713
+            ],
+            [
+              -102.696999,
+              36.500412
+            ],
+            [
+              -102.250496,
+              36.500412
+            ],
+            [
+              -102.245399,
+              36.50061
+            ],
+            [
+              -102.220596,
+              36.500313
+            ],
+            [
+              -102.162498,
+              36.500214
+            ],
+            [
+              -102.162697,
+              36.496811
+            ],
+            [
+              -102.162796,
+              36.487614
+            ],
+            [
+              -102.162895,
+              36.375011
+            ],
+            [
+              -102.163094,
+              36.313614
+            ],
+            [
+              -102.1633,
+              36.303112
+            ],
+            [
+              -102.163094,
+              36.255913
+            ],
+            [
+              -102.162895,
+              36.250011
+            ],
+            [
+              -102.163094,
+              36.237614
+            ],
+            [
+              -102.162895,
+              36.17041
+            ],
+            [
+              -102.162994,
+              36.125011
+            ],
+            [
+              -102.1632,
+              36.117813
+            ],
+            [
+              -102.162994,
+              36.055214
+            ],
+            [
+              -102.202995,
+              36.055012
+            ],
+            [
+              -102.211693,
+              36.055214
+            ],
+            [
+              -102.250694,
+              36.055111
+            ],
+            [
+              -102.283493,
+              36.055412
+            ],
+            [
+              -102.360199,
+              36.055611
+            ],
+            [
+              -102.397499,
+              36.055313
+            ],
+            [
+              -102.472099,
+              36.055511
+            ],
+            [
+              -102.477798,
+              36.055313
+            ],
+            [
+              -102.495995,
+              36.055313
+            ],
+            [
+              -102.503494,
+              36.055111
+            ],
+            [
+              -102.731697,
+              36.055313
+            ],
+            [
+              -102.750496,
+              36.055111
+            ],
+            [
+              -102.813599,
+              36.055214
+            ],
+            [
+              -102.867897,
+              36.055111
+            ],
+            [
+              -102.875595,
+              36.055313
+            ],
+            [
+              -103.000496,
+              36.055012
+            ],
+            [
+              -103.005493,
+              36.055214
+            ],
+            [
+              -103.040794,
+              36.055214
+            ],
+            [
+              -103.040794,
+              36.086311
+            ],
+            [
+              -103.041199,
+              36.144211
+            ],
+            [
+              -103.041298,
+              36.250011
+            ],
+            [
+              -103.041695,
+              36.317913
+            ],
+            [
+              -103.041595,
+              36.462513
+            ],
+            [
+              -103.041893,
+              36.500214
+            ],
+            [
+              -103.039299,
+              36.500412
+            ],
+            [
+              -103.0019,
+              36.500412
+            ],
+            [
+              -102.875496,
+              36.500214
+            ],
+            [
+              -102.868095,
+              36.500511
+            ],
+            [
+              -102.840698,
+              36.50061
+            ],
+            [
+              -102.750496,
+              36.500412
+            ],
+            [
+              -102.729698,
+              36.500713
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "@id": "https://api.weather.gov/zones/forecast/TXZ001",
+        "@type": "wx:Zone",
+        "id": "TXZ001",
+        "type": "public",
+        "name": "Dallam",
+        "effectiveDate": "2026-04-16T18:00:00+00:00",
+        "expirationDate": "2200-01-01T00:00:00+00:00",
+        "state": "TX",
+        "forecastOffice": "https://api.weather.gov/offices/AMA",
+        "gridIdentifier": "AMA",
+        "awipsLocationIdentifier": "AMA",
+        "cwa": [
+          "AMA"
+        ],
+        "forecastOffices": [
+          "https://api.weather.gov/offices/AMA"
+        ],
+        "timeZone": [
+          "America/Chicago"
+        ],
+        "observationStations": [
+          "https://api.weather.gov/stations/KDHT",
+          "https://api.weather.gov/stations/KCAO"
+        ],
+        "radarStation": "AMA"
+      }
+    }
+  },
+  "replaced": {
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5dc909c082c02b18df95a3d41e93e988f5052fd0.001.1",
+    "type": "Feature",
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -89.92,
+            28.68
+          ],
+          [
+            -89.84,
+            29.19
+          ],
+          [
+            -89.5,
+            29.28
+          ],
+          [
+            -89.46,
+            29.04
+          ],
+          [
+            -89.64,
+            28.73
+          ],
+          [
+            -89.68,
+            28.67
+          ],
+          [
+            -89.92,
+            28.68
+          ]
+        ]
+      ]
+    },
+    "properties": {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5dc909c082c02b18df95a3d41e93e988f5052fd0.001.1",
+      "@type": "wx:Alert",
+      "id": "urn:oid:2.49.0.1.840.0.5dc909c082c02b18df95a3d41e93e988f5052fd0.001.1",
+      "areaDesc": "Barataria Bay; Coastal waters from the Southwest Pass of the Mississippi River to Port Fourchon Louisiana out 20 NM; Coastal waters from Southwest Pass of the Mississippi River to Port Fourchon Louisiana from 20 to 60 NM",
+      "geocode": {
+        "SAME": [
+          "077543",
+          "077553",
+          "077572"
+        ],
+        "UGC": [
+          "GMZ543",
+          "GMZ553",
+          "GMZ572"
+        ]
+      },
+      "affectedZones": [
+        "https://api.weather.gov/zones/forecast/GMZ543",
+        "https://api.weather.gov/zones/forecast/GMZ553",
+        "https://api.weather.gov/zones/forecast/GMZ572"
+      ],
+      "references": [
+        {
+          "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fe799b719b7d30cbc1bf41c7128baca6facf1255.001.1",
+          "identifier": "urn:oid:2.49.0.1.840.0.fe799b719b7d30cbc1bf41c7128baca6facf1255.001.1",
+          "sender": "w-nws.webmaster@noaa.gov",
+          "sent": "2026-12-12T23:03:00-06:00"
+        }
+      ],
+      "sent": "2026-12-12T23:34:00-06:00",
+      "effective": "2026-12-12T23:34:00-06:00",
+      "onset": "2026-12-12T23:34:00-06:00",
+      "expires": "2026-12-13T00:00:00-06:00",
+      "ends": "2026-12-13T00:00:00-06:00",
+      "status": "Actual",
+      "messageType": "Update",
+      "category": "Met",
+      "severity": "Severe",
+      "certainty": "Likely",
+      "urgency": "Immediate",
+      "event": "Special Marine Warning",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "senderName": "NWS New Orleans LA",
+      "headline": "Special Marine Warning issued December 12 at 11:34PM CST until December 13 at 12:00AM CST by NWS New Orleans LA",
+      "description": "For the following areas...\nBarataria Bay...\nCoastal Waters from Southwest Pass of the Mississippi River to Port\nFourchon LA out 20 nm...\nCoastal waters from Southwest Pass of the Mississippi River to Port\nFourchon Louisiana from 20 to 60 NM...\n\nAt 1134 PM CST, severe thunderstorms capable of producing waterspouts\nwere located along a line from 18 NM southeast of Barataria Bay to 16\nNM southeast of Louisiana Offshore Oil Port, or along a line from 17\nNM east of Grand Isle to 24 NM southwest of Southwest Pass Of the\nMississippi River, moving east at 20 knots.\n\nHAZARD...Waterspouts and wind gusts to 40 knots.\n\nSOURCE...Radar indicated.\n\nIMPACT...Waterspouts can easily overturn boats and create locally\nhazardous seas. Small craft could be damaged in briefly\nhigher winds and suddenly higher waves.\n\nLocations impacted include...\nMainly open waters of Barataria Bay, Coastal Waters from Southwest\nPass of the Mississippi River to Port Fourchon LA out 20 nm and\nCoastal waters from Southwest Pass of the Mississippi River to Port\nFourchon Louisiana from 20 to 60 NM.",
+      "instruction": "Move to safe harbor until hazardous weather passes.\n\nBoaters should seek safe harbor immediately until these storms pass.\nWind gusts 34 knots or greater, high waves, dangerous lightning, and\nheavy rain are possible with these storms.\n\nThunderstorms can produce sudden waterspouts. Waterspouts can easily\noverturn boats and create locally hazardous seas. Seek safe harbor\nimmediately.",
+      "response": "Avoid",
+      "note": null,
+      "parameters": {
+        "AWIPSidentifier": [
+          "MWSLIX"
+        ],
+        "WMOidentifier": [
+          "FZUS74 KLIX 130534"
+        ],
+        "NWSheadline": [
+          "SPECIAL MARINE WARNING REMAINS IN EFFECT UNTIL MIDNIGHT CST"
+        ],
+        "eventMotionDescription": [
+          "2026-12-13T05:03:00-00:00...storm...259DEG...20KT...29.09,-89.93 28.83,-89.89 28.71,-89.98"
+        ],
+        "maxWindGust": [
+          "40 knots"
+        ],
+        "maxHailSize": [
+          "Up to .75"
+        ],
+        "waterspoutDetection": [
+          "POSSIBLE"
+        ],
+        "BLOCKCHANNEL": [
+          "EAS",
+          "NWEM",
+          "CMAS"
+        ],
+        "VTEC": [
+          "/O.CON.KLIX.MA.W.0377.000000T0000Z-261213T0600Z/"
+        ],
+        "eventEndingTime": [
+          "2026-12-13T00:00:00-06:00"
+        ]
+      },
+      "scope": "Public",
+      "code": "IPAWSv1.0",
+      "language": "en-US",
+      "web": "http://www.weather.gov",
+      "eventCode": {
+        "SAME": [
+          "NWS"
+        ],
+        "NationalWeatherService": [
+          "MAW"
+        ]
+      },
+      "replacedBy": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ad076b26e1d19b1151c61c571ba15caa9dd562d7.001.1",
+      "replacedAt": "2026-12-12T23:46:00-06:00"
+    }
+  },
+  "cancel": {
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ad076b26e1d19b1151c61c571ba15caa9dd562d7.001.1",
+    "type": "Feature",
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -89.73,
+            28.92
+          ],
+          [
+            -89.51,
+            28.96
+          ],
+          [
+            -89.64,
+            28.73
+          ],
+          [
+            -89.65,
+            28.72
+          ],
+          [
+            -89.75,
+            28.75
+          ],
+          [
+            -89.76,
+            28.76
+          ],
+          [
+            -89.73,
+            28.92
+          ]
+        ]
+      ]
+    },
+    "properties": {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ad076b26e1d19b1151c61c571ba15caa9dd562d7.001.1",
+      "@type": "wx:Alert",
+      "id": "urn:oid:2.49.0.1.840.0.ad076b26e1d19b1151c61c571ba15caa9dd562d7.001.1",
+      "areaDesc": "Barataria Bay; Coastal waters from Southwest Pass of the Mississippi River to Port Fourchon Louisiana from 20 to 60 NM",
+      "geocode": {
+        "SAME": [
+          "077543",
+          "077572"
+        ],
+        "UGC": [
+          "GMZ543",
+          "GMZ572"
+        ]
+      },
+      "affectedZones": [
+        "https://api.weather.gov/zones/forecast/GMZ543",
+        "https://api.weather.gov/zones/forecast/GMZ572"
+      ],
+      "references": [
+        {
+          "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fe799b719b7d30cbc1bf41c7128baca6facf1255.001.1",
+          "identifier": "urn:oid:2.49.0.1.840.0.fe799b719b7d30cbc1bf41c7128baca6facf1255.001.1",
+          "sender": "w-nws.webmaster@noaa.gov",
+          "sent": "2026-12-12T23:03:00-06:00"
+        },
+        {
+          "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5dc909c082c02b18df95a3d41e93e988f5052fd0.001.1",
+          "identifier": "urn:oid:2.49.0.1.840.0.5dc909c082c02b18df95a3d41e93e988f5052fd0.001.1",
+          "sender": "w-nws.webmaster@noaa.gov",
+          "sent": "2026-12-12T23:34:00-06:00"
+        }
+      ],
+      "sent": "2026-12-12T23:46:00-06:00",
+      "effective": "2026-12-12T23:46:00-06:00",
+      "onset": "2026-12-12T23:46:00-06:00",
+      "expires": "2026-12-13T00:01:44-06:00",
+      "ends": "2026-12-13T00:00:00-06:00",
+      "status": "Actual",
+      "messageType": "Cancel",
+      "category": "Met",
+      "severity": "Minor",
+      "certainty": "Observed",
+      "urgency": "Past",
+      "event": "Special Marine Warning",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "senderName": "NWS New Orleans LA",
+      "headline": "The Special Marine Warning has been cancelled.",
+      "description": "The Special Marine Warning has been cancelled and is no longer in effect.",
+      "instruction": null,
+      "response": "AllClear",
+      "note": null,
+      "parameters": {
+        "AWIPSidentifier": [
+          "MWSLIX"
+        ],
+        "WMOidentifier": [
+          "FZUS74 KLIX 130546"
+        ],
+        "NWSheadline": [
+          "SPECIAL MARINE WARNING IS CANCELLED"
+        ],
+        "eventMotionDescription": [
+          "2026-12-13T05:34:00-00:00...storm...260DEG...20KT...29.12,-89.73 28.86,-89.69 28.74,-89.78"
+        ],
+        "BLOCKCHANNEL": [
+          "EAS",
+          "NWEM",
+          "CMAS"
+        ],
+        "VTEC": [
+          "/O.CAN.KLIX.MA.W.0377.000000T0000Z-261213T0600Z/"
+        ],
+        "eventEndingTime": [
+          "2026-12-13T00:00:00-06:00"
+        ]
+      },
+      "scope": "Public",
+      "code": "IPAWSv1.0",
+      "language": "en-US",
+      "web": "http://www.weather.gov",
+      "eventCode": {
+        "SAME": [
+          "NWS"
+        ],
+        "NationalWeatherService": [
+          "MAW"
+        ]
+      }
+    }
+  }
+}

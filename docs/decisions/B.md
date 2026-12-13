@@ -19,3 +19,15 @@ B-004 builds on Pranav's pre-scraped `data/fcc/**` (verified 270 templates = 15 
 4. **Native form controls** (checkbox, select) for the filters: keyboard and screen-reader behaviour for free, no custom widget risk.
 5. **Times** show relative ("in 2 h 5 min") plus absolute in Eastern Time, because the demo and the team are in ET; the zone abbreviation is always shown.
 6. **Smoke check:** `pnpm build && pnpm start -p 3000`; /, /alerts, /alerts?mode=demo, /prepare, /check, /honesty, /planned, /api/health, /api/alerts?mode=demo all return 200 with the expected text.
+
+## B-003: Live NWS feed (2026-12-13)
+
+1. **Inspected real responses first** (recon run tonight, 610 active + 500 history alerts). Field names, shapes and absences are listed in coord/B-to-A.md (00:55 ANSWER). Saved verbatim samples: `scripts/nws/sample-active.json` (10 active alerts: 7 null-geometry, 3 polygon, Alert + Update), `scripts/nws/sample-extra.json` (2 forecast-zone responses, one replaced alert from history, one Cancel).
+2. **No WEA phone text in the API.** `CMAMtext`/`CMAMlongtext` were not observed in any live or history alert, so live composeSource uses headline + instruction (spec fallback). The parser still reads them if present. BUILD_SPEC 3.2 listed those names as unverified: status is now "not observed".
+3. **Emergency tag.** Spec uses the damage-threat parameters (CATASTROPHIC); they were not observed, so we also accept the phrase "FLASH FLOOD EMERGENCY" / "TORNADO EMERGENCY" in headline or description (that is how the Ida product states it).
+4. **Zones only in the detail view.** 98% of active alerts have no polygon. The list does not fetch zone shapes (it would mean hundreds of requests); it labels such alerts `geometrySource: "zones"`. `getAlertDetail` fetches the zones (max 8 at once, 5 s each, cached by URL) and unions them with Turf; if none succeed, geometry is null and geometrySource "none".
+5. **impactAvailable from SAME codes**, not a bbox test: each alert lists its counties in `geocode.SAME` ("0SSCCC"); state FIPS 01-56 are matched against data/census/meta.json. Exact, and needs no geometry. Marine zones (57+) never count.
+6. **Stale/offline** exactly per spec: 60 s cache; on failure serve last good copy with `stale: true` (dataMode "stale" once older than 10 min, else "live"); nothing cached gives "offline" with a warning pointing at the Ida replay. Two retries at 500/1500 ms, 8 s timeout.
+7. **User-Agent** from env NWS_USER_AGENT, fallback "(LastMile hackathon, contact pending)" (TEAM.md H-2). Removed the personal email default from `scripts/nws/capture-sample.ts`.
+8. **Last fallback label.** headline + description has no sourceTextOrigin value in contract v1; labeled "headline+instruction" for now and requested an additive enum member from Lane A.
+9. **Detail route** defaults to live for non-demo ids, returns 502 upstream_unavailable when NWS is down, and adds a warning when the area came from zones. Live smoke test: 614 alerts listed; a zones-only Storm Watch detail returned a MultiPolygon in about 0.5 s. List payload about 430 KB.

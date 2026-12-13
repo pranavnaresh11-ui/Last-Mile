@@ -1,28 +1,35 @@
 import "server-only";
-import {
-  AlertDetailResponseSchema,
-  AlertsResponseSchema,
-  type AlertDetail,
-  type AlertsResponse,
-  type DataMode,
-} from "@/contracts";
-import alertsFixture from "@/contracts/fixtures/alerts.json";
-import alertDetailFixture from "@/contracts/fixtures/alert-detail.json";
+import fs from "node:fs";
+import path from "node:path";
+import type { AlertDetail, AlertsResponse, DataMode } from "@/contracts";
+import { createNwsClient, DEFAULT_USER_AGENT } from "./client";
+import type { CensusMeta } from "./parse";
 
 /**
- * Stub NWS feed module created by Lane A in A-001.
- * Ownership of src/core/nws/** transfers to Lane B at checkpoint C1 (B-003).
+ * Live NWS feed (B-003, spec 8.1). Lane B owns src/core/nws/** since c1-stubs.
+ * Signatures are fixed by spec 5.4: Lane A's routes call getAlertDetail directly.
  */
-export async function getAlerts(mode: "live" | "demo"): Promise<AlertsResponse> {
-  void mode;
-  return AlertsResponseSchema.parse(alertsFixture);
+function readJson(rel: string): unknown | null {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(process.cwd(), rel), "utf8"));
+  } catch {
+    return null;
+  }
 }
 
-export async function getAlertDetail(id: string, mode: DataMode): Promise<AlertDetail | null> {
-  void mode;
-  const parsed = AlertDetailResponseSchema.parse(alertDetailFixture);
-  if (id && id !== parsed.alert.id) {
-    return { ...parsed.alert, id };
-  }
-  return parsed.alert;
+const client = createNwsClient({
+  fetch: (url, init) => fetch(url, init),
+  now: () => Date.now(),
+  sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+  userAgent: process.env.NWS_USER_AGENT?.trim() || DEFAULT_USER_AGENT,
+  readDemoAlert: () => readJson("data/demo/alert.json"),
+  readCensusMeta: () => readJson("data/census/meta.json") as CensusMeta | null,
+});
+
+export function getAlerts(mode: "live" | "demo"): Promise<AlertsResponse> {
+  return client.getAlerts(mode);
+}
+
+export function getAlertDetail(id: string, mode: DataMode): Promise<AlertDetail | null> {
+  return client.getAlertDetail(id, mode);
 }

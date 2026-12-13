@@ -3,7 +3,7 @@ import path from "node:path";
 
 const NWS_URL = "https://api.weather.gov/alerts/active?status=actual";
 const USER_AGENT =
-  process.env.NWS_USER_AGENT || "(LastMile hackathon, pranav.naresh11@gmail.com)";
+  process.env.NWS_USER_AGENT || "(LastMile hackathon, contact pending)";
 
 interface NwsFeature {
   id?: string;
