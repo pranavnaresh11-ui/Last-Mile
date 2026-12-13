@@ -154,7 +154,7 @@ export function ExportPanel({
         ) : null}
         {view?.kind === "ready" && exp.data ? (
           <div className="space-y-2">
-            <pre className="max-h-96 overflow-auto rounded-md border border-border bg-background p-3 font-mono text-xs whitespace-pre-wrap">
+            <pre data-testid="export-body" className="max-h-96 overflow-auto rounded-md border border-border bg-background p-3 font-mono text-xs whitespace-pre-wrap">
               {view.body}
             </pre>
             <div className="flex flex-wrap gap-2">

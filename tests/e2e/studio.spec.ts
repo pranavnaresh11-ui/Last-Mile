@@ -1,20 +1,84 @@
-import { expect, test } from "@playwright/test";
-import { STUDIO_BN, expectNoGreenPass } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import { IDA, STUDIO_BN, STUDIO_VI, expectNoGreenPass, watchErrors } from "./helpers";
 
-test("Studio: loading the demo draft shows the server's real answer, never an unlabelled pass", async ({ page }) => {
-  await page.goto(STUDIO_BN);
-  await expect(page.getByText("0 of 360 characters")).toBeVisible();
+// A-012: in demo mode the server serves the precomputed Ida results (real model runs, stored as measured).
+// bn wea360 passed (attempt 2); vi wea360 failed. These need no key: the rule rows are re-run on the server
+// and the token is signed only for the pass.
+
+async function loadDemo(page: Page, url: string) {
+  await page.goto(url);
   await page.getByRole("button", { name: /Load precomputed draft and checks/ }).click();
-  // Until Lane A's precompute (A-012) exists the server refuses (live generation is off in the public
-  // demo); afterwards it serves a labelled precomputed result. Either way: no stub text, no unlabelled pass.
-  const refused = page.getByText("The draft could not be prepared");
-  const precomputed = page.getByText("Precomputed result (demo mode).");
-  await expect(refused.or(precomputed).first()).toBeVisible();
-  await expect(page.getByText(/Placeholder response/)).toHaveCount(0);
-  if (await refused.isVisible()) {
-    await expectNoGreenPass(page);
-    await expect(page.getByRole("button", { name: "Prepare export" })).toHaveCount(0);
-  }
+  await expect(page.getByText(/^Precomputed on /).first()).toBeVisible({ timeout: 30_000 });
+}
+
+test("Studio bn wea360: the precomputed pass shows real model rows, attempt history, and opens export", async ({ page }) => {
+  const errors = watchErrors(page);
+  await loadDemo(page, STUDIO_BN);
+  const vc = page.locator("section[aria-labelledby=vc-h]");
+  await expect(vc.getByText("Passed automated checks", { exact: true }).first()).toBeVisible();
+  await expect(vc.getByText(/checker gpt-oss-120b \(on Groq\)/)).toBeVisible();
+  await expect(vc.getByText("Back-translation", { exact: true })).toBeVisible();
+  await expect(vc.getByRole("heading", { name: "Attempts (2)" })).toBeVisible();
+  await expect(vc.getByText(/Feedback given to this attempt:/).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Prepare export" })).toBeVisible();
+  await expect(page.getByText(/Placeholder/)).toHaveCount(0);
+  expect(errors()).toEqual([]);
+});
+
+test("Studio bn wea360: export sends channel wea360 and returns the body and a verification record", async ({ page }) => {
+  await loadDemo(page, STUDIO_BN);
+  await page.getByLabel("Approve").check();
+  for (const box of await page.getByRole("group", { name: /Reviewer checklist/ }).getByRole("checkbox").all()) await box.check();
+  const req = page.waitForRequest((r) => r.url().endsWith("/api/export") && r.method() === "POST");
+  const res = page.waitForResponse((r) => r.url().endsWith("/api/export"));
+  await page.getByRole("button", { name: "Prepare export" }).click();
+  expect((await req).postDataJSON().channel).toBe("wea360");
+  const body = await (await res).json();
+  expect(body.ok).toBe(true);
+  expect(body.record.channel).toBe("wea360");
+  expect(body.record.gateStatus).toBe("passed_automated");
+  const pre = page.getByTestId("export-body");
+  await expect(pre).toBeVisible();
+  expect((await pre.innerText()).trimStart().startsWith("UNOFFICIAL DRAFT")).toBe(true);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Download verification record/ }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.json$/);
+});
+
+test("Studio vi wea360: the precomputed result failed; it is shown as measured, with reasons, and export stays closed", async ({ page }) => {
+  const errors = watchErrors(page);
+  await loadDemo(page, STUDIO_VI);
+  const vc = page.locator("section[aria-labelledby=vc-h]");
+  await expect(vc.getByText("Failed: export blocked").first()).toBeVisible();
+  await expect(vc.getByText(/Expected the approved term "rời khỏi"/).first()).toBeVisible();
+  await expect(vc.getByRole("heading", { name: /^Attempts \(\d\)$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Prepare export" })).toHaveCount(0);
+  await expectNoGreenPass(page);
+  expect(errors()).toEqual([]);
+});
+
+test("Studio: switching the format tab clears the pass and its token; the new format must pass on its own", async ({ page }) => {
+  await loadDemo(page, STUDIO_BN);
+  await expect(page.getByRole("button", { name: "Prepare export" })).toBeVisible();
+  await page.getByRole("tab", { name: /Radio/ }).click();
+  await expect(page.getByRole("tab", { name: /Radio/ })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("button", { name: "Prepare export" })).toHaveCount(0);
+  await expect(page.getByText("No checks have run on this text yet.")).toBeVisible();
+  await expect(page.getByText(/^0 of 30 seconds \(estimated\)$/)).toBeVisible();
+  // bn radio passed in the precompute (attempt 3): it gets its own token, and export sends channel "radio".
+  await page.getByRole("button", { name: /Load precomputed draft and checks/ }).click();
+  await expect(page.getByRole("button", { name: "Prepare export" })).toBeVisible({ timeout: 30_000 });
+  await page.getByLabel("Approve").check();
+  const req = page.waitForRequest((r) => r.url().endsWith("/api/export") && r.method() === "POST");
+  await page.getByRole("button", { name: "Prepare export" }).click();
+  expect((await req).postDataJSON().channel).toBe("radio");
+  // A format that failed never opens export.
+  await page.getByRole("tab", { name: /SMS/ }).click();
+  await expect(page.getByRole("button", { name: "Prepare export" })).toHaveCount(0);
+  await page.getByRole("button", { name: /Load precomputed draft and checks/ }).click();
+  await expect(page.getByText("Failed: export blocked").first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/of 2 SMS segments/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Prepare export" })).toHaveCount(0);
 });
 
 test("Studio: live budget, encoding note and edit keeps it unchecked", async ({ page }) => {
@@ -37,11 +101,11 @@ test("Studio: 90-character stress test shows the phone cut-off", async ({ page }
   await expect(page.getByText("A phone would cut this off.")).toBeVisible();
 });
 
-test("Studio: planned formats are labelled Planned", async ({ page }) => {
-  await page.goto(STUDIO_BN);
-  for (const name of [/SMS/, /Radio/, /Flyer/]) {
-    await expect(page.getByRole("tab", { name })).toContainText(/planned/i);
-  }
+test("Studio: every format tab is server-ready and the flyer limit says Our choice", async ({ page }) => {
+  await page.goto(`${IDA}/studio?lang=bn&format=flyer`);
+  for (const name of [/SMS/, /Radio/, /Flyer/]) await expect(page.getByRole("tab", { name })).not.toContainText(/planned/i);
+  await expect(page.getByText(/^Our choice:/).first()).toBeVisible();
+  await expect(page.getByText(/^0 of 600 characters$/)).toBeVisible();
 });
 
 test("Verification Center and naive-vs-verified wait for a real server pass", async ({ page }) => {

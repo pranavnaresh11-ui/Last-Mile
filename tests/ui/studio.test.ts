@@ -11,7 +11,9 @@ import {
   EMPTY_STUDIO,
   isEdited,
   isPlaceholderGate,
+  FORMAT_TABS,
   parseFormat,
+  passedWithoutToken,
   pillStatus,
   studioReducer,
 } from "@/features/studio/logic";
@@ -107,5 +109,41 @@ describe("studio state: edits clear verification", () => {
     expect(parseFormat("wea90")).toBe("wea90");
     expect(parseFormat("nope")).toBe("wea360");
     expect(parseFormat(undefined)).toBe("wea360");
+  });
+});
+
+describe("per-format tokens and units (A-016)", () => {
+  const passed = (format: GateResult["format"]) => {
+    const gate = realGate({ format, candidateText: "Real text" });
+    return studioReducer(EMPTY_STUDIO, { type: "verified", result: gate });
+  };
+  it("a pass is exportable only in the format it was checked in", () => {
+    const s = { ...passed("wea360"), text: "Real text" };
+    expect(canExport(s, "wea360")).toBe(true);
+    for (const f of ["wea90", "sms", "radio", "flyer"] as const) expect(canExport(s, f)).toBe(false);
+  });
+  it("switching the format tab clears the token and the result", () => {
+    const s = { ...passed("wea360"), text: "Real text" };
+    const after = studioReducer(s, { type: "reset" });
+    expect(after.gate).toBeNull();
+    expect(canExport(after, "wea90")).toBe(false);
+    expect(pillStatus(after)).toBe("not_checked");
+  });
+  it("a pass with no token (server signing off) is not exportable and is flagged", () => {
+    const s = { ...studioReducer(EMPTY_STUDIO, { type: "verified", result: realGate({ token: null }) }), text: "Real text" };
+    expect(canExport(s, "wea360")).toBe(false);
+    expect(passedWithoutToken(s)).toBe(true);
+    expect(passedWithoutToken({ ...passed("wea360"), text: "Real text" })).toBe(false);
+  });
+  it("counter units follow FORMAT_LIMITS: characters, SMS segments, seconds (estimated)", () => {
+    const text = "Lũ quét. Hãy đến nơi cao ngay. Không lái xe qua đường ngập.";
+    expect(budgetLabel(countText(text, "wea360"))).toMatch(/^\d+ of 360 characters$/);
+    expect(budgetLabel(countText(text, "sms"))).toMatch(/^\d+ of 2 SMS segments$/);
+    expect(budgetLabel(countText(text, "radio"))).toMatch(/^[\d.]+ of 30 seconds \(estimated\)$/);
+    expect(budgetLabel(countText(text, "flyer"))).toMatch(/^\d+ of 600 characters$/);
+  });
+  it("all five formats are server-ready and the flyer limit is labelled our choice", () => {
+    expect(FORMAT_TABS.every((t) => t.serverReady)).toBe(true);
+    expect(FORMAT_TABS.find((t) => t.format === "flyer")!.hint).toMatch(/our choice/i);
   });
 });

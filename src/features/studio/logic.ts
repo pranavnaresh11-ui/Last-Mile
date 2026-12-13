@@ -7,16 +7,16 @@ export interface FormatTab {
   format: Format;
   label: string;
   hint: string;
-  /** Server compose/verify handles this format today. Others show PlannedTag until A-016. */
+  /** Server compose/verify handles this format (all five since A-016). */
   serverReady: boolean;
 }
 
 export const FORMAT_TABS: FormatTab[] = [
   { format: "wea360", label: "Phone alert 360", hint: "standard", serverReady: true },
   { format: "wea90", label: "Phone alert 90", hint: "stress test", serverReady: true },
-  { format: "sms", label: "SMS", hint: "2 segments", serverReady: false },
-  { format: "radio", label: "Radio", hint: "about 30 s", serverReady: false },
-  { format: "flyer", label: "Flyer", hint: "600 characters", serverReady: false },
+  { format: "sms", label: "SMS", hint: "2 segments", serverReady: true },
+  { format: "radio", label: "Radio", hint: "about 30 s", serverReady: true },
+  { format: "flyer", label: "Flyer", hint: "600 characters (our choice)", serverReady: true },
 ];
 
 export function parseFormat(raw: string | undefined): Format {
@@ -43,18 +43,23 @@ export function budgetRatio(count: Pick<CharCount, "measured" | "limit">): numbe
 const UNIT_WORD: Record<CharCount["unit"], [string, string]> = {
   characters: ["character", "characters"],
   segments: ["SMS segment", "SMS segments"],
-  seconds: ["second", "seconds"],
+  seconds: ["second (estimated)", "seconds (estimated)"],
 };
 
+/** Counter text in the server's unit (FORMAT_LIMITS): characters, "SMS segments" or "seconds (estimated)". */
 export function budgetLabel(count: CharCount): string {
   const [one, many] = UNIT_WORD[count.unit];
-  const est = count.unit === "seconds" ? " (estimated read-aloud time)" : "";
-  if (count.limit === null) return `${count.measured} ${count.measured === 1 ? one : many}${est}`;
-  const over = count.overBy > 0 ? `, ${count.overBy} over` : "";
-  return `${count.measured} of ${count.limit} ${many}${over}${est}`;
+  if (count.limit === null) return `${count.measured} ${count.measured === 1 ? one : many}`;
+  const over = count.overBy > 0 ? `, ${Math.round(count.overBy * 10) / 10} over` : "";
+  return `${count.measured} of ${count.limit} ${many}${over}`;
 }
 
 export const UCS2_NOTE = "Needs Unicode (UCS-2): SMS holds 70 characters per segment instead of 160.";
+
+/** A pass the server could not sign (no signing key on this server): shown as passed, export stays closed. */
+export function passedWithoutToken(s: StudioState): boolean {
+  return s.gate !== null && !isPlaceholderGate(s.gate) && !isEdited(s) && s.gate.status === "passed_automated" && !s.gate.token;
+}
 
 /* ---------- placeholder detection ---------- */
 
@@ -125,10 +130,14 @@ export function pillStatus(s: StudioState): PillStatus {
   return s.gate.status;
 }
 
-/** Export needs a real, unedited pass with a server-signed token. The server re-checks anyway. */
-export function canExport(s: StudioState): boolean {
+/**
+ * Export needs a real, unedited pass with a server-signed token. The server re-checks anyway.
+ * With `format`, the pass must also be for that format: each format has its own token (A-016).
+ */
+export function canExport(s: StudioState, format?: Format): boolean {
   return (
     s.gate !== null &&
+    (format === undefined || s.gate.format === format) &&
     !isPlaceholderGate(s.gate) &&
     !isEdited(s) &&
     s.gate.status === "passed_automated" &&

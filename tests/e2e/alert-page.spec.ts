@@ -36,3 +36,21 @@ test("Write alert in Bengali opens the Studio", async ({ page }) => {
   await expect(page).toHaveURL(/\/studio\?.*lang=bn/);
   await expect(page.getByRole("heading", { level: 1, name: "Translation Studio" })).toBeVisible();
 });
+
+test("Ida alert page: limited-English households as one total with the server's note (A-015)", async ({ page }) => {
+  const res = await page.request.post("/api/impact", { data: { alertId: "demo-ida-nyc-2021", mode: "demo" } });
+  const impact = await res.json();
+  await page.goto(IDA);
+  const hh = page.getByTestId("households");
+  await expect(hh).toBeVisible();
+  if (impact.households === null) {
+    await expect(hh).toContainText("not available");
+    return;
+  }
+  const f = (n: number) => new Intl.NumberFormat("en-US").format(Math.round(n));
+  const h = impact.households.limitedEnglishHouseholds;
+  await expect(hh).toContainText(`≈ ${f(h.estimate)} (range ${f(h.low)} to ${f(h.high)}) limited-English households`);
+  await expect(hh).toContainText(impact.households.note);
+  // A total only: the language table never shows households.
+  await expect(page.getByRole("region", { name: "Languages in this warning area" }).getByText(/household/i)).toHaveCount(0);
+});

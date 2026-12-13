@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { COPY, type Format, type Glossary, type LanguageConfig, type Translator } from "@/contracts";
 import { countText, getFormatLimit } from "@/core/limits";
 import { ErrorState } from "@/components/common/ErrorState";
 import { LimitationNote } from "@/components/common/LimitationNote";
-import { PlannedTag } from "@/components/common/PlannedTag";
 import { StatusPill } from "@/components/common/StatusPill";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAlert, useCompose, useImpact, useLanguages, useVerify } from "@/hooks/api";
@@ -23,7 +22,7 @@ import { VerificationCenter } from "@/features/verification/VerificationCenter";
 import { ExportPanel } from "@/features/export/ExportPanel";
 import { BudgetBar } from "./BudgetBar";
 import { PhonePreview } from "./PhonePreview";
-import { canExport, EMPTY_STUDIO, FORMAT_TABS, isEdited, isPlaceholderGate, pillStatus, shortHash, studioReducer } from "./logic";
+import { canExport, EMPTY_STUDIO, FORMAT_TABS, isEdited, isPlaceholderGate, passedWithoutToken, pillStatus, shortHash, studioReducer } from "./logic";
 
 export function StudioView({
   id,
@@ -71,9 +70,14 @@ export function StudioView({
   const fccAvailable = Boolean(language?.fccTemplateLanguage && alert?.alertTypeKey);
   const effectiveTranslator: Translator = translator === "fcc_template" && !fccAvailable ? "llm" : translator;
 
-  const count = useMemo(() => countText(state.text, format), [state.text, format]);
-  const status = pillStatus(state);
   const edited = isEdited(state);
+  // The counter uses the server's charCount (limit and unit from FORMAT_LIMITS) for the exact text it checked,
+  // and the same FORMAT_LIMITS on the client while the user types.
+  const serverCount = state.gate && !edited && state.gate.format === format && !isPlaceholderGate(state.gate) ? state.gate.charCount : null;
+  const localCount = useMemo(() => countText(state.text, format), [state.text, format]);
+  const count = serverCount ?? localCount;
+  const status = pillStatus(state);
+  const exportable = canExport(state, format);
   const placeholder = state.gate !== null && isPlaceholderGate(state.gate);
 
   const setQuery = (next: { lang?: string; format?: Format }) => {
@@ -81,26 +85,36 @@ export function StudioView({
     router.replace(`/alerts/${encodeURIComponent(id)}/studio?${p.toString()}`, { scroll: false });
   };
 
-  // A new language or format starts a fresh draft: the old result is for different text rules.
+  // The draft target a server answer must still match when it arrives (the user may switch tabs meanwhile).
+  const target = `${language?.code ?? ""}|${format}`;
+  const targetRef = useRef(target);
+
+  // A new language or format starts a fresh draft: the old result and its token are for different text rules.
+  // Each format has its own gate run and token (A-016), so the user must check again in the new format.
   useEffect(() => {
+    targetRef.current = target;
     dispatch({ type: "reset" });
     compose.reset();
     verify.reset();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when the target changes
-  }, [language?.code, format]);
+  }, [target]);
 
   const generate = () => {
     if (!language || !alert) return;
     compose.mutate(
       { alertId: alert.id, mode, languageCode: language.code, format, translator: effectiveTranslator },
-      { onSuccess: (result) => dispatch({ type: "composed", result }) },
+      { onSuccess: (result) => {
+        if (targetRef.current === `${result.final.languageCode}|${result.final.format}`) dispatch({ type: "composed", result });
+      } },
     );
   };
   const check = () => {
     if (!language || !alert || !state.text.trim()) return;
     verify.mutate(
       { alertId: alert.id, sourceText: null, mode, languageCode: language.code, format, candidateText: state.text, runModelChecks: true },
-      { onSuccess: (result) => dispatch({ type: "verified", result }) },
+      { onSuccess: (result) => {
+        if (targetRef.current === `${result.languageCode}|${result.format}`) dispatch({ type: "verified", result });
+      } },
     );
   };
 
@@ -189,7 +203,11 @@ export function StudioView({
               type="button"
               role="tab"
               aria-selected={t.format === format}
-              onClick={() => setQuery({ format: t.format })}
+              onClick={() => {
+                if (t.format === format) return;
+                dispatch({ type: "reset" }); // drop the old token at once, before the URL changes
+                setQuery({ format: t.format });
+              }}
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm",
                 t.format === format ? "border-lm-accent bg-lm-accent/15 font-medium" : "border-border text-muted-foreground hover:text-foreground",
@@ -197,7 +215,6 @@ export function StudioView({
             >
               {t.label}
               <span className="text-xs text-muted-foreground">{t.hint}</span>
-              {t.serverReady ? null : <PlannedTag />}
             </button>
           ))}
         </div>
@@ -281,7 +298,7 @@ export function StudioView({
             <p className="tabular text-xs text-muted-foreground">
               Text hash {shortHash(state.gate.textHash)} · checked {new Date(state.gate.checkedAt).toLocaleString()}
               {state.gate.cached ? " · cached" : ""}
-              {canExport(state) ? " · ready for review and export" : ""}
+              {exportable ? " · ready for review and export" : ""}
             </p>
           ) : null}
         </section>
@@ -318,11 +335,11 @@ export function StudioView({
         format={format}
       />
 
-      {canExport(state) && state.gate?.token ? (
+      {exportable && state.gate?.token ? (
         <ExportPanel
           alertId={alert.id}
           languageCode={language.code}
-          format={format}
+          format={state.gate.format}
           candidateText={state.text}
           token={state.gate.token}
           demo={mode === "demo"}
@@ -331,8 +348,13 @@ export function StudioView({
         <section aria-labelledby="export-h" className="rounded-lg border border-border bg-card p-4">
           <h2 id="export-h" className="text-base font-semibold">Review and export</h2>
           <p className="text-sm text-muted-foreground">
-            Export opens only for text that passed the server&apos;s automated checks and has not been edited since.
+            Export opens only for text that passed the server&apos;s automated checks in this format and has not been edited since.
           </p>
+          {passedWithoutToken(state) ? (
+            <p className="mt-2 text-sm text-lm-warning">
+              This text passed, but this server issued no export token (its signing key is not set), so export stays closed.
+            </p>
+          ) : null}
         </section>
       )}
     </div>

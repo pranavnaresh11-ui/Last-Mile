@@ -1,8 +1,8 @@
-import { estimateLabel, EstimateText, formatCount } from "@/components/common/EstimateText";
+import { EstimateText, formatCount } from "@/components/common/EstimateText";
 import { LimitationNote } from "@/components/common/LimitationNote";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ImpactResult } from "@/contracts";
-import { percent, tableUsedLabel } from "./labels";
+import { householdsView, percent, tableUsedLabel, type HouseholdsView } from "./labels";
 
 export function ImpactPanel({ impact }: { impact: ImpactResult | undefined }) {
   if (!impact) {
@@ -25,6 +25,7 @@ export function ImpactPanel({ impact }: { impact: ImpactResult | undefined }) {
   }
   const t = impact.totals;
   const gap = percent(impact.templateGapShare);
+  const hh = householdsView(impact);
   return (
     <section aria-labelledby="impact-h" className="space-y-4 rounded-lg border border-border bg-card p-4">
       <h2 id="impact-h" className="text-base font-semibold">Who this warning may not reach</h2>
@@ -45,12 +46,7 @@ export function ImpactPanel({ impact }: { impact: ImpactResult | undefined }) {
           <EstimateText value={t.lepNoFccTemplate} />) speak a language with no FCC template, even after 2028.
         </p>
       ) : null}
-      {impact.households ? (
-        <p className="text-sm">
-          {estimateLabel(impact.households.limitedEnglishHouseholds)} households where no one 14 or older speaks English very well.
-          <span className="block text-xs text-muted-foreground">{impact.households.note}</span>
-        </p>
-      ) : null}
+      <Households view={hh} />
       <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-xs text-muted-foreground sm:grid-cols-[auto_1fr]">
         <dt className="font-medium text-foreground">Census tracts</dt>
         <dd className="tabular">{formatCount(impact.unitsIntersected)} intersect the warning ({impact.level} level)</dd>
@@ -60,7 +56,28 @@ export function ImpactPanel({ impact }: { impact: ImpactResult | undefined }) {
         <dd>{impact.dataVintage}</dd>
       </dl>
       <LimitationNote>{impact.disclaimer}</LimitationNote>
-      {impact.warnings.map((w) => <LimitationNote key={w}>{w}</LimitationNote>)}
+      {impact.warnings
+        .filter((w) => hh.kind !== "unavailable" || w !== hh.warning)
+        .map((w) => <LimitationNote key={w}>{w}</LimitationNote>)}
     </section>
+  );
+}
+
+/** One household total for the whole area (A-015), never split by language. */
+function Households({ view: v }: { view: HouseholdsView }) {
+  if (v.kind === "unavailable") {
+    return (
+      <p className="text-sm text-muted-foreground" data-testid="households">
+        Limited-English households: not available for this area.
+        {v.warning ? <span className="block text-xs">{v.warning}</span> : null}
+      </p>
+    );
+  }
+  return (
+    <p className="text-sm" data-testid="households">
+      <span className="tabular">{v.limited}</span> limited-English households, of{" "}
+      <span className="tabular">{v.total}</span> households in this area (all languages together).
+      <span className="block text-xs text-muted-foreground">{v.note}</span>
+    </p>
   );
 }

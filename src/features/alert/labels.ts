@@ -1,4 +1,5 @@
 import type { ImpactResult, LanguageEstimate } from "@/contracts";
+import { estimateLabel } from "@/components/common/EstimateText";
 
 /** Plain-language description of how the Census numbers were built (contract v2 adds the PUMA split). */
 export function tableUsedLabel(table: ImpactResult["tableUsed"]): string {
@@ -47,4 +48,20 @@ export const FLAG_TEXT: Record<LanguageFlag, string> = {
 export function resolveMode(id: string, raw: string | undefined): "live" | "demo" {
   if (id.startsWith("demo-")) return "demo";
   return raw === "demo" ? "demo" : "live";
+}
+
+/**
+ * Limited-English households (ACS B16002, A-015): one total for the whole area, never per language.
+ * When the server could not compute it, it says so in a warning; that warning is shown instead.
+ */
+export type HouseholdsView =
+  | { kind: "total"; limited: string; total: string; note: string }
+  | { kind: "unavailable"; warning: string | null };
+
+export function householdsView(impact: Pick<ImpactResult, "households" | "warnings">): HouseholdsView {
+  const h = impact.households;
+  if (!h) {
+    return { kind: "unavailable", warning: impact.warnings.find((w) => /B16002|household/i.test(w)) ?? null };
+  }
+  return { kind: "total", limited: estimateLabel(h.limitedEnglishHouseholds), total: estimateLabel(h.totalHouseholds), note: h.note };
 }

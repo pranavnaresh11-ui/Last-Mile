@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { languageFlag, percent, resolveMode, splitMethodLabel, tableUsedLabel } from "@/features/alert/labels";
+import { householdsView, languageFlag, percent, resolveMode, splitMethodLabel, tableUsedLabel } from "@/features/alert/labels";
 import { badgeTooltip, supportBadge } from "@/core/metrics";
 import { badgeFor } from "@/features/support/SupportBadgeText";
 import { geometryBounds, legendItems, shareBucket, stepExpression, LEP_SHARE_COLORS } from "@/features/map/shading";
@@ -64,5 +64,26 @@ describe("map worker asset", () => {
     const served = readFileSync("public/maplibre/maplibre-gl-worker.mjs");
     const installed = readFileSync("node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs");
     expect(served.equals(installed)).toBe(true);
+  });
+});
+
+describe("limited-English households (A-015)", () => {
+  const note = "Households where no one 14 or older speaks English 'very well' (Census term: limited English speaking household). Language groups are broad in this table.";
+  it("shows one total with its range and the server's note verbatim", () => {
+    const v = householdsView({
+      households: {
+        limitedEnglishHouseholds: { estimate: 473330, moe: 6959, low: 466371, high: 480289 },
+        totalHouseholds: { estimate: 3399651, moe: 11675, low: 3387976, high: 3411326 },
+        table: "B16002",
+        note,
+      },
+      warnings: [],
+    });
+    expect(v).toEqual({ kind: "total", limited: "≈ 473,330 (range 466,371 to 480,289)", total: "≈ 3,399,651 (range 3,387,976 to 3,411,326)", note });
+  });
+  it("when null, says not available and carries the server's warning", () => {
+    const warning = "Household figures (ACS B16002) are not available for every Census unit in this area, so no household total is shown.";
+    expect(householdsView({ households: null, warnings: ["Small counts under 100 are shown as ranges.", warning] })).toEqual({ kind: "unavailable", warning });
+    expect(householdsView({ households: null, warnings: [] })).toEqual({ kind: "unavailable", warning: null });
   });
 });
