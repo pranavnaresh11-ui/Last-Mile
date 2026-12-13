@@ -371,3 +371,13 @@ What (from a read-only judge-eye audit of deployed main; UI issues go to Lane B'
 5. Map/impact: county-fallback polygons for NJ/CT counties are drawn whole (not clipped to the warning polygon), and copy says "2,385 tracts (county level)" + "Census data covers New York State" side by side. Either clip fallback geometry to the polygon in /api/impact/units or flag those features (level: "county") so the UI can hatch them; adjust the label to "2,385 NY tracts plus county estimates outside NY".
 6. Copy (yours): /honesty says Claude checks in one section and gpt-oss checks in another; align to TEAM.md O-1 (Gemini writes, Groq checks, Claude fallback). Internal names (ANTHROPIC_API_KEY, UpdateLock, /api/health, Intl.Segmenter, C16001/B16002) appear in user-facing copy; move to an engineering appendix. "We publish our misses" while nothing is measured should read "We will publish every miss; test run pending".
 Needed by: judge test.
+
+## 09:30 ET [RELAY] For Research: URGENT Vercel fix, updated steps (why the keys never took effect)
+What: the production health check still shows no models and no export token. Two likely causes: (1) variables were added for Production only, but our link (last-mile-git-main-...) is a BRANCH link that Vercel may treat as Preview; (2) the Production Branch may still be `master`. Pranav, in Vercel (dashboard only; never paste a key into the repo, chat, doc or an agent):
+1. Settings → Git → Production Branch must be `main`.
+2. Settings → Environment Variables: for EVERY variable tick BOTH Production and Preview:
+   GEMINI_API_KEY, GEMINI_MODEL=gemini-3.5-flash-lite, the checker key (GROQ_API_KEY and/or ANTHROPIC_API_KEY), LLM_VERIFIER_MODEL = the ONE checker the team picks (groq:openai/gpt-oss-120b or claude:claude-sonnet-5-5; must equal Svar's .env.local so the Honesty numbers match the site), VERIFY_SIGNING_SECRET (new value from `openssl rand -base64 32`, Vercel only), NWS_USER_AGENT=(LastMile hackathon, contact pending) unless the team chooses a real contact, LIVE_GENERATION=off, MODEL_CHECKS=on.
+3. Deployments → newest → ⋯ → Redeploy.
+4. Settings → Domains: add a short free *.vercel.app name (e.g. lastmile-alerts.vercel.app) if none; production domains stay public.
+5. Agent verifies logged out: /api/health shows modelChecksAvailable true and model names; bn wea360 demo compose returns a token (Export downloads). Post the new domain in a DONE line; Lane B will update README/links and re-run the full e2e suite against it.
+Put a spend cap on every key at its provider first.
