@@ -48,13 +48,14 @@
 <!-- RESEARCH-START: Only Research (Pranav) edits between RESEARCH-START and RESEARCH-END. Plain markdown, commit to main. -->
 ## Research (Content — Pranav / `pranavnaresh11-ui`)
 
-- **Current task:** R-008 / R-009 drafts + Research supervision (C3 live; waiting on B-009 live metrics and C4/C6)
-- **Done:** R-001, R-002, R-003, R-004, R-005, R-006, R-007 (all URLs HTTP 200; vi 24 sourced, bn 14 sourced + 5 needsReview)
+- **Current task:** R-008 / R-009 drafts synced + Research supervision (waiting on C-B-11 / B-009 live metrics, H-1 Vercel public+envs, and C4/C6)
+- **Done:** R-001, R-002, R-003, R-004, R-005, R-006, R-007 (all URLs HTTP 200; vi 24 sourced, bn 14 sourced + 5 needsReview); 02:40 contention relay, 03:45 Ida numbers, 03:50 AI wording
 - **Next:** R-011 (optional, after B-009), R-010 (judge test after C4), R-008 recording, R-009 final metrics
-- **Blockers:** Vercel URL still HTTP 302 login wall (needs Pranav); waits on B-009 live run + C4
-- **Supervisor last full check:** 02:25 ET (yellow)
-- **Notes:** checker pid 38908, keepawake pid 32928, last audited 57dc528, vercel=success, public=302, repo-only relay.
-  DONE 02:25 ET, Pranav's agent: two Vietnamese content gaps found by the harness (content/languages/vi.json +xa, content/glossary/vi.json +emergency_services; 18/18 vi FCC templates pass all non-length rules)
-  NEEDS Pranav 02:25 ET: disable Vercel Deployment Protection (public URL still HTTP 302 SSO login wall, judges need 200) and switch GitHub default branch master->main (H-7)
-- **Last updated:** 2026-12-13 02:25 ET
+- **Blockers:** C-B-11 Groq daily token cap blocks B-009 (past 07:30 target; needs Hari/Svar billing decision); Vercel URL still HTTP 302 login wall + Production env vars (needs Pranav/Hari)
+- **Supervisor last full check:** 08:19 ET (red)
+- **Notes:** checker pid 38908, keepawake pid 32928, last audited ee58e1f, vercel=success (5017d8d/65a4bfe), public=302, repo-only relay.
+  DONE 08:19 ET, Pranav's agent: contention log convention (02:40 relay acknowledged)
+  DONE 08:19 ET, Pranav's agent: Ida final numbers (929,533 ± 22,008; 36.7% down; 73,101 ± 2,802 bn; B16002 households) + AI wording (Gemini writes; OpenAI's open-weight gpt-oss-120b on Groq checks; desc 1,889 chars) updated across content/
+  NEEDS Pranav 08:19 ET: Vercel login wall + env vars, dashboard only — turn OFF Deployment Protection (Production -> HTTP 200); add REQUIRED Production env vars VERIFY_SIGNING_SECRET (openssl rand -base64 32, export fails without it), GEMINI_API_KEY, GROQ_API_KEY, NWS_USER_AGENT; post prod URL here. (Do NOT delete master branch yet per C-B-5.)
+- **Last updated:** 2026-12-13 08:19 ET
 <!-- RESEARCH-END -->

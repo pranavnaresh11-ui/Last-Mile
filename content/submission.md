@@ -1,7 +1,7 @@
 # Blind Spot Hackathon Submission Package (`content/submission.md`)
 
 Tasks: **R-008** (2-minute video script draft) and **R-009** (final submission text).
-> **Before submitting (by 12:30 PM ET Sunday, Dec 13, 2026):** Replace every `[BRACKETED]` placeholder below with the exact measured numbers from `data/metrics/verification-metrics.json` (B-009), the live Vercel URL, and the actual Gemini generator/verifier model IDs from `docs/decisions/A.md`. Never round up or invent numbers.
+> **Before submitting (by 12:30 PM ET Sunday, Dec 13, 2026):** Replace every `[BRACKETED]` placeholder below with the exact measured numbers from `data/metrics/verification-metrics.json` (B-009) and the live Vercel URL, and confirm the generator/verifier model IDs match `/api/health` (if `C-B-11` changes the verifier before freeze, update the verifier ID here too). Never round up or invent numbers.
 
 ---
 
@@ -13,19 +13,20 @@ After Hurricane Ida in 2021, New York's flash flood alerts went out only in Engl
 
 ## 2. Project Description (must stay under 2,000 characters)
 
-During Hurricane Ida in 2021, New York's flood alerts went out only in English and Spanish; the NY Attorney General reported that most of the 18 people who died in New York had limited English or Spanish. Phone alerts are still issued in English and Spanish, and the FCC's pre-translated templates (18 alert types, 13 languages) are not required on carriers until June 12, 2028 — leaving out languages like Bengali. Machine translation of weather products exists, but we found no free tool that checks whether a translated alert kept its meaning inside phone-alert character limits. A dropped "do not" can tell someone to drive into a flood.
+During Hurricane Ida in 2021, New York's flood alerts went out only in English and Spanish; the NY Attorney General reported most of the 18 people who died in New York had limited English or Spanish. Phone alerts are still issued in English and Spanish, and FCC pre-translated templates (18 alert types, 13 languages) are not required on carriers until June 12, 2028 — leaving out languages like Bengali. Weather machine translation exists, but we found no free tool that checks whether a translated alert kept its meaning inside phone-alert character limits. A dropped "do not" can tell someone to drive into a flood.
 
-Last Mile is that check. It loads a live National Weather Service alert (or our Sept 1, 2021 Hurricane Ida NYC replay), overlays the warning polygon on Census ACS 2020–2024 tracts to estimate how many people inside have potential language-access needs (speak English less than "very well") and which languages lack an FCC template, and composes drafts within the 360-character phone-alert limit (plus the stricter 90-character legacy stress test, SMS, radio, and flyer formats). Every draft must pass a two-layer gate before export: deterministic rule checks with no AI (grapheme length, encoding, script, numbers, times, places, sourced negation words, direction opposites, must-preserve items, glossary) followed by independent back-translation by a separate Gemini verifier model that never sees the original. Any edit clears verification, and server-side UpdateLock blocks export if NWS updated, cancelled, or expired the alert. Last Mile prepares checked drafts for a human originator and never sends alerts.
+Last Mile is that check. It loads a live National Weather Service alert (or our Sept 1, 2021 Hurricane Ida NYC replay), overlays Census ACS 2020–2024 data to estimate residents with potential language-access needs (speak English less than "very well") and which languages lack an FCC template, and drafts within the 360-character phone limit (plus 90-character legacy test, SMS, radio, and flyer). Every draft must pass a two-layer gate before export: deterministic rule checks with no AI (grapheme length, encoding, script, numbers, times, places, sourced negation words, direction opposites, must-preserve items, glossary) followed by independent back-translation from a different model family (Gemini writes; OpenAI's open-weight gpt-oss-120b on Groq checks without seeing the original). Any edit clears verification, and server-side UpdateLock blocks export if NWS updated, cancelled, or expired the alert. Last Mile prepares checked drafts for a human originator and never sends alerts.
 
 Tested on seeded errors against official FCC human Vietnamese templates, the gate caught [k] of [n] ([low]%–[high]% 95% CI), missed [m], and wrongly flagged [f] of [c] clean texts; Bengali uses unreviewed machine drafts. Population figures are estimates with margins of error.
 
-*(Character count before filling bracketed numbers: 1,924 characters — comfortably under the 2,000-character limit.)*
+*(Character count verified under the 2,000-character limit.)*
 
 ---
 
 ## 3. AI Tools Declaration (`TEAM.md` O-6)
 
-Claude Code with Claude Opus 5.5 built Lanes A and B. Antigravity was used for research, fact-checking, and the initial repository scaffold (`A-000`, `A-001`, `A-004`, `A-005`). The deployed application calls Google's Gemini API (generator model `[GEMINI_MODEL]` and separate verifier model `[GEMINI_VERIFIER_MODEL]`, listed on the Honesty Center) for alert drafting and independent back-translation verification.
+- **Coding and research agents:** Claude Code with Claude Opus 5.5 built Lanes A and B. Antigravity was used for research, fact-checking, and the initial repository scaffold (`A-000`, `A-001`, `A-004`, `A-005`).
+- **Models called by the deployed application:** Google Gemini (`gemini-3.5-flash-lite`) writes draft translations; a different model family — OpenAI's open-weight `gpt-oss-120b`, run on Groq (`groq:openai/gpt-oss-120b`) — performs independent fact extraction, back-translation, and comparison without seeing the original English alert (falling back to `gemini-3.8-flash` if `GROQ_API_KEY` is unset; active model IDs are shown on the Honesty Center and `/api/health`).
 
 ---
 
@@ -34,9 +35,9 @@ Claude Code with Claude Opus 5.5 built Lanes A and B. Antigravity was used for r
 | Time | Screen | Narration |
 | --- | --- | --- |
 | 0:00–0:18 | Overview, then click **Open the Hurricane Ida replay** | "September 1, 2021. Hurricane Ida floods New York. Phone warnings went out only in English and Spanish. The New York Attorney General later reported that most of the 18 people who died in New York had limited English or Spanish. The headline faded, but phone alerts still work the same way." |
-| 0:18–0:33 | Ida Alert Page: map + Impact Panel | "Last Mile loads that real warning polygon and overlays Census tracts: roughly 929,000 estimated residents inside have potential language-access needs outside English and Spanish — and about 37% speak a language with no FCC template even after 2028, led by roughly 73,000 Bengali speakers." |
+| 0:18–0:33 | Ida Alert Page: map + Impact Panel | "Last Mile loads that real warning polygon and overlays Census data: an estimated 929,533 residents inside have potential language-access needs outside English and Spanish — and 36.7% speak a language with no FCC template even after 2028, led by roughly 73,100 Bengali speakers." |
 | 0:33–0:46 | Honesty Center: Prior Art table (briefly) | "Translators already exist — NWS uses AI translation on websites, and FCC templates arrive in 2028 for 13 languages. What we couldn't find is a free tool that checks whether the life-saving instruction actually survived." |
-| 0:46–1:16 | Studio: Bengali 360 → Verification Center → Naive vs. Verified → 90-char cutoff | "Here is the alert in Bengali inside the 360-character phone limit. Deterministic rule checks run first with no AI — length, numbers, times, places, sourced negation words, and direction opposites — then a separate verifier model that never saw the original translates it back. Now a seeded test removes 'do not': immediately blocked with the exact reason. Toggle to the legacy 90-character limit and you see the exact cutoff." |
+| 0:46–1:16 | Studio: Bengali 360 → Verification Center → Naive vs. Verified → 90-char cutoff | "Here is the alert in Bengali inside the 360-character phone limit. Deterministic rule checks run first with no AI — length, numbers, times, places, sourced negation words, and direction opposites — then a separate verifier from a different model family that never saw the original translates it back (Gemini writes; OpenAI's open-weight gpt-oss-120b, run on Groq, checks). Now a seeded test removes 'do not': immediately blocked with the exact reason. Toggle to the legacy 90-character limit and you see the exact cutoff." |
 | 1:16–1:29 | Export Panel + Simulate NWS Cancellation | "A human reviews and approves before exporting an unofficial relay pack. If the weather service cancels the alert, UpdateLock blocks export on the server." |
 | 1:29–1:44 | Honesty Center: Harness metrics, ablation, misses | "On official FCC human Vietnamese translations, our gate caught [k] of [n] seeded errors, missed [m], and flagged [f] clean texts — alongside a rules-only baseline and every miss listed openly." |
 | 1:44–1:54 | Limitations card | "Last Mile never sends alerts, doesn't replace human translators, and measures seeded errors rather than real-world translator mistakes." |
@@ -51,7 +52,7 @@ See `content/SOURCES.md` for full URLs and access dates (all accessed 2026-12-13
 - GAO-26-107680 (Jan 2026)
 - 47 CFR § 10.430, FCC 26-38, FCC DA 26-812, FCC DA 25-1078, FCC FillableAlertTemplates-WEA-MultilingualOrder.docx, Federal Register 2024-07401
 - NOAA/NWS May 2013 Oklahoma Tornadoes and Flash Flooding Service Assessment (§4.5) & Uekusa (2019) *Language in Society* (citing Aguirre 1988, Saragosa 1987)
-- U.S. Census Bureau ACS 2020–2024 5-Year (`B16001`, `C16001`) & TIGER/Line 2024 tract shapefiles
+- U.S. Census Bureau ACS 2020–2024 5-Year (`B16001`, `C16001`, `B16002`) & TIGER/Line 2024 tract/county shapefiles
 - Iowa Environmental Mesonet (IEM) Hurricane Ida NYC replay (`202109020128-KOKX-WGUS51-FFWOKX`) & NWS API (`api.weather.gov`)
 - ACL 2026 LT4CPR emergency manager survey, University of Illinois / arXiv:2510.14369, NBC News (April 2025), Guidehouse (2024), Vermont LASEC notes
-- Unicode CLDR (`bn.xml`, `vi.xml`, `numberingSystems.xml`), NYC Emergency Management Bengali guides, Bangladesh Meteorological Department, English Wiktionary
+- Unicode CLDR (`bn.xml`, `vi.xml`, `numberingSystems.xml`), Ready.gov Vietnamese Flood Safety Guide, English & Bengali Wiktionary, Bengali & English Wikipedia

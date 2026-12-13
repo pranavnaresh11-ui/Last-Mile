@@ -73,19 +73,21 @@ Verified on **2026-12-13** against primary government, academic, and dataset sou
 ## R-002: Demo Language Confirmation
 
 - **Rule (`docs/BUILD_SPEC.md` §4.2):** Primary demo language must be **outside** the 13 FCC multilingual WEA template languages and have a large estimated limited-English population inside the Hurricane Ida NYC Flash Flood Emergency warning polygon (`demo-ida-nyc-2021`). Second language must be **Vietnamese (`vi`)** because it has an official FCC human answer key for the test lab.
-- **Census Data inside the Ida NYC Polygon** (from A-005 & A-006 `data/census/tracts-36.geojson`, 2,383 intersected NY tracts, ACS 2020–2024 5-year `C16001+B16001_puma_split`, logged in `coord/A-to-B.md`):
-  - Total limited-English (`lepAll`): **~1,819,122**
-  1. Spanish (`es`) — ~889,757 (currently carried by phone alerts)
-  2. Chinese (`zh`) — ~306,584 (FCC template language)
-  3. Russian (`ru`) — ~101,368 (FCC template language)
-  4. **Bengali (`bn`) — ~73,098 (NO FCC template — #1 non-FCC single language in the warning polygon)**
-  5. Yiddish / West Germanic group — ~56,245 (no FCC template; multi-language Census group)
-  6. Haitian Creole (`ht`) — ~40,267 (FCC template language)
-  7. Korean (`ko`) — ~31,746 (FCC template language)
-  8. Arabic (`ar`) — ~30,138 (FCC template language)
-  9. West African group — ~24,082 (no FCC template; multi-language Census group)
-  10. French (`fr`) — ~23,406 (FCC template language)
-  - Non-Spanish LEP gap inside polygon: **~929,365**; no-FCC-template share: **~36.8% (~341,762 people)**.
+- **Census Data inside the Ida NYC Polygon** (final values from `data/demo/impact.json`, confirmed by Lane A at `04:23 ET` after `A-014` county fallback & `A-015` `B16002` households; 2,385 intersected units, ACS 2020–2024 5-year `C16001+B16001_puma_split`):
+  - Total limited-English (`lepAll`): **1,819,484 ± 17,865** (range 1,801,619 to 1,837,349)
+  1. Spanish (`es`) — 889,951 ± 12,854 (currently carried by phone alerts)
+  2. Chinese (`zh`) — 306,602 ± 6,824 (FCC template language)
+  3. Russian (`ru`) — 101,375 ± 3,331 (FCC template language)
+  4. **Bengali (`bn`) — 73,101 ± 2,802** (range 70,298 to 75,903; **NO FCC template — #1 non-FCC single language in the warning polygon**)
+  5. Yiddish / West Germanic group — 56,245 ± 3,784 (no FCC template; multi-language Census group)
+  6. Haitian Creole (`ht`) — 40,273 ± 2,260 (FCC template language)
+  7. Korean (`ko`) — 31,777 ± 2,165 (FCC template language)
+  8. Arabic (`ar`) — 30,144 ± 2,677 (FCC template language)
+  9. West African group — 24,083 ± 1,976 (no FCC template; multi-language Census group)
+  10. French (`fr`) — 23,410 ± 1,731 (FCC template language)
+  - Non-Spanish LEP gap inside polygon (`lepOtherThanSpanish`): **929,533 ± 22,008** (range 907,524 to 951,541).
+  - No-FCC-template LEP (`lepNoFccTemplate`): **341,820 ± 5,934** (range 335,887 to 347,754) — **36.7%** template-gap share (`341,820 / 929,533 = 36.77%`, rounded **down** to `36.7%`; never round up).
+  - Limited-English households (`B16002`, total only — never per language): **473,330 ± 6,959** of **3,399,651 ± 11,675** total households.
 - **Decision (confirmed 2026-12-13):**
-  - **Primary demo language:** **Bengali (`bn`)** — #1 single language without an FCC template inside the Hurricane Ida NYC warning polygon (~73,098 estimated residents with potential language-access needs).
+  - **Primary demo language:** **Bengali (`bn`)** — #1 single language without an FCC template inside the Hurricane Ida NYC warning polygon (73,101 ± 2,802 estimated residents with potential language-access needs).
   - **Secondary / benchmark language:** **Vietnamese (`vi`)** — covered by all 18 official FCC human WEA templates (`data/fcc/templates.json`), enabling ground-truth testing in the seeded-corruption harness.

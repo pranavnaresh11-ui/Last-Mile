@@ -31,7 +31,7 @@
 
 1. **Pure geospatial Census math (no AI):** Intersects warning polygons against Census tract geometries joined to ACS 2020–2024 5-year language data (`src/core/geo/`) to estimate residents with potential language-access needs, separate Spanish, rank non-English/Spanish languages, and compute the **template gap** (% speaking a language with no FCC template even after 2028) with 90% margins of error.
 2. **Deterministic rule-based verification gate first (no AI):** Grapheme-cluster length (`Intl.Segmenter`), GSM-7 vs. UCS-2 encoding, Unicode script verification, exact numbers and times (with native-digit normalization), verbatim Latin place names, sourced per-language negation word lists, opposite-direction polarity guard, per-alert-type must-preserve checklists, and sourced emergency glossaries.
-3. **Independent verifier architecture:** The model that writes a draft **never** grades it. A separate Gemini verifier model receives **only** the target-language text (never the English source), back-translates it literally, extracts structured facts, and compares them in a fresh context — including a `no_added_instruction` check.
+3. **Independent verifier architecture (different model families):** The model that writes a draft **never** grades it. Google Gemini (`gemini-3.5-flash-lite`) writes draft translations; a different model family — OpenAI's open-weight `gpt-oss-120b`, run on Groq (`groq:openai/gpt-oss-120b`, falling back to `gemini-3.8-flash` when `GROQ_API_KEY` is unset) — receives **only** the target-language text (never the English source), back-translates it literally, extracts structured facts, and compares them in a fresh context — including a `no_added_instruction` check.
 4. **Tamper-proof server enforcement & UpdateLock:** Any edit clears verification in the UI and invalidates the server-signed HMAC-SHA256 verification token (`src/core/security/`). Export re-checks the token, text hash, deterministic rules, and live NWS alert currency (**UpdateLock**), blocking export if NWS updated, cancelled, or expired the alert.
 5. **Measured against an official human answer key:** Our seeded-corruption test lab evaluates the gate on official FCC human Vietnamese templates (and Bengali drafts), publishing exact catches, misses, false alarms, 95% Wilson confidence intervals, and **rules-only vs. full-gate ablation**.
 
@@ -49,8 +49,8 @@
 
 ## Tech Stack, Quickstart & Environment Variables
 
-- **Stack:** Next.js `16.5.1` (App Router, strict TypeScript), React `19.3.1`, Tailwind CSS `4.3.3`, shadcn/ui, MapLibre GL JS, Recharts, `@turf/turf`, `zod` `4.6.7`, `@noble/hashes`, TanStack Query, Zustand, Vitest, Playwright, Google Gemini API (server-only).
-- **Local run:** `pnpm install`, `cp .env.example .env.local`, set `VERIFY_SIGNING_SECRET` (`openssl rand -base64 32`), then `pnpm dev`. Without `GEMINI_API_KEY`, Demo Mode still works cleanly and model checks show `skip` (`needs_human`).
+- **Stack:** Next.js `16.5.1` (App Router, strict TypeScript), React `19.3.1`, Tailwind CSS `4.3.3`, shadcn/ui, MapLibre GL JS, Recharts, `@turf/turf`, `zod` `4.6.7`, `@noble/hashes`, TanStack Query, Zustand, Vitest, Playwright, Google Gemini API + Groq-hosted OpenAI open-weight `gpt-oss-120b` (server-only).
+- **Local run:** `pnpm install`, `cp .env.example .env.local`, set `VERIFY_SIGNING_SECRET` (`openssl rand -base64 32`), `GEMINI_API_KEY`, `GROQ_API_KEY`, and `NWS_USER_AGENT`, then `pnpm dev`. Without API keys, Demo Mode still works cleanly with precomputed results and live model checks show `skip` (`needs_human`).
 - **Scripts:** `pnpm check`, `pnpm build`, `pnpm test`, `pnpm test:e2e`, `pnpm data:demo`, `pnpm data:census`, `pnpm data:fcc`, `pnpm data:precompute`, `pnpm harness`.
 
 ---
@@ -58,7 +58,7 @@
 ## Data Sources & Vintages
 
 - **Hurricane Ida NYC Flash Flood Emergency:** Sept 1, 2021 (`202109020128-KOKX-WGUS51-FFWOKX`), Iowa Environmental Mesonet archive (`data/demo/alert.json`).
-- **U.S. Census ACS 2020–2024 5-Year (`C16001+B16001_puma_split`):** 5,394 NY tracts (3.62 MB, `data/census/tracts-36.geojson`).
+- **U.S. Census ACS 2020–2024 5-Year (`C16001+B16001_puma_split`, plus `B16002` households):** 5,394 NY tracts (`data/census/tracts-36.geojson`) plus nationwide county fallback (`A-014`). Hurricane Ida NYC polygon final demo impact (`data/demo/impact.json`): 929,533 ± 22,008 non-Spanish LEP residents, 341,820 ± 5,934 (36.7%, rounded down) with no FCC template, 473,330 ± 6,959 limited-English households.
 - **FCC Multilingual WEA Templates:** 270 parsed rows (269 usable; no Spanish Tornado Warning text in FCC source `.docx`, `data/fcc/templates.json`).
 - **Live NWS Alerts:** `api.weather.gov/alerts/active` (60s cache, `affectedZones` fallback).
 - **Linguistic Data:** `content/languages/{bn,vi}.json`, `content/glossary/{bn,vi}.json`, `content/must-preserve.json`, `content/SOURCES.md`.
@@ -74,5 +74,5 @@
 ## Limitations, AI Tools & License
 
 - **Limitations:** See `COPY.limitations` (`src/contracts/copy.ts`) and `content/copy/method.md`.
-- **AI Tools (`TEAM.md` O-6):** Claude Code with Claude Opus 5.5 built Lanes A and B; Antigravity was used for research and the initial scaffold (`A-000`, `A-001`); the app calls the Google Gemini API (generator + separate verifier models shown on the Honesty Center).
+- **AI Tools (`TEAM.md` O-6):** Coding/research agents: Claude Code with Claude Opus 5.5 built Lanes A and B; Antigravity was used for research and the initial scaffold (`A-000`, `A-001`, `A-004`, `A-005`). Deployed app models: Google Gemini (`gemini-3.5-flash-lite`) writes draft translations; a different model family — OpenAI's open-weight `gpt-oss-120b`, run on Groq (`groq:openai/gpt-oss-120b`, falling back to `gemini-3.8-flash` when `GROQ_API_KEY` is unset) — checks them (active model IDs shown on the Honesty Center and `/api/health`).
 - **License & Event:** Built during the Blind Spot Hackathon, Dec 12 to 13, 2026.
