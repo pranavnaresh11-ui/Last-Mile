@@ -4,6 +4,7 @@ import { ablationNarrative } from "@/core/metrics";
 import { CatchRateChart } from "./CatchRateChart";
 import { Markdown } from "./Markdown";
 import { ANSWER_KEY_TEXT, chartRows, CORRUPTION_LABEL, LENGTH_EXPLANATION, measuredLanguages, rateSentence, splitSentence, type FalseAlarmSplit } from "./metricsView";
+import { ModelName } from "@/components/common/ModelName";
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
@@ -114,8 +115,8 @@ export function HonestyView({
             })}
             {metrics ? (
               <p className="text-xs text-muted-foreground">
-                Run {new Date(metrics.runAt).toUTCString()} · code {metrics.gitSha.slice(0, 7)} · generator {metrics.modelIds.generator ?? "none"} · checker{" "}
-                {metrics.modelIds.verifier ?? "none"}
+                Run {new Date(metrics.runAt).toUTCString()} · code {metrics.gitSha.slice(0, 7)} · generator <ModelName id={metrics.modelIds.generator} /> · checker{" "}
+                <ModelName id={metrics.modelIds.verifier} />
               </p>
             ) : null}
           </div>

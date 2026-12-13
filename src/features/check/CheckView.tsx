@@ -14,6 +14,7 @@ import { BudgetBar } from "@/features/studio/BudgetBar";
 import { isPlaceholderGate, shortHash } from "@/features/studio/logic";
 import { DEMO_ALERT_ID } from "@/features/overview/OverviewView";
 import { BREAKERS, breakIt, modelChecksSkipped, NOT_STORED, RATE_LIMIT_MESSAGE } from "./logic";
+import { ModelName } from "@/components/common/ModelName";
 
 const FORMATS: { format: Format; label: string }[] = [
   { format: "wea360", label: "Phone alert 360 (standard)" },
@@ -204,7 +205,7 @@ export function CheckView({ content }: { content: Record<string, { config: Langu
             <div className="flex flex-wrap items-center gap-3">
               <StatusPill status={gate.status} />
               <span className="tabular text-xs text-muted-foreground">
-                Text hash {shortHash(gate.textHash)} · checker {gate.modelIds.verifier ?? "none"}
+                Text hash {shortHash(gate.textHash)} · checker <ModelName id={gate.modelIds.verifier} />
               </span>
             </div>
             {gate.status !== "passed_automated" && gate.rulesOnlyStatus !== gate.status ? (

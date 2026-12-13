@@ -1,7 +1,7 @@
 /** Spec 16.11: one line each, no buttons. Nothing here is built; every item says so. */
 export const PLANNED: { name: string; line: string }[] = [
   { name: "SourceGuard", line: "Check the short phone text against the full warning before translating." },
-  { name: "Second back-translator", line: "A back-translation from a different AI vendor, so the two checks do not share blind spots." },
+  { name: "Second back-translator", line: "A second back-translation from a third model family, so two independent back-translations can be compared." },
   { name: "Translation memory", line: "Reuse reviewed translations of recurring phrases." },
   { name: "Multi-agency review", line: "Roles, comments and review across agencies." },
   { name: "Delivery tracking", line: "Delivery and acknowledgement tracking." },

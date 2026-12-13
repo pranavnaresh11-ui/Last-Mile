@@ -10,6 +10,7 @@ import { cn } from "cn";
 import { CheckRows } from "./CheckRows";
 import { highlight, mismatchedBackFacts } from "./logic";
 import { NaiveVsVerified } from "./NaiveVsVerified";
+import { ModelName } from "@/components/common/ModelName";
 
 export function VerificationCenter({
   state,
@@ -59,8 +60,8 @@ export function VerificationCenter({
           <div className="flex flex-wrap items-center gap-3" aria-live="polite">
             <StatusPill status={pillStatus(state)} />
             <span className="tabular text-xs text-muted-foreground">
-              Text hash {shortHash(gate.textHash)} · generator {gate.modelIds.generator ?? "none"} · checker {gate.modelIds.verifier ?? "none"} · fact
-              extractor {gate.modelIds.extractor ?? "none"}
+              Text hash {shortHash(gate.textHash)} · generator <ModelName id={gate.modelIds.generator} /> · checker <ModelName id={gate.modelIds.verifier} /> · fact
+              extractor <ModelName id={gate.modelIds.extractor} />
               {gate.precomputed ? " · precomputed" : ""}
             </span>
           </div>

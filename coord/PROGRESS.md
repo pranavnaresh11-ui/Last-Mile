@@ -34,13 +34,13 @@
 <!-- LANE-B-START: Only Lane B (Svar) edits between LANE-B-START and LANE-B-END. -->
 ## Lane B (Product & Evaluation — Svar / `svarpatel-dev`)
 
-- **Current task:** none running; B-008 re-checked against real A-011 export/UpdateLock (waiting on GEMINI_API_KEY for B-009 live run)
+- **Current task:** none running; B-009 live run paced for Groq limits (03:45, resumable, upfront estimate; model ids labelled "gpt-oss-120b (on Groq)"). Waiting on GEMINI_API_KEY + GROQ_API_KEY in .env.local
 - **Done:** B-000, B-001 (00:49), B-002 (00:52), B-003 (00:55), B-004 (00:58), B-005 (01:04 alert page, map, impact panel), B-006 (01:10 Studio), B-007 (01:13 Verification Center, corruptions, naive vs verified), B-008 (01:16 export panel, stub-safe), B-013 (01:19 Overview, Planned), B-011 (01:23 Honesty Center), B-012 (01:25 Break-it), B-010 (01:33 metrics math, support badges), B-015 (01:42 Preparedness Mode), B-017 (01:48 template concordance), B-018 (01:55 read-aloud), B-014 part 1 (01:41 Playwright e2e, 37 cases at 1280/Pixel 7/375), B-009 part 1 (02:20 harness runner, rules-only run: vi 77/80 seeded errors caught by rules alone, 12/18 clean official texts not passed), B-009 live wiring (02:24, not yet run: needs GEMINI_API_KEY on this Mac), B-014 part 2 tests written (02:29, skip until key), Honesty false-alarm split (02:26)
 - **Next:** B-009 part 2 (live run + metrics) after C3 + GEMINI key on this machine; B-014 part 2 (gate-dependent e2e) after C3/A-011; B-016 after freeze. After C3/A-011: re-check Studio, concordance check, naive-vs-verified, export, Break-it and Preparedness compose end to end.
-- **Blockers:** none (B-009 part 2 waits on C3 runGate + GEMINI_API_KEY in this machine's .env.local)
+- **Blockers:** none (B-009 part 2 waits on GEMINI_API_KEY + GROQ_API_KEY in this machine's .env.local; command in coord/STATUS-B.md)
 - **Notes:** Studio, naive-vs-verified, export and Break-it need an end-to-end re-check after C3/A-011. Fixture responses (zero hash, STUB text or stub-* model ids) never show as results. Honesty/Overview show 'Not measured yet' until B-009 writes data/metrics. B-009 should build its metrics with buildLanguageMetrics from src/core/metrics (B-010).
 - **For Research:** 02:20 [AUDIT] in coord/B-to-A.md: vi direction pair misses FCC 'xa' (away from); vi glossary 'emergency' triggers on 'emergency services'.
-- **Last updated:** 2026-12-13 03:06 ET
+- **Last updated:** 2026-12-13 03:45 ET
 <!-- LANE-B-END -->
 
 ---

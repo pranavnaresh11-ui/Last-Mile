@@ -5,7 +5,8 @@ import { ArrowRight } from "lucide-react";
 import { COPY } from "@/contracts";
 import { EstimateText, formatCount } from "@/components/common/EstimateText";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useGapSummary, useImpact } from "@/hooks/api";
+import { useGapSummary, useHealth, useImpact } from "@/hooks/api";
+import { activeModelRows } from "./activeModels";
 import { percent } from "@/features/alert/labels";
 
 export const DEMO_ALERT_ID = "demo-ida-nyc-2021";
@@ -43,6 +44,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 export function OverviewView({ metrics, operations }: { metrics: MetricsHeadline[]; operations: string | null }) {
   const impactQ = useImpact({ alertId: DEMO_ALERT_ID, mode: "demo" });
   const gapQ = useGapSummary();
+  const models = activeModelRows(useHealth().data);
   const impact = impactQ.data;
   const gap = gapQ.data;
   // The A-001 stub answers with fixture numbers; only a real gap summary (A-014) is shown.
@@ -101,6 +103,17 @@ export function OverviewView({ metrics, operations }: { metrics: MetricsHeadline
           <ul className="list-disc space-y-0.5 pl-5 text-sm">{RULE_CHECKS.map((c) => <li key={c}>{c}</li>)}</ul>
           <p className="text-xs font-medium text-muted-foreground uppercase">AI check</p>
           <ul className="list-disc space-y-0.5 pl-5 text-sm">{MODEL_CHECKS.map((c) => <li key={c}>{c}</li>)}</ul>
+          {models ? (
+            <p className="text-xs text-muted-foreground">
+              Models in use:{" "}
+              {models.map((m, i) => (
+                <span key={m.role}>
+                  {i > 0 ? " · " : null}
+                  {m.role.toLowerCase()} <span title={m.raw ?? undefined}>{m.label}</span>
+                </span>
+              ))}
+            </p>
+          ) : null}
         </Card>
         <Card title="How often we miss">
           {metrics.length === 0 ? (

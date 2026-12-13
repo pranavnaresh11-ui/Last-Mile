@@ -3,7 +3,8 @@
 //   rules-only: source + rule layers only (no model calls). Its "status" is the rules-only status; the
 //               full-gate status needs model checks, so rules-only runs never produce a metrics file.
 //   mock-ai:    rules plus a deterministic fake model layer (every model check passes). Tests only.
-//   live:       Lane A's full gate (runGate, A-010) with real Gemini calls; the LLM client is passed in.
+//   live:       Lane A's full gate (runGate, A-010) with real model calls (Gemini writes, Groq checks);
+//               the LLM client is passed in, usually wrapped by pacedLlmClient (./pacing).
 import type { AlertFacts, CheckId, CheckResult, Format, GateStatus } from "@/contracts";
 import { composeLoop, decideStatus, rulesOnlyStatus, runGate, runRuleChecks, runSourceChecks } from "@/core/gate";
 import type { LlmClient } from "@/core/llm/client";
@@ -98,8 +99,8 @@ export function mockAiRunner(content: ContentBundle): GateRunner {
 
 /**
  * Live runner (spec 15.4): Lane A's runGate with runModelChecks true and the model-extracted facts.
- * `paceMs` waits between gate runs so a free-tier key is not rate-limited (Lane A measured verifier
- * 429s after a burst); skipped model rows make the case needs_human, never a silent pass.
+ * `paceMs` waits between gate runs (optional; the CLI paces per model role with pacedLlmClient instead, which
+ * skips cache hits). Skipped model rows make the case needs_human, never a silent pass.
  */
 export function liveRunner(content: ContentBundle, llm: LlmClient, opts: { paceMs?: number; sleep?: (ms: number) => Promise<void> } = {}): GateRunner {
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
@@ -130,7 +131,7 @@ export async function composeCleanItems(
   languageCode: string,
   content: ContentBundle,
   llm: LlmClient,
-  opts: { paceMs?: number; sleep?: (ms: number) => Promise<void>; languageName?: string } = {},
+  opts: { paceMs?: number; sleep?: (ms: number) => Promise<void>; languageName?: string; stopReason?: () => string | null } = {},
 ): Promise<ComposedClean> {
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const items: CleanItem[] = [];
@@ -141,6 +142,8 @@ export async function composeCleanItems(
       { composeSource: src.sourceText, alertTypeKey: src.alertTypeKey, alertId: null, alertVersion: null, languageCode, format: HARNESS_FORMAT, sourceFacts: src.facts },
       { llm, content, now: () => new Date(), clientKey: null, languageName: opts.languageName },
     );
+    const stop = opts.stopReason?.();
+    if (stop) throw new HarnessStoppedError(stop, n);
     const text = res.final.candidateText;
     if (res.status === "passed_automated" && text.trim()) {
       items.push({ id: `${languageCode}:${src.id}`, alertTypeKey: src.alertTypeKey, sourceText: src.sourceText, cleanText: text });
@@ -150,6 +153,26 @@ export async function composeCleanItems(
     }
   }
   return { items, dropped };
+}
+
+export type RanCase = HarnessCase & { alertTypeKey: string; description: string; failedCheckIds: CheckId[] };
+
+/** Resumable live runs: skip cases finished earlier, save each finished case, stop when the client gives up. */
+export interface ResumeHooks {
+  done?: (c: GeneratedCase) => RanCase | undefined;
+  saved?: (c: GeneratedCase, r: RanCase) => void;
+  /** Non-null: the last result is not trustworthy (e.g. still rate-limited); stop without saving it. */
+  stopReason?: () => string | null;
+}
+
+export class HarnessStoppedError extends Error {
+  constructor(
+    readonly reason: string,
+    readonly finished: number,
+  ) {
+    super(`Stopped: ${reason} Finished cases are saved; re-run the same command to resume.`);
+    this.name = "HarnessStoppedError";
+  }
 }
 
 /**
@@ -162,11 +185,17 @@ export async function runCases(
   runner: GateRunner,
   languageCode: string,
   factsFor: (c: GeneratedCase) => AlertFacts | null,
-): Promise<(HarnessCase & { alertTypeKey: string; description: string; failedCheckIds: CheckId[] })[]> {
-  const out: (HarnessCase & { alertTypeKey: string; description: string; failedCheckIds: CheckId[] })[] = [];
+  resume: ResumeHooks = {},
+): Promise<RanCase[]> {
+  const out: RanCase[] = [];
   for (const c of cases) {
     if (!c.applied) {
       out.push({ id: c.id, type: c.type, applied: false, text: c.text, status: "passed_automated", rulesOnlyStatus: "passed_automated", alertTypeKey: c.alertTypeKey, description: c.description, failedCheckIds: [] });
+      continue;
+    }
+    const saved = resume.done?.(c);
+    if (saved) {
+      out.push(saved);
       continue;
     }
     const r = await runner.run({ candidateText: c.text, languageCode, sourceText: c.sourceText, alertTypeKey: c.alertTypeKey, facts: factsFor(c) });
@@ -178,7 +207,12 @@ export async function runCases(
         : r.status === "passed_automated"
           ? `Seeded ${c.type} (${c.description}) on ${c.alertTypeKey} passed the gate.`
           : undefined;
-    out.push({ id: c.id, type: c.type, applied: true, text: c.text, status: r.status, rulesOnlyStatus: r.rulesOnlyStatus, note, alertTypeKey: c.alertTypeKey, description: c.description, failedCheckIds: r.failedCheckIds });
+    // A run cut short by rate limits must not record its degraded (needs_human) result; stop so it can resume.
+    const stop = resume.stopReason?.();
+    if (stop) throw new HarnessStoppedError(stop, out.length);
+    const ran: RanCase = { id: c.id, type: c.type, applied: true, text: c.text, status: r.status, rulesOnlyStatus: r.rulesOnlyStatus, note, alertTypeKey: c.alertTypeKey, description: c.description, failedCheckIds: r.failedCheckIds };
+    out.push(ran);
+    resume.saved?.(c, ran);
   }
   return out;
 }
