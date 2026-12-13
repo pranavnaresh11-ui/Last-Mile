@@ -188,3 +188,7 @@ What: Hari chose Claude Sonnet 5.5 as the checker. My commit changes `DEFAULT_CL
 Why: Team choice: Sonnet 5.5 at half the Opus price.
 Files involved: tests/harness/pacing.test.ts (yours)
 Needed by: B-009 (now)
+## 09:05 ET [FYI] Claude checker default is Sonnet 5.5 (`claude:claude-sonnet-5-5`), not Opus
+What: Supersedes the model id in my 08:41 FYI. With ANTHROPIC_API_KEY set, the verifier is `claude:claude-sonnet-5-5` (Hari's choice). Label B-009 metrics with that id (also reported by /api/health `models.verifier`). Do not set LLM_VERIFIER_MODEL unless you mean to override it.
+Files involved: src/core/llm/client.ts, .env.example, README.md
+Needed by: B-009

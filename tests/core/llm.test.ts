@@ -527,7 +527,7 @@ function fakeClaude(replies: Array<ClaudeReply | Error>): ClaudeFake {
   return fn;
 }
 const claudeOk = (text: string, stop_reason = "end_turn"): ClaudeReply => ({ stop_reason, content: [{ type: "thinking" }, { type: "text", text }] });
-const cArgs = { ...args, model: "claude:claude-opus-5-5", temperature: 0.2 };
+const cArgs = { ...args, model: "claude:claude-sonnet-5-5", temperature: 0.2 };
 function claudeClient(replies: Array<ClaudeReply | Error>, extra: { thinking?: Record<string, string> } = {}) {
   const claudeCreate = fakeClaude(replies);
   const generate = fakeGenerate([]);
@@ -535,7 +535,7 @@ function claudeClient(replies: Array<ClaudeReply | Error>, extra: { thinking?: R
     apiKey: FAKE_KEY,
     anthropicApiKey: FAKE_ANT_KEY,
     generatorModel: "gemini-3.5-flash-lite",
-    verifierModel: "claude:claude-opus-5-5",
+    verifierModel: "claude:claude-sonnet-5-5",
     generate,
     claudeCreate,
     cache: new LruCache(),
@@ -548,11 +548,11 @@ function claudeClient(replies: Array<ClaudeReply | Error>, extra: { thinking?: R
 
 describe("Claude provider", () => {
   it("sends a structured-output request with fallbacks, no temperature or thinking, and effort from the level", async () => {
-    const { llm, claudeCreate, generate } = claudeClient([claudeOk(JSON.stringify({ answer: "ok" }))], { thinking: { "claude:claude-opus-5-5": "low" } });
+    const { llm, claudeCreate, generate } = claudeClient([claudeOk(JSON.stringify({ answer: "ok" }))], { thinking: { "claude:claude-sonnet-5-5": "low" } });
     expect(await llm.callJson(cArgs)).toEqual({ answer: "ok" });
     expect(generate.calls).toHaveLength(0);
     const p = claudeCreate.calls[0]!;
-    expect(p.model).toBe("claude-opus-5-5");
+    expect(p.model).toBe("claude-sonnet-5-5");
     expect(p.system).toBe("sys");
     expect(p.messages).toEqual([{ role: "user", content: "hello" }]);
     expect(p.max_tokens).toBeGreaterThanOrEqual(16000);
@@ -623,11 +623,11 @@ describe("createLlmClientFromEnv with Claude", () => {
   const opts = { generate: fakeGenerate([]), fetch: fakeFetch([]), claudeCreate: fakeClaude([]) };
   it("Anthropic key wins over Groq for the verifier; the generator stays Gemini", () => {
     const c = createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, GROQ_API_KEY: FAKE_GROQ_KEY, ANTHROPIC_API_KEY: FAKE_ANT_KEY }, opts);
-    expect([c?.generatorModel, c?.verifierModel]).toEqual(["gemini-3.5-flash-lite", "claude:claude-opus-5-5"]);
+    expect([c?.generatorModel, c?.verifierModel]).toEqual(["gemini-3.5-flash-lite", "claude:claude-sonnet-5-5"]);
   });
-  it("LLM_VERIFIER_MODEL picks Sonnet; null when a claude: model has no key", () => {
-    const c = createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, ANTHROPIC_API_KEY: FAKE_ANT_KEY, LLM_VERIFIER_MODEL: "claude:claude-sonnet-5-5" }, opts);
-    expect(c?.verifierModel).toBe("claude:claude-sonnet-5-5");
+  it("LLM_VERIFIER_MODEL can pick Opus; null when a claude: model has no key", () => {
+    const c = createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, ANTHROPIC_API_KEY: FAKE_ANT_KEY, LLM_VERIFIER_MODEL: "claude:claude-opus-5-5" }, opts);
+    expect(c?.verifierModel).toBe("claude:claude-opus-5-5");
     expect(createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, LLM_VERIFIER_MODEL: "claude:claude-sonnet-5-5" }, opts)).toBeNull();
   });
   it("GEMINI_VERIFIER_THINKING_LEVEL does not leak into Claude; LLM_VERIFIER_THINKING sets effort", async () => {

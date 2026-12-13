@@ -40,7 +40,7 @@
 - **Framework:** Next.js `16.5.1` (App Router, `src/` layout, TypeScript strict), React `19.3.1`, pnpm `12.29.0`
 - **UI & Visualization:** Tailwind CSS `4.3.3`, shadcn/ui, MapLibre GL JS (OpenFreeMap / OpenStreetMap fallback), Recharts
 - **Geospatial & Validation:** `@turf/turf`, `zod` `4.6.7`, `@noble/hashes`, `Intl.Segmenter`
-- **Model Layer (`TEAM.md` O-1):** server-only, two model families. Google **Gemini API** writes (`gemini-3.5-flash-lite`). The checker (extractor, back-translation, comparator) is Anthropic's **Claude** (`claude:claude-opus-5-5`) when `ANTHROPIC_API_KEY` is set, else OpenAI's open-weight `gpt-oss-120b` on **Groq** when `GROQ_API_KEY` is set, else `gemini-3.8-flash`. `/api/health` reports the live model ids.
+- **Model Layer (`TEAM.md` O-1):** server-only, two model families. Google **Gemini API** writes (`gemini-3.5-flash-lite`). The checker (extractor, back-translation, comparator) is Anthropic's **Claude Sonnet 5.5** (`claude:claude-sonnet-5-5`) when `ANTHROPIC_API_KEY` is set, else OpenAI's open-weight `gpt-oss-120b` on **Groq** when `GROQ_API_KEY` is set, else `gemini-3.8-flash`. `/api/health` reports the live model ids.
 - **State & Testing:** TanStack Query, Zustand, Vitest, Playwright
 - **Deployment:** Vercel (serverless Node runtime; no database, no auth, no Redis — verification state travels in server-signed HMAC tokens)
 
@@ -79,7 +79,7 @@ pnpm dev -p 3001      # alternate port (Lane A)
 | `GEMINI_API_KEY` | For live compose & model checks | Google AI Studio API key (server-only; never exposed to client) |
 | `GEMINI_MODEL` | For live compose | Generator (composer) Gemini model ID |
 | `GEMINI_VERIFIER_MODEL` | No | Gemini verifier model ID, used only when no Claude or Groq key is set |
-| `ANTHROPIC_API_KEY` | For the Claude checker | Anthropic API key (server-only). When set, the verifier defaults to `claude:claude-opus-5-5` |
+| `ANTHROPIC_API_KEY` | For the Claude checker | Anthropic API key (server-only). When set, the verifier defaults to `claude:claude-sonnet-5-5` |
 | `GROQ_API_KEY` | No | Groq API key (server-only). Verifier `groq:openai/gpt-oss-120b` when no Anthropic key is set |
 | `LLM_GENERATOR_MODEL` / `LLM_VERIFIER_MODEL` | No | Provider-neutral model ids: `claude:<id>`, `groq:<id>`, or a bare Gemini id |
 | `LLM_GENERATOR_THINKING` / `LLM_VERIFIER_THINKING` | No | Reasoning level per role (`low`/`medium`/`high`) |

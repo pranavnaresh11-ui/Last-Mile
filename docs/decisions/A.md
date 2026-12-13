@@ -250,3 +250,7 @@ The impact snapshot is in `data/demo/impact.json` (level county, A-014 mixed war
 - **Cost estimate:** about 1,500 checker calls for B-009 plus the demo: ~$60 on Opus 5.5 ($4/$20 per M tokens), ~$30 on Sonnet 5.5.
 - The limitation copy now names Claude as the checker, with the Groq fallback, and points to `/api/health` for the live model ids.
 - **Not yet measured:** live latency and extraction quality on Claude. These need the key in the local env file; a smoke test and a paced precompute re-run follow.
+
+## Claude checker model: Sonnet 5.5, 2026-12-13 09:05 ET
+
+Hari chose `claude:claude-sonnet-5-5` as the default checker ($2/$10 per M tokens, about half the Opus 5.5 price; ~$30 for B-009 plus the demo). The request shape is unchanged and valid for Sonnet 5.5: no sampling params, no `thinking` field, `output_config` effort and json_schema, refusal fallback on. `LLM_VERIFIER_MODEL=claude:claude-opus-5-5` switches back to Opus.
