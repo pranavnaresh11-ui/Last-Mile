@@ -21,7 +21,9 @@ import {
   liveGenerationEnabled,
   modelChecksEnabled,
   dailyCap,
+  toClaudeJsonSchema,
   toResponseJsonSchema,
+  type ClaudeReply,
   type GenerateContentFn,
 } from "@/core/llm";
 
@@ -506,5 +508,136 @@ describe("LLM_MIN_INTERVAL_MS pacing (offline batches under Groq TPM)", () => {
   it("is read from LLM_MIN_INTERVAL_MS and defaults to no pacing", () => {
     expect(createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, LLM_MIN_INTERVAL_MS: "8000" })).not.toBeNull();
     expect(createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, LLM_MIN_INTERVAL_MS: "junk" })).not.toBeNull();
+  });
+});
+
+// ---------- Claude provider (model ids prefixed "claude:"), Anthropic SDK beta messages ----------
+const FAKE_ANT_KEY = "sk-ant-FAKEFAKEFAKEFAKEFAKEFAKEFAKE1234567890";
+type ClaudeFake = ((p: Record<string, unknown>, o: { signal: AbortSignal }) => Promise<ClaudeReply>) & { calls: Array<Record<string, unknown>> };
+function fakeClaude(replies: Array<ClaudeReply | Error>): ClaudeFake {
+  const calls: Array<Record<string, unknown>> = [];
+  const fn = (async (p: Record<string, unknown>) => {
+    calls.push(p);
+    const next = replies.shift();
+    if (next === undefined) throw new Error("no more fake replies");
+    if (next instanceof Error) throw next;
+    return next;
+  }) as unknown as ClaudeFake;
+  fn.calls = calls;
+  return fn;
+}
+const claudeOk = (text: string, stop_reason = "end_turn"): ClaudeReply => ({ stop_reason, content: [{ type: "thinking" }, { type: "text", text }] });
+const cArgs = { ...args, model: "claude:claude-opus-5-5", temperature: 0.2 };
+function claudeClient(replies: Array<ClaudeReply | Error>, extra: { thinking?: Record<string, string> } = {}) {
+  const claudeCreate = fakeClaude(replies);
+  const generate = fakeGenerate([]);
+  const llm = createLlmClient({
+    apiKey: FAKE_KEY,
+    anthropicApiKey: FAKE_ANT_KEY,
+    generatorModel: "gemini-3.5-flash-lite",
+    verifierModel: "claude:claude-opus-5-5",
+    generate,
+    claudeCreate,
+    cache: new LruCache(),
+    budget: new BudgetGuard({ cap: 10 }),
+    retryDelayMs: 0,
+    ...extra,
+  });
+  return { llm, claudeCreate, generate };
+}
+
+describe("Claude provider", () => {
+  it("sends a structured-output request with fallbacks, no temperature or thinking, and effort from the level", async () => {
+    const { llm, claudeCreate, generate } = claudeClient([claudeOk(JSON.stringify({ answer: "ok" }))], { thinking: { "claude:claude-opus-5-5": "low" } });
+    expect(await llm.callJson(cArgs)).toEqual({ answer: "ok" });
+    expect(generate.calls).toHaveLength(0);
+    const p = claudeCreate.calls[0]!;
+    expect(p.model).toBe("claude-opus-5-5");
+    expect(p.system).toBe("sys");
+    expect(p.messages).toEqual([{ role: "user", content: "hello" }]);
+    expect(p.max_tokens).toBeGreaterThanOrEqual(16000);
+    expect(p).not.toHaveProperty("temperature");
+    expect(p).not.toHaveProperty("thinking");
+    expect(p.betas).toEqual(["server-side-fallback-2026-07-01"]);
+    expect(p.fallbacks).toBe("default");
+    const oc = p.output_config as { effort?: string; format: { type: string; schema: Record<string, unknown> } };
+    expect(oc.effort).toBe("low");
+    expect(oc.format.type).toBe("json_schema");
+    expect(oc.format.schema.additionalProperties).toBe(false);
+  });
+  it("omits effort when no level is set", async () => {
+    const { llm, claudeCreate } = claudeClient([claudeOk(JSON.stringify({ answer: "ok" }))]);
+    await llm.callJson(cArgs);
+    expect(claudeCreate.calls[0]!.output_config).not.toHaveProperty("effort");
+  });
+  it("a refusal is a blocked error, not a retry", async () => {
+    const { llm, claudeCreate } = claudeClient([{ stop_reason: "refusal", content: [] }, claudeOk("{}")]);
+    await expect(llm.callJson(cArgs)).rejects.toMatchObject({ kind: "blocked" });
+    expect(claudeCreate.calls).toHaveLength(1);
+  });
+  it("max_tokens cut-off goes to the one retry-with-error", async () => {
+    const { llm, claudeCreate } = claudeClient([claudeOk('{"answ', "max_tokens"), claudeOk(JSON.stringify({ answer: "fixed" }))]);
+    expect(await llm.callJson(cArgs)).toEqual({ answer: "fixed" });
+    expect(claudeCreate.calls).toHaveLength(2);
+  });
+  it("retries once on a 429 / 5xx SDK error and scrubs the key from the final error", async () => {
+    const e429 = Object.assign(new Error(`rate limited ${FAKE_ANT_KEY}`), { status: 429, headers: new Headers({ "retry-after": "0" }) });
+    const ok = claudeClient([e429, claudeOk(JSON.stringify({ answer: "ok" }))]);
+    expect(await ok.llm.callJson(cArgs)).toEqual({ answer: "ok" });
+    const bad = claudeClient([Object.assign(new Error(`overloaded ${FAKE_ANT_KEY}`), { status: 529 }), Object.assign(new Error(`overloaded ${FAKE_ANT_KEY}`), { status: 529 })]);
+    const err = await bad.llm.callJson(cArgs).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(LlmError);
+    expect(err).toMatchObject({ kind: "api", status: 529 });
+    expect(String((err as Error).message)).not.toContain("sk-ant-");
+    expect(bad.claudeCreate.calls).toHaveLength(2);
+  });
+  it("does not retry a 400", async () => {
+    const { llm, claudeCreate } = claudeClient([Object.assign(new Error("bad request"), { status: 400 }), claudeOk("{}")]);
+    await expect(llm.callJson(cArgs)).rejects.toMatchObject({ kind: "api", status: 400 });
+    expect(claudeCreate.calls).toHaveLength(1);
+  });
+  it("errors clearly (no SDK call) when a claude: model has no Anthropic key", async () => {
+    const llm = createLlmClient({ apiKey: FAKE_KEY, generatorModel: "g", verifierModel: "claude:x", cache: new LruCache(), budget: new BudgetGuard({ cap: 10 }), retryDelayMs: 0 });
+    await expect(llm.callJson({ ...args, model: "claude:x" })).rejects.toMatchObject({ kind: "api" });
+  });
+});
+
+describe("toClaudeJsonSchema", () => {
+  it("drops unsupported keywords, keeps property names that look like keywords, closes every object", () => {
+    const S = z.object({ minimum: z.number().min(1).max(5), list: z.array(z.object({ s: z.string().min(2) })).min(3), n: z.string().nullable() });
+    const out = toClaudeJsonSchema(toResponseJsonSchema(S)) as Record<string, unknown>;
+    const text = JSON.stringify(out);
+    expect(text).not.toMatch(/"(maximum|minLength|exclusiveMinimum)"/);
+    expect(out.additionalProperties).toBe(false);
+    const props = out.properties as Record<string, Record<string, unknown>>;
+    expect(Object.keys(props)).toEqual(["minimum", "list", "n"]);
+    expect(props.list).not.toHaveProperty("minItems");
+    expect((props.list!.items as Record<string, unknown>).additionalProperties).toBe(false);
+  });
+  it("the real gate schemas convert", () => {
+    for (const s of [ComparatorSchema, ComposerOutputSchema]) expect(JSON.stringify(toClaudeJsonSchema(toResponseJsonSchema(s)))).toContain('"additionalProperties":false');
+  });
+});
+
+describe("createLlmClientFromEnv with Claude", () => {
+  const opts = { generate: fakeGenerate([]), fetch: fakeFetch([]), claudeCreate: fakeClaude([]) };
+  it("Anthropic key wins over Groq for the verifier; the generator stays Gemini", () => {
+    const c = createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, GROQ_API_KEY: FAKE_GROQ_KEY, ANTHROPIC_API_KEY: FAKE_ANT_KEY }, opts);
+    expect([c?.generatorModel, c?.verifierModel]).toEqual(["gemini-3.5-flash-lite", "claude:claude-opus-5-5"]);
+  });
+  it("LLM_VERIFIER_MODEL picks Sonnet; null when a claude: model has no key", () => {
+    const c = createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, ANTHROPIC_API_KEY: FAKE_ANT_KEY, LLM_VERIFIER_MODEL: "claude:claude-sonnet-5-5" }, opts);
+    expect(c?.verifierModel).toBe("claude:claude-sonnet-5-5");
+    expect(createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, LLM_VERIFIER_MODEL: "claude:claude-sonnet-5-5" }, opts)).toBeNull();
+  });
+  it("GEMINI_VERIFIER_THINKING_LEVEL does not leak into Claude; LLM_VERIFIER_THINKING sets effort", async () => {
+    const run = async (env: Record<string, string>) => {
+      const claudeCreate = fakeClaude([claudeOk(JSON.stringify({ answer: "ok" }))]);
+      const c = createLlmClientFromEnv({ GEMINI_API_KEY: FAKE_KEY, ANTHROPIC_API_KEY: FAKE_ANT_KEY, GEMINI_VERIFIER_THINKING_LEVEL: "high", ...env }, { claudeCreate, cache: new LruCache(), budget: new BudgetGuard({ cap: 5 }) })!;
+      await c.callJson({ ...args, model: c.verifierModel });
+      return (claudeCreate.calls[0]!.output_config as { effort?: string }).effort;
+    };
+    expect(await run({})).toBeUndefined();
+    expect(await run({ LLM_VERIFIER_THINKING: "low" })).toBe("low");
   });
 });

@@ -23,10 +23,10 @@
 - **Checkpoints (Lane A only):** `c0-scaffold` done | `c1-stubs` done (deploy waits on H-1) | `c2-data` done 01:08 (local) | `c3-gate` done 02:21 | `c4-core` pending | `c6-freeze` pending
 - **Current task:** A-013 hardening + production deploy (needs H-1 Vercel)
 - **Done:** A-000, A-001 (Pranav pre-split), A-002, A-004 + A-005 (re-verified), A-006, A-007, A-008 (01:50), A-009 (01:59), install fix (02:12), A-010 (02:21 gate live), A-017 (02:21 FCC translator), A-011 (02:59 export + UpdateLock), A-014 (03:05 county fallback + gap summary; flag flip waits on Lane B test pin), Groq verifier (03:21, C-B-10, contract v4), A-018 coverage warning wording (03:38), A-016 (04:17 channel formats), A-015 (04:17 households), A-012 (04:17 precompute: bn 360+radio pass, 6 honest fails)
-- **Next:** A-013 -> c4-core, flip countyFallback after Lane B pins its test, A-018 fixes
-- **Blockers:** Groq free tier daily token cap hit on gpt-oss-120b (429 type tokens): Hari/Svar choose paid Groq, verifier gpt-oss-20b, or Gemini billing. H-1 Vercel: Deployment Protection off + prod env vars (GEMINI_API_KEY, GROQ_API_KEY, VERIFY_SIGNING_SECRET, NWS_USER_AGENT) blocks A-013 deploy and c4-core.
-- **Notes:** Generator gemini-3.5-flash-lite (Gemini), verifier groq:openai/gpt-oss-120b (Groq, reasoning low) when GROQ_API_KEY is set; decisions A-009 follow-up.
-- **Last updated:** 2026-12-13 04:51 ET
+- **Next:** Claude checker live smoke + precompute re-run (needs ANTHROPIC_API_KEY in .env.local), A-013 -> c4-core, flip countyFallback after Lane B pins its test, A-018 fixes
+- **Blockers:** ANTHROPIC_API_KEY not yet in .env.local / Vercel (Claude checker coded, tested with fakes; Groq 120b daily cap still hit). H-1 Vercel: Deployment Protection off + prod env vars (GEMINI_API_KEY, ANTHROPIC_API_KEY, GROQ_API_KEY, VERIFY_SIGNING_SECRET, NWS_USER_AGENT) blocks A-013 deploy and c4-core.
+- **Notes:** Generator gemini-3.5-flash-lite (Gemini). Verifier claude:claude-opus-5-5 when ANTHROPIC_API_KEY is set, else groq:openai/gpt-oss-120b (medium) when GROQ_API_KEY is set; decisions A-009 follow-up 2.
+- **Last updated:** 2026-12-13 08:41 ET
 <!-- LANE-A-END -->
 
 ---

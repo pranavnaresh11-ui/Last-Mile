@@ -235,3 +235,18 @@ The impact snapshot is in `data/demo/impact.json` (level county, A-014 mixed war
 - `/api/health` and `/api/languages` now return ApiError on any server error; every other route already did.
 - A scan of the client bundle (`.next/static`) found no `AIza`/`gsk_`/`sk-ant-` patterns and no `GEMINI_API_KEY`, `GROQ_API_KEY` or `VERIFY_SIGNING_SECRET` names.
 - Deploy acceptance (the full flow on the production URL, logged out) waits on H-1: Deployment Protection off and the production env vars set.
+
+## Claude API checker (A-009 follow-up 2), 2026-12-13 08:40 ET
+
+**Why:** Groq's free-tier daily token cap on `openai/gpt-oss-120b` is used up (see the A-012 follow-up), so the checker had no quota for B-009 or the live demo. Hari approved a paid Claude API key (~$100 budget).
+
+**What:**
+- New provider for model ids prefixed `claude:`, via `@anthropic-ai/sdk` 1.20.0 (new dependency, official SDK, `client.beta.messages.create`). Gemini stays the generator.
+- When `ANTHROPIC_API_KEY` is set, the verifier defaults to `claude:claude-opus-5-5`. This wins over Groq; `LLM_VERIFIER_MODEL` still overrides it (e.g. `claude:claude-sonnet-5-5`, half the price).
+- Request shape: structured output via `output_config.format` json_schema (schema from zod, with min/max/length keywords stripped and every object closed with `additionalProperties: false`; zod still validates the reply). No temperature (sampling params are rejected on the 5.5 models) and no thinking param (always on). `max_tokens` is at least 16,000 because thinking counts against it. `LLM_VERIFIER_THINKING` maps to `output_config.effort`; unset = API default (medium).
+- Server-side refusal fallback is on (`betas: ["server-side-fallback-2026-07-01"]`, `fallbacks: "default"`). A refusal that still stands becomes a `blocked` error, so the row is "could not run", never a pass. A `max_tokens` cut-off goes to the usual one retry with the error appended.
+- SDK retries are off (`maxRetries: 0`); our single retry on 429/5xx/network applies, honouring `retry-after` up to 20 s. `sk-ant-` keys are scrubbed from errors like the other providers.
+- `CallJsonResult.model` still reports the requested model id, not a fallback model's id.
+- **Cost estimate:** about 1,500 checker calls for B-009 plus the demo: ~$60 on Opus 5.5 ($4/$20 per M tokens), ~$30 on Sonnet 5.5.
+- The limitation copy now names Claude as the checker, with the Groq fallback, and points to `/api/health` for the live model ids.
+- **Not yet measured:** live latency and extraction quality on Claude. These need the key in the local env file; a smoke test and a paced precompute re-run follow.

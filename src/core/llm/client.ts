@@ -1,9 +1,11 @@
 /**
  * Spec 12.1 model client, on the Gemini API (TEAM.md O-1) instead of Anthropic, plus Groq
- * (OpenAI-compatible chat completions, plain fetch) for model ids prefixed `groq:`.
+ * (OpenAI-compatible chat completions, plain fetch) for model ids prefixed `groq:`, plus the Claude API
+ * (@anthropic-ai/sdk, beta Messages with server-side refusal fallback) for model ids prefixed `claude:`.
  * Server-side only by use (never imported from client components); no `server-only` import so
  * Lane B's harness can run it under tsx. Never logs prompts or keys; errors are scrubbed.
  */
+import Anthropic from "@anthropic-ai/sdk";
 import { GoogleGenAI, type ThinkingLevel } from "@google/genai";
 import type { z } from "zod";
 import { BudgetExceededError, type BudgetGuard, sharedBudget } from "./budget";
@@ -63,6 +65,14 @@ export interface GenerateContentFn {
   }): Promise<{ text?: string | undefined }>;
 }
 
+/** Reply fields we read from a Claude Messages call. */
+export interface ClaudeReply {
+  stop_reason?: string | null;
+  content?: Array<{ type: string; text?: string }>;
+}
+/** The one Anthropic SDK method we use (beta messages.create, non-streaming). Tests pass a fake. */
+export type ClaudeCreateFn = (params: Record<string, unknown>, options: { signal: AbortSignal }) => Promise<ClaudeReply>;
+
 /** The fetch used for Groq calls. Tests pass a fake. */
 export type FetchFn = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -71,10 +81,13 @@ export interface LlmClientOptions {
   apiKey: string;
   /** Groq API key, needed only for `groq:` model ids. */
   groqApiKey?: string;
+  /** Anthropic API key, needed only for `claude:` model ids. */
+  anthropicApiKey?: string;
   generatorModel: string;
   verifierModel: string;
   generate?: GenerateContentFn;
   fetch?: FetchFn;
+  claudeCreate?: ClaudeCreateFn;
   budget?: BudgetGuard;
   cache?: JsonCache;
   timeoutMs?: number;
@@ -85,7 +98,7 @@ export interface LlmClientOptions {
   minIntervalMs?: number;
   /**
    * Reasoning level per model id ("low", "medium", "high"); unset = model default.
-   * Sent as Gemini `thinkingLevel`, or as Groq `reasoning_effort`.
+   * Sent as Gemini `thinkingLevel`, as Groq `reasoning_effort`, or as Claude `output_config.effort`.
    */
   thinking?: Record<string, string | undefined>;
 }
@@ -93,6 +106,9 @@ export interface LlmClientOptions {
 export const DEFAULT_TIMEOUT_MS = 40_000;
 export const GROQ_PREFIX = "groq:";
 export const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
+export const CLAUDE_PREFIX = "claude:";
+/** Output budget for Claude calls: thinking is always on for Opus/Sonnet 5.5 and counts against max_tokens. */
+const CLAUDE_MIN_MAX_TOKENS = 16_000;
 /** Upper bound for honouring a 429 retry-after header before the single retry. */
 const MAX_RETRY_WAIT_MS = 20_000;
 
@@ -100,10 +116,37 @@ export function isGroqModel(model: string): boolean {
   return model.startsWith(GROQ_PREFIX);
 }
 
+export function isClaudeModel(model: string): boolean {
+  return model.startsWith(CLAUDE_PREFIX);
+}
+
+/** JSON Schema keywords Claude structured outputs reject; zod still enforces them client-side. */
+const CLAUDE_UNSUPPORTED_KEYS = new Set(["minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "minLength", "maxLength", "maxItems", "uniqueItems"]);
+
+/** Strip unsupported keywords and close every object (`additionalProperties: false` is required). */
+export function toClaudeJsonSchema(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(toClaudeJsonSchema);
+  if (!node || typeof node !== "object") return node;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
+    if (CLAUDE_UNSUPPORTED_KEYS.has(k)) continue;
+    if (k === "minItems" && typeof v === "number" && v > 1) continue;
+    // Property maps hold names, not schema keywords: recurse into each value only.
+    if ((k === "properties" || k === "$defs" || k === "definitions") && v && typeof v === "object" && !Array.isArray(v)) {
+      out[k] = Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([n, sub]) => [n, toClaudeJsonSchema(sub)]));
+      continue;
+    }
+    out[k] = toClaudeJsonSchema(v);
+  }
+  if (out.type === "object" || (Array.isArray(out.type) && out.type.includes("object")) || "properties" in out) out.additionalProperties = false;
+  return out;
+}
+
 function scrub(text: string, keys: Array<string | undefined>): string {
   let out = text;
   for (const k of keys) if (k) out = out.split(k).join("<redacted>");
-  out = out.replace(/AIza[0-9A-Za-z_-]{20,}/g, "<redacted>").replace(/gsk_[0-9A-Za-z]{20,}/g, "<redacted>");
+  out = out.replace(/AIza[0-9A-Za-z_-]{20,}/g, "<redacted>").replace(/gsk_[0-9A-Za-z]{20,}/g, "<redacted>")
+    .replace(/sk-ant-[0-9A-Za-z_-]{20,}/g, "<redacted>");
   return out.slice(0, 300);
 }
 
@@ -133,6 +176,14 @@ function statusOf(err: unknown): number | undefined {
   return typeof s === "number" ? s : undefined;
 }
 
+/** retry-after (ms) on an SDK error's response headers, when present. */
+function sdkRetryAfterMs(err: unknown): number | undefined {
+  const h = (err as { headers?: unknown } | null)?.headers;
+  const raw = h && typeof (h as Headers).get === "function" ? (h as Headers).get("retry-after") : undefined;
+  const secs = Number.parseFloat(raw ?? "");
+  return Number.isFinite(secs) ? secs * 1000 : undefined;
+}
+
 function isTransient(err: unknown): boolean {
   if (err instanceof LlmError) {
     if (err.kind === "timeout" || err.kind === "network") return true;
@@ -154,6 +205,16 @@ export function createLlmClient(opts: LlmClientOptions): LlmClient {
     }
     return sdkGenerate(params);
   };
+  let sdkClaude: ClaudeCreateFn | undefined = opts.claudeCreate;
+  // Built on first Claude call. The SDK's own retries are off: callJsonDetailed does the single retry.
+  const claudeCreate: ClaudeCreateFn = (params, options) => {
+    if (!sdkClaude) {
+      const client = new Anthropic({ apiKey: opts.anthropicApiKey, maxRetries: 0 });
+      sdkClaude = async (p, o) =>
+        (await client.beta.messages.create(p as unknown as Anthropic.Beta.Messages.MessageCreateParamsNonStreaming, o)) as unknown as ClaudeReply;
+    }
+    return sdkClaude(params, options);
+  };
   const fetchFn: FetchFn = opts.fetch ?? ((url, init) => fetch(url, init));
   const budget = opts.budget ?? sharedBudget();
   const cache = opts.cache ?? sharedLlmCache;
@@ -161,7 +222,7 @@ export function createLlmClient(opts: LlmClientOptions): LlmClient {
   const retryDelayMs = opts.retryDelayMs ?? 4000;
   const minIntervalMs = Math.max(0, opts.minIntervalMs ?? 0);
   let nextCallAt = 0;
-  const keys = [opts.apiKey, opts.groqApiKey];
+  const keys = [opts.apiKey, opts.groqApiKey, opts.anthropicApiKey];
   /** Groq models that rejected `json_schema`; they get `json_object` (the zod parse still applies). */
   const jsonObjectOnly = new Set<string>();
   /** retry-after (ms) from a Groq 429, keyed by the error it produced. */
@@ -223,6 +284,31 @@ export function createLlmClient(opts: LlmClientOptions): LlmClient {
     }
   }
 
+  async function claudeText<T>(args: CallJsonArgs<T>, user: string, level: string | undefined, signal: AbortSignal): Promise<string | undefined> {
+    if (!opts.anthropicApiKey && !opts.claudeCreate) throw new LlmError("api", `${args.toolName}: no Anthropic API key for model ${args.model}.`);
+    // No temperature (sampling params are rejected on the 5.5 models) and no thinking param (always on).
+    const res = await claudeCreate(
+      {
+        model: args.model.slice(CLAUDE_PREFIX.length),
+        max_tokens: Math.max(args.maxTokens, CLAUDE_MIN_MAX_TOKENS),
+        system: args.system,
+        messages: [{ role: "user", content: user }],
+        output_config: {
+          format: { type: "json_schema", schema: toClaudeJsonSchema(toResponseJsonSchema(args.schema)) },
+          ...(level ? { effort: level } : {}),
+        },
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+      },
+      { signal },
+    );
+    if (res.stop_reason === "refusal") throw new LlmError("blocked", `${args.toolName}: the model declined (refusal).`);
+    const text = (res.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("");
+    // Cut off: hand what came back to the zod parse so the one retry-with-error runs.
+    if (res.stop_reason === "max_tokens") return text || "(invalid output: max_tokens reached)";
+    return text;
+  }
+
   async function once<T>(args: CallJsonArgs<T>, user: string): Promise<{ raw: string }> {
     if (minIntervalMs > 0) {
       const now = Date.now();
@@ -235,9 +321,11 @@ export function createLlmClient(opts: LlmClientOptions): LlmClient {
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     const level = opts.thinking?.[args.model];
     try {
-      const raw = isGroqModel(args.model)
-        ? await groqText(args, user, level, controller.signal)
-        : await geminiText(args, user, level, controller.signal);
+      const raw = isClaudeModel(args.model)
+        ? await claudeText(args, user, level, controller.signal)
+        : isGroqModel(args.model)
+          ? await groqText(args, user, level, controller.signal)
+          : await geminiText(args, user, level, controller.signal);
       if (!raw) throw new LlmError("blocked", `${args.toolName}: the model returned no text (blocked or empty).`);
       return { raw };
     } catch (err) {
@@ -246,7 +334,8 @@ export function createLlmClient(opts: LlmClientOptions): LlmClient {
       const status = statusOf(err);
       const msg = scrub(err instanceof Error ? err.message : String(err), keys);
       const llmErr = new LlmError(status === undefined ? "network" : "api", `${args.toolName}: ${msg}`, status);
-      if (err instanceof HttpError && err.retryAfterMs !== undefined) retryAfterMsOf.set(llmErr, err.retryAfterMs);
+      const retryAfter = err instanceof HttpError ? err.retryAfterMs : sdkRetryAfterMs(err);
+      if (retryAfter !== undefined) retryAfterMsOf.set(llmErr, retryAfter);
       throw llmErr;
     } finally {
       clearTimeout(timer);
@@ -318,7 +407,8 @@ export interface LlmEnv {
   GEMINI_THINKING_LEVEL?: string;
   GEMINI_VERIFIER_THINKING_LEVEL?: string;
   GROQ_API_KEY?: string;
-  /** Provider-neutral overrides: win over GEMINI_MODEL / GEMINI_VERIFIER_MODEL. `groq:<id>` selects Groq. */
+  ANTHROPIC_API_KEY?: string;
+  /** Provider-neutral overrides: win over GEMINI_MODEL / GEMINI_VERIFIER_MODEL. `groq:<id>` selects Groq, `claude:<id>` Claude. */
   LLM_GENERATOR_MODEL?: string;
   LLM_VERIFIER_MODEL?: string;
   /** Reasoning level per role for any provider; win over the GEMINI_*_THINKING_LEVEL ones. */
@@ -333,28 +423,34 @@ export const DEFAULT_GENERATOR_MODEL = "gemini-3.5-flash-lite";
 export const DEFAULT_VERIFIER_MODEL = "gemini-3.8-flash";
 /** Verifier when GROQ_API_KEY is set (A-009 follow-up: same catches on the eval set, ~1-2 s vs 20-60 s, no 429 bursts). */
 export const DEFAULT_GROQ_VERIFIER_MODEL = "groq:openai/gpt-oss-120b";
+/** Verifier when ANTHROPIC_API_KEY is set (wins over Groq): a third model family, no free-tier daily token cap. */
+export const DEFAULT_CLAUDE_VERIFIER_MODEL = "claude:claude-opus-5-5";
 
 /**
- * Model choice: LLM_*_MODEL, else for the verifier the Groq default when GROQ_API_KEY is set,
+ * Model choice: LLM_*_MODEL, else for the verifier the Claude default when ANTHROPIC_API_KEY is set,
+ * else the Groq default when GROQ_API_KEY is set,
  * else GEMINI_MODEL / GEMINI_VERIFIER_MODEL, else the Gemini defaults.
  * null when a chosen model's key is missing: callers show "model check unavailable (no API key)".
  */
 export function createLlmClientFromEnv(env: LlmEnv = process.env, overrides: Partial<LlmClientOptions> = {}): LlmClient | null {
   const apiKey = env.GEMINI_API_KEY?.trim() ?? "";
   const groqApiKey = env.GROQ_API_KEY?.trim() ?? "";
+  const anthropicApiKey = env.ANTHROPIC_API_KEY?.trim() ?? "";
   const generatorModel = env.LLM_GENERATOR_MODEL?.trim() || env.GEMINI_MODEL?.trim() || DEFAULT_GENERATOR_MODEL;
   const verifierModel =
-    env.LLM_VERIFIER_MODEL?.trim() || (groqApiKey ? DEFAULT_GROQ_VERIFIER_MODEL : env.GEMINI_VERIFIER_MODEL?.trim() || DEFAULT_VERIFIER_MODEL);
-  const hasKeyFor = (model: string) => Boolean(isGroqModel(model) ? groqApiKey : apiKey);
+    env.LLM_VERIFIER_MODEL?.trim() ||
+    (anthropicApiKey ? DEFAULT_CLAUDE_VERIFIER_MODEL : groqApiKey ? DEFAULT_GROQ_VERIFIER_MODEL : env.GEMINI_VERIFIER_MODEL?.trim() || DEFAULT_VERIFIER_MODEL);
+  const hasKeyFor = (model: string) => Boolean(isClaudeModel(model) ? anthropicApiKey : isGroqModel(model) ? groqApiKey : apiKey);
   if (!hasKeyFor(generatorModel) || !hasKeyFor(verifierModel)) return null;
   const timeout = Number.parseInt(env.LLM_TIMEOUT_MS ?? "", 10);
   const minInterval = Number.parseInt(env.LLM_MIN_INTERVAL_MS ?? "", 10);
   // Reasoning level per role. flash-lite rejects thinking settings, so the generator default is none.
   // The GEMINI_* levels apply to Gemini models only.
-  const genLevel = env.LLM_GENERATOR_THINKING?.trim() || (isGroqModel(generatorModel) ? undefined : env.GEMINI_THINKING_LEVEL?.trim()) || undefined;
+  const genLevel = env.LLM_GENERATOR_THINKING?.trim() || (isGroqModel(generatorModel) || isClaudeModel(generatorModel) ? undefined : env.GEMINI_THINKING_LEVEL?.trim()) || undefined;
   const verLevel =
     env.LLM_VERIFIER_THINKING?.trim() ||
-    (isGroqModel(verifierModel) ? undefined : env.GEMINI_VERIFIER_THINKING_LEVEL?.trim()) ||
+    (isGroqModel(verifierModel) || isClaudeModel(verifierModel) ? undefined : env.GEMINI_VERIFIER_THINKING_LEVEL?.trim()) ||
+    // Claude: unset = the API default effort (medium); LLM_VERIFIER_THINKING=low is cheaper and faster.
     // Groq gpt-oss-120b at "low" ignored the 12.2 slogan rule ("Turn around, don't drown" -> {drive, into
     // flood water, negated}) in 2 of 2 probes and caused false alarms; "medium" followed it 2 of 2 (~2 s).
     (verifierModel === DEFAULT_GROQ_VERIFIER_MODEL ? "medium" : verifierModel === DEFAULT_VERIFIER_MODEL ? "low" : undefined);
@@ -362,6 +458,7 @@ export function createLlmClientFromEnv(env: LlmEnv = process.env, overrides: Par
   return createLlmClient({
     apiKey,
     groqApiKey,
+    anthropicApiKey,
     generatorModel,
     verifierModel,
     thinking,

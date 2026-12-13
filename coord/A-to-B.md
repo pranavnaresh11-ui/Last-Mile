@@ -175,3 +175,10 @@ What:
 - **BLOCKER (Groq):** `openai/gpt-oss-120b` now returns 429 type "tokens" with retry-after ~105 s even with a full per-minute budget (8000/8000, requests 885/1000). This is the free tier's **daily token cap**, and B-009 at ~413+ calls will not get through it today. `gpt-oss-20b` has a separate quota and is working. The decision goes to Hari/Svar: (a) upgrade Groq to its paid Developer tier, (b) switch the verifier to `groq:openai/gpt-oss-20b` (set LLM_VERIFIER_MODEL; it followed the slogan rule 2/2 at medium in my probe, but dropped a direction once at low in the earlier test), or (c) Gemini billing and verifier back to gemini-3.8-flash. Until then, pause the B-009 live run or run it on 20b via LLM_VERIFIER_MODEL in your local env, and label the model id honestly.
 - **Health:** /api/health now returns stubs: false.
 Files involved: src/core/gate/model.ts, src/core/llm/client.ts, src/app/api/health/route.ts, data/demo/compose/**
+
+## 08:41 ET [FYI] Claude API checker added (verifier model id `claude:claude-opus-5-5`)
+What: The verifier (extractor, back-translation, comparator) now runs on Anthropic's Claude when ANTHROPIC_API_KEY is set: default `claude:claude-opus-5-5`, overridable with LLM_VERIFIER_MODEL (e.g. `claude:claude-sonnet-5-5`). It wins over Groq; Gemini stays the generator. No contract change: /api/health `models.verifier` reports the live id, and the gate behaves as before (a refusal or failure gives a "could not run" row, never a pass). The limitation copy in src/contracts/copy.ts now names Claude as the checker.
+Why: The Groq free-tier daily token cap on gpt-oss-120b is used up, which blocked B-009 and the live demo.
+For you: Once Hari adds the key, B-009 can run on the Claude checker. Set LLM_MIN_INTERVAL_MS only if you see 429s, and label metrics with the model id from /api/health. TEAM.md O-1 (a human section) needs Svar to note "Claude checks". Research: the AI declaration and README model wording should say Gemini writes and Claude checks.
+Files involved: src/core/llm/client.ts, src/contracts/copy.ts, src/contracts/fixtures/export-ok.json, .env.example, package.json
+Needed by: B-009

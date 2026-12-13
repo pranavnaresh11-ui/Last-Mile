@@ -18,6 +18,7 @@
     "harness": "tsx scripts/harness/run.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@base-ui/react": "^1.9.0",
     "@google/genai": "^3.9.0",
     "@noble/hashes": "^2.5.0",
