@@ -13,6 +13,7 @@ import { absoluteTime } from "@/features/alerts/filter";
 import { ImpactPanel } from "./ImpactPanel";
 import type { SupportBadge } from "@/core/metrics";
 import { LanguageTable } from "./LanguageTable";
+import { OverlapPanel } from "@/features/overlap/OverlapPanel";
 import { SourceTextPanel } from "./SourceTextPanel";
 
 const AlertMap = dynamic(() => import("@/features/map/AlertMap"), {
@@ -104,6 +105,8 @@ export function AlertView({ id, mode, support }: { id: string; mode: "live" | "d
       {impactQ.data && impactQ.data.languages.length > 0 ? (
         <LanguageTable languages={impactQ.data.languages} alertId={alert.id} mode={mode} support={support} />
       ) : null}
+
+      <OverlapPanel id={alert.id} mode={mode} />
     </div>
   );
 }

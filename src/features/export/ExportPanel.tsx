@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Copy, Download, Loader2 } from "lucide-react";
 import { COPY, type Format } from "@/contracts";
 import { ErrorState } from "@/components/common/ErrorState";
+import { AckLink } from "@/features/ack/AckLink";
 import { useAlertStatus, useExport } from "@/hooks/api";
 import { currencyBanner, exportFilename, exportView, NOTE_MAX, type CurrencyTone } from "./logic";
 
@@ -185,6 +186,7 @@ export function ExportPanel({
                 </button>
               ) : null}
             </div>
+            {exp.data.record ? <AckLink record={exp.data.record} /> : null}
           </div>
         ) : null}
       </div>

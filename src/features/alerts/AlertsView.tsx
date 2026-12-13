@@ -9,10 +9,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAlerts } from "@/hooks/api";
 import { useDataModeStore } from "@/stores/dataMode";
 import { cn } from "cn";
+import { useOverlapCounts } from "@/features/overlap/useOverlaps";
 import { AlertCard } from "./AlertCard";
 import { DEFAULT_FILTERS, DEMO_ALERT_ID, SEVERITY_ORDER, absoluteTime, filterAlerts, relativeTime, type AlertFilters } from "./filter";
 
-function DemoCard() {
+function DemoCard({ overlaps }: { overlaps?: number }) {
   return (
     <Link
       href={`/alerts/${DEMO_ALERT_ID}?mode=demo`}
@@ -26,6 +27,11 @@ function DemoCard() {
         A real archived National Weather Service warning, shown as a historical replay. Open it to see who it may not have reached and
         how a translation is checked.
       </p>
+      {overlaps ? (
+        <p className="mt-1 text-sm text-lm-warning">
+          Overlaps with {overlaps} other archived warning{overlaps === 1 ? "" : "s"} from the same night.
+        </p>
+      ) : null}
     </Link>
   );
 }
@@ -52,6 +58,7 @@ function ModeSwitch({ mode }: { mode: "live" | "demo" }) {
 
 export function AlertsView({ mode }: { mode: "live" | "demo" }) {
   const query = useAlerts(mode);
+  const overlapCounts = useOverlapCounts(mode).data?.counts;
   const setMode = useDataModeStore((s) => s.setMode);
   const [filters, setFilters] = useState<AlertFilters>(DEFAULT_FILTERS);
   const [now, setNow] = useState(() => new Date());
@@ -84,7 +91,7 @@ export function AlertsView({ mode }: { mode: "live" | "demo" }) {
         <ModeSwitch mode={mode} />
       </div>
 
-      <DemoCard />
+      <DemoCard overlaps={overlapCounts?.[DEMO_ALERT_ID]?.confirmed} />
 
       {isOffline ? (
         <div role="status" className="flex gap-3 rounded-lg border border-lm-neutral/60 bg-lm-neutral/10 px-4 py-3">
@@ -183,7 +190,7 @@ export function AlertsView({ mode }: { mode: "live" | "demo" }) {
             </p>
             <ul className="grid gap-3 md:grid-cols-2">
               {visible.map((a) => (
-                <AlertCard key={a.id} alert={a} mode={mode} now={now} />
+                <AlertCard key={a.id} alert={a} mode={mode} now={now} overlaps={overlapCounts?.[a.id]} />
               ))}
             </ul>
           </>

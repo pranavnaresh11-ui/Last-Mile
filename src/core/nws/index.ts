@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { AlertDetail, AlertsResponse, DataMode } from "@/contracts";
 import { createNwsClient, DEFAULT_USER_AGENT } from "./client";
-import type { CensusMeta } from "./parse";
+import type { CensusMeta, NwsFeature } from "./parse";
 
 /**
  * Live NWS feed (B-003, spec 8.1). Lane B owns src/core/nws/** since c1-stubs.
@@ -42,4 +42,11 @@ export function getAlerts(mode: "live" | "demo"): Promise<AlertsResponse> {
 
 export function getAlertDetail(id: string, mode: DataMode): Promise<AlertDetail | null> {
   return client.getAlertDetail(id, mode);
+}
+
+/** Raw live features behind getAlerts("live") (same cache), for the overlapping-alerts check. */
+export async function getLiveFeatures(): Promise<{ response: AlertsResponse; features: NwsFeature[]; fetchedAt: number | null }> {
+  const response = await client.getAlerts("live");
+  const last = client.lastLiveFeatures();
+  return { response, features: last?.features ?? [], fetchedAt: last?.fetchedAt ?? null };
 }

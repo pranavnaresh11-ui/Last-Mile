@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CircleAlert, MapPin, Smartphone, Users } from "lucide-react";
+import { CircleAlert, Layers, MapPin, Smartphone, Users } from "lucide-react";
 import type { AlertSummary } from "@/contracts";
 import { cn } from "cn";
 import { absoluteTime, isWeaType, relativeTime } from "./filter";
@@ -30,7 +30,18 @@ const IMPACT_LABEL: Record<AlertSummary["impactAvailable"], string> = {
   none: "Impact not available yet",
 };
 
-export function AlertCard({ alert, mode, now }: { alert: AlertSummary; mode: "live" | "demo"; now: Date }) {
+export function AlertCard({
+  alert,
+  mode,
+  now,
+  overlaps,
+}: {
+  alert: AlertSummary;
+  mode: "live" | "demo";
+  now: Date;
+  /** From /api/alerts/overlaps; undefined while loading or when it failed. */
+  overlaps?: { confirmed: number; possible: number };
+}) {
   const rel = relativeTime(alert.expires, now);
   const abs = absoluteTime(alert.expires);
   const href = `/alerts/${encodeURIComponent(alert.id)}?mode=${alert.dataMode === "demo" ? "demo" : mode}`;
@@ -70,6 +81,11 @@ export function AlertCard({ alert, mode, now }: { alert: AlertSummary; mode: "li
           <Chip className={cn("border-border", alert.impactAvailable === "none" ? "text-muted-foreground" : "text-foreground")}>
             <Users aria-hidden className="size-3" /> {IMPACT_LABEL[alert.impactAvailable]}
           </Chip>
+          {overlaps && overlaps.confirmed > 0 ? (
+            <Chip className="border-lm-warning/50 text-lm-warning">
+              <Layers aria-hidden className="size-3" /> Overlaps with {overlaps.confirmed} other alert{overlaps.confirmed === 1 ? "" : "s"}
+            </Chip>
+          ) : null}
         </div>
       </Link>
     </li>
