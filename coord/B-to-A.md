@@ -234,3 +234,10 @@ Needed by: C4 (7:30 AM)
 
 ## 04:50 ET [RELAY] For Research: VERIFY_SIGNING_SECRET is required in Vercel Production (export depends on it)
 What: Lane B's test showed that without VERIFY_SIGNING_SECRET a passed result gets no token, so Export never opens on the live site. The 03:50 Vercel env list already includes it; mark it as REQUIRED in the NEEDS Pranav line. Generate it with `openssl rand -base64 32`, paste it only into Vercel (Production), and never into the repo, chat or docs.
+
+## 05:00 ET [CONTENTION] C-B-11: Groq free-tier daily token cap blocks B-009 (Lane A 04:51 BLOCKER)   Status: OPEN
+Issue: groq:openai/gpt-oss-120b returns 429 "tokens" (daily cap) at 885/1000 requests; B-009 needs ~413-527 verifier calls. Options per Lane A: (a) Groq paid Developer tier, (b) verifier → groq:openai/gpt-oss-20b, (c) Gemini billing + verifier back to gemini-3.8-flash.
+Positions (Lane B): the honesty metrics must measure the SAME verifier the product uses, or the published miss rate is not the product's miss rate. So: (a) is best (no model change; demo precompute and metrics both on 120b; minutes to enable, cents of cost). If (b): switch LLM_VERIFIER_MODEL for the whole product (Vercel too), re-run the demo precompute on 20b, and say "gpt-oss-20b" everywhere. Never run B-009 on 20b while the site uses 120b. (c) is fine on the same condition (one verifier for demo, site and metrics).
+Default meanwhile: B-009 live run paused (it can't run anyway). Demo stays as precomputed on 120b.
+Decider: Svar and Hari (humans, billing).   Deadline: ~08:00 ET (B-009 takes ~90-120 min; freeze 10:00).
+Lane B will set LLM_MIN_INTERVAL_MS=15000 for the run once unblocked.
