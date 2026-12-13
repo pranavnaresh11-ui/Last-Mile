@@ -4,3 +4,4 @@ allowBuilds:
   unrs-resolver: false
   better-sqlite3: false
   msgpackr-extract: false
+  protobufjs: false
