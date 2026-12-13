@@ -38,19 +38,34 @@ function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
 }
 
+/** Optional alternative coloring for the units (e.g. the tract uncertainty map). Null = share shading. */
+export interface MapOverlay {
+  fillColor: unknown[];
+  legendTitle: string;
+  legend: { color: string; label: string }[];
+  /** Extra popup HTML for a clicked unit's properties (must escape its own text). */
+  popupExtra?: (p: Record<string, unknown>) => string;
+}
+
+function fillFor(overlay: MapOverlay | null): never {
+  return (overlay?.fillColor ?? stepExpression()) as never;
+}
+
 export interface AlertMapProps {
   polygon: Geometry | null;
   units: FeatureCollection | null;
+  overlay?: MapOverlay | null;
 }
 
 /**
  * Warning polygon over Census tracts shaded by share of people with potential language-access needs.
  * Decorative for keyboard users: every number here is also in the impact panel (spec 16.6).
  */
-export default function AlertMap({ polygon, units }: AlertMapProps) {
+export default function AlertMap({ polygon, units, overlay = null }: AlertMapProps) {
   const container = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const dataRef = useRef<AlertMapProps>({ polygon, units });
+  const overlayRef = useRef<MapOverlay | null>(overlay);
   const [styleNote, setStyleNote] = useState<string | null>(null);
   useEffect(() => {
     dataRef.current = { polygon, units };
@@ -91,7 +106,7 @@ export default function AlertMap({ polygon, units }: AlertMapProps) {
           id: "units-fill",
           type: "fill",
           source: "units",
-          paint: { "fill-color": stepExpression() as never, "fill-opacity": 0.65 },
+          paint: { "fill-color": fillFor(overlayRef.current), "fill-opacity": 0.65 },
         });
         map.addLayer({ id: "units-line", type: "line", source: "units", paint: { "line-color": "#0b1220", "line-width": 0.3 } });
       }
@@ -124,6 +139,7 @@ export default function AlertMap({ polygon, units }: AlertMapProps) {
             `Share with potential language-access needs: ${(share * 100).toFixed(1)}%<br/>` +
             `Estimated people (other than English or Spanish), allocated to the warning: ${other < 100 ? "under 100" : `≈ ${formatCount(other)}`}<br/>` +
             `Inside the warning: ${(fraction * 100).toFixed(0)}% of the tract's area<br/>` +
+            (overlayRef.current?.popupExtra?.(p) ?? "") +
             `<em>Estimate; see the panel for ranges.</em></div>`,
         )
         .addTo(map);
@@ -151,7 +167,7 @@ export default function AlertMap({ polygon, units }: AlertMapProps) {
       else if (map.isStyleLoaded()) {
         map.addSource("units", { type: "geojson", data: units as unknown as GeoJSON.FeatureCollection });
         map.addLayer(
-          { id: "units-fill", type: "fill", source: "units", paint: { "fill-color": stepExpression() as never, "fill-opacity": 0.65 } },
+          { id: "units-fill", type: "fill", source: "units", paint: { "fill-color": fillFor(overlayRef.current), "fill-opacity": 0.65 } },
           map.getLayer("alert-fill") ? "alert-fill" : undefined,
         );
         map.addLayer(
@@ -164,6 +180,13 @@ export default function AlertMap({ polygon, units }: AlertMapProps) {
     else map.once("style.load", apply);
   }, [units]);
 
+  // Switch coloring when the overlay changes (units-fill may not exist yet; addLayers reads overlayRef then).
+  useEffect(() => {
+    overlayRef.current = overlay;
+    const map = mapRef.current;
+    if (map?.getLayer("units-fill")) map.setPaintProperty("units-fill", "fill-color", fillFor(overlayRef.current));
+  }, [overlay]);
+
   return (
     <figure className="space-y-2" aria-label="Map of the warning area over Census tracts">
       <div ref={container} className="h-[360px] w-full overflow-hidden rounded-lg border border-border sm:h-[460px]" aria-hidden="true" />
@@ -172,8 +195,8 @@ export default function AlertMap({ polygon, units }: AlertMapProps) {
           <span className="inline-flex items-center gap-1">
             <span className="inline-block h-3 w-5 border-2 border-[#e5484d] bg-[#e5484d]/10" aria-hidden /> Warning area
           </span>
-          <span>Share of people with potential language-access needs:</span>
-          {legendItems().map((item) => (
+          <span>{overlay ? overlay.legendTitle : "Share of people with potential language-access needs:"}</span>
+          {(overlay ? overlay.legend : legendItems()).map((item) => (
             <span key={item.label} className="inline-flex items-center gap-1">
               <span className="inline-block h-3 w-4 rounded-sm" style={{ background: item.color }} aria-hidden />
               {item.label}

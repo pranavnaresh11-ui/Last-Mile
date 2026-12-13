@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import { ArrowLeft, ExternalLink } from "lucide-react";
@@ -14,11 +13,9 @@ import { ImpactPanel } from "./ImpactPanel";
 import type { SupportBadge } from "@/core/metrics";
 import { LanguageTable } from "./LanguageTable";
 import { SourceTextPanel } from "./SourceTextPanel";
-
-const AlertMap = dynamic(() => import("@/features/map/AlertMap"), {
-  ssr: false,
-  loading: () => <Skeleton className="h-[360px] w-full sm:h-[460px]" />,
-});
+import { AgeDisabilityPanel } from "@/features/impact-depth/AgeDisabilityPanel";
+import { UncertaintyMap } from "@/features/impact-depth/UncertaintyMap";
+import { useImpactDepth } from "@/features/impact-depth/useImpactDepth";
 
 export function AlertView({ id, mode, support }: { id: string; mode: "live" | "demo"; support: Record<string, SupportBadge> }) {
   const alertQ = useAlert(id, mode);
@@ -27,6 +24,7 @@ export function AlertView({ id, mode, support }: { id: string; mode: "live" | "d
   const impactReq = useMemo(() => (alert && alert.impactAvailable !== "none" ? { alertId: alert.id, mode } : null), [alert, mode]);
   const impactQ = useImpact(impactReq);
   const unitsQ = useImpactUnits(impactReq);
+  const depthQ = useImpactDepth(impactReq);
 
   useEffect(() => {
     if (alert) setMode(alert.dataMode, alert.sent);
@@ -83,7 +81,7 @@ export function AlertView({ id, mode, support }: { id: string; mode: "live" | "d
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="space-y-6">
           {alert.geometry ? (
-            <AlertMap polygon={alert.geometry} units={unitsQ.data?.units ?? null} />
+            <UncertaintyMap polygon={alert.geometry} units={unitsQ.data?.units ?? null} depth={depthQ.data} depthError={depthQ.isError} />
           ) : (
             <LimitationNote>No map area is available for this alert.</LimitationNote>
           )}
@@ -98,6 +96,7 @@ export function AlertView({ id, mode, support }: { id: string; mode: "live" | "d
           ) : (
             <ImpactPanel impact={impactQ.data} />
           )}
+          {impactReq !== null ? <AgeDisabilityPanel depth={depthQ.data} error={depthQ.isError} /> : null}
         </div>
       </div>
 
