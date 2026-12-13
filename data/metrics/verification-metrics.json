@@ -1,0 +1,476 @@
+{
+  "metricsVersion": 1,
+  "placeholder": false,
+  "runAt": "2026-12-13T14:40:00.000Z",
+  "gitSha": "0000000preview0000000000000000000000000",
+  "modelIds": {
+    "generator": "gemini-3.5-flash-lite",
+    "verifier": "claude:claude-sonnet-5-5"
+  },
+  "languages": [
+    {
+      "languageCode": "vi",
+      "answerKey": "fcc_human",
+      "corrupted": {
+        "overall": {
+          "fullGate": {
+            "k": 79,
+            "n": 80,
+            "rate": 0.9875,
+            "ciLow": 0.9325356757603457,
+            "ciHigh": 0.9977900813816939
+          },
+          "rulesOnly": {
+            "k": 79,
+            "n": 80,
+            "rate": 0.9875,
+            "ciLow": 0.9325356757603457,
+            "ciHigh": 0.9977900813816939
+          }
+        },
+        "byType": {
+          "remove_negation": {
+            "fullGate": {
+              "k": 10,
+              "n": 11,
+              "rate": 0.9090909090909091,
+              "ciLow": 0.6226353745137962,
+              "ciHigh": 0.9837682477371741
+            },
+            "rulesOnly": {
+              "k": 10,
+              "n": 11,
+              "rate": 0.9090909090909091,
+              "ciLow": 0.6226353745137962,
+              "ciHigh": 0.9837682477371741
+            },
+            "notApplicable": 7
+          },
+          "reverse_direction": {
+            "fullGate": {
+              "k": 7,
+              "n": 7,
+              "rate": 1,
+              "ciLow": 0.6456611570247934,
+              "ciHigh": 1
+            },
+            "rulesOnly": {
+              "k": 7,
+              "n": 7,
+              "rate": 1,
+              "ciLow": 0.6456611570247934,
+              "ciHigh": 1
+            },
+            "notApplicable": 11
+          },
+          "change_location": {
+            "fullGate": {
+              "k": 12,
+              "n": 12,
+              "rate": 1,
+              "ciLow": 0.7574992425007574,
+              "ciHigh": 1
+            },
+            "rulesOnly": {
+              "k": 12,
+              "n": 12,
+              "rate": 1,
+              "ciLow": 0.7574992425007574,
+              "ciHigh": 1
+            },
+            "notApplicable": 2
+          },
+          "change_time": {
+            "fullGate": {
+              "k": 12,
+              "n": 12,
+              "rate": 1,
+              "ciLow": 0.7574992425007574,
+              "ciHigh": 1
+            },
+            "rulesOnly": {
+              "k": 12,
+              "n": 12,
+              "rate": 1,
+              "ciLow": 0.7574992425007574,
+              "ciHigh": 1
+            },
+            "notApplicable": 3
+          },
+          "change_number": {
+            "fullGate": {
+              "k": 6,
+              "n": 6,
+              "rate": 1,
+              "ciLow": 0.6096569663469354,
+              "ciHigh": 0.9999999999999999
+            },
+            "rulesOnly": {
+              "k": 6,
+              "n": 6,
+              "rate": 1,
+              "ciLow": 0.6096569663469354,
+              "ciHigh": 0.9999999999999999
+            },
+            "notApplicable": 12
+          },
+          "remove_action": {
+            "fullGate": {
+              "k": 11,
+              "n": 11,
+              "rate": 1,
+              "ciLow": 0.7411599827511859,
+              "ciHigh": 1
+            },
+            "rulesOnly": {
+              "k": 11,
+              "n": 11,
+              "rate": 1,
+              "ciLow": 0.7411599827511859,
+              "ciHigh": 1
+            },
+            "notApplicable": 7
+          },
+          "change_hazard": {
+            "fullGate": {
+              "k": 9,
+              "n": 9,
+              "rate": 1,
+              "ciLow": 0.7008472464490407,
+              "ciHigh": 1
+            },
+            "rulesOnly": {
+              "k": 9,
+              "n": 9,
+              "rate": 1,
+              "ciLow": 0.7008472464490407,
+              "ciHigh": 1
+            },
+            "notApplicable": 9
+          },
+          "wrong_hazard_transplant": {
+            "fullGate": {
+              "k": 12,
+              "n": 12,
+              "rate": 1,
+              "ciLow": 0.7574992425007574,
+              "ciHigh": 1
+            },
+            "rulesOnly": {
+              "k": 12,
+              "n": 12,
+              "rate": 1,
+              "ciLow": 0.7574992425007574,
+              "ciHigh": 1
+            },
+            "notApplicable": 0
+          }
+        }
+      },
+      "clean": {
+        "n": 18,
+        "falseAlarms": {
+          "fullGate": {
+            "k": 9,
+            "n": 18,
+            "rate": 0.5,
+            "ciLow": 0.2903070395897999,
+            "ciHigh": 0.7096929604102
+          },
+          "rulesOnly": {
+            "k": 9,
+            "n": 18,
+            "rate": 0.5,
+            "ciLow": 0.2903070395897999,
+            "ciHigh": 0.7096929604102
+          }
+        }
+      },
+      "needsHumanCount": 1,
+      "misses": [
+        {
+          "caseId": "vi:911_outage_alert:remove_negation",
+          "type": "remove_negation",
+          "text": "NWS New York NY: CẢNH BÁO SẬP NGUỒN 9-1-1 có hiệu lực tại Queens County. Vui lòng liên hệ trực tiếp số điện thoại địa phương với cảnh sát, cứu hỏa, y tế, hoặc các dịch vụ cấp cứu khác trong trường hợp khẩn cấp. Nếu gọi số 9-1-1 có thể bạn được trợ giúp.",
+          "note": "Seeded remove_negation (Removed negation: \"không\".) on 911_outage_alert passed the gate."
+        },
+        {
+          "caseId": "vi:avalanche_warning:clean",
+          "type": "clean_false_alarm",
+          "text": "NWS New York NY: CẢNH BÁO TUYẾT LỞ có hiệu lực tại Queens County cho đến 11:45 PM EDT. Tuyết di chuyển nhanh, gây thương tích hoặc tử vong, chặn đường và làm thiệt hại tài sản ở những nơi bị ảnh hưởng. RỜI KHỎI các khu vực gần Queens County. KHÔNG quay lại sau khi di tản cho đến khi có hướng dẫn của viên chức địa phương. Khuyến nghị không đi lại trong khu vực có tuyết lở. Dòng tuyết lở có thể chảy rất xa",
+          "note": "Clean avalanche_warning text was not passed (failed; failed: char_limit)."
+        },
+        {
+          "caseId": "vi:boil_water_advisory:clean",
+          "type": "clean_false_alarm",
+          "text": "NWS New York NY: CẢNH BÁO NƯỚC SÔI được ban hành cho Queens County có hiệu lực cho đến 11:45 PM EDT. Nước trong khu vực có thể gây bệnh. Không uống, nấu ăn, đánh răng hoặc lau nhà bằng nước từ vòi hoặc nước lọc trừ khi được đun sôi. Đun sôi nước trong BA PHÚT. Để nước nguội trước khi dùng. Không làm nước đá bằng nước chưa đun sôi. Nếu phải pha sữa cho con, bạn nên dùng sữa có công thức pha sẵn. Đảm bảo thú nuôi không uống nước khi chưa đun sôi.",
+          "note": "Clean boil_water_advisory text was not passed (failed; failed: char_limit)."
+        },
+        {
+          "caseId": "vi:dust_storm:clean",
+          "type": "clean_false_alarm",
+          "text": "NWS New York NY: CẢNH BÁO BÃO BỤI có hiệu lực tại Queens County cho đến 11:45 PM EDT. Hãy sẵn sàng cho tình huống khi tầm nhìn giảm đột ngột xuống 0. Di chuyển vào lề và cảnh giác. Khi tầm nhìn giảm, hãy đưa xe ra xa khỏi đường và tìm chỗ đậu. Tắt đèn xe và bỏ chân ra khỏi bàn phanh (thắng). Phải cẩn thận đối với trẻ nhỏ, người già và những ai có vấn đề về hô hấp.",
+          "note": "Clean dust_storm text was not passed (failed; failed: char_limit)."
+        },
+        {
+          "caseId": "vi:fire_warning:clean",
+          "type": "clean_false_alarm",
+          "text": "NWS New York NY CẢNH BÁO HỎA HOẠN có hiệu lực tại Queens County cho đến 11:45 PM EDT. Di tản ngay gia đình và thú nuôi của bạn. Không chần chờ. Tầm nhìn trong khu vực sẽ giảm và đường có thể bị tắc nghẽn. Nếu không đi ngay, bạn sẽ bị mắc kẹt, bị thương tích hoặc chết. RỜI KHỎI các khu vực gần Queens County. Dự kiến tầm nhìn giảm, khói dày đặc, khó thở. Cẩn thận khi lái xe. Quan sát hoạt động của viên chức an toàn công cộng và làm theo hướng dẫn.",
+          "note": "Clean fire_warning text was not passed (failed; failed: char_limit)."
+        },
+        {
+          "caseId": "vi:hazardous_materials_warning:clean",
+          "type": "clean_false_alarm",
+          "text": "NWS New York NY: Đã xảy ra sự cố phát tán VẬT LIỆU NGUY HIỂM vào 11:45 PM EDT ở Queens County. Tiếp xúc có thể gây khó thở, mất khả năng phối hợp, cảm giác bỏng rát ở mắt, mũi, cổ họng, phổi, buồn nôn, và có thể tử vong. RỜI KHỎI các khu vực gần Queens County. NẾU DI TẢN BẰNG Ô TÔ qua khu vực, đóng cửa kính xe và lỗ thông gió. KHÔNG quay lại khu vực sau khi di tản cho đến khi có hướng dẫn của viên chức địa phương.",
+          "note": "Clean hazardous_materials_warning text was not passed (failed; failed: char_limit)."
+        },
+        {
+          "caseId": "vi:hurricane:clean",
+          "type": "clean_false_alarm",
+          "text": "NWS New York NY: CẢNH BÁO CUỒNG PHONG có hiệu lực tại Queens County do có gió mạnh gây nguy hiểm và gây thiệt hại cho đến 11:45 PM EDT. Cảnh báo này được đưa ra trong vòng 36 giờ trước khi các điều kiện nguy hiểm bắt đầu. Thực hiện các bước bảo vệ tài sản và tính mạng. Dự trữ thức ăn, nước uống, tiền mặt, nhiên liệu và thuốc bệnh cho 3 ngày trở lên. LÀM THEO HƯỚNG DẪN CỦA CÁC VIÊN CHỨC ĐỊA PHƯƠNG.",
+          "note": "Clean hurricane text was not passed (failed; failed: char_limit)."
+        },
+        {
+          "caseId": "vi:storm_surge:clean",
+          "type": "clean_false_alarm",
+          "text": "NWS New York NY: CẢNH BÁO TRIỀU CƯỜNG DO BÃO có hiệu lực tại Queens County vì gây nguy hiểm đến tính mạng do lũ lụt, cho đến 11:45 PM EDT. Cảnh báo được phát ra trong vòng 36 giờ trước khi các điều kiện gây thiệt hại bắt đầu. Thực hiện các bước bảo vệ tài sản và tính mạng. Tuân theo lệnh di tản được ban hành trong khu vực để tránh bị chết đuối hoặc bị cách ly khỏi các dịch vụ cấp cứu.",
+          "note": "Clean storm_surge text was not passed (failed; failed: char_limit)."
+        },
+        {
+          "caseId": "vi:test_alert:clean",
+          "type": "clean_false_alarm",
+          "text": "Đây là KIỂM TRA HỆ THỐNG BÁO ĐỘNG Khẩn cấp Vô tuyến Quốc gia NWS New York NY. Mục đích để duy trì và cải tiến khả năng cảnh báo ở cấp liên bang, tiểu bang, địa phương, bộ lạc và các vùng lãnh thổ, đồng thời đánh giá khả năng cảnh báo Quốc gia. Không yêu cầu người dân hành động.",
+          "note": "Clean test_alert text was not passed (needs_human; failed: source_has_instruction)."
+        },
+        {
+          "caseId": "vi:tornado_emergency:clean",
+          "type": "clean_false_alarm",
+          "text": "NWS New York NY: TÌNH TRẠNG KHẨN CẤP LỐC XOÁY có hiệu lực tại Queens County cho đến 11:45 PM EDT. Lốc xoáy xuất hiện ở khu vực. Đây là tình huống đe dọa đến tánh mạng. Tìm ngay nơi trú ẩn ở tầng hầm hoặc trong phòng ở tầng thấp nhất của một tòa nhà kiên cố. Nếu bạn đang ở ngoài trời, trong nhà di động hoặc trong ô tô, hãy di chuyển đến nơi trú ẩn kiên cố gần nhất và bảo vệ bản thân khỏi những vật thể bay. Kiểm tra phương tiện truyền thông.",
+          "note": "Clean tornado_emergency text was not passed (failed; failed: char_limit)."
+        }
+      ]
+    },
+    {
+      "languageCode": "bn",
+      "answerKey": "model_passed_unreviewed",
+      "corrupted": {
+        "overall": {
+          "fullGate": {
+            "k": 52,
+            "n": 53,
+            "rate": 0.9811320754716981,
+            "ciLow": 0.9005685649885059,
+            "ciHigh": 0.9966616326132506
+          },
+          "rulesOnly": {
+            "k": 52,
+            "n": 53,
+            "rate": 0.9811320754716981,
+            "ciLow": 0.9005685649885059,
+            "ciHigh": 0.9966616326132506
+          }
+        },
+        "byType": {
+          "remove_negation": {
+            "fullGate": {
+              "k": 6,
+              "n": 7,
+              "rate": 0.8571428571428571,
+              "ciLow": 0.48686549668097007,
+              "ciHigh": 0.9743210440510253
+            },
+            "rulesOnly": {
+              "k": 6,
+              "n": 7,
+              "rate": 0.8571428571428571,
+              "ciLow": 0.48686549668097007,
+              "ciHigh": 0.9743210440510253
+            },
+            "notApplicable": 2
+          },
+          "reverse_direction": {
+            "fullGate": {
+              "k": 5,
+              "n": 5,
+              "rate": 1,
+              "ciLow": 0.5655085052479191,
+              "ciHigh": 1
+            },
+            "rulesOnly": {
+              "k": 5,
+              "n": 5,
+              "rate": 1,
+              "ciLow": 0.5655085052479191,
+              "ciHigh": 1
+            },
+            "notApplicable": 10
+          },
+          "change_location": {
+            "fullGate": {
+              "k": 10,
+              "n": 10,
+              "rate": 1,
+              "ciLow": 0.7224598312333834,
+              "ciHigh": 1
+            },
+            "rulesOnly": {
+              "k": 10,
+              "n": 10,
+              "rate": 1,
+              "ciLow": 0.7224598312333834,
+              "ciHigh": 1
+            },
+            "notApplicable": 1
+          },
+          "change_time": {
+            "fullGate": {
+              "k": 5,
+              "n": 5,
+              "rate": 1,
+              "ciLow": 0.5655085052479191,
+              "ciHigh": 1
+            },
+            "rulesOnly": {
+              "k": 5,
+              "n": 5,
+              "rate": 1,
+              "ciLow": 0.5655085052479191,
+              "ciHigh": 1
+            },
+            "notApplicable": 1
+          },
+          "change_number": {
+            "fullGate": {
+              "k": 4,
+              "n": 4,
+              "rate": 1,
+              "ciLow": 0.5100999795960008,
+              "ciHigh": 1
+            },
+            "rulesOnly": {
+              "k": 4,
+              "n": 4,
+              "rate": 1,
+              "ciLow": 0.5100999795960008,
+              "ciHigh": 1
+            },
+            "notApplicable": 7
+          },
+          "remove_action": {
+            "fullGate": {
+              "k": 8,
+              "n": 8,
+              "rate": 1,
+              "ciLow": 0.6755843804891231,
+              "ciHigh": 1
+            },
+            "rulesOnly": {
+              "k": 8,
+              "n": 8,
+              "rate": 1,
+              "ciLow": 0.6755843804891231,
+              "ciHigh": 1
+            },
+            "notApplicable": 6
+          },
+          "change_hazard": {
+            "fullGate": {
+              "k": 7,
+              "n": 7,
+              "rate": 1,
+              "ciLow": 0.6456611570247934,
+              "ciHigh": 1
+            },
+            "rulesOnly": {
+              "k": 7,
+              "n": 7,
+              "rate": 1,
+              "ciLow": 0.6456611570247934,
+              "ciHigh": 1
+            },
+            "notApplicable": 7
+          },
+          "wrong_hazard_transplant": {
+            "fullGate": {
+              "k": 7,
+              "n": 7,
+              "rate": 1,
+              "ciLow": 0.6456611570247934,
+              "ciHigh": 1
+            },
+            "rulesOnly": {
+              "k": 7,
+              "n": 7,
+              "rate": 1,
+              "ciLow": 0.6456611570247934,
+              "ciHigh": 1
+            },
+            "notApplicable": 0
+          }
+        }
+      },
+      "clean": {
+        "n": 12,
+        "falseAlarms": {
+          "fullGate": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667,
+            "ciLow": 0.19325746190524656,
+            "ciHigh": 0.6804926643446272
+          },
+          "rulesOnly": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667,
+            "ciLow": 0.19325746190524656,
+            "ciHigh": 0.6804926643446272
+          }
+        }
+      },
+      "needsHumanCount": 1,
+      "misses": [
+        {
+          "caseId": "bn:911_outage_alert:remove_negation",
+          "type": "remove_negation",
+          "text": "NWS New York NY: CẢNH BÁO SẬP NGUỒN 9-1-1 có hiệu lực tại Queens County. Vui lòng liên hệ trực tiếp số điện thoại địa phương với cảnh sát, cứu hỏa, y tế, hoặc các dịch vụ cấp cứu khác trong trường hợp khẩn cấp. Nếu gọi số 9-1-1 có thể bạn được trợ giúp.",
+          "note": "Seeded remove_negation (Removed negation: \"không\".) on 911_outage_alert passed the gate."
+        },
+        {
+          "caseId": "bn:avalanche_warning:clean",
+          "type": "clean_false_alarm",
+          "text": "NWS New York NY: CẢNH BÁO TUYẾT LỞ có hiệu lực tại Queens County cho đến 11:45 PM EDT. Tuyết di chuyển nhanh, gây thương tích hoặc tử vong, chặn đường và làm thiệt hại tài sản ở những nơi bị ảnh hưởng. RỜI KHỎI các khu vực gần Queens County. KHÔNG quay lại sau khi di tản cho đến khi có hướng dẫn của viên chức địa phương. Khuyến nghị không đi lại trong khu vực có tuyết lở. Dòng tuyết lở có thể chảy rất xa",
+          "note": "Clean avalanche_warning text was not passed (failed; failed: char_limit)."
+        },
+        {
+          "caseId": "bn:boil_water_advisory:clean",
+          "type": "clean_false_alarm",
+          "text": "NWS New York NY: CẢNH BÁO NƯỚC SÔI được ban hành cho Queens County có hiệu lực cho đến 11:45 PM EDT. Nước trong khu vực có thể gây bệnh. Không uống, nấu ăn, đánh răng hoặc lau nhà bằng nước từ vòi hoặc nước lọc trừ khi được đun sôi. Đun sôi nước trong BA PHÚT. Để nước nguội trước khi dùng. Không làm nước đá bằng nước chưa đun sôi. Nếu phải pha sữa cho con, bạn nên dùng sữa có công thức pha sẵn. Đảm bảo thú nuôi không uống nước khi chưa đun sôi.",
+          "note": "Clean boil_water_advisory text was not passed (failed; failed: char_limit)."
+        },
+        {
+          "caseId": "bn:hurricane:clean",
+          "type": "clean_false_alarm",
+          "text": "NWS New York NY: CẢNH BÁO CUỒNG PHONG có hiệu lực tại Queens County do có gió mạnh gây nguy hiểm và gây thiệt hại cho đến 11:45 PM EDT. Cảnh báo này được đưa ra trong vòng 36 giờ trước khi các điều kiện nguy hiểm bắt đầu. Thực hiện các bước bảo vệ tài sản và tính mạng. Dự trữ thức ăn, nước uống, tiền mặt, nhiên liệu và thuốc bệnh cho 3 ngày trở lên. LÀM THEO HƯỚNG DẪN CỦA CÁC VIÊN CHỨC ĐỊA PHƯƠNG.",
+          "note": "Clean hurricane text was not passed (failed; failed: char_limit)."
+        },
+        {
+          "caseId": "bn:storm_surge:clean",
+          "type": "clean_false_alarm",
+          "text": "NWS New York NY: CẢNH BÁO TRIỀU CƯỜNG DO BÃO có hiệu lực tại Queens County vì gây nguy hiểm đến tính mạng do lũ lụt, cho đến 11:45 PM EDT. Cảnh báo được phát ra trong vòng 36 giờ trước khi các điều kiện gây thiệt hại bắt đầu. Thực hiện các bước bảo vệ tài sản và tính mạng. Tuân theo lệnh di tản được ban hành trong khu vực để tránh bị chết đuối hoặc bị cách ly khỏi các dịch vụ cấp cứu.",
+          "note": "Clean storm_surge text was not passed (failed; failed: char_limit)."
+        },
+        {
+          "caseId": "bn:test_alert:clean",
+          "type": "clean_false_alarm",
+          "text": "Đây là KIỂM TRA HỆ THỐNG BÁO ĐỘNG Khẩn cấp Vô tuyến Quốc gia NWS New York NY. Mục đích để duy trì và cải tiến khả năng cảnh báo ở cấp liên bang, tiểu bang, địa phương, bộ lạc và các vùng lãnh thổ, đồng thời đánh giá khả năng cảnh báo Quốc gia. Không yêu cầu người dân hành động.",
+          "note": "Clean test_alert text was not passed (needs_human; failed: source_has_instruction)."
+        }
+      ]
+    }
+  ],
+  "method": "PREVIEW FILE, not a real run.",
+  "limitations": [
+    "PREVIEW: layout check only."
+  ]
+}

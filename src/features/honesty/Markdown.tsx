@@ -11,7 +11,8 @@ function scriptLang(s: string): string | undefined {
   return undefined;
 }
 
-function Inl({ nodes }: { nodes: Inline[] }) {
+/** Inline Markdown (bold, code, links) as elements. Exported for one-line content such as source notes. */
+export function Inl({ nodes }: { nodes: Inline[] }) {
   return (
     <>
       {nodes.map((n, i) => {
@@ -19,14 +20,14 @@ function Inl({ nodes }: { nodes: Inline[] }) {
           case "text":
             return <Fragment key={i}>{n.v}</Fragment>;
           case "strong":
-            return <strong key={i} className="font-semibold"><Inl nodes={n.c} /></strong>;
+            return <strong key={i} className="font-medium text-ink"><Inl nodes={n.c} /></strong>;
           case "em":
             return <em key={i}><Inl nodes={n.c} /></em>;
           case "code":
-            return <code key={i} lang={scriptLang(n.v)} className="rounded bg-muted px-1 font-mono text-[0.85em] [overflow-wrap:anywhere]">{n.v}</code>;
+            return <code key={i} lang={scriptLang(n.v)} className="rounded bg-well px-1 font-mono text-[0.85em] text-ink [overflow-wrap:anywhere]">{n.v}</code>;
           case "link":
             return (
-              <a key={i} href={n.href} className="break-words text-lm-accent underline-offset-2 hover:underline" rel="noreferrer noopener" target={n.href.startsWith("http") ? "_blank" : undefined}>
+              <a key={i} href={n.href} className="break-words text-ink underline decoration-steel/60 underline-offset-2 hover:decoration-signal" rel="noreferrer noopener" target={n.href.startsWith("http") ? "_blank" : undefined}>
                 <Inl nodes={n.c} />
               </a>
             );
@@ -36,7 +37,7 @@ function Inl({ nodes }: { nodes: Inline[] }) {
   );
 }
 
-const H = { 1: "text-lg font-semibold", 2: "text-base font-semibold", 3: "text-sm font-semibold", 4: "text-sm font-medium" } as const;
+const H = { 1: "text-sm font-semibold text-ink", 2: "text-sm font-semibold text-ink", 3: "text-[0.8125rem] font-medium text-ink", 4: "text-[0.8125rem] font-medium text-ink" } as const;
 
 function Blk({ b, shift }: { b: Block; shift: number }) {
   switch (b.t) {
@@ -46,14 +47,14 @@ function Blk({ b, shift }: { b: Block; shift: number }) {
       return <Tag className={`${H[b.level]} mt-4`}><Inl nodes={b.c} /></Tag>;
     }
     case "p":
-      return <p className="text-sm leading-relaxed"><Inl nodes={b.c} /></p>;
+      return <p className="text-[0.8125rem] leading-6 text-steel"><Inl nodes={b.c} /></p>;
     case "quote":
-      return <blockquote className="border-l-2 border-lm-accent pl-3 text-sm text-muted-foreground"><Inl nodes={b.c} /></blockquote>;
+      return <blockquote className="border-l-2 border-signal pl-3 text-sm leading-6 text-ink"><Inl nodes={b.c} /></blockquote>;
     case "ul":
     case "ol": {
       const L = b.t;
       return (
-        <L className={`${L === "ul" ? "list-disc" : "list-decimal"} space-y-1 pl-5 text-sm`}>
+        <L className={`${L === "ul" ? "list-disc" : "list-decimal"} space-y-1.5 pl-5 text-[0.8125rem] leading-6 text-steel marker:text-steel/60`}>
           {b.items.map((it, i) => (
             <li key={i}>
               <Inl nodes={it.c} />
@@ -67,14 +68,14 @@ function Blk({ b, shift }: { b: Block; shift: number }) {
     }
     case "table":
       return (
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full min-w-[40rem] text-left text-sm">
-            <thead className="bg-muted/50">
-              <tr>{b.head.map((c, i) => <th key={i} scope="col" className="p-2 align-top font-semibold"><Inl nodes={c} /></th>)}</tr>
+        <div className="overflow-x-auto rounded-xl border border-hairline bg-panel">
+          <table className="w-full min-w-[40rem] text-left text-[0.8125rem] leading-5">
+            <thead className="border-b border-hairline">
+              <tr>{b.head.map((c, i) => <th key={i} scope="col" className="px-3 py-2 align-top text-xs font-medium text-steel"><Inl nodes={c} /></th>)}</tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-hairline">
               {b.rows.map((r, i) => (
-                <tr key={i}>{r.map((c, j) => <td key={j} className="p-2 align-top"><Inl nodes={c} /></td>)}</tr>
+                <tr key={i}>{r.map((c, j) => <td key={j} className="px-3 py-2.5 align-top text-steel first:text-ink"><Inl nodes={c} /></td>)}</tr>
               ))}
             </tbody>
           </table>

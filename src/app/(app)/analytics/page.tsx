@@ -1,27 +1,20 @@
-import { PageBody } from "@/components/common/Page";
-import { getLanguageConfig } from "@/core/languages";
-import { HonestyView } from "@/features/honesty/HonestyView";
-import { loadCases, loadMetrics, readContent } from "@/features/honesty/loadMetrics";
-import { falseAlarmSplit, measuredLanguages } from "@/features/honesty/metricsView";
+import type { Metadata } from "next";
+import { AnalyticsView } from "@/features/analytics/AnalyticsView";
+import { parseTab } from "@/features/analytics/tabs";
+import { loadLab } from "@/features/analytics/loadLab";
+import { readContent } from "@/features/honesty/loadMetrics";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Analytics & Testing" };
+export const metadata: Metadata = { title: "Analytics & Testing" };
 
-export default function AnalyticsPage() {
-  const { metrics, problem } = loadMetrics();
-  const falseAlarmSplits = Object.fromEntries(measuredLanguages(metrics).map((l) => [l.languageCode, falseAlarmSplit(l, loadCases(l.languageCode))]));
+export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
+  const { tab } = await searchParams;
   return (
-    <PageBody>
-      <HonestyView
-        metrics={metrics}
-        metricsProblem={problem}
-        falseAlarmSplits={falseAlarmSplits}
-        languageName={(code) => getLanguageConfig(code)?.name ?? code}
-        method={readContent("copy/method.md")}
-        competitors={readContent("copy/competitors.md")}
-        sources={readContent("SOURCES.md")}
-      />
-    </PageBody>
+    <AnalyticsView
+      lab={loadLab()}
+      content={{ method: readContent("copy/method.md"), competitors: readContent("copy/competitors.md"), sources: readContent("SOURCES.md") }}
+      initialTab={parseTab(tab)}
+    />
   );
 }

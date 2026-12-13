@@ -59,6 +59,12 @@ const CaseRowSchema = z.object({
   applied: z.boolean(),
   status: z.string(),
   failedCheckIds: z.array(z.string()),
+  // Written by the harness runner (RanCase). Optional so an older cases file still loads.
+  text: z.string().optional(),
+  rulesOnlyStatus: z.string().optional(),
+  description: z.string().optional(),
+  alertTypeKey: z.string().optional(),
+  note: z.string().optional(),
 });
 export type CaseRow = z.infer<typeof CaseRowSchema>;
 
