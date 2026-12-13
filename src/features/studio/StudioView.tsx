@@ -32,7 +32,7 @@ import { ReviewPanel } from "@/features/review/ReviewPanel";
 import { StudioHandoff } from "@/features/readback/StudioHandoff";
 import { BudgetBar } from "./BudgetBar";
 import { PhonePreview } from "./PhonePreview";
-import { canCompose, canExport, EMPTY_STUDIO, FORMAT_TABS, NOT_PRECOMPUTED_NOTE, isEdited, isPlaceholderGate, passedWithoutToken, pillStatus, shortHash, studioReducer } from "./logic";
+import { canCompose, canExport, DEMO_PRECOMPUTED_LANGUAGES, EMPTY_STUDIO, FORMAT_TABS, NOT_PRECOMPUTED_NOTE, isEdited, isPlaceholderGate, passedWithoutToken, pillStatus, shortHash, studioReducer } from "./logic";
 
 export function StudioView({
   id,
@@ -76,7 +76,13 @@ export function StudioView({
     const est = new Map((impactQ.data?.languages ?? []).map((l) => [l.code, l.estimate.estimate]));
     return [...all].sort((a, b) => (est.get(b.code) ?? -1) - (est.get(a.code) ?? -1));
   }, [langsQ.data, impactQ.data]);
-  const language = languages.find((l) => l.code === lang) ?? languages[0] ?? null;
+  // With no language in the URL, demo mode opens on the first language that has precomputed drafts, so the
+  // first "Load precomputed draft" click works; otherwise the largest group in this polygon.
+  const language =
+    languages.find((l) => l.code === lang) ??
+    (mode === "demo" ? languages.find((l) => DEMO_PRECOMPUTED_LANGUAGES.includes(l.code)) : undefined) ??
+    languages[0] ??
+    null;
   const tab = FORMAT_TABS.find((t) => t.format === format) ?? FORMAT_TABS[0]!;
   const fccAvailable = Boolean(language?.fccTemplateLanguage && alert?.alertTypeKey);
   const effectiveTranslator: Translator = translator === "fcc_template" && !fccAvailable ? "llm" : translator;
@@ -286,7 +292,7 @@ export function StudioView({
         <p className="text-xs text-muted-foreground">{COPY.charLimitNote}</p>
         <p className="text-xs text-muted-foreground">{getFormatLimit(format).note}</p>
 
-        {canCompose(tab, mode) ? (
+        {canCompose(tab, mode, language?.code ?? null, effectiveTranslator) ? (
           <button
             type="button"
             onClick={generate}
