@@ -51,13 +51,15 @@ export function ExportPanel({
   onRecord?: (record: VerificationRecord) => void;
 }) {
   const exp = useExport();
-  const [decision, setDecision] = useState<"approved" | "rejected">("approved");
+  const [decision, setDecision] = useState<"approved" | "rejected" | null>(null);
   const [note, setNote] = useState("");
   const [ticks, setTicks] = useState<boolean[]>(() => COPY.reviewerChecklist.map(() => false));
   const [simulateCancel, setSimulateCancel] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const prepare = () => {
+    // The human decision is never pre-selected: no export request is sent until a person chooses one.
+    if (!decision) return;
     setCopied(false);
     exp.mutate({
       candidateText,
@@ -164,12 +166,13 @@ export function ExportPanel({
       <button
         type="button"
         onClick={prepare}
-        disabled={exp.isPending}
+        disabled={exp.isPending || !decision}
         className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-60"
       >
         {exp.isPending ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}
         Prepare export
       </button>
+      {!decision ? <p className="text-sm text-muted-foreground">Choose Approve or Reject above before preparing the export.</p> : null}
 
       {exp.isError ? <ErrorState error={exp.error} title="Export could not be prepared" /> : null}
 

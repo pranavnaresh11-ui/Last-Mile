@@ -65,6 +65,7 @@ test.describe("with the precomputed demo pass (no key needed)", () => {
     expect(await serverPass(page)).toBe(true);
     await page.getByLabel(/Simulate NWS cancellation/).check();
     await expect(page.getByTestId("alert-currency")).toContainText("Simulated cancellation: export blocked");
+    await page.getByLabel("Approve").check();
     await page.getByRole("button", { name: "Prepare export" }).click();
     await expect(page.getByRole("alert").first()).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId("export-body")).toHaveCount(0);

@@ -25,6 +25,8 @@ test(`Studio precomputed pass (${PASS.lang} ${PASS.format}): real model rows, at
 
 test(`Studio precomputed pass (${PASS.lang} ${PASS.format}): export sends its channel and returns the body and a verification record`, async ({ page }) => {
   await loadPrecomputed(page, PASS.url);
+  // Human approval is never pre-selected: export stays closed until a person chooses a decision.
+  await expect(page.getByRole("button", { name: "Prepare export" })).toBeDisabled();
   await page.getByLabel("Approve").check();
   for (const box of await page.getByRole("group", { name: /Reviewer checklist/ }).getByRole("checkbox").all()) await box.check();
   const req = page.waitForRequest((r) => r.url().endsWith("/api/export") && r.method() === "POST");

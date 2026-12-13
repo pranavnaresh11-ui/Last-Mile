@@ -62,6 +62,7 @@ test.describe("Flyer design studio", () => {
     const prepare = page.getByRole("button", { name: "Prepare export" });
     const passed = await prepare.waitFor({ timeout: 120_000 }).then(() => true, () => false);
     test.skip(!passed, "This text did not pass the server checks in this run; nothing to print.");
+    await page.getByLabel("Approve").check();
     await prepare.click();
     await page.getByRole("button", { name: "Open flyer print layout" }).click();
     await expect(page.getByTestId("flyer-sheet")).toHaveAttribute("data-checked", "passed", { timeout: 30_000 });
@@ -79,6 +80,7 @@ test.describe("More exports", () => {
     const open = await prepare.waitFor({ timeout: 30_000 }).then(() => true, () => false);
     test.skip(!open, "This server issued no export token (VERIFY_SIGNING_SECRET not set in production), so export stays closed.");
     const res = page.waitForResponse((r) => r.url().endsWith("/api/export"));
+    await page.getByLabel("Approve").check();
     await prepare.click();
     const body = await (await res).json();
     expect(body.ok).toBe(true);

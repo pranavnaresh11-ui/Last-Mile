@@ -95,6 +95,7 @@ test("review: a real export attaches the server's verification record to the rev
   const rv = page.locator("section[aria-labelledby=review-h]");
   await expect(rv.getByText(/^No export record yet/)).toBeVisible();
   const res = page.waitForResponse((r) => r.url().endsWith("/api/export"));
+  await page.getByLabel("Approve").check();
   await page.getByRole("button", { name: "Prepare export" }).click();
   expect((await (await res).json()).ok).toBe(true);
   await expect(rv.getByTestId("record-attached")).toContainText("verification record");

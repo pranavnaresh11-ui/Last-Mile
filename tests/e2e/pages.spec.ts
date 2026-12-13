@@ -59,6 +59,10 @@ test("Preparedness: sample area gives a simulated estimate and no export", async
 test("Planned lists remaining capabilities honestly with no working buttons", async ({ page }) => {
   await page.goto("/planned");
   await expect(page.getByRole("heading", { level: 1, name: "Planned" })).toBeVisible();
-  expect(await page.locator("main").getByText(/^planned$/i).count()).toBeGreaterThanOrEqual(4);
+  // Every item still listed as planned carries its own Planned tag (the list shrinks as items get built).
+  const items = page.locator("main ul").first().locator("> li");
+  const n = await items.count();
+  expect(n).toBeGreaterThanOrEqual(1);
+  for (let i = 0; i < n; i++) await expect(items.nth(i).getByText(/^planned$/i)).toBeVisible();
   await expect(page.locator("main button")).toHaveCount(0);
 });

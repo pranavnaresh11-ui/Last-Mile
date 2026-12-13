@@ -23,7 +23,7 @@ export default function DrillsPage() {
         questions.length > 0
           ? null
           : !info.fccTemplateLanguage
-            ? `The FCC has no official ${info.name} template, so there is no human translation in the repo to build a fair question from.`
+            ? `The FCC has no official ${info.name} template, so there is no human translation in the repo to build a fair question from.${info.code === "bn" ? " A Bengali practice drill built from our sourced glossary is further down this page." : ""}`
             : `No ${info.name} template both says "do not" in English and loses a sourced negation marker when it is removed.`,
     };
   });
@@ -32,6 +32,13 @@ export default function DrillsPage() {
   const bnQuestions = bn ? buildNonFccDrill(getGlossary("bn"), getMustPreserve(), { seed: 1 }) : [];
   return (
     <div className="space-y-10">
+      {bn ? (
+        <p className="text-sm">
+          <a href="#non-fcc-drill" className="text-lm-accent underline underline-offset-2 hover:no-underline">
+            Jump to the {bn.name} practice drill (no FCC template; not native-reviewed)
+          </a>
+        </p>
+      ) : null}
       <DrillView sets={sets} />
       {bn ? <NonFccDrillView set={{ code: bn.code, name: bn.name, nativeName: bn.nativeName, questions: bnQuestions }} /> : null}
     </div>
