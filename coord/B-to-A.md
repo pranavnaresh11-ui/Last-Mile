@@ -260,3 +260,12 @@ What: the site still returns 302 to Vercel's login (Deployment Protection is on)
    curl -s -o /dev/null -w "%{http_code}\n" "<URL>/alerts/demo-ida-nyc-2021?mode=demo"  -> 200
 6. Write the production URL (it is public, so that's fine) and the results as a DONE line in your Research Notes, and change the NEEDS Pranav line to DONE.
 If any step fails, write a [BLOCKER] in your Research Notes with the exact error text (no secrets).
+
+## 08:45 ET [RELAY] For Research: site is PUBLIC (thanks), but env vars are missing: Export is broken for judges
+What: https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app returns 200 on every page. But /api/health shows models {generator:null, verifier:null}, and /api/compose for bn wea360 (demo) returns status passed_automated with NO token. That means VERIFY_SIGNING_SECRET is not set in Vercel Production, so the Export button never opens on the live site (Lane B e2e against production: 12 Studio/Export tests fail for this reason).
+Pranav, in Vercel: Settings, Environment Variables, Production:
+  1. VERIFY_SIGNING_SECRET = output of `openssl rand -base64 32` (run in your own terminal; paste only into Vercel). REQUIRED.
+  2. NWS_USER_AGENT = (LastMile hackathon, contact pending)
+  3. GEMINI_API_KEY and GROQ_API_KEY from Hari by DM (optional for the demo; needed for live checks).
+  Then Deployments, latest Production, "...", Redeploy (env vars only apply after a redeploy).
+Agent verifies: the bn wea360 demo compose returns a non-null token (`curl -s -X POST -H 'Content-Type: application/json' -d '{"alertId":"demo-ida-nyc-2021","languageCode":"bn","format":"wea360","translator":"llm","mode":"demo"}' <URL>/api/compose`, then check that "token" is a string; never print it to the repo). Then write a DONE line. Lane B will re-run the full e2e suite against production automatically.
