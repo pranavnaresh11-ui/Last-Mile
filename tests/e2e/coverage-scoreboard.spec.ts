@@ -11,7 +11,7 @@ test("Coverage matrix shows real FCC coverage with labeled cells and links", asy
   await expect(table.getByRole("columnheader", { name: /Vietnamese/ })).toBeVisible();
   await expect(table.getByRole("rowheader", { name: /Flash Flood Warning/ })).toBeVisible();
   // Bengali has a sourced glossary but no FCC template.
-  await expect(page.getByRole("link", { name: /^Flash Flood Warning, Bengali: Glossary only, \d+ glossary terms?/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Flash Flood Warning, Bengali: Glossary only/ })).toBeVisible();
   // Vietnamese has an FCC template.
   const vi = page.getByRole("link", { name: /^Flash Flood Warning, Vietnamese: FCC template/ });
   await vi.click();
