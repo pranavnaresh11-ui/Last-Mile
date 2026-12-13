@@ -98,10 +98,13 @@ export function CheckView({ content, sourceGuard }: { content: Record<string, { 
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Break it</h1>
         <p className="text-xs text-muted-foreground">
-          Paste or edit any translation and see whether our checks catch the problem. Try removing a &apos;do not&apos; or flipping a direction.
+          Plant an error, press Check it, see if we catch it.
         </p>
         <details className="text-xs text-muted-foreground">
           <summary className="cursor-pointer">More details</summary>
+          <p className="mt-1">
+            Paste or edit any translation and see whether our checks catch the problem. Try removing a &apos;do not&apos; or flipping a direction.
+          </p>
           <p className="mt-1">{NOT_STORED}</p>
         </details>
       </header>
