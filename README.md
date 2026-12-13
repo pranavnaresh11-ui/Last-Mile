@@ -280,7 +280,7 @@ This repository is built in parallel across three strictly disjoint ownership la
 
 ## AI Tools Declaration (`TEAM.md` O-6)
 
-- **Coding (Lanes A & B, including the UI):** Claude Code with Claude Opus 5.5 (plus Claude Fable 5.2 for one end-to-end bug-fix pass); OpenAI Codex assisted with some UI work.
+- **Coding (Lanes A & B, including the UI):** Claude Code with Claude Opus 5.5 (plus Claude Fable 5.2 for end-to-end bug-fix and judge-style testing passes); OpenAI Codex assisted with some UI work.
 - **Research, fact-checking, & initial scaffold (`A-000`, `A-001`, `A-004`, `A-005`):** Antigravity.
 - **Runtime model calls:** Google Gemini (`gemini-3.5-flash-lite`) writes the drafts; Anthropic's Claude Sonnet 5.5 checks them on the deployed site, the same checker that produced our test-lab numbers. The code also supports OpenAI's open-weight gpt-oss-120b on Groq as the checker. The model that answered is shown in each result.
 
