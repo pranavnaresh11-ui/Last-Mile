@@ -43,7 +43,7 @@ export function CoverageView({ data, uncovered }: { data: CoverageData; uncovere
     <div className="space-y-10 py-6">
       <header className="max-w-3xl space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Coverage matrix</h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           For every FCC alert type and language: is there an official FCC template, only a sourced glossary, or nothing? Built only from files in this
           repo. Select a cell to see the template text and matching glossary terms.
         </p>
@@ -75,14 +75,17 @@ export function CoverageView({ data, uncovered }: { data: CoverageData; uncovere
       </Section>
 
       <Section id="matrix-h" title="Alert type by language">
-        <ul className="grid gap-2 text-sm sm:grid-cols-2" aria-label="Legend">
-          {LEGEND.map((x) => (
-            <li key={x.status} className="flex items-start gap-2">
-              <StatusChip status={x.status} className="shrink-0" />
-              <span className="text-muted-foreground">{x.text}</span>
-            </li>
-          ))}
-        </ul>
+        <details className="max-w-4xl">
+          <summary className="cursor-pointer text-xs text-muted-foreground">How to read this</summary>
+          <ul className="mt-2 grid gap-2 text-xs sm:grid-cols-2" aria-label="Legend">
+            {LEGEND.map((x) => (
+              <li key={x.status} className="flex items-start gap-2">
+                <StatusChip status={x.status} className="shrink-0" />
+                <span className="text-muted-foreground">{x.text}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
         <div className="overflow-x-auto rounded-lg border border-border" tabIndex={0} role="region" aria-labelledby="matrix-h">
           <table className="w-full border-collapse text-sm">
             <caption className="sr-only">
@@ -142,10 +145,13 @@ export function CoverageView({ data, uncovered }: { data: CoverageData; uncovere
 
       {uncovered.length ? (
         <Section id="uncovered-h" title="Census languages with nothing in the repo">
-          <p className="max-w-3xl text-sm text-muted-foreground">
+          <details className="max-w-3xl">
+            <summary className="cursor-pointer text-xs text-muted-foreground">How to read this</summary>
+            <p className="mt-2 text-xs text-muted-foreground">
             These American Community Survey language categories (table B16001, as mapped in Last Mile&rsquo;s Census language list) have no FCC
             template, no sourced glossary and no harness cases here, so every alert type is &ldquo;none&rdquo; for them ({uncovered.length} categories).
           </p>
+          </details>
           <ul className="flex max-w-4xl flex-wrap gap-2 text-sm">
             {uncovered.map((u) => (
               <li key={u.code} className="rounded border border-border px-2 py-0.5">

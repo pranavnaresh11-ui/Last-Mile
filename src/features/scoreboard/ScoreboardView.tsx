@@ -88,7 +88,7 @@ export function ScoreboardView({
     <div className="mx-auto max-w-5xl space-y-10 py-6">
       <header className="max-w-3xl space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Translator scoreboard</h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Official FCC templates and the AI translator, scored by the same automated checks on the same English FCC alert templates. Numbers come
           only from the test lab&rsquo;s metrics file, as counts with 95% Wilson intervals.
         </p>
@@ -159,7 +159,7 @@ export function ScoreboardView({
           <Section id="shared-h" title="Same English sources, alert type by alert type">
             {board.shared ? (
               <>
-                <p className="max-w-3xl text-sm text-muted-foreground">
+                <p className="max-w-3xl text-xs text-muted-foreground">
                   Each row is one English FCC template. {board.shared.sharedTypes.length} of {board.shared.allTypes.length} alert types have a clean
                   text in every column; the shared pass rate counts only those.
                 </p>
