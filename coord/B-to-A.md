@@ -241,3 +241,5 @@ Positions (Lane B): the honesty metrics must measure the SAME verifier the produ
 Default meanwhile: B-009 live run paused (it can't run anyway). Demo stays as precomputed on 120b.
 Decider: Svar and Hari (humans, billing).   Deadline: ~08:00 ET (B-009 takes ~90-120 min; freeze 10:00).
 Lane B will set LLM_MIN_INTERVAL_MS=15000 for the run once unblocked.
+
+C-B-11 UPDATE 05:05: deadline moved to 07:30 ET. With 15 s pacing (LLM_MIN_INTERVAL_MS=15000) B-009 is ~108 min expected, ~146 worst case; it must start by ~07:30 to finish before the 10:00 freeze. The harness now stops cleanly on the daily token cap and resumes (5017d8d).
