@@ -1,19 +1,12 @@
 import type { Metadata } from "next";
-import { ScreenStub } from "@/components/common/ScreenStub";
-import { routes } from "@/lib/routes";
+import { OrganizationView } from "@/features/organization/OrganizationView";
+import { parseOrgTab } from "@/features/organization/logic";
 
 export const metadata: Metadata = { title: "Organization" };
+export const dynamic = "force-dynamic";
 
-/** SCREEN 8 (brief). People, roles and review assignments are SAMPLE data from src/demo: label them DEMO DATA. */
-export default function OrganizationPage() {
-  return (
-    <ScreenStub
-      title="Organization"
-      description="Team members, roles and permissions, review assignments and audit history."
-      working={[
-        { href: routes.incidents(), label: "Incident Command", note: "Live warnings and the Hurricane Ida replay." },
-        { href: routes.analytics(), label: "Analytics & Testing", note: "Measured results of the checks, including misses." },
-      ]}
-    />
-  );
+export default async function OrganizationPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
+  const { tab } = await searchParams;
+  const raw = Array.isArray(tab) ? tab[0] : tab;
+  return <OrganizationView tab={parseOrgTab(raw)} />;
 }

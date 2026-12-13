@@ -1,19 +1,13 @@
 import type { Metadata } from "next";
-import { ScreenStub } from "@/components/common/ScreenStub";
-import { routes } from "@/lib/routes";
+import { SettingsView } from "@/features/settings/SettingsView";
+import { loadSettingsServerData } from "@/features/settings/loadServerData";
+import { parseSection } from "@/features/settings/logic";
 
 export const metadata: Metadata = { title: "Settings" };
+export const dynamic = "force-dynamic";
 
-/** SCREEN 9 (brief). Show real service status from /api/health (useHealth); mark anything unconfigured as unconfigured. */
-export default function SettingsPage() {
-  return (
-    <ScreenStub
-      title="Settings"
-      description="Profile, notifications, data sources and connected services."
-      working={[
-        { href: routes.analytics(), label: "Method, sources and limits", note: "How the checks work, what they miss, and where every number comes from." },
-        { href: routes.planned(), label: "Planned features", note: "What is not built yet, listed plainly." },
-      ]}
-    />
-  );
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ section?: string | string[] }> }) {
+  const { section } = await searchParams;
+  const raw = Array.isArray(section) ? section[0] : section;
+  return <SettingsView section={parseSection(raw)} server={loadSettingsServerData()} />;
 }
