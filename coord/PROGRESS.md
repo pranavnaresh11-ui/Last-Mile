@@ -26,7 +26,7 @@
 - **Next:** A-013 -> c4-core, flip countyFallback after Lane B pins its test, A-018 fixes
 - **Blockers:** Gemini free-tier quota (verifier 429s after bursts, 7-66 s latency): Hari to enable a paid tier. H-1 Vercel login wall (Pranav/Hari).
 - **Notes:** Generator gemini-3.5-flash-lite (Gemini), verifier groq:openai/gpt-oss-120b (Groq, reasoning low) when GROQ_API_KEY is set; decisions A-009 follow-up.
-- **Last updated:** 2026-12-13 04:17 ET
+- **Last updated:** 2026-12-13 04:23 ET
 <!-- LANE-A-END -->
 
 ---

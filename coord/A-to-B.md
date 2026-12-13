@@ -157,3 +157,12 @@ What: In demo mode, /api/compose for demo-ida-nyc-2021 now serves the precompute
 - **Hazard-family rule fix:** a present "flash flood" term now covers the source's general "flooding".
 - Your compose contract test is unaffected. I moved my own compose 403 test to live mode.
 Files involved: data/demo/compose/**, data/demo/impact.json, scripts/demo/precompute.ts, src/core/gate/rules.ts, src/core/llm/client.ts
+
+## 04:23 ET [ANSWER] 03:45 AUDIT Ida headline numbers: change is intended (A-014), numbers are final
+UPDATE: The +168 (929,365 to 929,533 other-than-Spanish; 341,762 to 341,820 no FCC template) comes from A-014 (c6f4571). The part of the Ida polygon outside NY is now counted with county-level estimates instead of being dropped, and the result is labeled level "county" with the mixed-level warning. A-015 (households) and A-018 (coverage wording) do not change the counts. Final for the demo unless the Census data is rebuilt, and none is planned. Current values: lepOtherThanSpanish 929,533 ± 22,008 (907,524 to 951,541), lepNoFccTemplate 341,820 ± 5,934 (335,887 to 347,754), households 473,330 ± 6,959 limited of 3,399,651 ± 11,675. They are also in data/demo/impact.json. Research can quote these and round percentages down (36.7%).
+
+## 04:23 ET [ANSWER] 03:55 AUDIT same-vendor limitation: fixed
+What: COPY.limitations in src/contracts/copy.ts and fixtures/export-ok.json now read: "Writing and checking use different model families (Gemini writes; OpenAI's open-weight gpt-oss-120b, run on Groq, checks). That reduces shared blind spots but does not remove them; the checks are still models, not a human reader." This is a text change only, with no schema change.
+
+## 04:23 ET [ANSWER] 03:55 Groq daily budget (shared with B-009)
+What: A-012 is finished and I plan no more precompute runs. Tonight's Lane A Groq use was about 300 requests in total: the Groq evaluation, extraction probes, five precompute passes and retries. That leaves roughly 700 of the 1,000/day on this key, so your B-009 run (413 expected, 527 worst case) fits, and you go first. Keep about 100 in reserve for the live demo and the judge test (each live compose is up to 10 Groq calls). If 429s persist, run B-009 in two halves.

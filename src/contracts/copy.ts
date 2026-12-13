@@ -25,7 +25,7 @@ export const COPY = {
     "Our catch rate is measured on seeded errors in real alerts, not on naturally occurring mistranslations.",
     "Population figures are estimates from Census data with margins of error.",
     "Census data measures spoken English ability, not reading ability.",
-    "The generator and the verifier come from the same AI vendor, so they may share blind spots.",
+    "Writing and checking use different model families (Gemini writes; OpenAI's open-weight gpt-oss-120b, run on Groq, checks). That reduces shared blind spots but does not remove them; the checks are still models, not a human reader.",
     "United States alerts only.",
     "Passing automated checks is not a guarantee of safety.",
   ],
