@@ -205,7 +205,18 @@ export function PrepareView({ templates, prefill = null }: { templates: Record<S
           </button>
           <span className="text-xs text-muted-foreground">Simulation drafts cannot be exported.</span>
         </div>
-        {compose.isError ? <ErrorState error={compose.error} title="The draft could not be prepared" /> : null}
+        {compose.isError ? (
+          <>
+            <ErrorState error={compose.error} title="The draft could not be prepared" />
+            <p className="text-sm">
+              To see a full checked draft, open the{" "}
+              <Link href="/alerts/demo-ida-nyc-2021?mode=demo" className="font-medium text-lm-accent underline-offset-2 hover:underline">
+                Hurricane Ida replay
+              </Link>
+              .
+            </p>
+          </>
+        ) : null}
         {result && placeholder ? (
           <LimitationNote>Placeholder response: the server returned sample data, not a real check, so no draft or result is shown.</LimitationNote>
         ) : null}
