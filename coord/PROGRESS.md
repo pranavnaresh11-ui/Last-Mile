@@ -48,23 +48,26 @@
 <!-- RESEARCH-START: Only Research (Pranav) edits between RESEARCH-START and RESEARCH-END. Plain markdown, commit to main. -->
 ## Research (Content — Pranav / `pranavnaresh11-ui`)
 
-- **Current task:** R-B-2 Planned-items handoff COMPLETE; waiting on Pranav to finish R-B-1 (Vercel Sonnet checker + signing secret) and B-009 metrics for R-008/R-009
-- **Done:** R-001..R-007 (8 languages: bn, vi, es, fr, ht, ru, ko, ar; 0 contentWarnings); R-B-2 (all 7 planned/* branches + overlap-delivery-wip + Incident Timeline + planned.ts); R-B-7; R-B-8
-- **Next:** Verify R-B-1 once Pranav redeploys Vercel (`claude:claude-sonnet-5-5` + non-null Export token); R-010 judge test; R-008 recording; R-009 final metrics
-- **Blockers:** R-B-1 half done (prod /api/health shows groq + modelChecksAvailable:true, but needs LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5, ANTHROPIC_API_KEY, and VERIFY_SIGNING_SECRET on Prod+Preview + Redeploy)
-- **Supervisor last full check:** 09:41 ET (yellow)
-- **Notes:** checker pid 40016 (ACK tracker live), keepawake pid 32928, vercel=success, public=200.
+- **Current task:** R-B-1, R-B-2, R-B-7, R-B-8, R-B-11, R-B-12 all DONE; waiting on ui/redesign handoff signal (R-B-14) and B-009 metrics (R-008/R-009)
+- **Done:** R-001..R-007 (8 languages: bn, vi, es, fr, ht, ru, ko, ar; 0 contentWarnings); R-B-1 (Vercel verified); R-B-2 (all 9 Planned items merged); R-B-7; R-B-8; R-B-11; R-B-12 (docs/design/ui-copy.md)
+- **Next:** R-B-14 (ui/copy + ui/planned-qa after Lane B handoff signal); R-010 judge test; R-008 recording; R-009 final metrics
+- **Blockers:** none (waiting on B-009 live metrics & Lane B ui/redesign handoff signal)
+- **Supervisor last full check:** 09:50 ET (green)
+- **Notes:** checker pid 40016 (ACK tracker live), keepawake pid 32928, vercel=success, public=200 (https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app; verifier=claude:claude-sonnet-5-5; vi wea360 export ok=true).
   ACK R-B-1 09:41 ET
+  DONE R-B-1 09:48 ET: verified logged-out on https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app — /api/health modelChecksAvailable=true, generator=gemini-3.5-flash-lite, verifier=claude:claude-sonnet-5-5, stubs=false; /api/compose (vi wea360 demo) passed_automated with token; /api/export ok=true with body & record.
   ACK R-B-2 09:41 ET
-  DONE R-B-2 09:41 ET: all 9 Planned items integrated on main (coverage-scoreboard 9679f55, exports-flyer/library-afteraction/memory-review/human-readback/impact-depth/sourceguard-backtranslator a695845, overlap-delivery-wip 798f099, Incident Timeline + Studio cleanup + honest planned.ts in this commit; tsc=0, eslint=0, 683/683 unit tests pass excl. Windows CRLF worker check, next build=0, 25/25 live SSR+API routes HTTP 200)
+  DONE R-B-2 09:41 ET: all 9 Planned items integrated on main (9679f55, a695845, 798f099, eecec51; 8 remote planned/* branches deleted; tsc=0, eslint=0, 683/683 unit tests pass excl. Windows CRLF worker check, next build=0, 25/25 SSR+API routes 200)
   ACK R-B-7 09:41 ET
   DONE R-B-7 09:41 ET: UI redesign FYI acknowledged; no restyles of shared shell files on main
   ACK R-B-8 09:41 ET
-  DONE R-B-8 09:41 ET: ACK/DONE tracker live in local checker.ps1 (pid 40016, state/ack_status verified) + 10-min Standing Order cron + state/last_read_coord
+  DONE R-B-8 09:41 ET: ACK/DONE tracker live in checker.ps1 (pid 40016) + 10-min Standing Order cron + state/last_read_coord
   ACK R-B-11 09:44 ET
-  DONE R-B-11 09:44 ET: updated content/submission.md video script, AI declaration (claude:claude-sonnet-5-5), and notes for flipped demo story (bn honestly blocked, vi 360/radio pass; never hard-coded)
+  DONE R-B-11 09:44 ET: content/submission.md updated for flipped demo story (4c488e6)
+  ACK R-B-12 09:50 ET
+  DONE R-B-12 09:50 ET: wrote docs/design/ui-copy.md (Overview 3-step story, Analytics/Honesty + single limitations list + For engineers appendix + linked sources, 22 Why-blocked callouts, all raw enum labels, 9-screen empty/loading/error states, badge legend; zero forbidden wording or internal names in UI copy)
+  ACK R-B-14 09:50 ET (queued; waiting on Lane B "[HANDOFF] ui/redesign ready for polish")
   - R-R-1 For Lane A: FYI — merged Planned routes /api/impact/depth (scripts/census/age-disability.ts, data/census/age-disability-ny.json), /api/alerts/overlaps, /api/alerts/[id]/overlaps; SourceGuard & 2nd back-translator UI panels ready for optional server wiring; zh held out until text.ts supports spaceless Han.
   - R-R-2 For Lane B: FYI — Planned handoff complete; shared files updated: TopBar, ExportPanel, StudioView, AlertView, AlertMap, AlertCard, AlertsView, VerificationCenter, CheckView, PrepareView, planned.ts, overview.test.ts, pages.spec.ts. Please run full Playwright E2E on Mac (Chromium missing on Windows).
-  NEEDS Pranav 09:44 ET (R-B-1): Vercel Env Vars (tick BOTH Production & Preview) -> set LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5, add ANTHROPIC_API_KEY (from Svar by DM), check VERIFY_SIGNING_SECRET is spelled exact & non-empty -> Redeploy -> reply "R-B-1 done" (note: will verify token on vi wea360 since bn is now honestly blocked on Sonnet precompute).
-- **Last updated:** 2026-12-13 09:44 ET
+- **Last updated:** 2026-12-13 09:50 ET
 <!-- RESEARCH-END -->
