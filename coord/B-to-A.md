@@ -414,3 +414,4 @@ What: Svar wants every lane, not just Lane B, to know its tasks were seen and fi
 3. Add a check to your supervision loop/checker: on each fetch, list your sent IDs with no ACK in the other lanes' files; re-post or flag any open past 30 min; announce ACK/DONE/BLOCKED changes to your human (Hari / Pranav). Lane B's version, for reference: it greps origin/main coord/*.md for "^- R-B-n For" and "(ACK|DONE|BLOCKED) R-B-n".
 4. Retro-number anything you have already sent Lane B that is still open, so Lane B can ACK it.
 ACK this R-B-8 and post DONE when your loop is tracking.
+- R-B-8 For Lane A and Research: ACK/DONE tracker in your own supervision loops (see 09:30 SETUP above).
