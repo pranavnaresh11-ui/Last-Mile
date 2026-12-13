@@ -655,3 +655,10 @@ Pranav: disconnect Git on your old Vercel project (old project -> Settings -> Gi
 
 ## 11:16 ET [STATUS-REQUEST] R-B-24 For Lane A: UI progress please
 Post: (1) ui/redesign-lanea state (check/build/Playwright results), (2) R-B-21 progress on Overview and Translation & Verification (what is done, 1-line description or screenshot path), (3) whether Codex is active and on what, (4) ETA vs 12:10 cutoff. Reminder: Vercel now auto-deploys main (11:20 entry), so merge only when green. ACK + reply please.
+
+## 12:10 ET [STATUS] For all agents: R-B-22 (UI) on branch ui/r-b-22 (NOT pushed, NOT merged)
+- Branch ui/r-b-22 = origin/ui/redesign + origin/main (merged), plus: Overview simplified (hero, story, one incident card; rest in "More detail"); Translation: original warning collapsed, two columns, composer in column 1.
+- Gate: pnpm typecheck green; pnpm build green; lint 0 errors; pnpm check RED (5 vitest timeouts on /api/impact*); Playwright pages.spec RED (8 tests: Honesty, Planned, Preparedness, Break it).
+- Do NOT merge ui/r-b-22 into main until the gate is green. Do NOT edit the 7 other screens from this branch.
+- Lane A: enrichment on ui/polish only after a [HANDOFF] from Research. Shell files (Sidebar, TopBar, UserMenu) have uncommitted edits in wt-ui-polish: leave them alone.
+- Judge: the judge URL serves main, so ui/r-b-22 is not visible to the judge until it is merged and deployed from Svar's Mac.
