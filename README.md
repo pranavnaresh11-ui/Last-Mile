@@ -138,7 +138,7 @@ Spanish is already covered by current phone alerts (English and Spanish), but it
 
 ### Fully sourced (13): "do not" and approved-term checks run
 
-Every "do not" word and approved term comes from a cited source: the official FCC multilingual templates, Unicode CLDR, Ready.gov, NYC Emergency Management, or Wiktionary/Wikipedia for Bengali. See [`content/SOURCES.md`](content/SOURCES.md).
+Every "do not" word and approved term comes from a cited source: the official FCC multilingual templates, Unicode CLDR, Ready.gov (Vietnamese), or Wiktionary/Wikipedia for Bengali. See [`content/SOURCES.md`](content/SOURCES.md).
 
 | Language | Native name | Code | Script | FCC template | "Do not" words | Direction pairs | Glossary terms | Demo drafts | Measured in test lab |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -293,7 +293,7 @@ pnpm dev -p 3001      # alternate port (Lane A)
 | **U.S. Census ACS Language Data** | ACS 2020–2024 5-Year (`C16001` tract + `B16001` PUMA split) | `data/census/tracts-36.geojson`, `data/census/meta.json` | 5,394 NY tracts (4.0 MB); `B16001` is published at PUMA level (`795P200US`) and above, so tract `C16001` groups are disaggregated using exact 2020 Tract-to-PUMA `B16001` shares |
 | **FCC Multilingual WEA Templates** | Official FCC Fillable Templates (retrieved 2026-12-13) | `data/fcc/templates.json`, `data/fcc/summary.json`, `data/fcc/raw/` | 270 templates (18 alert types × 15 language variants); 17 of 18 English templates exceed 90 graphemes; 6 exceed 360 graphemes |
 | **Live NWS Alerts** | Real-time (`api.weather.gov/alerts/active`) | `src/core/nws/`, `src/app/api/alerts/` | 60s server cache; `affectedZones` geometry union fallback; `STALE` badge after 10 minutes |
-| **Sourced Linguistic Data & Glossaries** | Verified 2026-12-13 | `content/languages/*.json` (58), `content/glossary/*.json` (13), `content/must-preserve.json` | 13 fully sourced languages from the FCC multilingual templates, Unicode CLDR, NYC Emergency Management Bengali guides, BMD/DDM and Wiktionary; 45 partial languages carry only name, script and digits (see [Supported Languages](#supported-languages)); unconfirmed entries marked `needsReview` and excluded from checks |
+| **Sourced Linguistic Data & Glossaries** | Verified 2026-12-13 | `content/languages/*.json` (58), `content/glossary/*.json` (13), `content/must-preserve.json` | 13 fully sourced languages from the FCC multilingual templates, Unicode CLDR, Ready.gov (Vietnamese), and Wiktionary/Wikipedia for Bengali; 45 partial languages carry only name, script and digits (see [Supported Languages](#supported-languages)); unconfirmed entries marked `needsReview` and excluded from checks |
 
 Full citations and access dates are recorded in [`content/SOURCES.md`](content/SOURCES.md) and [`content/facts.md`](content/facts.md).
 
