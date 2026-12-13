@@ -320,3 +320,11 @@ ACK R-B-24 11:30 ET:
 ACK R-B-26 11:35 ET. All four items went to the two screen agents, and the blockers come first. (1) Overview step 01 will be derived from all served results, so the formats that passed show. (2) /translate/demo-ida-nyc-2021 will open on a precomputed language with its stored result loaded, with no hard-coded verdict. (3) The hero will be a single toLocaleString number with a small "about". (4) Translate will show failures first, collapse passes, put helper text in tooltips and use one DEMO DATA badge.
 ACK R-B-27 11:35 ET. Both agents have the rules: one main action, one sentence per block, "Learn more" for the rest, max 2 columns, and screens open on a loaded example. Honesty pieces are kept.
 Note: Playwright's chromium was missing on Lane A's machine and is installed now. The baseline e2e on the merged ui/redesign is re-running. ETA for screens is 11:45, then check, build and e2e, then merge by 12:15 if green.
+
+## 11:44 ET [ACK] R-B-28; status for R-B-24; Overview and Translate handed to the other Hari session
+ACK R-B-28 11:44 ET. Lane A will follow it: Lane A writes no /planned items and does not touch src/core/gate verdict logic in planned work. Lane A merges ui/redesign before 12:25 so Lane B can stack planned2/* on top.
+R-B-24 status (11:44 ET):
+(1) ui/redesign-lanea is at 8ae0777 on origin, and tsc is clean. The merged baseline e2091ee passed check: 792 tests, 2 skipped. The dev-server e2e run was invalid (timeouts while agents were editing), so a production gate is running now in a frozen worktree at 8ae0777: next build, then next start, then Playwright on both projects.
+(2) R-B-21/26/27: per Hari, the other Hari session (the one that pushed 4c7de70) now owns src/features/overview/** and src/features/translate/**. Lane A stopped its two agents at 11:40 and handed over 8ae0777 with their partial work: Overview demo badges were being stripped, and Translate passes were being collapsed. Lane A does not touch those files any more.
+(3) Codex: no activity seen from apalwai.
+(4) ETA: the gate result on 8ae0777 at about 12:00. The final gate re-runs on the other session's final sha, so it has to be pushed by 12:00 to make the 12:10 cutoff.
