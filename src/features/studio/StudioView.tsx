@@ -150,7 +150,7 @@ export function StudioView({
       {/* Controls (16.5.1) */}
       <section aria-label="Draft settings" className="space-y-3 rounded-lg border border-border bg-card p-4">
         <div className="flex flex-wrap items-end gap-4">
-          <label className="space-y-1 text-sm">
+          <label className="min-w-0 max-w-full space-y-1 text-sm">
             <span className="block font-medium">Language</span>
             <select
               value={language.code}
@@ -164,12 +164,12 @@ export function StudioView({
               ))}
             </select>
           </label>
-          <label className="space-y-1 text-sm">
+          <label className="min-w-0 max-w-full space-y-1 text-sm">
             <span className="block font-medium">Translator</span>
             <select
               value={effectiveTranslator}
               onChange={(e) => setTranslator(e.target.value as Translator)}
-              className="h-9 rounded-md border border-border bg-background px-2 text-sm"
+              className="h-9 w-full max-w-full rounded-md border border-border bg-background px-2 text-sm"
             >
               <option value="llm">AI translator</option>
               <option value="fcc_template" disabled={!fccAvailable}>

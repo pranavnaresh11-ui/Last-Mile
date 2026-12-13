@@ -1,0 +1,42 @@
+import { expect, test } from "@playwright/test";
+import { expectNoGreenPass } from "./helpers";
+
+test("Honesty Center says Not measured yet and shows no sample numbers", async ({ page }) => {
+  await page.goto("/honesty");
+  await expect(page.getByRole("heading", { level: 1, name: "Honesty Center" })).toBeVisible();
+  await expect(page.getByText("Not measured yet.", { exact: true })).toBeVisible();
+  await expect(page.getByText(/we do not show sample numbers/)).toBeVisible();
+  await expect(page.getByText(/Passing automated checks is not a guarantee of safety/).first()).toBeVisible();
+  await expect(page.getByText(/\d+(\.\d+)?% caught/)).toHaveCount(0);
+});
+
+test("Break it: plant buttons wait for text, check shows only the server's answer", async ({ page }) => {
+  await page.goto("/check");
+  await expect(page.getByRole("heading", { level: 1, name: "Break it" })).toBeVisible();
+  const box = page.getByRole("textbox", { name: "Translated alert text" });
+  await expect(page.getByRole("button", { name: 'Remove a "do not"' })).toBeDisabled();
+  await box.fill("প্লাবিত রাস্তায় গাড়ি চালাবেন না।");
+  await expect(page.getByRole("button", { name: 'Remove a "do not"' })).toBeEnabled();
+  await page.getByRole("button", { name: 'Remove a "do not"' }).click();
+  await expect(box).not.toHaveValue(/না।/);
+  await page.getByRole("button", { name: "Check it" }).click();
+  await expect(page.getByText(/Placeholder/).first()).toBeVisible();
+  await expectNoGreenPass(page);
+});
+
+test("Preparedness: sample area gives a simulated estimate and no export", async ({ page }) => {
+  await page.goto("/prepare");
+  await expect(page.getByRole("heading", { level: 1, name: "Preparedness Mode" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^SIMULATION/ }).first()).toBeVisible();
+  await page.getByRole("button", { name: /Use a sample area/ }).click();
+  await expect(page.getByText(/≈ [\d,]+/).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("Simulation drafts cannot be exported.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Export/ })).toHaveCount(0);
+});
+
+test("Planned lists features honestly with no working buttons", async ({ page }) => {
+  await page.goto("/planned");
+  await expect(page.getByText("Features we have not built. Nothing on this page works yet.")).toBeVisible();
+  expect(await page.locator("main").getByText(/^planned$/i).count()).toBeGreaterThanOrEqual(15);
+  await expect(page.locator("main button")).toHaveCount(0);
+});
