@@ -12,7 +12,7 @@
 ## Live Demo
 
 - **Production URL:** https://lastmile-alerts.vercel.app
-- **Backup URL:** https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app (may lag behind main)
+- **Backup URL:** https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app (frozen older version; use the production URL)
 - **Demo Mode (no login, no API key required):** Opens directly to a real, labeled **DEMO DATA** historical replay of the **September 1, 2021 Hurricane Ida New York City Flash Flood Emergency** (`demo-ida-nyc-2021`), with real National Weather Service warning polygon, Census ACS 2020–2024 tract impact estimates, and verification checks.
 
 ---
@@ -106,6 +106,20 @@ To add or upgrade a language, add `content/languages/<code>.json` and `content/g
 - **The headline faded; the gap did not:** Phone alerts (Wireless Emergency Alerts, WEA) are still currently issued in English and Spanish, while TV and radio alerts are usually English-only (GAO-26-107680, Jan 2026). In January 2025, the FCC adopted pre-translated WEA templates for **18 alert types** in **13 written languages** plus English and ASL video, then went nearly ten months without publishing the rule; carriers have until **June 12, 2028** to support them (FCC DA 25-1078), alerting authorities are not required to use them, templates only display in the phone's default language, and major languages such as **Bengali** have no FCC template at all.
 - **Scale of language-access needs:** Per primary U.S. Census Bureau ACS 2020–2024 5-year Detailed Table `B16001`, **27,139,643** U.S. residents age 5+ (**8.58%**) speak English less than "very well" (including 57.7% of Vietnamese speakers, 53.4% of Khmer speakers, 51.2% of Chinese speakers, 50.5% of Korean speakers, and 41.5% of Bengali speakers).
 - **The verification blind spot:** Translators already exist (NWS uses LILT AI translation for web/radio products across 30+ offices — which paused in April 2025 when the contract lapsed; commercial notification platforms embed machine translation). A 2026 ACL workshop survey found U.S. emergency managers often lack insight into automated translation quality. **We found no free tool** that estimates who inside an active warning polygon has potential language-access needs, composes drafts inside phone-alert character limits, checks deterministically and independently that the life-saving instruction survived, and publishes its own miss rate.
+
+---
+
+## Who Else Works on This (What We Looked For and Found Missing)
+
+We looked for any free tool that takes a live National Weather Service alert, estimates who in the warning area may not understand English or Spanish, composes the alert inside phone-alert character limits, and **checks that the life-saving instruction survived translation, with a published miss rate**. We found none. Full table with sources: [`content/copy/competitors.md`](content/copy/competitors.md).
+
+| Existing effort | What it leaves open |
+| --- | --- |
+| NWS + LILT AI translation (30+ offices, web and weather radio) | Not used for phone alerts (GAO-26-107680); no public verification gate; paused in April 2025 when the contract lapsed |
+| FCC multilingual WEA templates (18 alert types, 13 languages) | Not required on carriers until June 12, 2028; fixed boilerplate; leaves out languages such as Bengali (about 73,101 speakers with potential language-access needs inside the Ida warning area) |
+| Commercial suites (Futuri BEACON, Everbridge, AlertMedia) | Machine translation without a published miss rate or open proof that negations and protective actions survived |
+| Research (Guidehouse 2024; University of Illinois / AIES 2026) | Studies, not a live, free composing-and-checking tool |
+| Human translation agencies | High quality, but not real-time in fast emergencies and not free for small counties or community groups |
 
 ---
 
