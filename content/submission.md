@@ -4,7 +4,7 @@ Tasks: **R-008** (2-minute video script draft) and **R-009** (final submission t
 > **Before submitting (by 12:30 PM ET Sunday, Dec 13, 2026):** Replace every `[BRACKETED]` placeholder below with the exact measured numbers from `data/metrics/verification-metrics.json` (B-009) and the live Production URL, and check which language/format currently passes in the live Studio before recording (never hard-code which language passes). Never round up or invent numbers.
 
 
-**Links for the form:** Live demo https://lastmile-alerts.vercel.app (no login; opens on the labeled DEMO DATA Hurricane Ida replay) · Code https://github.com/pranavnaresh11-ui/Last-Mile
+**Links for the form:** Live demo https://lastmile-alerts.vercel.app (no login; opens on the labeled DEMO DATA Hurricane Ida replay) · Code https://github.com/svarpatel-dev/Last-Mile
 
 ---
 
