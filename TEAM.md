@@ -97,7 +97,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] A-008 Source and rule checks (done 01:50 ET)
 - [x] A-009 Model layer, **Gemini** per O-1 (5:10 AM) (done 01:59 ET)
 - [x] A-010 Gate orchestration, compose, verify, tokens → C3 (5:50 AM) (done 02:21 ET)
-- [ ] A-011 UpdateLock and export (6:30 AM)
+- [x] A-011 UpdateLock and export (6:30 AM) (done 02:59 ET)
 - [ ] A-012 Demo precompute (7:00 AM)
 - [ ] A-013 Hardening and production deploy → C4 (7:30 AM)
 - [x] A-017 FCC template translator (8:00 AM) (done 02:21 ET)

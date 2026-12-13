@@ -19,6 +19,7 @@
 - **A-009 (Gemini model layer)**: Complete (01:59 ET). `src/core/llm/**`, 20 mocked tests + live smoke (LLM_SMOKE=1). Health reports real model status.
 - **A-010 + A-017**: Complete (02:21 ET). Gate live, tokens, compose/verify, FCC translator. `c3-gate` tagged.
 - **02:20 AUDIT fixes**: done 02:25 ET (imperative cues, extra numbers, foreign hazard term).
-- **Next:** A-011, A-012.
+- **A-011**: Complete (02:59 ET), 38 new tests.
+- **Next:** A-014 (subagent), Groq verifier test (subagent), A-012.
 - **Supervisor last full check:** 02:26 ET (yellow: Vercel login wall, Gemini free-tier quota)
 - **Waiting on Hari:** (1) enable a paid tier on the Gemini key (free tier 429s and is slow); (2) set a spend cap on the Gemini key; (3) H-1 Vercel link (Pranav).
