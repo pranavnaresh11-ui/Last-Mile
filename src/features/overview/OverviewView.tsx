@@ -72,7 +72,7 @@ export function OverviewView({ metrics, operations }: { metrics: MetricsHeadline
         </div>
       </header>
 
-      {realGap ? (
+      {realGap && realGap.lepOtherThanSpanish.estimate > 0 && realGap.level !== "none" ? (
         <p className="rounded-lg border border-border bg-card p-4 text-sm">
           Right now, inside active NWS warnings: about {formatCount(realGap.lepOtherThanSpanish.estimate)} people with potential language-access
           needs speak a language other than English or Spanish (estimate, {realGap.level} level).

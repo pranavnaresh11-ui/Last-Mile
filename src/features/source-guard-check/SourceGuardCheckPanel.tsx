@@ -8,7 +8,9 @@ export function SourceGuardCheckPanel({ sourceText }: { sourceText: string }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<SourceGuardCheckResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const text = sourceText.trim().slice(0, SOURCE_GUARD_CHECK_MAX_CHARS);
+  const head = sourceText.trim().slice(0, SOURCE_GUARD_CHECK_MAX_CHARS);
+  const cut = sourceText.trim().length > SOURCE_GUARD_CHECK_MAX_CHARS ? head.lastIndexOf(". ") : -1;
+  const text = cut > 0 ? head.slice(0, cut + 1) : head;
   const truncated = sourceText.trim().length > SOURCE_GUARD_CHECK_MAX_CHARS;
 
   async function run() {
@@ -45,7 +47,7 @@ export function SourceGuardCheckPanel({ sourceText }: { sourceText: string }) {
       >
         {busy ? "Checking..." : "Run advisory source check"}
       </button>
-      {truncated ? <p className="text-xs text-muted-foreground">Only the first {SOURCE_GUARD_CHECK_MAX_CHARS} characters are sent.</p> : null}
+      {truncated ? <p className="text-xs text-muted-foreground">Only the first part of the alert (up to {SOURCE_GUARD_CHECK_MAX_CHARS} characters, ending at a full sentence) is sent.</p> : null}
       {error ? <p className="text-sm text-lm-warning">{error}</p> : null}
       {result ? (
         result.available ? (
