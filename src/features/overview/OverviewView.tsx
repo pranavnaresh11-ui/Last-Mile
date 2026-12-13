@@ -126,35 +126,44 @@ export function OverviewView({ messages, messagesProblem, metrics, operations }:
         />
 
         <StoryStrip story={story} problem={messagesProblem} metrics={metrics} incidentId={DEMO_INCIDENT_ID} />
-
-        <OverviewMetrics
-          incidentId={DEMO_INCIDENT_ID}
-          feed={{ counts, state: queryState(feedQ), stale: Boolean(feedQ.data && (feedQ.data.stale || feedQ.data.dataMode === "stale")) }}
-          gap={{ summary: realGapSummary(gapQ.data), state: queryState(gapQ) }}
-          gaps={{ value: gaps, state: impactQ.isPending ? "loading" : gaps ? "ready" : "error" }}
-          messages={messages.length > 0 ? messages : null}
-        />
-
-        <div className="grid items-start gap-4 lg:grid-cols-12">
-          <div className="grid min-w-0 gap-4 lg:col-span-7">
-            <IncidentsPanel feed={feed} replay={alertQ.data?.alert} replayId={DEMO_INCIDENT_ID} drafts={drafts} now={now} />
-            <VerificationPanel messages={messages} problem={messagesProblem} incidentId={DEMO_INCIDENT_ID} />
-            <WarningActivityPanel feed={feed} now={now} />
-          </div>
-          <div className="grid min-w-0 gap-4 lg:col-span-5">
-            <GapsPanel impact={impact} gaps={gaps} pending={impactQ.isPending} error={impactQ.isError ? impactQ.error : null} languageGroups={languageGroups} incidentId={DEMO_INCIDENT_ID} />
-            <ApprovalsPanel messages={messages} orgId={orgId} incidentId={DEMO_INCIDENT_ID} />
-            <TeamActivityPanel orgId={orgId} incidentId={DEMO_INCIDENT_ID} />
-            {operations ? (
-              <section aria-labelledby="ops-h" className="px-1 pt-1">
-                <h2 id="ops-h" className="eyebrow">
-                  When to use it
-                </h2>
-                <p className="mt-1.5 text-xs leading-5 text-steel">{operations}</p>
-              </section>
-            ) : null}
-          </div>
+        <div className="grid min-w-0 gap-4">
+          <IncidentsPanel feed={feed} replay={alertQ.data?.alert} replayId={DEMO_INCIDENT_ID} drafts={drafts} now={now} />
         </div>
+
+        <details className="group rounded-md border border-white/10 px-4 py-3">
+          <summary className="cursor-pointer list-none text-sm text-steel">
+            <span className="group-open:hidden">More detail ▸</span>
+            <span className="hidden group-open:inline">Less detail ▾</span>
+          </summary>
+          <div className="mt-4 space-y-6">
+            <OverviewMetrics
+              incidentId={DEMO_INCIDENT_ID}
+              feed={{ counts, state: queryState(feedQ), stale: Boolean(feedQ.data && (feedQ.data.stale || feedQ.data.dataMode === "stale")) }}
+              gap={{ summary: realGapSummary(gapQ.data), state: queryState(gapQ) }}
+              gaps={{ value: gaps, state: impactQ.isPending ? "loading" : gaps ? "ready" : "error" }}
+              messages={messages.length > 0 ? messages : null}
+            />
+            <div className="grid items-start gap-4 lg:grid-cols-12">
+              <div className="grid min-w-0 gap-4 lg:col-span-7">
+                <VerificationPanel messages={messages} problem={messagesProblem} incidentId={DEMO_INCIDENT_ID} />
+                <WarningActivityPanel feed={feed} now={now} />
+              </div>
+              <div className="grid min-w-0 gap-4 lg:col-span-5">
+                <GapsPanel impact={impact} gaps={gaps} pending={impactQ.isPending} error={impactQ.isError ? impactQ.error : null} languageGroups={languageGroups} incidentId={DEMO_INCIDENT_ID} />
+                <ApprovalsPanel messages={messages} orgId={orgId} incidentId={DEMO_INCIDENT_ID} />
+                <TeamActivityPanel orgId={orgId} incidentId={DEMO_INCIDENT_ID} />
+                {operations ? (
+                  <section aria-labelledby="ops-h" className="px-1 pt-1">
+                    <h2 id="ops-h" className="eyebrow">
+                      When to use it
+                    </h2>
+                    <p className="mt-1.5 text-xs leading-5 text-steel">{operations}</p>
+                  </section>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </details>
       </PageBody>
     </>
   );

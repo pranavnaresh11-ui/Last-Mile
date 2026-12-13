@@ -256,16 +256,23 @@ export function TranslateWorkspace({
       </PageHeader>
 
       <PageBody width="full" className="pt-4">
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] xl:grid-cols-[17.5rem_minmax(0,1fr)_minmax(0,25rem)] 2xl:grid-cols-[19rem_minmax(0,1fr)_minmax(0,27rem)]">
-          {/* LEFT: source */}
-          <SourceColumn
-            alert={alert}
-            sourceText={sourceText}
-            gate={currentGate}
-            factsFrom={factsFrom}
-            demo={alert.dataMode === "demo"}
-            className="order-3 lg:order-none lg:col-start-1 lg:row-start-1 xl:row-start-1"
-          />
+        <details className="group mb-4 rounded-lg border border-hairline bg-panel px-4 py-3">
+          <summary className="cursor-pointer list-none text-sm text-steel">
+            <span className="group-open:hidden">Original warning ▸</span>
+            <span className="hidden group-open:inline">Hide original warning ▾</span>
+          </summary>
+          <div className="mt-3">
+            <SourceColumn
+              alert={alert}
+              sourceText={sourceText}
+              gate={currentGate}
+              factsFrom={factsFrom}
+              demo={alert.dataMode === "demo"}
+              className=""
+            />
+          </div>
+        </details>
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
 
           {/* CENTER: composer */}
           <div className="order-1 min-w-0 space-y-4 lg:order-none lg:col-start-1 lg:row-start-2 xl:col-start-2 xl:row-start-1">
@@ -484,7 +491,7 @@ export function TranslateWorkspace({
           </div>
 
           {/* RIGHT: verification gate, then review and export */}
-          <div className="order-2 min-w-0 space-y-4 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:col-start-3 xl:row-span-1">
+          <div className="order-2 min-w-0 space-y-4 lg:order-none lg:col-start-2 lg:row-start-1">
             <GatePanel
               gate={realGate ?? (placeholder ? state.gate : null)}
               edited={edited}
