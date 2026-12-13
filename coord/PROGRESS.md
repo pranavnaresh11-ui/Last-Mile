@@ -48,14 +48,13 @@
 <!-- RESEARCH-START: Only Research (Pranav) edits between RESEARCH-START and RESEARCH-END. Plain markdown, commit to main. -->
 ## Research (Content — Pranav / `pranavnaresh11-ui`)
 
-- **Current task:** R-008 / R-009 drafts + Research supervision (waiting on C3 / B-009 metrics and C4/C6)
-- **Done:** R-001, R-002, R-003, R-004, R-005, R-006, R-007 (all URLs HTTP 200; vi 23 sourced, bn 14 sourced + 5 needsReview)
+- **Current task:** R-008 / R-009 drafts + Research supervision (C3 live; waiting on B-009 live metrics and C4/C6)
+- **Done:** R-001, R-002, R-003, R-004, R-005, R-006, R-007 (all URLs HTTP 200; vi 24 sourced, bn 14 sourced + 5 needsReview)
 - **Next:** R-011 (optional, after B-009), R-010 (judge test after C4), R-008 recording, R-009 final metrics
-- **Blockers:** Vercel deploys failing since A-009 (Lane A 02:10 BLOCKER: pnpm protobufjs); Vercel URL HTTP 302 login wall (needs Pranav); waits on C3 / B-009
-- **Supervisor last full check:** 02:10 ET (red)
-- **Notes:** checker pid 38908, keepawake pid 32928, last audited eb19a94, vercel=failure, public=302, doc tab access: no (repo-only relay).
-  DONE 02:10 ET, Pranav's agent: fix the Vercel check in your checker script (verified at eb19a94; local checker.ps1 + vercel_check.mjs)
-  DONE 02:10 ET, Pranav's agent: prompts now go through the repo only (Google Doc retired) (at eb19a94; relay state updated)
-  NEEDS Pranav 02:10 ET: disable Vercel Deployment Protection (public URL returns HTTP 302 SSO login wall, judges need 200) and switch GitHub default branch master->main (H-7)
-- **Last updated:** 2026-12-13 02:10 ET
+- **Blockers:** Vercel URL still HTTP 302 login wall (needs Pranav); waits on B-009 live run + C4
+- **Supervisor last full check:** 02:25 ET (yellow)
+- **Notes:** checker pid 38908, keepawake pid 32928, last audited 57dc528, vercel=success, public=302, repo-only relay.
+  DONE 02:25 ET, Pranav's agent: two Vietnamese content gaps found by the harness (content/languages/vi.json +xa, content/glossary/vi.json +emergency_services; 18/18 vi FCC templates pass all non-length rules)
+  NEEDS Pranav 02:25 ET: disable Vercel Deployment Protection (public URL still HTTP 302 SSO login wall, judges need 200) and switch GitHub default branch master->main (H-7)
+- **Last updated:** 2026-12-13 02:25 ET
 <!-- RESEARCH-END -->

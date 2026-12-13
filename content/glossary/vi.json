@@ -200,6 +200,15 @@
       "status": "sourced"
     },
     {
+      "key": "emergency_services",
+      "category": "other",
+      "en": ["emergency services"],
+      "target": "dịch vụ cấp cứu",
+      "variants": ["các dịch vụ cấp cứu"],
+      "source": "FCC template: Storm Surge Warning (vi)",
+      "status": "sourced"
+    },
+    {
       "key": "emergency",
       "category": "other",
       "en": ["emergency"],

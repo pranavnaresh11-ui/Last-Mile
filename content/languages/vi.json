@@ -96,9 +96,9 @@
       },
       "b": {
         "en": ["away", "away from"],
-        "target": ["tránh xa", "rời xa", "lánh xa", "ra xa"]
+        "target": ["tránh xa", "rời xa", "lánh xa", "ra xa", "xa"]
       },
-      "source": "FCC template: Tsunami Warning (vi)"
+      "source": "FCC templates: Tsunami Warning (vi), Extreme Wind Warning (vi)"
     }
   ],
   "amPm": {
