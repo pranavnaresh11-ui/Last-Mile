@@ -19,7 +19,7 @@ import sample from "../../scripts/nws/sample-active.json";
 import extra from "../../scripts/nws/sample-extra.json";
 
 const features = sample.features as unknown as NwsFeature[];
-const meta = { states: censusMeta.states, countyFallback: censusMeta.countyFallback };
+const meta = { states: censusMeta.states, countyFallback: false }; // pinned: Lane A flips meta.json countyFallback in A-014; the true case is tested explicitly below
 const zones = extra.zones as unknown as Record<string, { geometry: unknown }>;
 
 function json(body: unknown, status = 200): Response {

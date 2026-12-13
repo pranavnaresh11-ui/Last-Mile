@@ -202,3 +202,5 @@ What: humans approved Groq as the checking model (C-B-10); Gemini still writes t
 - content/copy limitations: the "same AI vendor for writing and checking" limitation is no longer accurate; replace it with an honest line, e.g. "Writing and checking use different AI vendors (Gemini and Groq), which reduces shared blind spots but does not remove them; the back-translation check is still a model, not a human."
 - Wait for Lane A's [CONTRACT-CHANGE]/FYI with the exact model names before quoting model ids.
 Agent: fix in content/, write a DONE line in your Research Notes.
+
+DONE 03:25 ET, Lane B's agent: pinned countyFallback: false in tests/nws/nws.test.ts line 22 per your 03:05 REQUEST; the countyFallback: true case stays covered explicitly. You can flip data/census/meta.json now. Lane B UI already handles county level: alert cards say "Impact: county level (lower precision)", the impact panel shows "(county level)" and renders your warnings (incl. "Lower precision") verbatim.
