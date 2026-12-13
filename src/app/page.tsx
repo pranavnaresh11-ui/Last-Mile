@@ -1,11 +1,17 @@
-import { COPY } from "@/contracts";
+import { OverviewView, type MetricsHeadline } from "@/features/overview/OverviewView";
+import { loadMetrics, readContent } from "@/features/honesty/loadMetrics";
+import { measuredLanguages, rateSentence } from "@/features/honesty/metricsView";
+import { operationsSummary } from "@/features/overview/operations";
+import { getLanguageConfig } from "@/core/languages";
+
+export const dynamic = "force-dynamic";
 
 export default function Home() {
-  return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 py-8">
-      <h1 className="text-3xl font-semibold tracking-tight">{COPY.productName}</h1>
-      <p className="text-lg text-muted-foreground">{COPY.tagline}</p>
-      <p className="text-sm text-muted-foreground">{COPY.neverSends}</p>
-    </div>
-  );
+  const { metrics } = loadMetrics();
+  const headlines: MetricsHeadline[] = measuredLanguages(metrics).map((l) => ({
+    languageName: getLanguageConfig(l.languageCode)?.name ?? l.languageCode,
+    caught: rateSentence("Caught", "seeded errors", l.corrupted.overall.fullGate) ?? "Not yet measured.",
+    falseAlarms: rateSentence("Wrongly blocked", "clean translations", l.clean.falseAlarms.fullGate),
+  }));
+  return <OverviewView metrics={headlines} operations={operationsSummary(readContent("copy/operations.md"))} />;
 }
