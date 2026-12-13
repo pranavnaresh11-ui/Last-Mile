@@ -7,9 +7,10 @@ export default function PlannedPage() {
     <div className="mx-auto max-w-3xl space-y-6 py-6">
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Planned</h1>
-        <p className="text-sm text-muted-foreground">
-          Only capabilities we have not built yet remain listed below. Nothing on this page is a fake button.
-        </p>
+        <details className="text-xs text-muted-foreground">
+          <summary className="cursor-pointer">Only capabilities we have not built yet remain listed below.</summary>
+          <p className="mt-1">Nothing on this page is a fake button.</p>
+        </details>
       </header>
 
       <ul className="divide-y divide-border rounded-lg border border-border bg-card">
@@ -27,11 +28,13 @@ export default function PlannedPage() {
         <h2 id="now-live-h" className="text-base font-semibold">
           Completed and live
         </h2>
-        <p className="text-xs text-muted-foreground">
-          Previously planned capabilities now built and active (plus overlapping alerts, tract uncertainty map, NY age/disability
-          measures, rules-only SourceGuard, session timeline, flyer studio, more exports, and local acknowledgement links inside the
-          alert and Studio workflows):
-        </p>
+        <details className="text-xs text-muted-foreground">
+          <summary className="cursor-pointer">Previously planned capabilities now built and active</summary>
+          <p className="mt-1">
+            Plus overlapping alerts, tract uncertainty map, NY age/disability measures, rules-only SourceGuard, session timeline,
+            flyer studio, more exports, and local acknowledgement links inside the alert and Studio workflows.
+          </p>
+        </details>
         <ul className="grid gap-2 sm:grid-cols-2">
           {LIVE_BUILT.map((item) => (
             <li key={item.href}>

@@ -32,7 +32,7 @@ export function TopBar() {
           <img src="/logo.svg" alt="" width={24} height={24} aria-hidden className="size-6 rounded" />
           {COPY.productName}
         </Link>
-        <nav aria-label="Main" className="order-3 w-full overflow-x-auto sm:order-none sm:w-auto">
+        <nav aria-label="Main" className="order-3 w-full overflow-x-auto [mask-image:linear-gradient(to_right,black_85%,transparent)] sm:order-none sm:w-auto sm:[mask-image:none]">
           <ul className="flex gap-1">
             {NAV.map((item) => {
               const active = isActive(pathname, item.href);
