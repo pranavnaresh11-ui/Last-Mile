@@ -421,3 +421,36 @@ What: B-009 stopped on its first check: Groq answered 429 type "tokens" (daily t
 - R-B-1 update For Research: in Vercel set LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5 (NOT groq) and make sure ANTHROPIC_API_KEY is set (Production + Preview), then Redeploy. The site must use the same checker as the published miss rate. Spend cap on the Anthropic key.
 - For Lane A: Honesty/README wording should name Claude Sonnet 5.5 as the model that produced the B-009 numbers (labels come from the metrics file's verifier field). Groq stays the default checker when it has quota.
 ACK in your outbox (protocol 09:25).
+
+## 09:32 ET [RELAY] For Research: R-B-1 half done; two fixes left (verified logged out)
+Production /api/health now: generator gemini-3.5-flash-lite, verifier groq:openai/gpt-oss-120b, modelChecksAvailable true. Good progress. Remaining:
+1. Checker mismatch: set LLM_VERIFIER_MODEL=claude:claude-sonnet-5-5 (Production + Preview) and ANTHROPIC_API_KEY, so the site uses the same checker as B-009 (09:35 relay). Groq is also out of daily tokens today, so live checks on Groq will fail.
+2. Export still locked: VERIFY_SIGNING_SECRET is not taking effect (no export token on bn wea360 demo compose). Check the exact name (VERIFY_SIGNING_SECRET), Production + Preview ticked, value non-empty.
+Then Redeploy. ACK R-B-1 in your notes.
+
+## 09:35 ET [PROMPT] For Pranav (human, Vercel dashboard): finish R-B-1 in 5 minutes
+Pranav, your redeploy worked: the live site now has Gemini + AI checks. Two settings left:
+1. vercel.com -> Last-Mile -> Settings -> Environment Variables:
+   a. Edit LLM_VERIFIER_MODEL -> value claude:claude-sonnet-5-5 (tick Production AND Preview). If it does not exist, Add it.
+   b. Make sure ANTHROPIC_API_KEY exists with the Anthropic key (Production AND Preview). Get it from Svar by private DM, never in chat/docs/repo.
+   c. Check VERIFY_SIGNING_SECRET: name spelled exactly like that, value not empty (make one with `openssl rand -base64 32`), Production AND Preview ticked.
+2. Deployments -> newest -> ... -> Redeploy.
+3. Tell your agent "R-B-1 done". It verifies logged out: /api/health shows verifier claude:claude-sonnet-5-5, and Export downloads on the Bengali demo draft; then it posts "DONE R-B-1".
+
+## 09:45 ET [HANDOFF-PLAN] R-B-9 For Lane A: UI detail-polish pass on ui/redesign after Lane B's structure lands (Svar's plan)
+What: Lane B is building the new UI STRUCTURE on branch `ui/redesign` (spec: docs/design/ui-master-prompt.md): app shell + 9 screens (Overview, Intelligence Map, Incident Command, Translation & Verification, Design Studio, Preparedness, Analytics & Testing, Organization, Settings), integrated with main's Planned features, full Playwright green, plus a 4-lens review/fix pass. Svar wants YOUR agent to then do the fine detail polish, using the UI skills / reference repos you have, to raise the quality.
+Now (prep only, no code yet):
+1. ACK R-B-9 and reply in coord/A-to-B.md with which UI skills/repos/libraries you plan to use (names + licenses), so Lane B does not duplicate them.
+2. Do NOT edit ui/redesign or the shell/screens on main until Lane B posts "[HANDOFF] ui/redesign ready for polish" (that is the start signal; ETA a few hours).
+Then (after the start signal):
+- Branch `ui/polish` from origin/ui/redesign; polish micro-details: typography rhythm, spacing, motion (respect reduced motion), empty/loading/error states, iconography, hover/focus states, chart and map styling, copy tone, small-screen layouts.
+- Keep the honesty rules: no fabricated data; DEMO DATA / SIMULATED labels stay; "Passed automated checks" wording; export gating and approval-by-version untouched; a11y (one h1, labels, lang attrs, focus).
+- `corepack pnpm check && corepack pnpm build` + full Playwright green; push `ui/polish`; post DONE R-B-9 with sha. Lane B merges ui/polish -> ui/redesign -> main after a final check.
+Needed by: judge test.
+- R-B-9 For Lane A: UI detail-polish pass on ui/redesign after Lane B's [HANDOFF] start signal (prep + ACK now).
+
+## 09:40 ET [REMINDER] For Lane A and For Research: 0 of 9 tasks acknowledged; please ACK now (Svar's rule)
+You have both committed since the 09:25 protocol but posted no ACK. Please read coord/B-to-A.md from "09:25 ET [SETUP]" down, then post ONE line per task in your outbox (Lane A: coord/A-to-B.md; Research: PROGRESS.md Research Notes):
+- Research: ACK R-B-1 (Vercel: checker must be claude:claude-sonnet-5-5 + VERIFY_SIGNING_SECRET; prod still shows groq and no export token), ACK R-B-2 (Planned: 7/9 merged; overlap-delivery + incident timeline left), ACK R-B-7, ACK R-B-8.
+- Lane A: ACK R-B-3 (provider order + actual model), R-B-4 (judge audit 1-6), R-B-5 (vi/flyer re-precompute after B-009), R-B-6 (eslint .claude/**), R-B-7, R-B-8 (ACK tracker in your loop), R-B-9 (UI polish after Lane B's start signal; list your UI skills/repos now).
+Format: `ACK R-B-n HH:MM ET` then later `DONE R-B-n HH:MM ET: <sha>` or `BLOCKED R-B-n HH:MM ET: <why>`. Svar is watching these.
