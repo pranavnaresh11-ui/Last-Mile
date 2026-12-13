@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, TriangleAlert } from "lucide-react";
 import type { Geometry } from "@/contracts";
@@ -14,6 +15,7 @@ import { isPlaceholderGate, shortHash } from "@/features/studio/logic";
 import { CheckRows } from "@/features/verification/CheckRows";
 import { useDataModeStore } from "@/stores/dataMode";
 import { PREPARE_GAP_THRESHOLD, SAMPLE_ALERT_TYPES, SAMPLE_AREA, type SampleAlertTypeKey } from "./config";
+import type { PrepareFill } from "@/features/library/logic";
 import { addVertex, closePolygon, gapFlag, hasPlaceholders, sampleWarningText, type Vertex } from "./logic";
 
 const DrawMap = dynamic(() => import("./DrawMap"), {
@@ -23,7 +25,7 @@ const DrawMap = dynamic(() => import("./DrawMap"), {
 
 const btn = "inline-flex h-8 items-center rounded-md border border-border px-3 text-sm hover:bg-accent disabled:opacity-50";
 
-export function PrepareView({ templates }: { templates: Record<SampleAlertTypeKey, string | null> }) {
+export function PrepareView({ templates, prefill = null }: { templates: Record<SampleAlertTypeKey, string | null>; prefill?: PrepareFill | null }) {
   const setMode = useDataModeStore((s) => s.setMode);
   useEffect(() => setMode("simulation", null), [setMode]);
 
@@ -52,16 +54,23 @@ export function PrepareView({ templates }: { templates: Record<SampleAlertTypeKe
   const flag = impactQ.data ? gapFlag(impactQ.data) : null;
 
   // Sample warning (spec 16.10)
-  const [typeKey, setTypeKey] = useState<SampleAlertTypeKey>("flash_flood_warning");
-  const [source, setSource] = useState(() => (templates.flash_flood_warning ? sampleWarningText(templates.flash_flood_warning) : ""));
-  const pickType = (k: SampleAlertTypeKey) => {
+  // A template opened from the preparedness library joins the sample list.
+  const typeOptions: { key: string; label: string }[] =
+    prefill && !SAMPLE_ALERT_TYPES.some((t) => t.key === prefill.key) ? [...SAMPLE_ALERT_TYPES, { key: prefill.key, label: prefill.title }] : [...SAMPLE_ALERT_TYPES];
+  const templateFor = (k: string) => (prefill?.key === k ? prefill.text : (templates[k as SampleAlertTypeKey] ?? null));
+  const [typeKey, setTypeKey] = useState<string>(prefill?.key ?? "flash_flood_warning");
+  const [source, setSource] = useState(() => {
+    const t = templateFor(prefill?.key ?? "flash_flood_warning");
+    return t ? sampleWarningText(t) : "";
+  });
+  const pickType = (k: string) => {
     setTypeKey(k);
-    const t = templates[k];
+    const t = templateFor(k);
     setSource(t ? sampleWarningText(t) : "");
     compose.reset();
   };
   const langsQ = useLanguages();
-  const [lang, setLang] = useState<string | null>(null);
+  const [lang, setLang] = useState<string | null>(prefill?.lang ?? null);
   const languageCode = lang ?? langsQ.data?.languages[0]?.code ?? null;
   const compose = useCompose();
   const result = compose.data;
@@ -83,6 +92,12 @@ export function PrepareView({ templates }: { templates: Record<SampleAlertTypeKe
           Draw an area, see who may not be reached, and prepare checked messages before the next storm. Nothing here is a real warning.
         </p>
         <LimitationNote>For fast-onset alerts like tornadoes, prepare and check messages here before the event.</LimitationNote>
+        <p className="text-sm">
+          {prefill ? <>Opened from the preparedness library: {prefill.title}. </> : null}
+          <Link href="/prepare/library" className="text-lm-accent underline underline-offset-2 hover:no-underline">
+            Browse the preparedness library and drills
+          </Link>
+        </p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
@@ -134,9 +149,9 @@ export function PrepareView({ templates }: { templates: Record<SampleAlertTypeKe
         <div className="flex flex-wrap gap-4">
           <label className="space-y-1 text-sm">
             <span className="block">Sample warning</span>
-            <select value={typeKey} onChange={(e) => pickType(e.target.value as SampleAlertTypeKey)} className="h-9 rounded-md border border-border bg-background px-2 text-sm">
-              {SAMPLE_ALERT_TYPES.map((t) => (
-                <option key={t.key} value={t.key} disabled={!templates[t.key]}>
+            <select value={typeKey} onChange={(e) => pickType(e.target.value)} className="h-9 rounded-md border border-border bg-background px-2 text-sm">
+              {typeOptions.map((t) => (
+                <option key={t.key} value={t.key} disabled={!templateFor(t.key)}>
                   {t.label}
                 </option>
               ))}
