@@ -14,11 +14,14 @@ import type { Feature, MultiPolygon, Polygon } from "geojson";
 import {
   ACS_YEAR,
   B16001_DAT_URL,
+  B16002_DAT_URL,
   C16001_DAT_URL,
   DATA_VINTAGE,
   TRACT_TO_PUMA_URL,
   apiVarToDatCol,
   b16001Cols,
+  b16002Cols,
+  computeHh,
   c16001Cols,
   computeSharesFromRec,
   downloadFile,
@@ -43,10 +46,12 @@ async function main() {
 
   const b16001Path = path.join(rawDir, `acsdt5y${ACS_YEAR}-b16001.dat`);
   const c16001Path = path.join(rawDir, `acsdt5y${ACS_YEAR}-c16001.dat`);
+  const b16002Path = path.join(rawDir, `acsdt5y${ACS_YEAR}-b16002.dat`);
   const pumaRelPath = path.join(rawDir, "2020_Census_Tract_to_2020_PUMA.txt");
   const zipPath = path.join(rawDir, `cb_${ACS_YEAR}_us_county_20m.zip`);
   await downloadFile(B16001_DAT_URL, b16001Path);
   await downloadFile(C16001_DAT_URL, c16001Path);
+  await downloadFile(B16002_DAT_URL, b16002Path);
   await downloadFile(TRACT_TO_PUMA_URL, pumaRelPath);
   await downloadFile(COUNTY_BOUNDARY_URL, zipPath);
 
@@ -73,6 +78,10 @@ async function main() {
   const { rows: countyC16001 } = await parseDatFiltered(c16001Path, "0500000US", cCols);
   const { rows: tractC16001 } = await parseDatFiltered(c16001Path, "1400000US", cCols);
   console.log(`C16001: ${countyC16001.size} county rows, ${tractC16001.size} tract rows`);
+
+  // County-level B16002 (households, A-015): county rows (0500000US) exist, used directly.
+  const { rows: countyB16002 } = await parseDatFiltered(b16002Path, "0500000US", b16002Cols());
+  console.log(`B16002: ${countyB16002.size} county rows`);
 
   const tractToPuma = loadTractToPuma(pumaRelPath, null);
   console.log(`Tract->PUMA: ${tractToPuma.size} mappings`);
@@ -140,10 +149,11 @@ async function main() {
       const stusps = p.STUSPS ? `, ${String(p.STUSPS)}` : "";
       const name = `${String(p.NAMELSAD ?? p.NAME ?? geoid)}${stusps}`;
       const { pop5, lepAll, lep } = splitGroups(cRec, countyShares(geoid), groupVars, langsByGroup);
+      const hh = computeHh(countyB16002.get(geoid));
       features.push({
         type: "Feature",
         geometry: feat.geometry,
-        properties: { geoid, name, areaM2: Math.round(turf.area(feat)), pop5, lepAll, lep },
+        properties: { geoid, name, areaM2: Math.round(turf.area(feat)), pop5, lepAll, lep, ...(hh ? { hh } : {}) },
       });
     }
     const json = JSON.stringify({ type: "FeatureCollection", features });
@@ -190,6 +200,7 @@ async function main() {
       "County C16001 language groups (0500000US rows) used directly; multi-language groups split into detailed languages using B16001 PUMA shares weighted by each tract's C16001 group count (2020 Tract-to-PUMA file), or the state's B16001 shares when no tract matched. Split MOE = group MOE x share (approximation). B16001 has no county rows in ACS 2020-2024 5-year.",
     sources: {
       c16001: C16001_DAT_URL,
+      b16002: B16002_DAT_URL,
       b16001: B16001_DAT_URL,
       tractToPuma: TRACT_TO_PUMA_URL,
       boundaries: COUNTY_BOUNDARY_URL,

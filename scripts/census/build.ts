@@ -6,10 +6,13 @@ import { ACS_LANGUAGE_MAP } from "@/core/geo/languageCodes";
 import {
   ACS_YEAR,
   B16001_DAT_URL,
+  B16002_DAT_URL,
   C16001_DAT_URL,
   DATA_VINTAGE,
   TRACT_TO_PUMA_URL,
   b16001Cols,
+  b16002Cols,
+  computeHh,
   c16001Cols,
   computeSharesFromRec,
   downloadFile,
@@ -36,6 +39,7 @@ async function buildState(
   rawDir: string,
   b16001Path: string,
   c16001Path: string,
+  b16002Path: string,
   pumaRelPath: string,
 ) {
   const bCols = b16001Cols();
@@ -79,6 +83,10 @@ async function buildState(
   );
   console.log(`State ${stateFips}: loaded ${tractC16001.size} tracts from C16001`);
 
+  // Tract-level B16002 (households, A-015)
+  const { rows: tractB16002 } = await parseDatFiltered(b16002Path, `1400000US${stateFips}`, b16002Cols());
+  console.log(`State ${stateFips}: loaded ${tractB16002.size} tracts from B16002`);
+
   // Download & simplify TIGER tract shapefile
   const zipPath = path.join(rawDir, `cb_${ACS_YEAR}_${stateFips}_tract_500k.zip`);
   await downloadFile(TIGER_URL(stateFips), zipPath);
@@ -87,6 +95,7 @@ async function buildState(
   let joined = joinTracts(
     fc,
     tractC16001,
+    tractB16002,
     tractToPuma,
     pumaShares,
     stateFallbackShares,
@@ -102,6 +111,7 @@ async function buildState(
     joined = joinTracts(
       fc,
       tractC16001,
+      tractB16002,
       tractToPuma,
       pumaShares,
       stateFallbackShares,
@@ -145,6 +155,7 @@ async function buildState(
 function joinTracts(
   fc: FeatureCollection<Polygon | MultiPolygon>,
   tractC16001: Map<string, Record<string, number>>,
+  tractB16002: Map<string, Record<string, number>>,
   tractToPuma: Map<string, string>,
   pumaShares: Map<string, Map<string, Map<string, number>>>,
   stateFallbackShares: Map<string, Map<string, number>> | undefined,
@@ -164,6 +175,7 @@ function joinTracts(
 
     const areaM2 = Math.round(turf.area(feat));
     const { pop5, lepAll, lep } = splitGroups(cRec, sharesMap, cGroupVars, langsByGroup);
+    const hh = computeHh(tractB16002.get(geoid));
 
     features.push({
       type: "Feature",
@@ -175,6 +187,7 @@ function joinTracts(
         pop5,
         lepAll,
         lep,
+        ...(hh ? { hh } : {}),
       },
     });
   }
@@ -196,14 +209,16 @@ async function main() {
 
   const b16001Path = path.join(rawDir, `acsdt5y${ACS_YEAR}-b16001.dat`);
   const c16001Path = path.join(rawDir, `acsdt5y${ACS_YEAR}-c16001.dat`);
+  const b16002Path = path.join(rawDir, `acsdt5y${ACS_YEAR}-b16002.dat`);
   const pumaRelPath = path.join(rawDir, "2020_Census_Tract_to_2020_PUMA.txt");
   await downloadFile(B16001_DAT_URL, b16001Path);
   await downloadFile(C16001_DAT_URL, c16001Path);
+  await downloadFile(B16002_DAT_URL, b16002Path);
   await downloadFile(TRACT_TO_PUMA_URL, pumaRelPath);
 
   const statesMeta = [];
   for (const st of stateList) {
-    const info = await buildState(st, rawDir, b16001Path, c16001Path, pumaRelPath);
+    const info = await buildState(st, rawDir, b16001Path, c16001Path, b16002Path, pumaRelPath);
     statesMeta.push(info);
   }
 
@@ -237,6 +252,7 @@ async function main() {
     sources: {
       b16001: B16001_DAT_URL,
       c16001: C16001_DAT_URL,
+      b16002: B16002_DAT_URL,
       tractToPuma: TRACT_TO_PUMA_URL,
       tigerPattern: `https://www2.census.gov/geo/tiger/GENZ${ACS_YEAR}/shp/cb_${ACS_YEAR}_<state>_tract_500k.zip`,
     },

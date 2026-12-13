@@ -11,6 +11,8 @@ export interface TractProperties {
   pop5: EstMoe;
   lepAll: EstMoe;
   lep: Record<string, EstMoe>;
+  /** B16002 households (A-015). Absent in data built before A-015 or for units with no B16002 row. */
+  hh?: { total: EstMoe; limited: EstMoe };
 }
 
 export interface TractFeature {

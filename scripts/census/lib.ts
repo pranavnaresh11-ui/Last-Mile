@@ -10,6 +10,7 @@ export const ACS_YEAR = "2024";
 export const DATA_VINTAGE = "ACS 2020-2024 5-year";
 export const B16001_DAT_URL = `https://www2.census.gov/programs-surveys/acs/summary_file/${ACS_YEAR}/table-based-SF/data/5YRData/acsdt5y${ACS_YEAR}-b16001.dat`;
 export const C16001_DAT_URL = `https://www2.census.gov/programs-surveys/acs/summary_file/${ACS_YEAR}/table-based-SF/data/5YRData/acsdt5y${ACS_YEAR}-c16001.dat`;
+export const B16002_DAT_URL = `https://www2.census.gov/programs-surveys/acs/summary_file/${ACS_YEAR}/table-based-SF/data/5YRData/acsdt5y${ACS_YEAR}-b16002.dat`;
 export const TRACT_TO_PUMA_URL =
   "https://www2.census.gov/geo/docs/maps-data/data/rel2020/2020_Census_Tract_to_2020_PUMA.txt";
 
@@ -202,4 +203,36 @@ export function splitGroups(
   }
   const lepAll: EstMoe = [Number(lepAllEst.toFixed(2)), Number(Math.sqrt(lepAllMoeSq).toFixed(2))];
   return { pop5, lepAll, lep };
+}
+
+/**
+ * B16002 (household language by household limited English speaking status), A-015.
+ * Line 001 = all households. Each language group (Spanish, French/Haitian/Cajun, ... , Other and unspecified) has a
+ * "Limited English speaking household" child line; those lines are 004, 007, 010, ... 037 (every third line from 004).
+ * "English only" (002) has no limited child line.
+ */
+export const B16002_LIMITED_LINES = Array.from({ length: 12 }, (_, i) => 4 + 3 * i);
+
+const line3 = (n: number) => String(n).padStart(3, "0");
+
+export function b16002Cols(): string[] {
+  const cols = ["B16002_E001", "B16002_M001"];
+  for (const n of B16002_LIMITED_LINES) cols.push(`B16002_E${line3(n)}`, `B16002_M${line3(n)}`);
+  return cols;
+}
+
+/** hh = all households and the sum of every limited-English-speaking-household line. MOE of the sum = sqrt(sum of squared MOEs) (Census approximation). Undefined when the area has no B16002 row. */
+export function computeHh(rec: Record<string, number> | undefined): { total: EstMoe; limited: EstMoe } | undefined {
+  if (!rec) return undefined;
+  let est = 0;
+  let moeSq = 0;
+  for (const n of B16002_LIMITED_LINES) {
+    est += rec[`B16002_E${line3(n)}`] ?? 0;
+    const m = rec[`B16002_M${line3(n)}`] ?? 0;
+    moeSq += m * m;
+  }
+  return {
+    total: [rec["B16002_E001"] ?? 0, rec["B16002_M001"] ?? 0],
+    limited: [est, Number(Math.sqrt(moeSq).toFixed(2))],
+  };
 }

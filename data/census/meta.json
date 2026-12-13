@@ -6,6 +6,7 @@
   "sources": {
     "b16001": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b16001.dat",
     "c16001": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-c16001.dat",
+    "b16002": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b16002.dat",
     "tractToPuma": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/2020_Census_Tract_to_2020_PUMA.txt",
     "tigerPattern": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_<state>_tract_500k.zip"
   },
@@ -16,7 +17,7 @@
       "tracts": true,
       "tractCount": 5394,
       "pumaCount": 144,
-      "sizeMb": 3.62
+      "sizeMb": 3.86
     }
   ],
   "countyFallback": false,
@@ -32,17 +33,18 @@
     "stateShareFallbackStates": [
       "09"
     ],
-    "sizeMb": 2.72,
+    "sizeMb": 2.87,
     "simplify": "no extra simplification (the 1:20,000,000 file is already generalized); mapshaper keep-shapes, coordinate precision 0.00001",
     "method": "County C16001 language groups (0500000US rows) used directly; multi-language groups split into detailed languages using B16001 PUMA shares weighted by each tract's C16001 group count (2020 Tract-to-PUMA file), or the state's B16001 shares when no tract matched. Split MOE = group MOE x share (approximation). B16001 has no county rows in ACS 2020-2024 5-year.",
     "sources": {
       "c16001": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-c16001.dat",
+      "b16002": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b16002.dat",
       "b16001": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b16001.dat",
       "tractToPuma": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/2020_Census_Tract_to_2020_PUMA.txt",
       "boundaries": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_county_20m.zip",
       "boundaryVintage": "2024 cartographic boundary file, counties, 1:20,000,000"
     },
-    "builtAt": "2026-12-13T07:54:41.035Z"
+    "builtAt": "2026-12-13T08:49:36.700Z"
   },
   "languageCodes": {
     "es": {
@@ -340,5 +342,5 @@
       "splitMethod": "puma_share_split"
     }
   },
-  "builtAt": "2026-12-13T07:54:50.900Z"
+  "builtAt": "2026-12-13T08:49:13.935Z"
 }

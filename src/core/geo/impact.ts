@@ -23,6 +23,10 @@ export function outsideDataWarning(uncoveredPct: number, unitLabel: "tract" | "c
   const share = whole < 1 ? "Under 1%" : `About ${whole}%`;
   return `${share} of the warning area has no Census ${unitLabel} (often water; may also be outside the loaded states).`;
 }
+export const HOUSEHOLDS_NOTE =
+  "Households where no one 14 or older speaks English 'very well' (Census term: limited English speaking household). Language groups are broad in this table.";
+export const HOUSEHOLDS_UNAVAILABLE_WARNING =
+  "Household figures (ACS B16002) are not available for every Census unit in this area, so no household total is shown.";
 const COVERAGE_THRESHOLD = 0.95;
 
 export interface ImpactOptions {
@@ -149,6 +153,9 @@ export function aggregateHits(hits: Intersected[], polygonAreaM2: number, opts: 
 
   const pop5: Acc = { est: 0, moeSq: 0 };
   const lepAll: Acc = { est: 0, moeSq: 0 };
+  const hhTotal: Acc = { est: 0, moeSq: 0 };
+  const hhLimited: Acc = { est: 0, moeSq: 0 };
+  let hhMissing = 0;
   const perLang = new Map<string, Acc>();
   let coveredAreaM2 = 0;
 
@@ -156,6 +163,14 @@ export function aggregateHits(hits: Intersected[], polygonAreaM2: number, opts: 
     coveredAreaM2 += interAreaM2;
     add(pop5, fraction, unit.properties.pop5);
     add(lepAll, fraction, unit.properties.lepAll);
+    const hh = unit.properties.hh;
+    if (hh) {
+      add(hhTotal, fraction, hh.total);
+      add(hhLimited, fraction, hh.limited);
+    } else if (unit.properties.pop5[0] > 0) {
+      // No B16002 row. Zero-population units (offshore water tracts) have none and add nothing; any other unit blocks the total.
+      hhMissing++;
+    }
     for (const [code, value] of Object.entries(unit.properties.lep)) {
       let acc = perLang.get(code);
       if (!acc) {
@@ -199,6 +214,7 @@ export function aggregateHits(hits: Intersected[], polygonAreaM2: number, opts: 
   const warnings: string[] = [];
   if (languages.some((l) => l.estimate.estimate < 100)) warnings.push(SMALL_COUNT_WARNING);
   warnings.push(...(opts.extraWarnings ?? []));
+  if (hits.length > 0 && hhMissing > 0) warnings.push(HOUSEHOLDS_UNAVAILABLE_WARNING);
   if (polygonAreaM2 > 0 && coveredAreaM2 / polygonAreaM2 < COVERAGE_THRESHOLD) {
     warnings.push(outsideDataWarning(100 * (1 - coveredAreaM2 / polygonAreaM2), opts.level));
   }
@@ -217,7 +233,16 @@ export function aggregateHits(hits: Intersected[], polygonAreaM2: number, opts: 
       lepNoFccTemplate,
     },
     templateGapShare: otherThanSpanish.estimate > 0 ? Math.min(1, noFcc.est / Math.max(0, lepAll.est - es.est)) : null,
-    households: null,
+    // Reported as a total only, never per language. Null (never a partial sum) when any intersected unit lacks B16002.
+    households:
+      hits.length > 0 && hhMissing === 0
+        ? {
+            limitedEnglishHouseholds: fromAcc(hhLimited),
+            totalHouseholds: fromAcc(hhTotal),
+            table: "B16002",
+            note: HOUSEHOLDS_NOTE,
+          }
+        : null,
     languages,
     tableUsed: opts.tableUsed,
     dataVintage: opts.dataVintage,
