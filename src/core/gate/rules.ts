@@ -399,7 +399,8 @@ function glossaryHits(input: GateInput, content: ContentBundle, categories: stri
   return { triggered: triggered.size, missing, present };
 }
 
-function sameFamily(trigger: string, lowerSource: string): boolean {
+/** Same hazard family: the trigger's head noun ("flood" in "flash flooding") occurs in the lowercased text. */
+export function sameFamily(trigger: string, lowerSource: string): boolean {
   const head = trigger.toLowerCase().trim().split(/\s+/).at(-1)?.replace(/(ing|s)$/, "");
   if (!head || head.length < 4) return false;
   return new RegExp(`(?<![\\p{L}])${head}(s|ing|ed)?(?![\\p{L}])`, "u").test(lowerSource);

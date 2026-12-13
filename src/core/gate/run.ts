@@ -29,6 +29,7 @@ export async function runGate(input: GateInput, deps: GateDeps): Promise<GateCor
     sourceFacts: input.source.facts,
     backTranslation: model.backTranslation,
     backFacts: model.backFacts,
+    ...(model.factMatches ? { factMatches: model.factMatches } : {}),
     charCount: countText(input.candidateText, input.format),
     modelIds: {
       generator: input.generatorModelId,

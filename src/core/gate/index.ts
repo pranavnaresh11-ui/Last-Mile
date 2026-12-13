@@ -24,6 +24,7 @@ export {
   type ModelChecksOutput,
 } from "./model";
 export { runGate, type GateCore } from "./run";
+export { computeFactMatches, decideHazard, normFact, type FactMatchInputs, type HazardDecision, type HazardRule } from "./factMatch";
 export {
   MAX_COMPOSE_ATTEMPTS,
   buildComposerPrompt,

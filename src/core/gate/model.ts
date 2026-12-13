@@ -1,11 +1,12 @@
 // Model checks (BUILD_SPEC 11.4) and source fact extraction. Isomorphic (no fs, no server-only):
 // the LLM client is passed in. The back-translation call receives ONLY the candidate text and the
 // language name; the comparator receives ONLY the two fact records.
-import type { AlertFacts, CheckId, CheckResult, CheckStatus } from "@/contracts";
+import type { AlertFacts, CheckId, CheckResult, CheckStatus, FactMatch } from "@/contracts";
 import { BudgetExceededError, DAILY_CAP_REASON } from "@/core/llm/budget";
 import { backTranslate, compareFacts, extractFacts } from "@/core/llm/calls";
 import type { LlmClient } from "@/core/llm/client";
 import type { ComparatorOutput } from "@/core/llm/schemas";
+import { computeFactMatches, decideHazard, type HazardDecision } from "./factMatch";
 import { CHECK_LABELS } from "./rules";
 import { normalize } from "./text";
 import { clockForms, containsClock, parseTimes, uses24HourForm } from "./times";
@@ -160,6 +161,17 @@ function comparatorRows(c: ComparatorOutput): CheckResult[] {
   ];
 }
 
+/**
+ * R-B-4 item 1: a deterministic hazard decision replaces the comparator's fact_hazard verdict (the model is not
+ * the deciding vote on a glossary term). The model's own verdict stays in the detail for transparency.
+ */
+function hazardRow(d: HazardDecision, model: CheckResult, source: string, back: string): CheckResult {
+  return row("fact_hazard", d.status, d.reason, { rule: d.rule, source, back, deterministic: true, modelStatus: model.status, modelReason: model.reason });
+}
+
+/** R-B-4 item 1 switch. false = the comparator decides fact_hazard (as measured in B-009). See R-A-5. */
+export const DETERMINISTIC_HAZARD = false;
+
 const order = (rows: CheckResult[]) => MODEL_CHECK_IDS.map((id) => rows.find((r) => r.id === id)!).filter(Boolean);
 
 export interface ModelChecksOutput {
@@ -170,6 +182,8 @@ export interface ModelChecksOutput {
   ran: boolean;
   /** Model that answered the checker calls (back-translation, comparator); differs from the configured one after a quota fallback. */
   verifierModelUsed?: string | null;
+  /** Per-fact match status (GateResult.factMatches); only when the back-translation ran and was readable. */
+  factMatches?: FactMatch[];
 }
 
 /** 11.4. Never throws except a per-IP rate limit (the route answers 429). */
@@ -227,13 +241,31 @@ export async function runModelChecks(input: GateInput, deps: GateDeps): Promise<
 
   // 3. comparator: fresh context, fact records only.
   let comparator: CheckResult[];
+  let cmp: ComparatorOutput | null = null;
   try {
     const r = await compareFacts(deps.llm, facts, bt.facts, ctx);
     usedModel = r.model;
-    comparator = comparatorRows(r.value);
+    cmp = r.value;
+    comparator = comparatorRows(cmp);
   } catch (err) {
     comparator = skipAll(failReason(err), ["fact_protective_action", "fact_direction", "fact_location", "fact_hazard", "no_added_instruction"]);
   }
 
-  return { checks: order([btRow, ...deterministic, ...comparator]), backTranslation: bt.back_translation, backFacts: bt.facts, ran: true, verifierModelUsed: usedModel };
+  // The deterministic hazard verdict is OFF until Lane B decides (R-A-5): it changes verdicts, and the published
+  // B-009 numbers were measured without it. Turning it on needs a B-009 re-run.
+  const hazard = DETERMINISTIC_HAZARD ? decideHazard(facts.hazard, bt.facts.hazard, input.candidateText, deps.content) : null;
+  if (hazard) comparator = comparator.map((r) => (r.id === "fact_hazard" ? hazardRow(hazard, r, facts.hazard, bt.facts.hazard) : r));
+
+  const checks = order([btRow, ...deterministic, ...comparator]);
+  const passed = (id: CheckId) => checks.find((r) => r.id === id)?.status === "pass";
+  const factMatches = computeFactMatches({
+    source: facts,
+    back: bt.facts,
+    comparator: cmp,
+    hazard,
+    negationOk: passed("fact_negation"),
+    timeOk: passed("fact_time"),
+    numbersOk: passed("fact_numbers"),
+  });
+  return { checks, backTranslation: bt.back_translation, backFacts: bt.facts, ran: true, verifierModelUsed: usedModel, factMatches };
 }
