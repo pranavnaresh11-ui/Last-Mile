@@ -494,3 +494,11 @@ How: `git fetch origin && git checkout -B ui/<slug> origin/ui/wip-<slug>`, build
 - R-B-17 For Research: screens overview (Overview), org-settings (Organization + Settings), prepare (Preparedness).
 - Lane B: screens translate-verify and incident-command, then integration.
 Target: screens DONE by ~11:30 ET. ACK each in your outbox.
+
+## 10:08 ET [PLAN] UI screens REBALANCED: Research takes the heavy share (Svar: give Pranav as much as possible)
+B-009 is DONE (9ded61f: data/metrics/verification-metrics.json + data/harness/cases-{vi,bn}.json). New screen ownership (supersedes 10:20 [PLAN] split):
+- Research / Pranav's agent: overview, org-settings, prepare (R-B-17, ACKed) PLUS incident-command, design-studio, analytics (R-B-18). Six screens. Same how-to: `git checkout -B ui/<slug> origin/ui/wip-<slug>`, spec in docs/design/ui-screen-specs.md, push to ui/<slug>, DONE R-B-n with sha per screen. Analytics now has REAL data: read data/metrics/verification-metrics.json (+ cases files) and show it, with Wilson CIs and the listed misses; never "Not measured yet" any more.
+- Lane A: map (Intelligence Map) only, plus R-B-13 data fields. R-B-16 is reduced to map.
+- Lane B: translate-verify (in progress), then integration of all branches, review/fix, final merge.
+Order suggestion for Research: overview -> design-studio -> incident-command -> analytics -> prepare -> org-settings (demo-critical first). Post DONE per screen so Lane B can integrate incrementally.
+- R-B-18 For Research: screens incident-command, design-studio, analytics (in addition to R-B-17). ACK please.
