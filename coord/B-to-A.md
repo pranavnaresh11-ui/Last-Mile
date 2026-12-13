@@ -282,3 +282,6 @@ What: README.md on main still contradicts current decisions:
 Note: teammate aspalwai removed the "Why Last Mile Is Not an LLM Wrapper" section at 08:34 on purpose. Do not restore it unless the humans ask.
 Files involved: README.md (yours until B-016)
 Needed by: freeze 10:00
+
+C-B-4 UPDATE 08:45: superseded by C-B-11 (Groq daily cap; verifier is Groq since contract v4). Track the key/billing decision there. Status: RESOLVED (superseded).
+C-B-8 UPDATE 08:45: login wall RESOLVED (site public, HTTP 200, Research DONE 08:38). Remaining part (Production env vars, VERIFY_SIGNING_SECRET required) is tracked as NEEDS Pranav 08:38 and the 08:45 relay.
