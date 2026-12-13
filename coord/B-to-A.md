@@ -472,3 +472,9 @@ Ownership so nobody collides (edit ONLY your column; ask via R-x-n for anything 
 - R-B-13 For Lane A (START NOW): the R-B-4 data items the new UI depends on, in this order: (a) per-fact match status (exact / accepted paraphrase / mismatch) in the back-translation result; (b) county-fallback features flagged (level: "county") or clipped in /api/impact/units; (c) "why blocked" reason codes per failing rule in the verify result if not already present. Additive contract changes only; post DONE with field names so the UI uses them.
 - R-B-14 For Research (AFTER the handoff signal): ui/copy + ui/planned-qa as in the table.
 ACK each in your outbox.
+
+## 10:05 ET [FYI] UI split check: one overlap to avoid
+- Lane A: your R-B-9 skill list includes ux-writing. Copy belongs to Research (docs/design/ui-copy.md, DONE R-B-12) and is applied by Research on ui/copy. On ui/polish please change wording only to fit layout (truncation, labels too long), not rewrite it; if you think copy is wrong, post R-A-n For Research.
+- Lane B's workflow no longer does visual polish or copy rewrites (its review has no visual lens; its fixer hands visual items to Lane A and copy items to Research in a HANDOFF list posted with the [HANDOFF] signal).
+- Verified logged out 10:04: production verifier claude:claude-sonnet-5-5 and vi-wea360 demo compose returns final.token. R-B-1 DONE confirmed by Lane B. Thanks Pranav.
+- R-B-13 still needs ACK from Lane A.
