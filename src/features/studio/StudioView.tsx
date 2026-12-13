@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import { COPY, type Format, type Glossary, type LanguageConfig, type Translator } from "@/contracts";
+import { COPY, type Format, type Glossary, type LanguageConfig, type Translator, type VerificationRecord } from "@/contracts";
 import { countText, getFormatLimit } from "@/core/limits";
 import { ErrorState } from "@/components/common/ErrorState";
 import { LimitationNote } from "@/components/common/LimitationNote";
@@ -20,6 +20,8 @@ import { badgeFor, SupportBadgeText } from "@/features/support/SupportBadgeText"
 import { cn } from "cn";
 import { VerificationCenter } from "@/features/verification/VerificationCenter";
 import { ExportPanel } from "@/features/export/ExportPanel";
+import { MemoryPanel } from "@/features/memory/MemoryPanel";
+import { ReviewPanel } from "@/features/review/ReviewPanel";
 import { BudgetBar } from "./BudgetBar";
 import { PhonePreview } from "./PhonePreview";
 import { canCompose, canExport, EMPTY_STUDIO, FORMAT_TABS, NOT_PRECOMPUTED_NOTE, isEdited, isPlaceholderGate, passedWithoutToken, pillStatus, shortHash, studioReducer } from "./logic";
@@ -54,6 +56,7 @@ export function StudioView({
   const verify = useVerify();
   const [state, dispatch] = useReducer(studioReducer, EMPTY_STUDIO);
   const [translator, setTranslator] = useState<Translator>("llm");
+  const [exportRecord, setExportRecord] = useState<VerificationRecord | null>(null);
 
   useEffect(() => {
     if (alert) setMode(alert.dataMode, alert.sent);
@@ -316,6 +319,15 @@ export function StudioView({
         <p className="text-sm whitespace-pre-wrap">{alert.sourceText.composeSource}</p>
       </section>
 
+      <MemoryPanel
+        state={state}
+        sourceText={alert.sourceText.composeSource}
+        languageCode={language.code}
+        languageName={language.name}
+        format={format}
+        onUse={(text) => dispatch({ type: "edit", text })}
+      />
+
       <Concordance
         templates={fccTemplates}
         alert={alert}
@@ -347,6 +359,7 @@ export function StudioView({
           candidateText={state.text}
           token={state.gate.token}
           demo={mode === "demo"}
+          onRecord={setExportRecord}
         />
       ) : (
         <section aria-labelledby="export-h" className="rounded-lg border border-border bg-card p-4">
@@ -361,6 +374,8 @@ export function StudioView({
           ) : null}
         </section>
       )}
+
+      <ReviewPanel state={state} alertId={alert.id} languageCode={language.code} format={format} exportRecord={exportRecord} />
     </div>
   );
 }
