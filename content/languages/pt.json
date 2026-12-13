@@ -1,0 +1,24 @@
+{
+  "code": "pt",
+  "name": "Portuguese",
+  "nativeName": "Português",
+  "script": "Latin",
+  "ttsLang": "pt-BR",
+  "fccTemplateLanguage": true,
+  "negationMarkers": [
+    {
+      "text": "não",
+      "note": "General negator ('Não tente viajar', 'NÃO saia do abrigo', 'Não beba').",
+      "source": "FCC templates: Flash Flood Emergency (pt), Flash Flood Warning (pt), Extreme Wind Warning (pt)"
+    },
+    {
+      "text": "evitar",
+      "note": "Prohibitive infinitive 'avoid' ('para evitar afogamentos').",
+      "source": "FCC template: Storm Surge Warning (pt)"
+    }
+  ],
+  "directionPairs": [],
+  "amPm": null,
+  "nativeDigits": null,
+  "notes": "Extracted verbatim from the official FCC Portuguese (pt) Multilingual WEA Templates (Brazilian usage: 'você', 'dirigir'). 24-hour time; amPm is null. Direction pairs not yet sourced."
+}

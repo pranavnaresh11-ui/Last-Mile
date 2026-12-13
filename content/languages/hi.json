@@ -1,0 +1,24 @@
+{
+  "code": "hi",
+  "name": "Hindi",
+  "nativeName": "हिन्दी",
+  "script": "Devanagari",
+  "ttsLang": "hi-IN",
+  "fccTemplateLanguage": true,
+  "negationMarkers": [
+    {
+      "text": "न",
+      "note": "Prohibitive particle ('कोशिश न करें', 'बाहर न जाएं', 'न पिएं').",
+      "source": "FCC templates: Tornado Emergency (hi), Tornado Warning (hi), Flash Flood Emergency (hi)"
+    },
+    {
+      "text": "नहीं",
+      "note": "General negator ('अगर आप अभी नहीं जाते हैं', 'ज़रूरत नहीं है').",
+      "source": "FCC templates: Test Alert (hi), Fire Warning (hi)"
+    }
+  ],
+  "directionPairs": [],
+  "amPm": null,
+  "nativeDigits": "०१२३४५६७८९",
+  "notes": "Extracted verbatim from the official FCC Hindi (hi) Multilingual WEA Templates. The FCC Hindi Tornado Warning uses the general word तूफान ('storm'), which the Storm Surge template also uses, so no tornado term is listed. 'In effect' appears both as प्रभावी and as जारी ('issued'), so it is not listed either. Native digits from Unicode CLDR numberingSystems.xml (deva). amPm and direction pairs not yet sourced."
+}

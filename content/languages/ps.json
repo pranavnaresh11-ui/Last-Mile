@@ -1,0 +1,13 @@
+{
+  "code": "ps",
+  "name": "Pashto",
+  "nativeName": "پښتو",
+  "script": "Arabic",
+  "ttsLang": null,
+  "fccTemplateLanguage": false,
+  "negationMarkers": [],
+  "directionPairs": [],
+  "amPm": null,
+  "nativeDigits": null,
+  "notes": "PARTIAL (untested): name, native name, writing system only (following Unicode CLDR names; not yet re-checked by a person). No sourced \"do not\" words, direction pairs or glossary yet, so those rule checks are skipped and only the independent model checks compare meaning. Add sourced words before relying on this language."
+}

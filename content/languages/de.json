@@ -1,0 +1,29 @@
+{
+  "code": "de",
+  "name": "German",
+  "nativeName": "Deutsch",
+  "script": "Latin",
+  "ttsLang": "de-DE",
+  "fccTemplateLanguage": true,
+  "negationMarkers": [
+    {
+      "text": "nicht",
+      "note": "General negator ('Versuchen Sie nicht zu fahren', 'Gehen Sie NICHT ins Freie').",
+      "source": "FCC templates: Flash Flood Emergency (de), Flash Flood Warning (de), Storm Surge Warning (de)"
+    },
+    {
+      "text": "kein",
+      "note": "Negative determiner ('Trinken Sie kein Leitungswasser', 'Verwenden Sie kein Eis').",
+      "source": "FCC templates: Test Alert (de), Boil Water Advisory (de), 911 Outage Alert (de)"
+    },
+    {
+      "text": "keine",
+      "note": "Negative determiner ('erhalten Sie möglicherweise keine Hilfe').",
+      "source": "FCC template: 911 Outage Alert (de)"
+    }
+  ],
+  "directionPairs": [],
+  "amPm": null,
+  "nativeDigits": null,
+  "notes": "Extracted verbatim from the official FCC German (de) Multilingual WEA Templates. German writes many hazards as one compound word (e.g. STURZFLUTWARNUNG), so the compound forms are the approved terms. Germany uses 24-hour time; amPm is null. Direction pairs not yet sourced."
+}

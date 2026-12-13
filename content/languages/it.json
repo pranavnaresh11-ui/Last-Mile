@@ -1,0 +1,24 @@
+{
+  "code": "it",
+  "name": "Italian",
+  "nativeName": "Italiano",
+  "script": "Latin",
+  "ttsLang": "it-IT",
+  "fccTemplateLanguage": true,
+  "negationMarkers": [
+    {
+      "text": "non",
+      "note": "General negator ('a non mettersi in viaggio', 'Non bere', 'NON recarsi all'aperto').",
+      "source": "FCC templates: Flash Flood Emergency (it), Flash Flood Warning (it), Storm Surge Warning (it)"
+    },
+    {
+      "text": "evitare",
+      "note": "Prohibitive infinitive 'avoid' ('per evitare di annegare').",
+      "source": "FCC template: Storm Surge Warning (it)"
+    }
+  ],
+  "directionPairs": [],
+  "amPm": null,
+  "nativeDigits": null,
+  "notes": "Extracted verbatim from the official FCC Italian (it) Multilingual WEA Templates. Italy uses 24-hour time; amPm is null. 'In effect' is not listed: the Tornado templates say 'è stato emesso' ('was issued'). Direction pairs not yet sourced."
+}

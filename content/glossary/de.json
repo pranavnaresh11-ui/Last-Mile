@@ -1,0 +1,246 @@
+{
+  "code": "de",
+  "entries": [
+    {
+      "key": "flash_flood",
+      "category": "hazard",
+      "en": [
+        "flash flood",
+        "flash flooding"
+      ],
+      "target": "sturzflutwarnung",
+      "variants": [
+        "sturzflutnotstand"
+      ],
+      "source": "FCC templates: Flash Flood Warning (de), Flash Flood Emergency (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "flood",
+      "category": "hazard",
+      "en": [
+        "flood",
+        "flooding",
+        "flooded"
+      ],
+      "target": "überschwemmungen",
+      "variants": [
+        "überschwemmt"
+      ],
+      "source": "FCC templates: Storm Surge Warning (de), Flash Flood Emergency (de), Flash Flood Warning (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "tornado",
+      "category": "hazard",
+      "en": [
+        "tornado"
+      ],
+      "target": "tornado",
+      "variants": [
+        "tornadowarnung",
+        "tornadonotstand"
+      ],
+      "source": "FCC templates: Tornado Emergency (de), Tornado Warning (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "hurricane",
+      "category": "hazard",
+      "en": [
+        "hurricane"
+      ],
+      "target": "orkanwarnung",
+      "variants": [],
+      "source": "FCC template: Hurricane Warning (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "storm_surge",
+      "category": "hazard",
+      "en": [
+        "storm surge"
+      ],
+      "target": "sturmflutwarnung",
+      "variants": [],
+      "source": "FCC template: Storm Surge Warning (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "thunderstorm",
+      "category": "hazard",
+      "en": [
+        "severe thunderstorm",
+        "thunderstorm"
+      ],
+      "target": "gewitter",
+      "variants": [],
+      "source": "FCC template: Severe Thunderstorm Warning (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "extreme_wind",
+      "category": "hazard",
+      "en": [
+        "extreme wind"
+      ],
+      "target": "extremem wind",
+      "variants": [],
+      "source": "FCC template: Extreme Wind Warning (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "tsunami",
+      "category": "hazard",
+      "en": [
+        "tsunami"
+      ],
+      "target": "tsunamiwarnung",
+      "variants": [],
+      "source": "FCC template: Tsunami Warning (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "move_higher_ground",
+      "category": "action",
+      "en": [
+        "move to higher ground",
+        "seek higher ground",
+        "move to high ground"
+      ],
+      "target": "höheres gelände",
+      "variants": [],
+      "source": "FCC template: Tsunami Warning (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "do_not_travel",
+      "category": "action",
+      "en": [
+        "do not attempt to travel",
+        "do not travel"
+      ],
+      "target": "versuchen sie nicht zu fahren",
+      "variants": [],
+      "source": "FCC templates: Flash Flood Emergency (de), Flash Flood Warning (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "take_shelter",
+      "category": "action",
+      "en": [
+        "take shelter",
+        "take cover",
+        "move to the closest sturdy shelter"
+      ],
+      "target": "suchen sie schutz",
+      "variants": [
+        "suchen sie sofort schutz",
+        "suchen sie jetzt schutz",
+        "unterstand"
+      ],
+      "source": "FCC templates: Severe Thunderstorm Warning (de), Tornado Emergency (de), Tornado Warning (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "evacuate",
+      "category": "action",
+      "en": [
+        "evacuate",
+        "evacuation",
+        "evacuation order"
+      ],
+      "target": "evakuierungsbefehl",
+      "variants": [
+        "evakuieren",
+        "evakuierungsanweisungen",
+        "evakuierung",
+        "evakuierungsbereich"
+      ],
+      "source": "FCC templates: Flash Flood Emergency (de), Flash Flood Warning (de), Fire Warning (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "leave_area",
+      "category": "action",
+      "en": [
+        "leave areas",
+        "fleeing an area"
+      ],
+      "target": "verlassen",
+      "variants": [
+        "fliehen"
+      ],
+      "source": "FCC templates: Avalanche Warning (de), Fire Warning (de), Hazardous Materials Warning (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "interior_room",
+      "category": "action",
+      "en": [
+        "interior room",
+        "basement",
+        "lowest floor"
+      ],
+      "target": "innenraum",
+      "variants": [
+        "keller",
+        "untersten stockwerk"
+      ],
+      "source": "FCC templates: Tornado Emergency (de), Tornado Warning (de), Extreme Wind Warning (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "until",
+      "category": "time",
+      "en": [
+        "until"
+      ],
+      "target": "bis",
+      "variants": [],
+      "source": "FCC templates: Tornado Emergency (de), Tornado Warning (de), Flash Flood Emergency (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "in_effect",
+      "category": "time",
+      "en": [
+        "in effect"
+      ],
+      "target": "in kraft",
+      "variants": [],
+      "source": "FCC templates: Tornado Emergency (de), Tornado Warning (de), Flash Flood Emergency (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "emergency_services",
+      "category": "other",
+      "en": [
+        "emergency services"
+      ],
+      "target": "rettungsdiensten",
+      "variants": [
+        "rettungsdienste",
+        "notdienste"
+      ],
+      "source": "FCC templates: Storm Surge Warning (de), 911 Outage Alert (de)",
+      "status": "sourced"
+    },
+    {
+      "key": "emergency",
+      "category": "other",
+      "en": [
+        "emergency"
+      ],
+      "target": "notstand",
+      "variants": [
+        "sturzflutnotstand",
+        "tornadonotstand",
+        "notfällen",
+        "notfallwarnsystems"
+      ],
+      "source": "FCC templates: Tornado Emergency (de), Flash Flood Emergency (de), 911 Outage Alert (de)",
+      "status": "sourced"
+    }
+  ]
+}
