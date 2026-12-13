@@ -1,17 +1,27 @@
 import fs from "node:fs";
 import path from "node:path";
-import readline from "node:readline";
 import * as turf from "@turf/turf";
-import mapshaper from "mapshaper";
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import { ACS_LANGUAGE_MAP } from "@/core/geo/languageCodes";
+import {
+  ACS_YEAR,
+  B16001_DAT_URL,
+  C16001_DAT_URL,
+  DATA_VINTAGE,
+  TRACT_TO_PUMA_URL,
+  b16001Cols,
+  c16001Cols,
+  computeSharesFromRec,
+  downloadFile,
+  languagesByGroup,
+  loadTractToPuma,
+  parseDatFiltered,
+  simplifyShapefileToGeoJson,
+  splitGroups,
+  type EstMoe,
+  type LanguageMeta,
+} from "./lib";
 
-const ACS_YEAR = "2024";
-const DATA_VINTAGE = "ACS 2020-2024 5-year";
-const B16001_DAT_URL = `https://www2.census.gov/programs-surveys/acs/summary_file/${ACS_YEAR}/table-based-SF/data/5YRData/acsdt5y${ACS_YEAR}-b16001.dat`;
-const C16001_DAT_URL = `https://www2.census.gov/programs-surveys/acs/summary_file/${ACS_YEAR}/table-based-SF/data/5YRData/acsdt5y${ACS_YEAR}-c16001.dat`;
-const TRACT_TO_PUMA_URL =
-  "https://www2.census.gov/geo/docs/maps-data/data/rel2020/2020_Census_Tract_to_2020_PUMA.txt";
 const TIGER_URL = (stateFips: string) =>
   `https://www2.census.gov/geo/tiger/GENZ${ACS_YEAR}/shp/cb_${ACS_YEAR}_${stateFips}_tract_500k.zip`;
 
@@ -21,122 +31,6 @@ const STATE_NAMES: Record<string, string> = {
   "09": "Connecticut",
 };
 
-function apiVarToDatCol(apiVar: string, suffix: "E" | "M"): string {
-  const m = apiVar.match(/^([A-Z0-9]+)_(\d{3})[EM]$/);
-  if (!m) throw new Error(`Unexpected ACS variable format: ${apiVar}`);
-  return `${m[1]}_${suffix}${m[2]}`;
-}
-
-function parseNum(raw: string | undefined): number {
-  if (!raw) return 0;
-  const n = Number(raw);
-  if (!Number.isFinite(n) || n < 0) return 0;
-  return n;
-}
-
-async function downloadFile(url: string, dest: string): Promise<void> {
-  if (fs.existsSync(dest) && fs.statSync(dest).size > 0) {
-    console.log(`Using cached ${path.basename(dest)}`);
-    return;
-  }
-  console.log(`Downloading ${url}...`);
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Failed to download ${url}: ${res.status}`);
-  const buf = Buffer.from(await res.arrayBuffer());
-  fs.writeFileSync(dest, buf);
-  console.log(`Saved ${path.basename(dest)} (${(buf.length / 1024 / 1024).toFixed(2)} MB)`);
-}
-
-type EstMoe = [number, number];
-
-async function parseDatFiltered(
-  filePath: string,
-  geoPrefix: string,
-  wantedCols: string[],
-): Promise<{
-  rows: Map<string, Record<string, number>>;
-  hasTracts: boolean;
-}> {
-  const rows = new Map<string, Record<string, number>>();
-  let hasTracts = false;
-  const rl = readline.createInterface({
-    input: fs.createReadStream(filePath, { encoding: "utf8" }),
-    crlfDelay: Infinity,
-  });
-
-  let colIdx: Record<string, number> | null = null;
-  for await (const line of rl) {
-    if (!colIdx) {
-      const headers = line.split("|");
-      colIdx = {};
-      for (const col of wantedCols) {
-        const idx = headers.indexOf(col);
-        if (idx === -1) throw new Error(`Column ${col} not found in ${filePath}`);
-        colIdx[col] = idx;
-      }
-      continue;
-    }
-    if (line.startsWith("1400000US")) hasTracts = true;
-    if (!line.startsWith(geoPrefix)) continue;
-
-    const parts = line.split("|");
-    const geoIdFull = parts[0]!;
-    const geoid = geoIdFull.slice(geoIdFull.indexOf("US") + 2);
-    const rec: Record<string, number> = {};
-    for (const col of wantedCols) {
-      rec[col] = parseNum(parts[colIdx[col]!]);
-    }
-    rows.set(geoid, rec);
-  }
-  return { rows, hasTracts };
-}
-
-function loadTractToPuma(filePath: string, stateFips: string): Map<string, string> {
-  const map = new Map<string, string>();
-  const lines = fs.readFileSync(filePath, "utf8").split(/\r?\n/);
-  for (let i = 1; i < lines.length; i++) {
-    const line = lines[i]?.trim();
-    if (!line) continue;
-    const [st, cnty, trct, puma] = line.split(",");
-    if (st !== stateFips || !cnty || !trct || !puma) continue;
-    map.set(`${st}${cnty}${trct}`, `${st}${puma}`);
-  }
-  return map;
-}
-
-async function simplifyShapefileToGeoJson(
-  zipPath: string,
-  simplifyPct: string,
-): Promise<FeatureCollection<Polygon | MultiPolygon>> {
-  const cmd = `-i "${zipPath}" -simplify ${simplifyPct} keep-shapes -o precision=0.00001 format=geojson out.geojson`;
-  const result = await mapshaper.applyCommands(cmd);
-  const buf = result["out.geojson"] as Buffer | undefined;
-  if (!buf) throw new Error("mapshaper produced no out.geojson");
-  return JSON.parse(buf.toString("utf8")) as FeatureCollection<Polygon | MultiPolygon>;
-}
-
-function computeSharesFromRec(
-  rec: Record<string, number>,
-  langsByGroup: Map<string, (typeof ACS_LANGUAGE_MAP)[number][]>,
-): Map<string, Map<string, number>> {
-  const groupMap = new Map<string, Map<string, number>>();
-  for (const [groupVar, langs] of langsByGroup) {
-    const shares = new Map<string, number>();
-    if (langs.length === 1) {
-      shares.set(langs[0]!.code, 1);
-    } else {
-      let sum = 0;
-      for (const l of langs) sum += rec[apiVarToDatCol(l.b16001Var, "E")] ?? 0;
-      for (const l of langs) {
-        const val = rec[apiVarToDatCol(l.b16001Var, "E")] ?? 0;
-        shares.set(l.code, sum > 0 ? val / sum : 0);
-      }
-    }
-    groupMap.set(groupVar, shares);
-  }
-  return groupMap;
-}
-
 async function buildState(
   stateFips: string,
   rawDir: string,
@@ -144,11 +38,7 @@ async function buildState(
   c16001Path: string,
   pumaRelPath: string,
 ) {
-  const bCols = ["B16001_E001", "B16001_M001"];
-  for (const lang of ACS_LANGUAGE_MAP) {
-    bCols.push(apiVarToDatCol(lang.b16001Var, "E"));
-    bCols.push(apiVarToDatCol(lang.b16001Var, "M"));
-  }
+  const bCols = b16001Cols();
 
   // In ACS 2024 5-year, B16001's finest published geography is PUMA (795P200US), plus State (0400000US) fallback
   const { rows: pumaB16001, hasTracts: b16001HasTracts } = await parseDatFiltered(
@@ -168,12 +58,7 @@ async function buildState(
   const tractToPuma = loadTractToPuma(pumaRelPath, stateFips);
   console.log(`State ${stateFips}: loaded ${tractToPuma.size} tract->PUMA mappings`);
 
-  const langsByGroup = new Map<string, (typeof ACS_LANGUAGE_MAP)[number][]>();
-  for (const lang of ACS_LANGUAGE_MAP) {
-    const arr = langsByGroup.get(lang.c16001GroupVar) ?? [];
-    arr.push(lang);
-    langsByGroup.set(lang.c16001GroupVar, arr);
-  }
+  const langsByGroup = languagesByGroup();
 
   const pumaShares = new Map<string, Map<string, Map<string, number>>>();
   for (const [pumaId, rec] of pumaB16001) {
@@ -186,11 +71,7 @@ async function buildState(
 
   // Parse tract-level C16001
   const cGroupVars = [...langsByGroup.keys()];
-  const cCols = ["C16001_E001", "C16001_M001"];
-  for (const gv of cGroupVars) {
-    cCols.push(apiVarToDatCol(gv, "E"));
-    cCols.push(apiVarToDatCol(gv, "M"));
-  }
+  const cCols = c16001Cols(cGroupVars);
   const { rows: tractC16001 } = await parseDatFiltered(
     c16001Path,
     `1400000US${stateFips}`,
@@ -268,7 +149,7 @@ function joinTracts(
   pumaShares: Map<string, Map<string, Map<string, number>>>,
   stateFallbackShares: Map<string, Map<string, number>> | undefined,
   cGroupVars: string[],
-  langsByGroup: Map<string, (typeof ACS_LANGUAGE_MAP)[number][]>,
+  langsByGroup: Map<string, LanguageMeta[]>,
 ): FeatureCollection<Polygon | MultiPolygon> {
   const features: Feature<Polygon | MultiPolygon>[] = [];
 
@@ -282,44 +163,7 @@ function joinTracts(
     const sharesMap = (pumaId ? pumaShares.get(pumaId) : undefined) ?? stateFallbackShares;
 
     const areaM2 = Math.round(turf.area(feat));
-    const pop5: EstMoe = cRec ? [cRec["C16001_E001"] ?? 0, cRec["C16001_M001"] ?? 0] : [0, 0];
-
-    const lep: Record<string, EstMoe> = {};
-    let lepAllEst = 0;
-    let lepAllMoeSq = 0;
-
-    if (cRec) {
-      for (const gv of cGroupVars) {
-        const gEst = cRec[apiVarToDatCol(gv, "E")] ?? 0;
-        const gMoe = cRec[apiVarToDatCol(gv, "M")] ?? 0;
-        lepAllEst += gEst;
-        lepAllMoeSq += gMoe * gMoe;
-
-        const langs = langsByGroup.get(gv) ?? [];
-        if (langs.length === 1) {
-          const code = langs[0]!.code;
-          if (gEst > 0 || gMoe > 0) {
-            lep[code] = [gEst, gMoe];
-          }
-        } else {
-          const shares = sharesMap?.get(gv);
-          for (const l of langs) {
-            const share = shares?.get(l.code) ?? 0;
-            if (share <= 0 || gEst <= 0) continue;
-            const est = Number((gEst * share).toFixed(2));
-            const moe = Number((gMoe * share).toFixed(2));
-            if (est > 0) {
-              lep[l.code] = [est, moe];
-            }
-          }
-        }
-      }
-    }
-
-    const lepAll: EstMoe = [
-      Number(lepAllEst.toFixed(2)),
-      Number(Math.sqrt(lepAllMoeSq).toFixed(2)),
-    ];
+    const { pop5, lepAll, lep } = splitGroups(cRec, sharesMap, cGroupVars, langsByGroup);
 
     features.push({
       type: "Feature",
@@ -376,6 +220,14 @@ async function main() {
     ]),
   );
 
+  // Keep the county fallback block written by build-counties.ts (A-014) when re-running the tract build.
+  const metaPath = path.join(root, "data", "census", "meta.json");
+  const prev = fs.existsSync(metaPath)
+    ? (JSON.parse(fs.readFileSync(metaPath, "utf8")) as { counties?: { file?: string } })
+    : null;
+  const counties =
+    prev?.counties?.file && fs.existsSync(path.join(root, "data", "census", prev.counties.file)) ? prev.counties : null;
+
   const meta = {
     dataVintage: DATA_VINTAGE,
     acsYear: ACS_YEAR,
@@ -396,12 +248,12 @@ async function main() {
       pumaCount,
       sizeMb,
     })),
-    countyFallback: false,
+    countyFallback: counties !== null,
+    ...(counties ? { counties } : {}),
     languageCodes,
     builtAt: new Date().toISOString(),
   };
 
-  const metaPath = path.join(root, "data", "census", "meta.json");
   fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2) + "\n", "utf8");
   console.log("Wrote metadata to:", metaPath);
   for (const s of statesMeta) {

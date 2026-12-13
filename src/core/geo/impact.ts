@@ -1,5 +1,5 @@
 // Impact engine (BUILD_SPEC section 9, task A-006). Pure: data is passed in, nothing is fetched.
-import { area, bbox, feature, featureCollection, intersect } from "@turf/turf";
+import { area, bbox, feature, featureCollection, intersect, union } from "@turf/turf";
 import type { Feature, MultiPolygon, Polygon } from "geojson";
 import {
   CONTRACT_VERSION,
@@ -33,10 +33,12 @@ export interface ImpactOptions {
 type PolyFeature = Feature<Polygon | MultiPolygon>;
 type Acc = { est: number; moeSq: number };
 
-interface Intersected {
+export interface Intersected {
   unit: TractFeature;
   fraction: number;
   interAreaM2: number;
+  /** The part of the unit inside the polygon (kept so overlapping polygons can be merged without double counting). */
+  inter: PolyFeature;
 }
 
 function toFeature(geometry: Geometry): PolyFeature {
@@ -71,7 +73,7 @@ export function intersectUnits(polygon: Geometry, units: TractFeature[]): { poly
     const interAreaM2 = area(inter);
     if (interAreaM2 <= 0 || unit.properties.areaM2 <= 0) continue;
     const fraction = Math.min(1, Math.max(0, interAreaM2 / unit.properties.areaM2));
-    hits.push({ unit, fraction, interAreaM2 });
+    hits.push({ unit, fraction, interAreaM2, inter });
   }
   return { polygonAreaM2: area(poly), hits };
 }
@@ -97,8 +99,45 @@ function fromAcc(acc: Acc): Estimate {
   return toEstimate(acc.est, Math.sqrt(acc.moeSq));
 }
 
+/**
+ * Merge hit lists from several polygons (e.g. overlapping alerts) so each unit is counted once:
+ * a unit hit by more than one polygon uses the union of its intersections.
+ */
+export function mergeHits(hitLists: Intersected[][]): Intersected[] {
+  const byUnit = new Map<string, Intersected[]>();
+  for (const list of hitLists) {
+    for (const hit of list) {
+      const key = hit.unit.properties.geoid;
+      const arr = byUnit.get(key);
+      if (arr) arr.push(hit);
+      else byUnit.set(key, [hit]);
+    }
+  }
+  const out: Intersected[] = [];
+  for (const hits of byUnit.values()) {
+    const first = hits[0];
+    if (!first) continue;
+    if (hits.length === 1) {
+      out.push(first);
+      continue;
+    }
+    const merged = union(featureCollection(hits.map((h) => h.inter))) as PolyFeature | null;
+    // If turf cannot union the parts, keep the largest single intersection (never over-count).
+    const inter = merged ?? hits.reduce((a, b) => (b.interAreaM2 > a.interAreaM2 ? b : a)).inter;
+    const interAreaM2 = area(inter);
+    const fraction = Math.min(1, Math.max(0, interAreaM2 / first.unit.properties.areaM2));
+    out.push({ unit: first.unit, fraction, interAreaM2, inter });
+  }
+  return out;
+}
+
 export function computeImpact(polygon: Geometry, units: TractFeature[], opts: ImpactOptions): ImpactResult {
   const { polygonAreaM2, hits } = intersectUnits(polygon, units);
+  return aggregateHits(hits, polygonAreaM2, opts);
+}
+
+/** Steps 3 to 5 of the impact method: weight each unit's estimates by its area fraction and sum (MOE root-sum-square). */
+export function aggregateHits(hits: Intersected[], polygonAreaM2: number, opts: ImpactOptions): ImpactResult {
 
   const pop5: Acc = { est: 0, moeSq: 0 };
   const lepAll: Acc = { est: 0, moeSq: 0 };

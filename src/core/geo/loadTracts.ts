@@ -2,6 +2,7 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import type { ImpactResult } from "@/contracts";
+import { COUNTY_SPLIT_WARNING, type CensusUnits } from "./fallback";
 import type { LanguageInfo, TractFeature } from "./types";
 
 export interface CensusMeta {
@@ -10,6 +11,8 @@ export interface CensusMeta {
   disaggregationNote?: string;
   states: { fips: string; name: string; tracts: boolean }[];
   countyFallback: boolean;
+  /** Nationwide county fallback (A-014), written by scripts/census/build-counties.ts. */
+  counties?: { file: string; tableUsed?: ImpactResult["tableUsed"]; sources?: Record<string, string> };
   languageCodes: Record<string, LanguageInfo>;
   builtAt?: string;
 }
@@ -19,6 +22,7 @@ const LANGUAGES_DIR = path.join(process.cwd(), "content", "languages");
 
 let metaCache: CensusMeta | null = null;
 let tractsCache: TractFeature[] | null = null;
+let countiesCache: TractFeature[] | null = null;
 
 export function loadCensusMeta(): CensusMeta | null {
   if (metaCache) return metaCache;
@@ -42,6 +46,31 @@ export function loadTracts(): TractFeature[] {
   }
   tractsCache = out;
   return out;
+}
+
+/** Nationwide county units when meta.json has countyFallback (A-014); empty otherwise. Parsed once and cached. */
+export function loadCounties(): TractFeature[] {
+  if (countiesCache) return countiesCache;
+  const meta = loadCensusMeta();
+  const file = meta?.countyFallback && meta.counties?.file ? path.join(CENSUS_DIR, meta.counties.file) : null;
+  countiesCache =
+    file && fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")) as { features: TractFeature[] }).features : [];
+  return countiesCache;
+}
+
+/** Everything the tract-or-county router needs. */
+export function loadCensusUnits(): CensusUnits {
+  const meta = loadCensusMeta();
+  return {
+    tracts: loadTracts(),
+    counties: loadCounties(),
+    tractStates: new Set((meta?.states ?? []).filter((s) => s.tracts).map((s) => s.fips)),
+  };
+}
+
+/** Warnings for county units: the split approximation, when the county file was built with one. */
+export function countyWarnings(meta: CensusMeta): string[] {
+  return meta.counties?.tableUsed === "C16001+B16001_puma_split" ? [COUNTY_SPLIT_WARNING] : [];
 }
 
 /** Language codes with a config file in content/languages (supportedByLastMile). Read fresh so new research files show up. */

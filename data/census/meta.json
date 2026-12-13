@@ -19,7 +19,31 @@
       "sizeMb": 3.62
     }
   ],
-  "countyFallback": false,
+  "countyFallback": true,
+  "counties": {
+    "file": "counties-us.geojson",
+    "level": "county",
+    "dataVintage": "ACS 2020-2024 5-year",
+    "tableUsed": "C16001+B16001_puma_split",
+    "unitCount": 3222,
+    "countiesWithoutC16001Row": 0,
+    "pumaWeightedShareCounties": 3213,
+    "stateShareFallbackCounties": 9,
+    "stateShareFallbackStates": [
+      "09"
+    ],
+    "sizeMb": 2.72,
+    "simplify": "no extra simplification (the 1:20,000,000 file is already generalized); mapshaper keep-shapes, coordinate precision 0.00001",
+    "method": "County C16001 language groups (0500000US rows) used directly; multi-language groups split into detailed languages using B16001 PUMA shares weighted by each tract's C16001 group count (2020 Tract-to-PUMA file), or the state's B16001 shares when no tract matched. Split MOE = group MOE x share (approximation). B16001 has no county rows in ACS 2020-2024 5-year.",
+    "sources": {
+      "c16001": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-c16001.dat",
+      "b16001": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b16001.dat",
+      "tractToPuma": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/2020_Census_Tract_to_2020_PUMA.txt",
+      "boundaries": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_county_20m.zip",
+      "boundaryVintage": "2024 cartographic boundary file, counties, 1:20,000,000"
+    },
+    "builtAt": "2026-12-13T07:54:41.035Z"
+  },
   "languageCodes": {
     "es": {
       "name": "Spanish",
@@ -316,5 +340,5 @@
       "splitMethod": "puma_share_split"
     }
   },
-  "builtAt": "2026-12-13T05:20:50.229Z"
+  "builtAt": "2026-12-13T07:54:50.900Z"
 }

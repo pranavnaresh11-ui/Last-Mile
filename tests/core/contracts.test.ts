@@ -31,6 +31,19 @@ import exportOkFixture from "@/contracts/fixtures/export-ok.json";
 import metricsFixture from "@/contracts/fixtures/metrics.json";
 import healthFixture from "@/contracts/fixtures/health.json";
 
+// /api/gap-summary reads the live NWS feed (A-014); keep this contract test offline with an empty live feed.
+vi.mock("@/core/nws", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/core/nws")>()),
+  getAlerts: vi.fn(async () => ({
+    contractVersion: 1,
+    dataMode: "live",
+    fetchedAt: new Date().toISOString(),
+    stale: false,
+    alerts: [],
+    warnings: [],
+  })),
+}));
+
 import { GET as getHealth } from "@/app/api/health/route";
 import { GET as getAlertStatus } from "@/app/api/alert-status/[id]/route";
 import { POST as postImpact } from "@/app/api/impact/route";
