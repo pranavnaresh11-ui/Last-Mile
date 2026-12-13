@@ -11,7 +11,7 @@
 
 ## Live Demo
 
-- **Production URL:** *(Pending Vercel deployment link — see `TEAM.md` H-1 / checkpoint C4)*
+- **Production URL:** https://last-mile-git-main-pranavnaresh11-uis-projects.vercel.app
 - **Demo Mode (no login, no API key required):** Opens directly to a real, labeled **DEMO DATA** historical replay of the **September 1, 2021 Hurricane Ida New York City Flash Flood Emergency** (`demo-ida-nyc-2021`), with real National Weather Service warning polygon, Census ACS 2020–2024 tract impact estimates, and verification checks.
 
 ---
@@ -40,7 +40,7 @@
 - **Framework:** Next.js `16.5.1` (App Router, `src/` layout, TypeScript strict), React `19.3.1`, pnpm `12.29.0`
 - **UI & Visualization:** Tailwind CSS `4.3.3`, shadcn/ui, MapLibre GL JS (OpenFreeMap / OpenStreetMap fallback), Recharts
 - **Geospatial & Validation:** `@turf/turf`, `zod` `4.6.7`, `@noble/hashes`, `Intl.Segmenter`
-- **Model Layer (`TEAM.md` O-1):** Google **Gemini API** (server-only, separate `GEMINI_MODEL` generator and `GEMINI_VERIFIER_MODEL` verifier/extractor)
+- **Model Layer (`TEAM.md` O-1):** server-only, two model families. Google **Gemini API** writes (`gemini-3.5-flash-lite`). The checker (extractor, back-translation, comparator) is Anthropic's **Claude** (`claude:claude-opus-5-5`) when `ANTHROPIC_API_KEY` is set, else OpenAI's open-weight `gpt-oss-120b` on **Groq** when `GROQ_API_KEY` is set, else `gemini-3.8-flash`. `/api/health` reports the live model ids.
 - **State & Testing:** TanStack Query, Zustand, Vitest, Playwright
 - **Deployment:** Vercel (serverless Node runtime; no database, no auth, no Redis — verification state travels in server-signed HMAC tokens)
 
@@ -78,7 +78,13 @@ pnpm dev -p 3001      # alternate port (Lane A)
 | --- | --- | --- |
 | `GEMINI_API_KEY` | For live compose & model checks | Google AI Studio API key (server-only; never exposed to client) |
 | `GEMINI_MODEL` | For live compose | Generator (composer) Gemini model ID |
-| `GEMINI_VERIFIER_MODEL` | For model checks | Independent verifier/extractor Gemini model ID (distinct from `GEMINI_MODEL`) |
+| `GEMINI_VERIFIER_MODEL` | No | Gemini verifier model ID, used only when no Claude or Groq key is set |
+| `ANTHROPIC_API_KEY` | For the Claude checker | Anthropic API key (server-only). When set, the verifier defaults to `claude:claude-opus-5-5` |
+| `GROQ_API_KEY` | No | Groq API key (server-only). Verifier `groq:openai/gpt-oss-120b` when no Anthropic key is set |
+| `LLM_GENERATOR_MODEL` / `LLM_VERIFIER_MODEL` | No | Provider-neutral model ids: `claude:<id>`, `groq:<id>`, or a bare Gemini id |
+| `LLM_GENERATOR_THINKING` / `LLM_VERIFIER_THINKING` | No | Reasoning level per role (`low`/`medium`/`high`) |
+| `LLM_MIN_INTERVAL_MS` | No | Minimum gap between real model calls for offline batches (default `0`) |
+| `LLM_TIMEOUT_MS` | No | Per model call timeout in ms (default `40000`) |
 | `VERIFY_SIGNING_SECRET` | Yes | 32+ random bytes (base64) for HMAC-SHA256 verification tokens |
 | `NWS_USER_AGENT` | Yes | Required `User-Agent` header sent to `api.weather.gov` |
 | `CENSUS_API_KEY` | No | Optional; raises Census API rate limits for `pnpm data:census` |
@@ -133,7 +139,7 @@ Full citations and access dates are recorded in [`content/SOURCES.md`](content/S
 - Catch rates measure detection of seeded errors in real alerts, not naturally occurring mistranslations.
 - Population figures are area-weighted Census ACS estimates with 90% margins of error and assume uniform distribution within tracts.
 - Census data measures **spoken** English ability, not reading ability.
-- Generator and verifier call models from the same AI vendor (Google Gemini API), so they may share blind spots despite separate contexts and model IDs.
+- Writing and checking use different model families (Gemini writes; Anthropic's Claude checks, or OpenAI's open-weight gpt-oss-120b on Groq when Claude is not configured). That reduces shared blind spots but does not remove them; the checks are still models, not a human reader.
 - United States NWS alerts only.
 - `"Passed automated checks"` is not a guarantee of safety.
 
@@ -157,7 +163,7 @@ This repository is built in parallel across three strictly disjoint ownership la
 
 - **Coding (Lanes A & B):** Claude Code with Claude Opus 5.5.
 - **Research, fact-checking, & initial scaffold (`A-000`, `A-001`, `A-004`, `A-005`):** Antigravity.
-- **Runtime model calls:** Google Gemini API (separate generator and verifier models, displayed in the UI and Honesty Center).
+- **Runtime model calls:** Google Gemini API writes the drafts; Anthropic's Claude API checks them (Groq gpt-oss-120b when no Anthropic key is set). Model ids are shown in the UI, the Honesty Center and `/api/health`.
 
 ---
 
