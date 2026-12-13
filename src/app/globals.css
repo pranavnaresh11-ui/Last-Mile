@@ -49,72 +49,55 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  /* Last Mile design tokens (BUILD_SPEC 16.1). Single dark theme: a calm emergency-operations tool. */
+  --lm-bg: #0b1220;
+  --lm-panel: #111a2e;
+  --lm-raised: #16213a;
+  --lm-border: #24314f;
+  --lm-text: #e8eef8;
+  --lm-muted: #9fb0cc;
+  --lm-accent: #4c8df6;
+  --lm-severity: #e5484d;
+  --lm-warning: #f5a524;
+  --lm-pass: #30a46c; /* only for checks that actually passed */
+  --lm-neutral: #6b7a99;
+  --lm-demo: #f5a524;
+  --lm-stale: #f97316;
+  --lm-simulation: #a78bfa;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: var(--lm-bg);
+  --foreground: var(--lm-text);
+  --card: var(--lm-panel);
+  --card-foreground: var(--lm-text);
+  --popover: var(--lm-raised);
+  --popover-foreground: var(--lm-text);
+  --primary: var(--lm-accent);
+  --primary-foreground: #0b1220; /* dark text on accent keeps contrast above 4.5:1 */
+  --secondary: var(--lm-raised);
+  --secondary-foreground: var(--lm-text);
+  --muted: var(--lm-raised);
+  --muted-foreground: var(--lm-muted);
+  --accent: var(--lm-raised);
+  --accent-foreground: var(--lm-text);
+  --destructive: var(--lm-severity);
+  --border: var(--lm-border);
+  --input: var(--lm-border);
+  --ring: var(--lm-accent);
+  --chart-1: #4c8df6;
+  --chart-2: #9fb0cc;
+  --chart-3: #30a46c;
+  --chart-4: #f5a524;
+  --chart-5: #e5484d;
+  --radius: 0.5rem;
+  --sidebar: var(--lm-panel);
+  --sidebar-foreground: var(--lm-text);
+  --sidebar-primary: var(--lm-accent);
+  --sidebar-primary-foreground: #0b1220;
+  --sidebar-accent: var(--lm-raised);
+  --sidebar-accent-foreground: var(--lm-text);
+  --sidebar-border: var(--lm-border);
+  --sidebar-ring: var(--lm-accent);
+  color-scheme: dark;
 }
 
 @layer base {
@@ -126,5 +109,40 @@
   }
   html {
     @apply font-sans;
+  }
+  :focus-visible {
+    outline: 2px solid var(--lm-accent);
+    outline-offset: 2px;
+  }
+}
+
+@theme inline {
+  --color-lm-severity: var(--lm-severity);
+  --color-lm-warning: var(--lm-warning);
+  --color-lm-pass: var(--lm-pass);
+  --color-lm-neutral: var(--lm-neutral);
+  --color-lm-accent: var(--lm-accent);
+  --color-lm-demo: var(--lm-demo);
+  --color-lm-stale: var(--lm-stale);
+  --color-lm-simulation: var(--lm-simulation);
+  --color-lm-raised: var(--lm-raised);
+}
+
+/* Numbers line up in tables and impact panels. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Non-Latin text falls back to system fonts; no extra font downloads (16.1). */
+:lang(bn), :lang(vi), :lang(zh), :lang(ar) {
+  font-family: var(--font-sans), "Noto Sans Bengali", "Noto Sans", system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

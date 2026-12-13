@@ -1,10 +1,9 @@
 # Lane B Status (Product and Evaluation)
 
-Updated: 2026-12-13 00:15 ET
+Updated: 2026-12-13 00:49 ET
 
-- **Current task:** B-001 App shell, design system, API client (target 12:40 AM; running ~on time since C0/C1 landed early).
-- **Done:** B-000 (read AGENTS.md, BUILD_SPEC v3, REPO-MAP; pnpm check + pnpm build verified green on a fresh clone at fe984bf).
-- **Next (in order):** B-002 alerts list, B-003 live NWS feed (C1 reached, so I own src/core/nws/** and src/app/api/alerts/**), B-004 FCC templates, B-005 alert page, B-006 Studio, B-007 Verification Center, B-008 export, B-009 harness, B-010 metrics, B-011 Honesty Center.
+- **Current task:** B-002 Alerts list page.
+- **Done:** B-000 (plan), B-001 (00:49): dark design tokens (16.1), root layout with top nav (Overview, Alerts, Prepare, Check, Honesty, Planned), persistent DataModeBadge, footer with COPY.neverSends, skip link; typed API client `src/lib/client/api.ts` (every route parsed with its contract schema, typed `ApiClientError`); TanStack Query provider and hooks `src/hooks/api.ts`; Zustand data-mode store; shared components (DataModeBadge, StatusPill, EstimateText, LimitationNote, SourceLink, PlannedTag, EmptyState, ErrorState, PageStub); placeholder pages for routes whose tasks have not landed (no buttons). Tests: tests/ui/api-client.test.ts.
+- **Next (in order):** B-002, B-003 live NWS feed, B-004 FCC loader (builds on pre-scraped data/fcc), B-005 alert page.
 - **Blockers:** none.
-- **Notes:** UI builds against A-001 fixtures until real routes land. Dev server on port 3000.
-- **Deployed URL:** not yet connected (RUNBOOK step 6).
+- **Deployed URL:** not connected yet (TEAM.md H-1).

@@ -108,7 +108,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 
 ### Lane B (Svar)
 - [x] B-000 Plan and wait for scaffold
-- [ ] B-001 App shell, design system, API client (12:40 AM)
+- [x] B-001 App shell, design system, API client (done 00:49 ET)
 - [ ] B-002 Alerts list page (1:05 AM)
 - [ ] B-003 Live NWS feed (1:50 AM)
 - [ ] B-004 FCC template answer key (2:35 AM)
