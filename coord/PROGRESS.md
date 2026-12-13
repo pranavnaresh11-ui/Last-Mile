@@ -21,12 +21,12 @@
 ## Lane A (Engine — Hari)
 
 - **Checkpoints (Lane A only):** `c0-scaffold` done | `c1-stubs` done (deploy waits on H-1) | `c2-data` done 01:08 (local) | `c3-gate` pending | `c4-core` pending | `c6-freeze` pending
-- **Current task:** A-009 model layer (Gemini); waiting for Hari to add the Gemini key locally
-- **Done:** A-000, A-001 (Pranav pre-split), A-002, A-004 + A-005 (re-verified), A-006, A-007, A-008 (01:50)
-- **Next:** A-009, A-010, A-011
+- **Current task:** A-010 gate orchestration, compose + verify routes
+- **Done:** A-000, A-001 (Pranav pre-split), A-002, A-004 + A-005 (re-verified), A-006, A-007, A-008 (01:50), A-009 (02:05 Gemini layer, live smoke passed)
+- **Next:** A-010 (then tag c3-gate), A-011, A-012
 - **Blockers:** H-1 (Vercel link needed before deploy / A-013)
-- **Notes:** Gate rule checks are isomorphic; negation is whole-word only (see decisions A-008).
-- **Last updated:** 2026-12-13 01:50 ET
+- **Notes:** Generator gemini-3.5-flash-lite, verifier gemini-3.8-flash (thinking low); decisions A-009.
+- **Last updated:** 2026-12-13 02:05 ET
 <!-- LANE-A-END -->
 
 ---

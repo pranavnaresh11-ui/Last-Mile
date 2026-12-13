@@ -88,3 +88,20 @@
 9. **decideStatus**: no model checks at all counts like a skipped model check (needs_human), so a rules-only run can never be passed_automated (must-fail case 8).
 10. **Isomorphic**: `src/core/gate` has no fs, fetch or server-only, so the harness and the browser can import it.
 11. **Smoke test with real content** (Ida composeSource, rough hand-written bn and vi drafts): the checks flagged a dropped second "do not" in the Bengali draft and a missing approved phrase in the Vietnamese draft; everything else passed.
+
+## A-009: Gemini model layer (2026-12-13)
+
+1. **SDK swap**: removed `@anthropic-ai/sdk`, added `@google/genai` 3.9.0 (TEAM.md O-1). Only `ai.models.generateContent` is used, behind a small injectable function so unit tests mock it.
+2. **Model choice from the real ListModels output** (key on this project, 01:45 ET), probed with a tiny structured-output back-translation:
+   - Pro models (`gemini-pro-latest`, `gemini-3.1-pro-preview`): 429 quota on this key, so not usable.
+   - `gemini-2.5-pro` / `gemini-2.5-flash`: 404, retired for new users.
+   - `gemini-3.8-flash`: correct, 35-47 s with default thinking, **13 s with thinkingLevel low**.
+   - `gemini-3.7-flash` 30-48 s; `gemini-3.6-flash` and `gemini-flash-lite-latest` 503 (overloaded).
+   - `gemini-3.5-flash-lite`: correct, 0.7-1.1 s.
+   - **Generator = `gemini-3.5-flash-lite` (fast). Verifier/extractor/comparator = `gemini-3.8-flash` with thinkingLevel low (the strongest model this key can use).** This follows TEAM.md O-1: fast generator, strongest available verifier, different ids. Catching errors matters more than drafting speed: a weak draft is caught and retried by the gate, a weak verifier lets errors through. If pro quota appears later, set `GEMINI_VERIFIER_MODEL` (env only).
+3. **Structured output instead of a tool call**: `responseMimeType: "application/json"` + `responseJsonSchema` from `z.toJSONSchema` (zod 4.6.7, `$schema` key dropped), then zod parse. The only prompt text change: "Return only the tool call." became "Return only the JSON object." (`PROMPT_VERSION = p1-2026-12-13`).
+4. **Timeout 40 s, not 25 s**: the verifier model measured 13 s at best and 47 s at worst with default thinking; 25 s would time out real calls. `LLM_TIMEOUT_MS` overrides. One retry on network error, timeout, 429 or 5xx; one retry on invalid JSON or schema mismatch with the zod error appended. 4xx (other than 429) is not retried. Errors are scrubbed of the key (and any `AIza...` string).
+5. **Budget guard** (13.4): `LIVE_GENERATION` default off, `MODEL_CHECKS` default on, `DAILY_MODEL_CALL_CAP` default 300 reset at UTC midnight, 20 calls / 10 min per first `x-forwarded-for` address. Every real attempt (including retries) consumes one call; cache hits consume none. Best-effort per instance, so the human must also set a spend cap on the Gemini key in Google AI Studio / Cloud billing.
+6. **Cache** (13.5): in-memory LRU 500, key = sha256(model, prompt version, call name, temperature, system, user). `FileCache` for scripts.
+7. **Smoke run (live, 02:05 ET, final roles)**: extractor (`gemini-3.8-flash`, 7.6 s) on the demo composeSource: hazard "FLASH FLOOD", actions seek higher ground, move, attempt to travel (negated), turn around, drive into flood water (negated), times "Until 1130 PM EDT", numbers "1130". Back-translation (14.2 s) of the FCC Vietnamese flash-flood sentence: "This is an extremely dangerous and life-threatening situation. You should not travel unless you are fleeing an area subject to flooding or under an evacuation order." with a negated "travel" action, no uncertainties. (An earlier run with flash-lite as verifier returned the back-translated hazard in Vietnamese; with 3.8-flash it is English.)
+8. **Empty source text** is refused by `extractFacts` (otherwise the model returns empty facts, which would make every comparison trivially "match").

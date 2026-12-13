@@ -3,13 +3,18 @@ import healthFixture from "@/contracts/fixtures/health.json";
 import { loadCensusMeta } from "@/core/geo/loadTracts";
 import { contentWarnings } from "@/core/languages";
 import { validatedJson } from "@/core/util/apiResponse";
+import { createLlmClientFromEnv, liveGenerationEnabled, modelChecksEnabled, sharedBudget } from "@/core/llm";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const hasModel = createLlmClientFromEnv() !== null;
   return validatedJson(HealthResponseSchema, {
     ...healthFixture,
+    modelChecksAvailable: hasModel && modelChecksEnabled(),
+    liveGenerationEnabled: hasModel && liveGenerationEnabled(),
+    budget: { modelCallsRemainingToday: hasModel ? sharedBudget().remainingToday() : null },
     contractVersion: CONTRACT_VERSION,
     buildSha: process.env.VERCEL_GIT_COMMIT_SHA || "local",
     dataVintage: loadCensusMeta()?.dataVintage ?? null,

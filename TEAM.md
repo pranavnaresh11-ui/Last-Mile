@@ -95,7 +95,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] A-006 Impact engine and impact routes (done 00:58 ET; C2 tag waits on B-003)
 - [x] A-007 Language content loader and `/api/languages` (done 01:08 ET)
 - [x] A-008 Source and rule checks (done 01:50 ET)
-- [ ] A-009 Model layer, **Gemini** per O-1 (5:10 AM)
+- [x] A-009 Model layer, **Gemini** per O-1 (5:10 AM) (done 02:05 ET)
 - [ ] A-010 Gate orchestration, compose, verify, tokens → C3 (5:50 AM)
 - [ ] A-011 UpdateLock and export (6:30 AM)
 - [ ] A-012 Demo precompute (7:00 AM)

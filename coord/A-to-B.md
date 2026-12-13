@@ -51,3 +51,9 @@ Negation: whole-word matching only, deliberately NOT counting words that end in 
 Why: B-007 Verification Center, B-009 harness.
 Files involved: src/core/gate/**, tests/core/gate.rules.test.ts
 Needed by: B-007, B-009
+
+## 02:00 ET [FYI] A-009 Gemini model layer is in (src/core/llm)
+What: `createLlmClientFromEnv()` (null without `GEMINI_API_KEY`), `extractFacts`, `composeDraft`, `backTranslate`, `compareFacts` in `@/core/llm`, plus budget guard and cache. No `server-only` import, so the harness can use it under tsx; pass a `FileCache` from `@/core/llm` for `data/harness/cache/`. Models: generator `gemini-3.5-flash-lite` (fast), verifier `gemini-3.8-flash` (strongest this key can use, thinking low, about 13 s per call) (ids are on every result via `.model`). `/api/health` now reports real `modelChecksAvailable`, `liveGenerationEnabled` and `budget.modelCallsRemainingToday`.
+Why: B-009 harness and the Studio need the real model layer; compose/verify routes come in A-010.
+Files involved: src/core/llm/**, src/app/api/health/route.ts, .env.example
+Needed by: B-009

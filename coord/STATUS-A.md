@@ -16,4 +16,6 @@
 - **A-006 (Impact engine)**: Complete (00:58 ET). Real `/api/impact` and `/api/impact/units`; 10 tests; Ida 1.4 s uncached. `c2-data` waits on B-003.
 - **A-007 (Language loader)**: Complete (01:08 ET). Real `/api/languages`, health `contentWarnings`, contract v3. `c2-data` tagged.
 - **A-008 (Source and rule checks)**: Complete (01:50 ET). `src/core/gate` rule layer, 25 tests including must-fail cases 1-8.
-- **Next:** A-009 (Gemini), A-010, A-011.
+- **A-009 (Gemini model layer)**: Complete (02:00 ET). `src/core/llm/**`, 20 mocked tests + live smoke (LLM_SMOKE=1). Health reports real model status.
+- **Next:** A-010, A-011, A-012.
+- **Waiting on Hari:** (1) paste fix prompts into the Google Doc "prompts tab" (this computer's Drive connector cannot open that doc); (2) set a spend cap on the Gemini key; (3) H-1 Vercel link (Pranav).
