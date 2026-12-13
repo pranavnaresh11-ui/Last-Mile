@@ -64,3 +64,13 @@
 6. **Timing (local, warm)**: uncached impact for the Ida polygon 1.40 s; units 1.55 s uncached, 0.03 s cached. Units payload is about 770 KB (2,383 tracts).
 7. **Ida result**: 2,383 tracts, 1,167.65 km2; lepAll 1,819,122 (MOE 17,865), Spanish 889,757, other than Spanish 929,365, no FCC template 341,762 (template gap share 0.368). Matches the A-005 preliminary numbers from an independent implementation.
 8. **Tests**: vitest aliases `server-only` to `tests/stubs/server-only.ts` so route tests can import server modules.
+
+## A-007: Language content loader and /api/languages (2026-12-13)
+
+1. **Per-item validation**: content files are validated item by item. An item that fails its schema (for example no source) is excluded and reported, instead of discarding the whole file. `count` in `/api/languages` is the raw number of items in the file; `sourced` is the number that passed validation (glossary: valid entries with `status: "sourced"`).
+2. **`getGlossary`** returns every valid entry including `needsReview`; checks must use `sourcedEntries()` from `src/core/glossary` (AGENTS.md rule 11).
+3. **No `server-only` in `src/core/languages`**: Lane B's harness runs under `tsx`, where the `server-only` package throws. The module uses `fs`, so it still cannot be bundled into the browser. The same rule will apply to `src/core/gate` and `src/core/llm`, which the harness also imports.
+4. **Caching**: files are re-read only when their mtime changes, so new research files show up without a restart.
+5. **`hasFccAnswerKey`**: base codes from `data/fcc/templates.json` (`zh-Hans` and `zh-Hant` count as `zh`); tolerant of an array or `{ templates }` shape in case B-004 changes the file.
+6. **Contract v3** (additive): `HealthResponse.contentWarnings?: string[]` (spec A-007 step 2) and `sourceTextOrigin` gains `"headline+description"` (Lane B request 00:55).
+7. **Result with Pranav's files at 01:05 ET**: bn negation 6/6, directions 6/6, glossary 19 total, 17 sourced, 2 needsReview; vi negation 4/4, directions 6/6, glossary 22 total, 21 sourced, 1 needsReview; must-preserve covers 10 alert types; 0 content warnings.

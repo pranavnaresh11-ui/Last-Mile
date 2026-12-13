@@ -79,7 +79,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 ### Checkpoints (Lane A ticks these and creates the tags)
 - [x] C0 scaffold `c0-scaffold`
 - [x] C1 contracts frozen and stubs `c1-stubs` (deploy waits on H-1)
-- [ ] C2 real demo alert and impact `c2-data` (3:10 AM)
+- [x] C2 real demo alert and impact `c2-data` (done 01:08 ET locally; production waits on H-1)
 - [ ] C3 gate live `c3-gate` (5:50 AM)
 - [ ] C4 core flow on production `c4-core` (7:30 AM)
 - [ ] C5 judge test (8:15 AM)
@@ -93,7 +93,7 @@ Format: `- [x] ID title (done HH:MM ET)`. For work in progress: `- [ ] ID title 
 - [x] A-004 Demo snapshot: Hurricane Ida NYC replay (done by Pranav/Antigravity 00:23; Lane A re-verifies against spec 8.2)
 - [x] A-005 Census build (done by Pranav/Antigravity 00:23, uses PUMA-level B16001 shares; Lane A re-verifies against spec 8.3 and 3.2)
 - [x] A-006 Impact engine and impact routes (done 00:58 ET; C2 tag waits on B-003)
-- [ ] A-007 Language content loader and `/api/languages` (3:25 AM)
+- [x] A-007 Language content loader and `/api/languages` (done 01:08 ET)
 - [ ] A-008 Source and rule checks (4:25 AM)
 - [ ] A-009 Model layer, **Gemini** per O-1 (5:10 AM)
 - [ ] A-010 Gate orchestration, compose, verify, tokens → C3 (5:50 AM)

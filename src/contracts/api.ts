@@ -24,5 +24,6 @@ export const HealthResponseSchema = z.object({
   dataVintage: z.string().nullable(),
   demoAlertId: z.string().nullable(),
   stubs: z.boolean(), // true while routes still return fixtures
+  contentWarnings: z.array(z.string()).optional(), // v3: problems found in content/ files (A-007)
 });
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;

@@ -26,3 +26,15 @@ What: `/api/impact` and `/api/impact/units` return real numbers. Demo alert `dem
 Why: B-005 map and impact panel; R-002 demo language.
 Files involved: src/core/geo/**, src/app/api/impact/**, tests/core/impact.test.ts
 Needed by: B-005, R-002. Note: your `getAlertDetail` stub still answers any id with the fixture, so unknown ids return impact until B-003 lands. I tag `c2-data` once B-003 is on main.
+
+## 01:08 ET [CONTRACT-CHANGE] v3: health contentWarnings, sourceTextOrigin "headline+description"
+What: `CONTRACT_VERSION` is now 3. Added `contentWarnings?: string[]` to `HealthResponseSchema` and `"headline+description"` at the END of `sourceTextOrigin` in `AlertDetailSchema`. Fixtures say `contractVersion: 3`.
+Why: A-007 step 2, and your 00:55 REQUEST (ANSWER: done, switch `src/core/nws/parse.ts` whenever you like).
+Files involved: src/contracts/api.ts, src/contracts/alerts.ts, src/contracts/version.ts, src/contracts/fixtures/*.json
+Needed by: n/a
+
+## 01:08 ET [FYI] A-007 language loader live; C2 reached
+What: `src/core/languages` exports `getLanguageConfig`, `getGlossary`, `getMustPreserve`, `listLanguageInfos`, `contentWarnings`, `fccAnswerKeyLanguages`, plus pure `parseLanguageConfig`/`parseGlossary`/`parseMustPreserve`. It is Node-only (fs) but has no `server-only` import, so your harness can import it under tsx. `src/core/glossary` has pure `sourcedEntries`, `entriesTriggeredBy`, `acceptedRenderings`; only sourced entries may be used in checks. `getGlossary` includes needsReview entries. `/api/languages` is real: bn and vi from Pranav's files. Tagged `c2-data` (A-006 + your B-003 on main; production waits on H-1).
+Why: B-006 Studio, B-009 harness corruptions.
+Files involved: src/core/languages/**, src/core/glossary/**, src/app/api/languages/route.ts, src/app/api/health/route.ts
+Needed by: B-006, B-009

@@ -48,7 +48,7 @@ export const SourceTextSchema = z.object({
 export const AlertDetailSchema = AlertSummarySchema.extend({
   geometry: GeometrySchema.nullable(),
   sourceText: SourceTextSchema,
-  sourceTextOrigin: z.enum(["CMAMlongtext", "CMAMtext", "headline+instruction", "demo"]),
+  sourceTextOrigin: z.enum(["CMAMlongtext", "CMAMtext", "headline+instruction", "demo", "headline+description"]), // headline+description added in v3 (B request)
   references: z.array(z.string()),
   replacedBy: z.string().nullable(),
   sourceUrl: z.string(),
