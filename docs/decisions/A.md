@@ -318,3 +318,16 @@ O-1 (human decision): Gemini writes, Groq checks, and Claude is the fallback whe
 **Per-fact status (item 2).** New optional `GateResult.factMatches` (contracts, additive; CONTRACT_VERSION not bumped here, the lead bumps once on merge). Times are exact when times.ts parses the same clock ("1130 PM EDT" = "11:30 PM EDT"); numbers are exact when their digits are equal. accepted_paraphrase needs the category's check to have passed. When the comparator did not run, non-exact facts show "mismatch" (not confirmed).
 
 **10:15 ET merge note (Lane A lead):** the deterministic hazard verdict above is merged behind `DETERMINISTIC_HAZARD = false`. The B-009 numbers (9ded61f) were measured with the comparator deciding fact_hazard, and turning the rule on changes verdicts, so it needs a B-009 re-run. That is Lane B's call (R-A-5). Per-fact match status (`factMatches`) ships now; while the switch is off, its hazard entry follows the comparator.
+
+## R-B-13, R-B-5 and contract v6, 2026-12-13 10:18 ET
+
+- **R-B-13a:** `GateResult.factMatches` gives per-fact status: exact, accepted_paraphrase or mismatch.
+- **R-B-13b:** contract v5. Units features get `level`; county features are clipped; `countLabel` added.
+- **R-B-13c:** `GateResult.blockedBy` lists `{checkId, code}` per blocking check. It uses the same rules as decideStatus, and is recomputed when precomputed results are served.
+- **Hazard switch:** the deterministic hazard verdict (R-B-4 item 1) is merged but switched off (`DETERMINISTIC_HAZARD = false`). It changes verdicts, and the B-009 numbers were measured without it (R-A-5 asks Lane B).
+- **Disclosure:** R-B-4 item 3 (9fa5d94) changed the location rule after R-B-10. It only affects candidates that list counties instead of the source place name (the FCC template path). B-009 ran on its own checkout, so the run is unaffected. The served product differs from the measured gate only in that case.
+- **R-B-5:** demo precompute run 2 at 10:18, for all 8 phone/radio combos plus vi and bn flyers. Same p2 prompts; checker pinned to `claude:claude-sonnet-5-5` (the B-009 checker); 1 s pacing.
+  - Run 1 (09:35) is kept in `data/demo/compose/superseded/p2-run1/` with a comparison table.
+  - The verdicts differ between runs because the writer is not deterministic. bn-wea360 and bn-radio failed in run 1 and passed in run 2.
+  - Run 2 is served because it is the only complete run on the current code with the v6 fields. It was chosen before its outcome was known. Both runs stay public.
+- `scripts/demo/precompute.ts` now includes the flyer format.

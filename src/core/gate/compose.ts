@@ -12,7 +12,7 @@ import { NO_FACTS_REASON, NO_KEY_REASON, extractSourceFacts, logModelFailure, mo
 import { FORMAT_LABELS, runRuleChecks, sourceLocations } from "./rules";
 import { type GateCore, runGate } from "./run";
 import { runSourceChecks } from "./source";
-import { decideStatus, hashText, rulesOnlyStatus } from "./status";
+import { blockedBy, decideStatus, hashText, rulesOnlyStatus } from "./status";
 import { parseTimes } from "./times";
 import type { ContentBundle, GateDeps, GateInput } from "./types";
 
@@ -113,6 +113,7 @@ export function noDraftGate(input: ComposeInput, facts: AlertFacts | null, skipR
   return {
     contractVersion: CONTRACT_VERSION,
     status: decideStatus(checks),
+    blockedBy: blockedBy(checks),
     rulesOnlyStatus: rulesOnlyStatus(checks),
     checks,
     candidateText: "",

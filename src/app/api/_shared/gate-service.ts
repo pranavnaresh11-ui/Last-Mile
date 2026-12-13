@@ -3,7 +3,7 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { ComposeResultSchema, type ComposeResult, type DataMode, type Format, type GateResult } from "@/contracts";
-import { type ComposeCore, type ContentBundle, type GateCore, decideStatus, rulesOnlyStatus, runRuleChecks } from "@/core/gate";
+import { type ComposeCore, type ContentBundle, type GateCore, blockedBy, decideStatus, rulesOnlyStatus, runRuleChecks } from "@/core/gate";
 import type { AreaCounties } from "@/core/gate/counties";
 import { areaCountiesFor } from "@/core/geo/counties";
 import { DEMO_ALERT_ID, loadAlert } from "@/core/geo/resolve";
@@ -89,7 +89,7 @@ export function loadPrecomputed(languageCode: string, format: Format, content: C
     content,
   );
   const checks = [...f.checks.filter((c) => c.layer === "source"), ...fresh, ...f.checks.filter((c) => c.layer === "model")];
-  const { token: _t, cached: _c, precomputed: _p, ...core } = { ...f, checks, status: decideStatus(checks), rulesOnlyStatus: rulesOnlyStatus(checks) };
+  const { token: _t, cached: _c, precomputed: _p, ...core } = { ...f, checks, status: decideStatus(checks), rulesOnlyStatus: rulesOnlyStatus(checks), blockedBy: blockedBy(checks) };
   void _t;
   void _c;
   void _p;

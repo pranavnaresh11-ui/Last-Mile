@@ -5,7 +5,7 @@ import { countText } from "@/core/limits";
 import { runModelChecks } from "./model";
 import { runRuleChecks } from "./rules";
 import { runSourceChecks } from "./source";
-import { decideStatus, hashText, rulesOnlyStatus } from "./status";
+import { blockedBy, decideStatus, hashText, rulesOnlyStatus } from "./status";
 import type { GateDeps, GateInput } from "./types";
 
 export type GateCore = Omit<GateResult, "token" | "cached" | "precomputed">;
@@ -18,6 +18,7 @@ export async function runGate(input: GateInput, deps: GateDeps): Promise<GateCor
   return {
     contractVersion: CONTRACT_VERSION,
     status: decideStatus(checks),
+    blockedBy: blockedBy(checks),
     rulesOnlyStatus: rulesOnlyStatus(checks),
     checks,
     candidateText: input.candidateText,

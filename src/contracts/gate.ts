@@ -85,6 +85,18 @@ export const FactMatchSchema = z.object({
 });
 export type FactMatch = z.infer<typeof FactMatchSchema>;
 
+/**
+ * Why a result is not passed_automated (R-B-13c), one entry per blocking check, in check order.
+ * code: source_has_instruction (the source gives no instruction: needs a human), check_failed,
+ * model_check_not_run (a model row is skip, or no model rows at all: checkId null), needs_human_warning
+ * (a warn on a check that needs a human look: script, times).
+ */
+export const BlockReasonSchema = z.object({
+  checkId: z.string().nullable(),
+  code: z.enum(["source_has_instruction", "check_failed", "model_check_not_run", "needs_human_warning"]),
+});
+export type BlockReason = z.infer<typeof BlockReasonSchema>;
+
 export const GateResultSchema = z.object({
   contractVersion: z.number(),
   status: GateStatusSchema,
@@ -115,5 +127,7 @@ export const GateResultSchema = z.object({
    * readable; absent on older/precomputed results. See FactMatchSchema for the status rules.
    */
   factMatches: z.array(FactMatchSchema).optional(),
+  /** Optional (additive, R-B-13c): empty when passed_automated; absent on older/precomputed results. */
+  blockedBy: z.array(BlockReasonSchema).optional(),
 });
 export type GateResult = z.infer<typeof GateResultSchema>;

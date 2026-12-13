@@ -4,7 +4,7 @@
 export type { ContentBundle, GateDeps, GateInput } from "./types";
 export { CHECK_LABELS, FORMAT_LABELS, runRuleChecks, sourceLocations } from "./rules";
 export { NO_INSTRUCTION_REASON, runSourceChecks } from "./source";
-export { decideStatus, hashText, rulesOnlyStatus } from "./status";
+export { blockedBy, decideStatus, hashText, rulesOnlyStatus } from "./status";
 export { normalize, tokenize } from "./text";
 export { parseTimes } from "./times";
 export {
