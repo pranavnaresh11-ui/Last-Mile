@@ -3,7 +3,7 @@ import { LimitationNote } from "@/components/common/LimitationNote";
 import { ablationNarrative } from "@/core/metrics";
 import { CatchRateChart } from "./CatchRateChart";
 import { Markdown } from "./Markdown";
-import { ANSWER_KEY_TEXT, chartRows, CORRUPTION_LABEL, measuredLanguages, rateSentence } from "./metricsView";
+import { ANSWER_KEY_TEXT, chartRows, CORRUPTION_LABEL, LENGTH_EXPLANATION, measuredLanguages, rateSentence, splitSentence, type FalseAlarmSplit } from "./metricsView";
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
@@ -21,6 +21,7 @@ function Missing({ what }: { what: string }) {
 export function HonestyView({
   metrics,
   metricsProblem,
+  falseAlarmSplits = {},
   languageName,
   method,
   competitors,
@@ -28,6 +29,8 @@ export function HonestyView({
 }: {
   metrics: HarnessMetrics | null;
   metricsProblem: string | null;
+  /** Per language: the false-alarm split from the per-case harness file (null when unavailable). */
+  falseAlarmSplits?: Record<string, FalseAlarmSplit | null>;
   languageName: (code: string) => string;
   method: string | null;
   competitors: string | null;
@@ -68,6 +71,12 @@ export function HonestyView({
                       <li className="text-muted-foreground">{rateSentence("Rules alone (no AI) caught", "seeded errors", rules)}</li>
                     ) : null}
                     <li>{rateSentence("Wrongly blocked", "clean translations", l.clean.falseAlarms.fullGate) ?? "No clean translations tested."}</li>
+                    {falseAlarmSplits[l.languageCode] ? (
+                      <li>
+                        {splitSentence(falseAlarmSplits[l.languageCode]!)}{" "}
+                        {falseAlarmSplits[l.languageCode]!.lengthOnly > 0 ? <span className="text-muted-foreground">{LENGTH_EXPLANATION}</span> : null}
+                      </li>
+                    ) : null}
                     <li>Needs human review: {l.needsHumanCount}.</li>
                     <li className="text-muted-foreground">Answer key: {ANSWER_KEY_TEXT[l.answerKey]}.</li>
                   </ul>

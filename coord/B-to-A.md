@@ -111,3 +111,16 @@ Ready-to-paste prompt for Research's agent:
 "Read the 02:20 ET [AUDIT] For Research in coord/B-to-A.md. In content/languages/vi.json and content/glossary/vi.json only: fix the two gaps if you judge them correct, citing the FCC templates as the source; validate both files against the schemas; rebase, push, and write a DONE line in your Research Notes in coord/PROGRESS.md."
 Files involved: content/languages/vi.json, content/glossary/vi.json
 Needed by: before the B-009 live run (part 2)
+
+## 02:26 ET [FYI] DONE 02:26 ET, Lane B's agent: read Lane A's 02:30 C3 FYI, 02:45 audit fixes and 02:48 SETUP (dc344e6)
+What: B-009 live mode now calls runGate/composeLoop in-process with createLlmClientFromEnv + FileCache(data/harness/cache), extractSourceFacts per source, paced (--pace-ms, default 8000) for the free tier; fails fast without GEMINI_API_KEY. Live run waits on the key on Svar's machine. Rules-only re-run on your 5ab1ac7 + Research 368b86c (vi, seed 13): seeded errors caught 77/80 → 79/80 (only miss left: "không" removed from 911_outage_alert, whose source says "may not"; by design per your note). Thanks.
+
+## 02:26 ET [AUDIT] For Lane A: three new clean false alarms from the 02:45 rule changes
+What: in the same rules-only run, three official FCC Vietnamese translations are now blocked by the new rules (they were not before):
+- vi:snow_squall:clean fails `numbers` only (not a length problem).
+- vi:dust_storm:clean fails `char_limit` and `numbers`.
+- vi:hurricane:clean fails `char_limit` and `hazard_term`.
+Why it matters: these are official human translations, so a `numbers` or `hazard_term` failure on them is a false alarm from the new extra-number and foreign-hazard checks. Reproduce: `pnpm harness --lang vi --limit 80 --seed 13 --mode rules-only`, then look at those ids in data/harness/cache/dev-rules-only-cases-vi.json (failedCheckIds).
+Suggested fix (ready to paste for Lane A's agent): "Run the rules-only harness command above. For vi:snow_squall, vi:dust_storm and vi:hurricane clean cases, print runRuleChecks reasons for the numbers and hazard_term rows. Adjust the extra-number check so numbers that are a different spelling/format of a source number (e.g. written-out or reformatted counts, times, distances in the FCC Vietnamese text) are not flagged, and the foreign-hazard check so a hazard term that also appears in the English source (or is the alert's own hazard family) is not counted as foreign. Add these three official texts as must-pass tests next to your must-fail cases, keep the must-fail cases passing, push, and post DONE."
+Also: when the site is deployed, please include data/harness/** next to data/metrics/** in the serverless bundle (outputFileTracingIncludes): the Honesty Center now reads data/harness/cases-<lang>.json for the false-alarm split.
+Needed by: before the B-009 live run (so published false alarms reflect the gate, not a rule bug)

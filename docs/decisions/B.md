@@ -175,3 +175,8 @@ B-004 builds on Pranav's pre-scraped `data/fcc/**` (verified 270 templates = 15 
 - Budget: the A-009 guard caps model calls per process (DAILY_MODEL_CALL_CAP, default 300). A full run needs roughly 450 to 650 calls, so the run command sets the cap for that process only.
 - Command (package.json is Lane A's, so no new script entry): `DAILY_MODEL_CALL_CAP=900 pnpm harness --lang vi,bn --limit 80 --seed 13 --mode live --write-metrics` (add `--pace-ms 0` on a paid-tier key). Only live mode writes `data/harness/cases-<lang>.json` and `data/metrics/verification-metrics.json`.
 - Rules-only re-run on Lane A's C3 code (seed 13): unchanged, vi 77/80 seeded errors caught, 12/18 clean official texts not passed (Lane A's rule fixes for our 02:20 audit are still pending).
+
+## Honesty Center false-alarm split (02:26 ET), per Svar's 02:20 decision
+- The headline "Wrongly blocked" rate stays exactly the metrics file's number (over-360 official texts included).
+- Beneath it: how many of those failed only the 360-character limit, and the rate for every other reason (same denominator), plus a plain line that over-length official translations would be cut off on a phone, so blocking them is a real finding.
+- Source: data/harness/cases-<lang>.json (live run only). The split is shown only when that file agrees with the metrics file (same clean n and false-alarm count); otherwise it is hidden, never estimated. "Length only" means every failed check id is char_limit.

@@ -1,6 +1,7 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
+import { z } from "zod";
 import { HarnessMetricsSchema, type HarnessMetrics } from "@/contracts";
 
 export const METRICS_PATH = path.join(process.cwd(), "data", "metrics", "verification-metrics.json");
@@ -25,6 +26,31 @@ export function readContent(rel: string): string | null {
   const file = path.join(process.cwd(), "content", rel);
   try {
     return fs.readFileSync(file, "utf8");
+  } catch {
+    return null;
+  }
+}
+
+const CaseRowSchema = z.object({
+  id: z.string(),
+  type: z.string(),
+  applied: z.boolean(),
+  status: z.string(),
+  failedCheckIds: z.array(z.string()),
+});
+export type CaseRow = z.infer<typeof CaseRowSchema>;
+
+/**
+ * The per-case harness output (data/harness/cases-<lang>.json, written only by a live run). Used for the
+ * false-alarm split on the Honesty Center. Missing or invalid → null (the split is then not shown).
+ */
+export function loadCases(code: string, dir = path.join(process.cwd(), "data", "harness")): CaseRow[] | null {
+  if (!/^[a-z]{2,3}(-[A-Za-z0-9]+)?$/.test(code)) return null;
+  const file = path.join(dir, `cases-${code}.json`);
+  if (!fs.existsSync(file)) return null;
+  try {
+    const parsed = z.array(CaseRowSchema).safeParse(JSON.parse(fs.readFileSync(file, "utf8")));
+    return parsed.success ? parsed.data : null;
   } catch {
     return null;
   }

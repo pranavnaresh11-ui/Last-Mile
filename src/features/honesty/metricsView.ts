@@ -62,3 +62,35 @@ export function chartRows(l: LanguageMetrics): ChartRow[] {
       n: p.fullGate.n,
     }));
 }
+
+export interface FalseAlarmSplit {
+  n: number;
+  /** Clean cases not passed, for any reason (same number as the metrics file). */
+  all: number;
+  /** Clean cases whose only failure was the 360-character limit (official text longer than a phone alert). */
+  lengthOnly: number;
+  /** Clean cases not passed for any reason other than the length limit. */
+  otherThanLength: number;
+}
+
+/**
+ * Svar's 02:20 decision: show the clean false-alarm rate with and without length-limit failures.
+ * Built from the per-case harness file; returns null unless it agrees with the metrics file (same n and
+ * the same false-alarm count), so the page never shows two numbers that disagree.
+ */
+export function falseAlarmSplit(l: LanguageMetrics, cases: { type: string; applied: boolean; status: string; failedCheckIds: string[] }[] | null): FalseAlarmSplit | null {
+  if (!cases) return null;
+  const clean = cases.filter((c) => c.type === "clean" && c.applied);
+  const notPassed = clean.filter((c) => c.status !== "passed_automated");
+  if (clean.length !== l.clean.n || notPassed.length !== l.clean.falseAlarms.fullGate.k) return null;
+  const lengthOnly = notPassed.filter((c) => c.failedCheckIds.length > 0 && c.failedCheckIds.every((id) => id === "char_limit")).length;
+  return { n: clean.length, all: notPassed.length, lengthOnly, otherThanLength: notPassed.length - lengthOnly };
+}
+
+export function splitSentence(s: FalseAlarmSplit): string {
+  const share = (k: number) => (s.n === 0 ? "" : ` (${pct(k / s.n)})`);
+  return `Of the ${s.all} clean translations not passed, ${s.lengthOnly} failed only because the text is longer than the 360-character phone-alert limit. Not passed for any other reason: ${s.otherThanLength} of ${s.n}${share(s.otherThanLength)}.`;
+}
+
+export const LENGTH_EXPLANATION =
+  "Some official FCC translations are longer than a phone alert can carry (360 characters). Blocking them is a real finding, not a checking error: those texts would be cut off on a phone.";
