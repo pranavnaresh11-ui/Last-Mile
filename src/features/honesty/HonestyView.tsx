@@ -39,7 +39,7 @@ export function HonestyView({
 }) {
   const langs = measuredLanguages(metrics);
   return (
-    <div className="mx-auto max-w-4xl space-y-10 py-6">
+    <div className="mx-auto max-w-4xl space-y-12 py-8">
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Honesty Center</h1>
         <p className="text-sm text-muted-foreground">How often our checks catch planted errors, how often they miss, and what they cannot do.</p>
@@ -65,23 +65,28 @@ export function HonestyView({
               return (
                 <article key={l.languageCode} aria-label={name} className="space-y-3 rounded-lg border border-border bg-card p-4">
                   <h3 className="text-base font-semibold">{name}</h3>
-                  <ul className="space-y-1 text-sm">
+                  <ul className="space-y-1 text-base font-medium">
                     <li>{rateSentence("Caught", "seeded errors", full)}</li>
                     <li>Missed {full.n - full.k}.</li>
-                    {rateSentence("Rules alone (no AI) caught", "seeded errors", rules) ? (
-                      <li className="text-muted-foreground">{rateSentence("Rules alone (no AI) caught", "seeded errors", rules)}</li>
-                    ) : null}
                     <li>{rateSentence("Wrongly blocked", "clean translations", l.clean.falseAlarms.fullGate) ?? "No clean translations tested."}</li>
-                    {falseAlarmSplits[l.languageCode] ? (
-                      <li>
-                        {splitSentence(falseAlarmSplits[l.languageCode]!)}{" "}
-                        {falseAlarmSplits[l.languageCode]!.lengthOnly > 0 ? <span className="text-muted-foreground">{LENGTH_EXPLANATION}</span> : null}
-                      </li>
-                    ) : null}
-                    <li>Needs human review: {l.needsHumanCount}.</li>
-                    <li className="text-muted-foreground">Answer key: {ANSWER_KEY_TEXT[l.answerKey]}.</li>
                   </ul>
-                  {ablationNarrative(l) ? <p className="text-sm">{ablationNarrative(l)}</p> : null}
+                  <details className="text-sm">
+                    <summary className="cursor-pointer text-muted-foreground">More details</summary>
+                    <ul className="mt-2 space-y-1">
+                      {rateSentence("Rules alone (no AI) caught", "seeded errors", rules) ? (
+                        <li className="text-muted-foreground">{rateSentence("Rules alone (no AI) caught", "seeded errors", rules)}</li>
+                      ) : null}
+                      {falseAlarmSplits[l.languageCode] ? (
+                        <li>
+                          {splitSentence(falseAlarmSplits[l.languageCode]!)}{" "}
+                          {falseAlarmSplits[l.languageCode]!.lengthOnly > 0 ? <span className="text-muted-foreground">{LENGTH_EXPLANATION}</span> : null}
+                        </li>
+                      ) : null}
+                      <li>Needs human review: {l.needsHumanCount}.</li>
+                      <li className="text-muted-foreground">Answer key: {ANSWER_KEY_TEXT[l.answerKey]}.</li>
+                    </ul>
+                    {ablationNarrative(l) ? <p className="mt-2">{ablationNarrative(l)}</p> : null}
+                  </details>
                   <CatchRateChart rows={chartRows(l)} title={`${name}: catch rate by error type, full gate vs rules only (95% intervals)`} />
                   {misses.length ? (
                     <details className="text-sm">
@@ -129,9 +134,7 @@ export function HonestyView({
 
       <Section id="how-h" title="How it works"><details><summary className="cursor-pointer text-sm text-muted-foreground">Show the full method</summary>{method ? <Markdown source={method} dropTitle shift={1} /> : <Missing what="The method summary" />}</details></Section>
 
-      <Section id="others-h" title="Who else works on this">
-        {competitors ? <Markdown source={competitors} dropTitle shift={1} /> : <Missing what="The comparison table" />}
-      </Section>
+      <Section id="others-h" title="Who else works on this"><details><summary className="cursor-pointer text-sm text-muted-foreground">More details</summary>{competitors ? <Markdown source={competitors} dropTitle shift={1} /> : <Missing what="The comparison table" />}</details></Section>
 
       <Section id="sources-h" title="Sources"><details><summary className="cursor-pointer text-sm text-muted-foreground">Show all sources</summary>{sources ? <Markdown source={sources} dropTitle shift={1} /> : <Missing what="The sources list" />}</details></Section>
     </div>
