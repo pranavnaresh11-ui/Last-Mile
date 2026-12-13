@@ -58,7 +58,7 @@
 ## Data Sources & Vintages
 
 - **Hurricane Ida NYC Flash Flood Emergency:** Sept 1, 2021 (`202109020128-KOKX-WGUS51-FFWOKX`), Iowa Environmental Mesonet archive (`data/demo/alert.json`).
-- **U.S. Census ACS 2020–2024 5-Year (`C16001+B16001_puma_split`, plus `B16002` households):** 5,394 NY tracts (`data/census/tracts-36.geojson`) plus nationwide county fallback (`A-014`). Hurricane Ida NYC polygon final demo impact (`data/demo/impact.json`): 929,533 ± 22,008 non-Spanish LEP residents, 341,820 ± 5,934 (36.7%, rounded down) with no FCC template, 473,330 ± 6,959 limited-English households.
+- **U.S. Census ACS 2020–2024 5-Year (`C16001+B16001_puma_split`, plus `B16002` households):** 5,394 NY tracts (`data/census/tracts-36.geojson`) plus nationwide county fallback (`A-014`). Hurricane Ida NYC polygon final demo impact (`data/demo/impact.json`): 929,533 ± 22,008 non-Spanish LEP residents, 341,820 ± 5,934 (36.8%, rounded down) with no FCC template, 473,330 ± 6,959 limited-English households.
 - **FCC Multilingual WEA Templates:** 270 parsed rows (269 usable; no Spanish Tornado Warning text in FCC source `.docx`, `data/fcc/templates.json`).
 - **Live NWS Alerts:** `api.weather.gov/alerts/active` (60s cache, `affectedZones` fallback).
 - **Linguistic Data:** `content/languages/{bn,vi}.json`, `content/glossary/{bn,vi}.json`, `content/must-preserve.json`, `content/SOURCES.md`.

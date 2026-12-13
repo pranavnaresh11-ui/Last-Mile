@@ -8,7 +8,7 @@
 
 > **Safety boundary:** Last Mile **never sends, issues or transmits alerts.** It prepares checked drafts for a human alert originator. Every exported text begins with `UNOFFICIAL DRAFT, prepared with Last Mile. Not an official alert. Verify against the National Weather Service before sharing.`
 
-| **929,533** | **36.7%** | **19 / 21** | **2** |
+| **929,533** | **36.8%** | **19 / 21** | **2** |
 | :---: | :---: | :---: | :---: |
 | people in the Hurricane Ida warning area need a language other than English or Spanish | of them speak a language with no FCC template, even after 2028 | checks passed on the exported Bengali draft | exports the server refused, as designed |
 
@@ -311,7 +311,7 @@ Full citations and access dates are recorded in [`content/SOURCES.md`](content/S
 | Clean texts wrongly blocked, rules only | 8 / 18 = 44.4% (24.6–66.3%) | 0 / 9 = 0% (0–29.9%) |
 
 - **Every miss is listed:** the single Vietnamese miss is a removed negation in the 911-outage alert (`vi:911_outage_alert:remove_negation`); Bengali had no full-gate misses (the rules alone missed one changed location, Queens County to Kings County, which the AI check caught). Details per case are in the cases files.
-- **Why so many Vietnamese false alarms:** most are the character-limit rule. The official FCC Vietnamese templates are longer than a 360-character phone alert, so the gate (correctly, by its rules) refuses them as phone-alert text. That is a finding about the templates, not proof they are wrong translations.
+- **Why so many Vietnamese false alarms:** 3 of the 12 fail only because the official FCC template is longer than a 360-character phone alert. The other 9 are flagged by other checks (9 of 18 clean texts, 50%), for example a template that leaves out a time or place our rules expect. Each is listed on the Honesty page. Official FCC translations are the answer key, so these are false alarms by our gate, not proof the translations are wrong.
 - **Gate changed after this run:** B-009 was measured with the model comparator deciding the hazard check. Since 10:27 ET the shipped gate decides hazard equivalence from the sourced glossary when it can (`DETERMINISTIC_HAZARD = true`). This did not change any of the 26 stored demo verdicts, but these numbers describe the gate as it was when measured.
 - **Small samples:** 18 and 9 clean texts give wide intervals; treat these as an honest first measurement, not a guarantee.
 - **What the harness measures:** How often the gate blocks 8 classes of seeded errors planted into real alert translations (`remove_negation`, `reverse_direction`, `change_location`, `change_time`, `change_number`, `remove_action`, `change_hazard`, `wrong_hazard_transplant`), and how often it wrongly blocks clean translations. It does not measure how often real translators make mistakes.
