@@ -58,7 +58,7 @@ export function OverviewView({ metrics, operations }: { metrics: MetricsHeadline
           <img src="/logo.svg" alt="" width={40} height={40} aria-hidden className="size-10 rounded-lg" />
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{COPY.productName}</h1>
         </div>
-        <p className="max-w-3xl text-lg text-muted-foreground">{COPY.tagline}</p>
+        <p className="max-w-2xl text-base text-muted-foreground">{COPY.tagline}</p>
         <div className="flex flex-wrap gap-3">
           <Link
             href={`/alerts/${DEMO_ALERT_ID}?mode=demo`}
@@ -140,10 +140,10 @@ export function OverviewView({ metrics, operations }: { metrics: MetricsHeadline
 
       {/* COPY.neverSends is in the site footer on every page (B-001), so it is not repeated here. */}
       {operations ? (
-        <section aria-labelledby="ops-h" className="space-y-1 text-sm text-muted-foreground">
-          <h2 id="ops-h" className="text-sm font-medium text-foreground">When to use it</h2>
-          <p>{operations}</p>
-        </section>
+        <details className="text-sm text-muted-foreground">
+          <summary className="cursor-pointer font-medium text-foreground">When to use it</summary>
+          <p className="mt-1">{operations}</p>
+        </details>
       ) : null}
     </div>
   );

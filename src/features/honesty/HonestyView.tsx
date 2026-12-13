@@ -127,13 +127,13 @@ export function HonestyView({
         <ul className="list-disc space-y-1 pl-5 text-sm">{COPY.limitations.map((x) => <li key={x}>{x}</li>)}</ul>
       </Section>
 
-      <Section id="how-h" title="How it works">{method ? <Markdown source={method} dropTitle shift={1} /> : <Missing what="The method summary" />}</Section>
+      <Section id="how-h" title="How it works"><details><summary className="cursor-pointer text-sm text-muted-foreground">Show the full method</summary>{method ? <Markdown source={method} dropTitle shift={1} /> : <Missing what="The method summary" />}</details></Section>
 
       <Section id="others-h" title="Who else works on this">
         {competitors ? <Markdown source={competitors} dropTitle shift={1} /> : <Missing what="The comparison table" />}
       </Section>
 
-      <Section id="sources-h" title="Sources">{sources ? <Markdown source={sources} dropTitle shift={1} /> : <Missing what="The sources list" />}</Section>
+      <Section id="sources-h" title="Sources"><details><summary className="cursor-pointer text-sm text-muted-foreground">Show all sources</summary>{sources ? <Markdown source={sources} dropTitle shift={1} /> : <Missing what="The sources list" />}</details></Section>
     </div>
   );
 }
