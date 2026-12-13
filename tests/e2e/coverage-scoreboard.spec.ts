@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { watchErrors } from "./helpers";
+import { measuredCatches } from "./metrics";
 
 test("Coverage matrix shows real FCC coverage with labeled cells and links", async ({ page }) => {
   const errors = watchErrors(page);
@@ -25,12 +26,19 @@ test("Coverage detail for an unknown alert type is a 404", async ({ page }) => {
   expect(res?.status()).toBe(404);
 });
 
-test("Translator scoreboard says Not measured yet with the exact command, and shows no numbers", async ({ page }) => {
+test("Translator scoreboard shows scores only from the metrics file, or Not measured yet with the exact command", async ({ page }) => {
   await page.goto("/scoreboard");
   await expect(page.getByRole("heading", { level: 1, name: "Translator scoreboard" })).toBeVisible();
-  // These hold while data/metrics/verification-metrics.json is absent; a real run replaces this state.
-  await expect(page.getByText("Not measured yet.", { exact: true })).toBeVisible();
-  await expect(page.getByText(/pnpm harness --lang vi,bn --limit 80 --seed 13 --mode live --write-metrics/)).toBeVisible();
-  await expect(page.getByText(/\d+\/\d+ \(\d+\.\d%/)).toHaveCount(0);
-  await expect(page.getByText("Passed automated checks", { exact: true })).toHaveCount(0);
+  if (measuredCatches().length === 0) {
+    // These hold while data/metrics/verification-metrics.json is absent; a real run replaces this state.
+    await expect(page.getByText("Not measured yet.", { exact: true })).toBeVisible();
+    await expect(page.getByText(/pnpm harness --lang vi,bn --limit 80 --seed 13 --mode live --write-metrics/)).toBeVisible();
+    await expect(page.getByText(/\d+\/\d+ \(\d+\.\d%/)).toHaveCount(0);
+    await expect(page.getByText("Passed automated checks", { exact: true })).toHaveCount(0);
+  } else {
+    // A live harness run wrote the metrics file: the board is shown instead of the not-measured state, and
+    // any per-template verdict on it is that run's recorded result.
+    await expect(page.getByText("Not measured yet.", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Scores by translator" })).toBeVisible();
+  }
 });

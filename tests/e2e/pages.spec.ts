@@ -1,11 +1,24 @@
 import { expect, test } from "@playwright/test";
 import { expectNoGreenPass } from "./helpers";
+import { measuredCatches } from "./metrics";
 
-test("Honesty Center says Not measured yet and shows no sample numbers", async ({ page }) => {
+test("Honesty Center shows only the metrics file's numbers, or Not measured yet without it", async ({ page }) => {
   await page.goto("/honesty");
   await expect(page.getByRole("heading", { level: 1, name: "Honesty Center" })).toBeVisible();
-  await expect(page.getByText("Not measured yet.", { exact: true })).toBeVisible();
-  await expect(page.getByText(/we do not show sample numbers/)).toBeVisible();
+  const measured = measuredCatches();
+  if (measured.length === 0) {
+    await expect(page.getByText("Not measured yet.", { exact: true })).toBeVisible();
+    await expect(page.getByText(/we do not show sample numbers/)).toBeVisible();
+    await expect(page.getByText(/Caught \d+ of \d+ seeded errors/)).toHaveCount(0);
+  } else {
+    // A live harness run wrote the metrics file: the page shows exactly its counts, including the misses.
+    await expect(page.getByText("Not measured yet.", { exact: true })).toHaveCount(0);
+    await expect(page.getByText(/^Caught \d+ of \d+ seeded errors/)).toHaveCount(measured.length);
+    for (const m of measured) {
+      await expect(page.getByText(new RegExp(`^Caught ${m.k} of ${m.n} seeded errors \\(`)).first()).toBeVisible();
+      await expect(page.getByText(`Missed ${m.n - m.k}.`, { exact: true }).first()).toBeVisible();
+    }
+  }
   await expect(page.getByText(/Passing automated checks is not a guarantee of safety/).first()).toBeVisible();
   await expect(page.getByText(/\d+(\.\d+)?% caught/)).toHaveCount(0);
 });
@@ -27,7 +40,8 @@ test("Break it: plant buttons wait for text, check shows only the server's answe
   await expect(box).not.toHaveValue(/না।/);
   await page.getByRole("button", { name: "Check it" }).click();
   // Real gate (C3): the removed "do not" fails the rules, with or without the model checks.
-  await expect(page.getByText("Failed: export blocked").first()).toBeVisible();
+  // The server may run live model checks before answering, so allow for their latency.
+  await expect(page.getByText("Failed: export blocked").first()).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText(/Placeholder/)).toHaveCount(0);
   await expectNoGreenPass(page);
 });
