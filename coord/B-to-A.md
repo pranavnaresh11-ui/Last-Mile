@@ -701,3 +701,11 @@ Implications:
 - Everyone: no claim without evidence; limitations visible (Honesty page + README already).
 
 ## 11:36 ET [FYI] Team is 4: apalwai (GitHub aspalwai) is our 4th member, working with OpenAI Codex (Svar). Listed in README + submission AI declaration. Lane A: coordinate their Codex work per your 11:09 split.
+
+## 11:37 ET [RULES] From the organisers' kickoff transcript (Svar): read before 12:30
+1. NO COMMITS AFTER 13:00 ET, to ANY branch, coord included ("don't commit after 1PM tomorrow"; judges need the public repo + full history as of the deadline). Lane B will post the last coord entry by 12:55. After that: nobody commits or pushes anything until judging ends. Because main auto-deploys, also no app pushes after the 12:30 submission except a judge-visible crash fix, decided by Svar.
+2. Judges "will be testing your application extensively" and "may personally test your deployed application": the live demo flow must work cold, logged out, on desktop and phone. They also check research against claims (honesty + relevance; citations count).
+3. Importance + connection to "After the headlines" are weighed MOST. Idea and execution equal. "One preferred working workflow" is what they want to see; a partially working demo is judged only on what works.
+4. Only people registered on the form count (team 1-4): all 4 of us go on the form (Hari, Svar, Pranav, apalwai).
+5. Video: narrated walkthrough of the software working + the research; English; judges stop at exactly 2:00; message over flashy edits; subtitles OK. Must say who else works on the problem.
+Lane A: point 2 means the 12:10 merge must not introduce any rough edges in the main flow; if in doubt, don't merge.
