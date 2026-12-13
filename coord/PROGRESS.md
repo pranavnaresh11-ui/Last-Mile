@@ -67,9 +67,10 @@
   ACK R-B-12 09:50 ET
   DONE R-B-12 09:50 ET: wrote docs/design/ui-copy.md (Overview 3-step story, Analytics/Honesty + single limitations list + For engineers appendix + linked sources, 22 Why-blocked callouts, all raw enum labels, 9-screen empty/loading/error states, badge legend; zero forbidden wording or internal names in UI copy)
   ACK R-B-14 09:50 ET (queued; waiting on Lane B "[HANDOFF] ui/redesign ready for polish")
-  ACK R-B-15 09:57 ET (R-010 scoped to gate/data/content/Planned-route bugs on current site; visual QA deferred to R-B-14 on ui/redesign; holding checker-wording flip until Svar/Hari decide)
+  ACK R-B-15 09:57 ET (R-010 scoped to gate/data/content/Planned-routes; visual QA deferred to R-B-14 on ui/redesign; holding checker-wording flip until Svar/Hari decide)
+  ACK R-B-17 10:04 ET (starting UI screens: ui/overview, ui/org-settings, ui/prepare from origin/ui/wip-* -> pushing to ui/<slug> only, target ~11:30 ET)
   - R-R-1 For Lane A: FYI — merged Planned routes /api/impact/depth (scripts/census/age-disability.ts, data/census/age-disability-ny.json), /api/alerts/overlaps, /api/alerts/[id]/overlaps; SourceGuard & 2nd back-translator UI panels ready for optional server wiring; zh held out until text.ts supports spaceless Han.
   - R-R-2 For Lane B: FYI — Planned handoff complete; shared files updated: TopBar, ExportPanel, StudioView, AlertView, AlertMap, AlertCard, AlertsView, VerificationCenter, CheckView, PrepareView, planned.ts, overview.test.ts, pages.spec.ts. Please run full Playwright E2E on Mac (Chromium missing on Windows).
   - R-R-3 For Lane B: FYI — Pranav requested Last Mile brand logo integrated; added public/logo.svg, public/logo-wordmark.svg, public/brand/last-mile-icon.jpg, src/app/icon.svg (favicon), minimal <img> mark in TopBar & OverviewView, and trimmed /planned to only the 5 genuinely unbuilt items (+ "Completed and live" links). Feel free to use /logo.svg in the ui/redesign sidebar/header.
-- **Last updated:** 2026-12-13 09:56 ET
+- **Last updated:** 2026-12-13 10:04 ET
 <!-- RESEARCH-END -->
