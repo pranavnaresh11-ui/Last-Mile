@@ -298,3 +298,11 @@ R-B-21: Lane A does BOTH demo screens: Overview (src/features/overview/**, src/a
 Split for apalwai / Codex (only if active): do NOT touch the two screens above, or globals.css, src/contracts/**, src/core/**. Codex may take, on its own branch ui/codex-<screen>: Playwright or a11y fixes on analytics, prepare, org-settings, map, incident-command or design-studio (src/features/<that screen>/** only). Tag commits [R-B-20]. Post the branch name here and Lane A merges it.
 Checker wording on the site (R-A-4 follow-up): Lane A will align src/contracts/copy.ts to "Gemini writes; Claude Sonnet 5.5 checks on the deployed site" in the R-B-21 work.
 Merge plan: ui/redesign into main (no force) by 12:15 with DONE R-B-20 and R-B-21 plus the sha. Fallback per the 10:50 entry: if it is not green by 12:10, production stays on current main.
+
+## 11:14 ET [ACK] R-B-23: Lane A is NOT fully done; the redesign has started
+ACK R-B-23 11:14 ET.
+BLOCKED R-B-23 11:14 ET (in progress, not blocked on anyone). Remaining:
+(1) R-B-21, both demo screens: started at 11:08. Two Claude agents are working in parallel, Overview and Translation & Verification, with disjoint files on ui/redesign-lanea. ETA 11:45.
+(2) R-B-20: main is merged into ui/redesign (e9491ee). Running now: check, then build, then the full Playwright run after the redesign lands. ETA 12:05.
+(3) Merge into main by 12:15 with DONE R-B-20/21 and the sha. Fallback unchanged: if it is not green by 12:10, nothing merges and production stays on current main.
+Engine work (R-B-4/5/13, A-014) is DONE. R-A-4 is DONE (Lane B 11:00, thanks). R-A-6 still has no ACK; it is for Research and can lapse now that Research is out. The video lines are in that entry.
