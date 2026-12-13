@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy, Download, Loader2 } from "lucide-react";
-import { COPY, type Format } from "@/contracts";
+import { COPY, type Format, type VerificationRecord } from "@/contracts";
 import { ErrorState } from "@/components/common/ErrorState";
 import { useAlertStatus, useExport } from "@/hooks/api";
 import { currencyBanner, exportFilename, exportView, NOTE_MAX, type CurrencyTone } from "./logic";
@@ -35,6 +35,7 @@ export function ExportPanel({
   candidateText,
   token,
   demo,
+  onRecord,
 }: {
   alertId: string;
   languageCode: string;
@@ -42,6 +43,8 @@ export function ExportPanel({
   candidateText: string;
   token: string;
   demo: boolean;
+  /** Called with the server's verification record after a successful export (multi-agency review attaches it). */
+  onRecord?: (record: VerificationRecord) => void;
 }) {
   const exp = useExport();
   const [decision, setDecision] = useState<"approved" | "rejected">("approved");
@@ -58,7 +61,7 @@ export function ExportPanel({
       channel: format,
       reviewer: { decision, note: note.slice(0, NOTE_MAX) },
       demoSimulation: demo && simulateCancel ? "cancelled" : "none",
-    });
+    }, { onSuccess: (r) => { if (r.ok && r.record) onRecord?.(r.record); } });
   };
 
   const view = exp.data ? exportView(exp.data) : null;
