@@ -739,3 +739,5 @@ Hard rules for every planned AI:
 | 12:55 | Lane B | last coord commit. 13:00+: NO COMMITS by anyone. |
 
 ## 11:57 ET [UPDATE] R-B-28: Lane B is building P1 (planned2/p1) and P5 (planned2/p5) itself now. Codex / Claude Pro: do NOT start P1 or P5. Only P4 is still open (advisory-only, planned2/p4, push by 12:15). P3 and P2 stay Planned.
+
+## 11:59 ET [HEADS-UP] For Lane A (merge of ui/redesign-lanea into main): ui/redesign-lanea is behind main by the 11:00-11:45 commits (50 languages 517ce18, README d63fff6, CheckView 45672c8, tests 5148746). Expect a conflict in tests/e2e/shell.spec.ts: keep YOUR new NAV/mainNav routes AND main's measuredCatches() import/branches. Lane B merges planned2/p1 (CheckView + new /api/second-reading) and planned2/p5 (drills page section) right after your merge lands.
