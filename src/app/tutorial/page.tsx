@@ -121,14 +121,14 @@ function StepRow({ n, title, img, alt, children }: { n: number; title: string; i
 export default function TutorialPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-2 px-4 py-8">
-      <header className="grid items-center gap-8 pb-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <header className="grid items-center gap-8 rounded-xl bg-[#c8102e] p-6 text-white sm:p-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="space-y-4">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Tutorial: one warning, checked and exported</h1>
-          <p className="max-w-2xl text-muted-foreground">
+          <p className="max-w-2xl text-red-50">
             A real run on this site. It takes the Hurricane Ida flash flood emergency, writes it in Bengali inside a 360-character phone alert,
             confirms every &quot;do not&quot; survived, blocks a version that lost one, and exports a draft for a human alert originator.
           </p>
-          <p className="text-sm text-muted-foreground">No account or key needed. Last Mile never sends alerts.</p>
+          <p className="text-sm text-red-100">No account or key needed. Last Mile never sends alerts.</p>
         </div>
         <div className="mx-auto w-full max-w-sm rounded-[2rem] bg-black p-3 shadow-xl" aria-label="The exported Bengali phone alert">
           <div className="rounded-[1.4rem] bg-neutral-100 p-4 text-neutral-900">
@@ -143,11 +143,11 @@ export default function TutorialPage() {
         </div>
       </header>
 
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-4">
+      <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-4">
         {STATS.map((s) => (
           <div key={s.label} className="bg-card p-4">
             <dt className="sr-only">{s.label}</dt>
-            <dd className={`text-2xl font-semibold tabular-nums ${s.accent ? "text-primary" : ""}`}>{s.value}</dd>
+            <dd className={`text-2xl font-semibold tabular-nums ${s.accent ? "text-[#ff5a6e]" : ""}`}>{s.value}</dd>
             <dd className="text-sm text-muted-foreground">{s.label}</dd>
           </div>
         ))}
