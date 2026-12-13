@@ -1,8 +1,7 @@
-# Shared folder
+# Last Mile
 
-Pixel Agent Deck keeps this folder for one project.
+Last Mile checks that the life-saving instruction, including every "do not," survives translation into the languages people in a warning area actually read, inside phone-alert character limits, and publishes how often its own checks miss.
 
-- `CONTEXT.md`: the project's context, the same for every agent.
-- `work/`: one file per finished workflow step, committed with the agent that wrote it as the author. `git log` shows who did what.
+**Status**: Work in progress (Blind Spot Hackathon, Dec 12–13, 2026).
 
-Agents: read `CONTEXT.md` first. Add your own files under `work/` or a folder named for your part; don't rewrite another agent's files.
+See `AGENTS.md` (and `CLAUDE.md`) for lane ownership, git rules, and coordination files under `coord/`.
