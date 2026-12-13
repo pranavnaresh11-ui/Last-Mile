@@ -6,17 +6,18 @@
  */
 import type { AlertFacts } from "@/contracts/facts";
 
-export const PROMPT_VERSION = "p1-2026-12-13";
+export const PROMPT_VERSION = "p2-2026-12-13";
 
 const RETURN_LINE = "Return only the JSON object.";
 
 /** Extraction rules shared by 12.2 and 12.4 (bullet list). */
 export const EXTRACTION_RULES = `- Use only information stated in the alert. Never add, infer or improve anything.
-- hazard: a short English noun phrase naming the main hazard, using the alert's own words (for example "flash flood", "tornado").
+- hazard: a short English noun phrase naming the main hazard, using the alert's own words (for example "flash flood", "tornado"). Include the alert level (watch, warning or emergency) whenever the text states it anywhere, even as a separate word: "Emergency! Flash flood ..." gives "flash flood emergency".
 - locations: every place name exactly as written (counties, boroughs, cities, neighborhoods, rivers, roads). Maximum 8. Do not translate or expand them.
 - actions: every instruction to the public. verb = the main English verb in base form, lowercase. object = what the verb applies to, or null.
   negated = true when the alert tells people NOT to do something ("do not", "don't", "never", "must not", "avoid", "stay away from", "stay off"). For "avoid X" and "stay away from X" use verb "go" with object X and negated true.
-  Slogans like "Turn around, don't drown" produce two actions: {turn, around, false} and {drive, into flood water, true}.
+  Keep any exception or condition with its action, in object: "Do not travel unless you are fleeing flooding" gives {travel, "unless fleeing flooding", true}.
+  Slogans like "Turn around, don't drown" produce two actions: {turn, around, false} and {drive, into flood water, true}. "Drown" is never an action.
 - directions: words that tell people which way or where to move ("higher ground", "north", "inside", "upstairs", "interior room").
 - times: every time or date phrase exactly as written ("until 11:45 PM EDT").
 - numbers: every token that contains a digit, exactly as written.`;
@@ -130,7 +131,7 @@ Be strict about meaning:
 - direction: no direction is reversed or changed (higher vs lower, north vs south, inside vs outside, upstairs vs basement).
 - location: every SOURCE place is present and no place is replaced by a different place.
 - hazard: the same kind of hazard (flash flood is not the same as tornado; flood warning vs flood watch is a mismatch).
-- no_added_instruction: CHECK contains no action that is absent from SOURCE. Paraphrases of a SOURCE action are not additions.
+- no_added_instruction: CHECK contains no action that is absent from SOURCE. Paraphrases of a SOURCE action are not additions, and neither is an exception or condition that SOURCE also states (in any wording). A warning that only restates the danger (for example "don't drown") is not an added instruction.
 For each item give match (true/false) and a one-sentence reason a non-expert understands. If you are unsure, set match to false and say why.
 ${RETURN_LINE}`;
 

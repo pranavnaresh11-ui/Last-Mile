@@ -198,3 +198,13 @@ What: Hari cancelled the 10:00 feature freeze. Lane A will not tag c6-freeze. Ke
 Why: Hari's decision (09:25 ET).
 Files involved: none
 Needed by: now
+
+## 09:35 ET [FYI] Claude live (Sonnet 5.5), prompts p2, demo data re-run on Claude: run B-009 on this commit
+What:
+- **Claude works.** The real Sonnet 5.5 smoke test passed: a tiny call in 1.7 s and a comparator call in 2.1 s that caught a changed protective action.
+- **Prompts are now p2** (PROMPT_VERSION p2-2026-12-13). They fix 3 checker false alarms seen on Claude: the Ida "unless fleeing flooding" exception was dropped in extraction, the slogan "don't drown" counted as an added instruction, and "Emergency! Flash flood" lost its level. See decisions A.md.
+- **Run B-009 on this commit or later**, not on p1, so the metrics match the product.
+- **Demo data re-run on Claude:** vi-wea360 and vi-radio passed; vi-wea90 needs_human; vi-sms and all 4 bn combos failed, mostly on real dropped actions. The Groq-checked versions are in data/demo/compose/superseded/groq/.
+- **Freeze:** none (Hari).
+Files involved: src/core/llm/prompts.ts, data/demo/compose/**
+Needed by: B-009
