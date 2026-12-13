@@ -7,24 +7,12 @@
  */
 export const PLANNED: { name: string; line: string }[] = [
   {
-    name: "Second back-translator",
-    line: "Server-side wiring for a third independent model family to run a second back-translation remains planned.",
-  },
-  {
     name: "Hosted accounts, agency roles, and shared database",
     line: "User login, multi-agency approval queues, shared cross-device translation memory, server-side delivery receipts, historical token re-verification, and hosted HumanReadback recruitment remain planned.",
   },
   {
     name: "Nationwide age and disability measures",
     line: "Expanding tract-level age and disability estimates beyond New York State to all US states and territories remains planned.",
-  },
-  {
-    name: "Server-side SourceGuard model check",
-    line: "Adding server-enforced, model-backed source-consistency checks on top of the current rules-only SourceGuard remains planned.",
-  },
-  {
-    name: "Non-FCC language preparedness drills",
-    line: "Native-reviewed preparedness drills for languages without official federal templates (such as Bengali) remain planned.",
   },
 ];
 
@@ -36,4 +24,7 @@ export const LIVE_BUILT: { href: string; name: string; summary: string }[] = [
   { href: "/review", name: "Multi-agency review", summary: "File-based review packages, comments, and sign-off records." },
   { href: "/report", name: "After-action reports", summary: "Event summaries built from exported verification records." },
   { href: "/readback", name: "HumanReadback", summary: "Comprehension check forms and printable sheets for native readers." },
+  { href: "/check", name: "Advisory second reading", summary: "A third model family (gpt-oss-120b on Groq) back-translates the checked text. Advisory only: not part of the verdict, not measured." },
+  { href: "/check", name: "Advisory source check", summary: "A model reviews the source alert for missing or contradictory instructions. Advisory only: not part of the verdict, not measured." },
+  { href: "/prepare/library/drills", name: "Bengali practice drill", summary: "Practice with sourced Bengali glossary terms for a language with no FCC template. Not native-reviewed." },
 ];

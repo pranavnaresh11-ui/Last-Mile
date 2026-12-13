@@ -41,7 +41,7 @@ describe("operational split comes from Research's copy", () => {
 
 describe("planned page", () => {
   it("lists only genuinely unbuilt capabilities honestly", () => {
-    expect(PLANNED.length).toBeGreaterThanOrEqual(4);
+    expect(PLANNED.length).toBeGreaterThanOrEqual(1);
     expect(PLANNED.every((p) => p.name.trim().length > 0 && /planned/i.test(p.line))).toBe(true);
   });
 });
